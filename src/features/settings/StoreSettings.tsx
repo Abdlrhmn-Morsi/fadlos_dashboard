@@ -78,7 +78,7 @@ const StoreSettings = () => {
     const [storeData, setStoreData] = useState<any>(null);
     const [businessTypes, setBusinessTypes] = useState<any[]>([]);
     const [availableCategories, setAvailableCategories] = useState<any[]>([]);
-    const { user, hasPermission } = useAuth();
+    const { user, hasPermission, refreshProfile } = useAuth();
     const navigate = useNavigate();
     const { hasFeature } = useSubscription();
     const canEditCommission = hasFeature(PlanFeature.FREELANCER_COMMISSION);
@@ -493,6 +493,7 @@ const StoreSettings = () => {
             }
 
             await updateStore(data);
+            await refreshProfile();
             toast.success(t('common:success'));
             fetchData(); // Refresh data
         } catch (error: any) {

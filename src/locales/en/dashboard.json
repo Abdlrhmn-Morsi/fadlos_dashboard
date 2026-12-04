@@ -204,16 +204,16 @@
     "globalContent": "Store Content",
     "revenue": "Revenue",
     "hospitalityBanner": {
-        "eyebrow": "Built for hospitality",
-        "title": "Hospitality,",
-        "highlight": "made personal.",
-        "description": "Welcome every customer. Keep your team and daily work connected.",
-        "adminDescription": "Support local teams in delivering thoughtful service, every day.",
+        "eyebrow": "For business owners",
+        "title": "One platform.",
+        "highlight": "A clearer view.",
+        "description": "Keep your team, customers and daily operations connected, so you can focus on growing your business.",
+        "adminDescription": "Manage businesses, teams and platform performance from one workspace.",
         "manageBusiness": "Manage business",
         "viewBusinesses": "View businesses",
         "openOrders": "Open orders",
         "viewCatalogue": "View catalogue",
-        "imageAlt": "A young male hospitality host welcoming customers"
+        "imageAlt": "A young business owner with a tablet welcoming customers"
     },
     "workspace": {
         "platform": "Platform workspace",

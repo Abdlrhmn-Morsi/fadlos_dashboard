@@ -4201,5 +4201,32 @@
     "runtimeErrors": 0,
     "lint": "pass",
     "build": "pass with --configLoader runner"
+  },
+  "dashboardIdentityAndGreetingFollowup": {
+    "date": "2026-12-05",
+    "dashboardConfigurations": 8,
+    "authWordmarkConfigurations": 2,
+    "identityFallbackAndRefreshLanguages": [
+      "en",
+      "ar"
+    ],
+    "adminIdentity": "pass",
+    "premiumCheckColor": "#202A44",
+    "premiumCheckBackground": "#CDE8D5",
+    "axeViolations": 0,
+    "greetingClockCases": 16,
+    "greetingBoundaries": [
+      "05:00",
+      "12:00",
+      "18:00",
+      "00:00 date change"
+    ],
+    "focusRefresh": "pass",
+    "nodeTestsPassed": 22,
+    "typecheck": "pass",
+    "lint": "pass",
+    "targetedLintExistingWarnings": 3,
+    "build": "pass with --configLoader runner",
+    "environment": "Isolated Chromium API fixtures; no real settings or subscription mutations"
   }
 }

@@ -192,3 +192,16 @@ Login errors/success, password visibility, registration, email verification with
 The illustration now repeats a seamless six-second float after its entrance. The image stays opaque, while the caption and check animate only once. Story hover or form focus pauses only the repeating float and resumes it afterward. Reduced motion and the mobile-hidden story have no illustration animation; the previously removed pause/play button remains absent.
 
 Twelve Chromium fixture configurations (EN/AR × light/dark × 390×844, 1000×650 and 1440×1000) passed. Checks sampled multiple loop iterations and both sides of the loop boundary, verified full opacity, changing transforms, hover/focus pause and resume, reduced motion, mobile inactivity, footer clearance and no horizontal overflow or runtime errors. One desktop profile also ran for an additional real-time loop. Lint and the production build with `--configLoader runner` passed; the default loader still encounters the existing local `.vite-temp` permissions issue. No authentication logic changed.
+
+
+## Dashboard identity and plan checks — 2026-12-05
+
+The home banner now uses the approved business-owner slogan in EN/AR. The shared wordmark reads “فضلوس.” in Arabic and “fadlos.” in English, including authentication and expanded navigation. Desktop store identity pairs the logo with its localized name, with initials for missing/broken images. Saving settings refreshes the shared profile. The collapsed rail retains its mark; admins retain platform identity.
+
+Eight dashboard configurations (EN/AR × light/dark × 390/1440px) passed home slogan, localized wordmark, logo loading, mobile-menu, contained layout, and subscription check visibility tests. All Premium checks render navy `#202A44` on mint `#CDE8D5`, fixing the generic panel background override that made white checks invisible. Subscription WCAG A/AA axe checks passed in all eight configurations; no runtime errors occurred. Two auth configurations verified the localized wordmark. Separate EN/AR fixtures passed missing/broken logo fallbacks, updated profile identity after a single mocked settings save, and collapsed-rail behavior; an admin fixture verified merchant identity is omitted. No real settings or subscriptions were changed.
+
+## Live greeting checks — 2026-12-05
+
+Sixteen controlled-clock browser cases covered EN/AR and merchant/admin home views at the 05:00, 12:00, 18:00 and midnight boundaries. The greeting changed while the same page remained mounted; midnight updated the localized date. Focus after a clock change refreshed the greeting immediately. The heading uses the browser's local timezone, a minute refresh and visibility/focus listeners with cleanup. Late night remains an evening greeting until 05:00.
+
+TypeScript, repository lint, production build with `--configLoader runner`, and 22 affected Node regression tests passed. Targeted TypeScript-aware lint has no errors and three existing hook-dependency warnings in store/subscription settings. The default build loader still hits the existing local `.vite-temp` permission issue.

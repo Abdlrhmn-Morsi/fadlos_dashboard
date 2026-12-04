@@ -187,7 +187,8 @@
   border-bottom: 1px solid var(--dash-line);
 }
 .dashboard-topbar-store {
-  max-width: 220px;
+  min-width: 0;
+  max-width: 240px;
 }
 .dashboard-topbar-store > p {
   overflow: hidden;
@@ -197,6 +198,37 @@
 .dashboard-topbar-store img {
   box-shadow: none;
 }
+.dashboard-store-avatar {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid var(--dash-line);
+  border-radius: 10px;
+  background: var(--dash-bg);
+  color: var(--dash-accent);
+}
+.dashboard-store-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: contain;
+}
+.dashboard-store-initials {
+  font-size: 12px;
+  font-weight: 700;
+}
+.dashboard-store-verified {
+  position: absolute;
+  bottom: -4px;
+  inset-inline-end: -4px;
+  border-radius: 50%;
+  background: var(--dash-surface);
+  color: #326447;
+}
+.dark .dashboard-store-verified { color: #bfdfcb; }
 .dashboard-topbar-tools {
   gap: 12px;
 }

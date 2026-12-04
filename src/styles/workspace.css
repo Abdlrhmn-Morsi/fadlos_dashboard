@@ -1157,3 +1157,21 @@ main
 .dark .workspace-modal .dark\:hover\:bg-primary:hover:not(.text-white) {
   background: var(--work-soft);
 }
+
+/* Feature checks own their colors; generic panel surfaces must not override them. */
+.workspace-plan-feature-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #cde8d5;
+  color: #326447;
+}
+.workspace-plan-premium .workspace-plan-feature-check {
+  background: #cde8d5;
+  color: #202a44;
+}

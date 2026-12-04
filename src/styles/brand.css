@@ -56,3 +56,10 @@ html[lang='ar'] body {
 .fadlos-brand {
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
+
+.fadlos-brand-name-ar {
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.35;
+}

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Align the home banner with the approved business-owner slogan in Arabic and English.
+- Localize the Fadlos wordmark and show the store logo beside its name, with initials for unavailable images and profile refresh after saving settings.
+- Restore readable Premium feature checkmarks using navy on mint.
+- Update the greeting and date automatically from the local clock, including late-night, period boundaries and returning to the tab.
+
 - Loop the auth workspace illustration smoothly after its entrance, keeping full opacity and stationary form controls.
 - Pause the decorative float on story hover or form focus, disable it for reduced motion and hidden mobile artwork.
 

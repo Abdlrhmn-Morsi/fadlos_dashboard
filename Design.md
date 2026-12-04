@@ -1,6 +1,6 @@
 # Fadlos dashboard design
 
-Updated: 4 December 2026
+Updated: 5 December 2026
 
 ## Purpose and audience
 
@@ -33,11 +33,11 @@ The shared source of truth is `src/styles/brand.css`, with matching Tailwind the
 
 The sidebar uses deep cobalt (`#1B2C68`, a darker navigation shade of the brand) in both themes. Its active row uses yellow (`#F3C94D`) with navy (`#202A44`) text; inactive text is off-white and hover rows use action blue (`#2442B5`). Cards use 12px corners, controls and navigation use 8–9px, and temporary overlays use 16px. Yellow differentiates helpful setup and subscription surfaces, with pale yellow in light mode and cool cobalt tints in dark mode for quieter cards. Mint is reserved for small accents and semantic success feedback. Avoid ornamental glows, excessive gradients, and heavy card shadows. The chart's area fill communicates actual revenue data.
 
-The existing logo silhouette is preserved and recolored at render time through a CSS mask in the shared `BrandLogo` component. The wordmark remains left-to-right in Arabic layouts.
+The existing logo silhouette is preserved and recolored at render time through a CSS mask in the shared `BrandLogo` component. The wordmark follows the chosen language: “fadlos.” in English and “فضلوس.” in Arabic. The Arabic wordmark uses IBM Plex Sans Arabic, natural tracking and enough line height to preserve glyphs; collapsed navigation still displays only the unchanged mark.
 
 ## Typography and rhythm
 
-- English: Plus Jakarta Sans. Arabic: [IBM Plex Sans Arabic](https://www.ibm.com/design/language/typography/typeface/), loaded at weights 400, 500, 600, and 700. Arabic uses natural tracking and a generous line height. The Latin Fadlos wordmark retains Plus Jakarta Sans.
+- English: Plus Jakarta Sans. Arabic: [IBM Plex Sans Arabic](https://www.ibm.com/design/language/typography/typeface/), loaded at weights 400, 500, 600, and 700. Arabic uses natural tracking and a generous line height. The English Fadlos wordmark retains Plus Jakarta Sans; its Arabic counterpart uses IBM Plex Sans Arabic.
 - Page heading: 24–32px, weight 650. One `h1` per dashboard.
 - Section and panel headings: 14px, weight 650, sentence case.
 - Primary metrics: 23–32px, weight 650, tabular numerals; currency is secondary.
@@ -49,7 +49,7 @@ The existing logo silhouette is preserved and recolored at render time through a
 
 The 256px sidebar contains the Fadlos wordmark, grouped navigation, permission/plan indicators, and a separated sign-out action. It can collapse to an 80px rail. Current navigation uses a yellow row with a navy label and an `aria-current` state. Page icons use Lucide outlines at stroke weight 1.7; navigation uses 20px icons at 1.8. Route-specific symbols distinguish products, receipts, people, branches, delivery, geography, approvals, and financial tools. Navigation labels remain mounted while opacity and translation animate. The sidebar width and main-content offset share a 240ms cubic-bezier(.22, 1, .36, 1) transition. In the collapsed rail, the 38px Fadlos mark stays visible while the wordmark fades and contracts. A named expand/collapse button stays at the rail boundary. Reduced-motion preferences remove these transitions; mobile navigation always opens at full width.
 
-The desktop utility bar is 76px high. It contains store identity, page search, language and theme controls, account access, and notifications. Search supports Command/Ctrl+K, filters the routes already present in the user's authorized navigation, and uses a native modal dialog for keyboard focus, Escape, and focus restoration. Locked features remain subscription actions in the sidebar.
+The desktop utility bar is 76px high. It contains store identity, page search, language and theme controls, account access, and notifications. At desktop widths, a 36px store logo sits next to its localized name. Missing or broken images show initials from that name. Saving store settings refreshes the shared profile so the logo/name update immediately; administrator identity stays separate. Search supports Command/Ctrl+K, filters the routes already present in the user's authorized navigation, and uses a native modal dialog for keyboard focus, Escape, and focus restoration. Locked features remain subscription actions in the sidebar.
 
 Collapsed navigation icons are centered in their buttons and aligned with the rail's center. The sidebar reserves balanced scrollbar gutters so icons and labels do not move when scrolling starts. Its native scrollbar has a transparent track and a 6px rounded mint thumb, shown during scrolling and hidden after one second of inactivity. It supports wheel, touch, keyboard, and native thumb dragging; Firefox uses its thin native scrollbar fallback. Sidebar scroll visibility is scoped to navigation and does not change table or main-content scrollbars.
 
@@ -59,9 +59,9 @@ Notifications use the same neutral surfaces and accent language. The dropdown ha
 
 Confirmation/status symbols are horizontally centered in the shared dialog body. Logout uses a native dialog centered on both viewport axes, with a centered red logout symbol, centered “Log out?” title and explicit account-logout message, a neutral Cancel action, and a red Log out action. Arabic carries the same meaning. The cancel action receives initial focus; native focus trapping and Escape dismissal remain available. Portrait/landscape layouts retain viewport margins and 44px action targets. Layout changes do not submit plan updates or change the logout endpoint.
 
-## Hospitality home banner
+## Business home banner
 
-Both dashboard home views begin with a compact hospitality banner, before the personal greeting. The message is “Hospitality, made personal.” with localized Arabic copy about welcoming customers and thoughtful service. The visual is a generated fictional young adult male host in a casual cobalt T-shirt, holding a tablet and making a welcoming gesture. It contains no food imagery. His identity, youthful age, pose and natural photo texture are preserved through the clothing edit; the portrait was reviewed at native resolution, including face and hands.
+Both dashboard home views begin with a compact business banner, before the personal greeting. It uses the approved headline “منصّة واحدة. رؤية أشمل.” / “One platform. A clearer view.” and supporting copy about teams, customers and daily operations. The visual is a generated fictional young adult male host in a casual cobalt T-shirt, holding a tablet and making a welcoming gesture. It contains no food imagery. His identity, youthful age, pose and natural photo texture are preserved through the clothing edit; the portrait was reviewed at native resolution, including face and hands.
 
 The full-resolution transparent PNG master is retained in `output/imagegen/hospitality-host-casual-master.png`. The application imports the optimized 960×720 transparent WebP in `src/assets/dashboard/hospitality-host.webp` (about 56KB). Deep cobalt, yellow type/action, and a mint arch frame the portrait. Desktop shows the full waist-up composition; mobile uses a tighter portrait crop in a separate column, preserving readable copy and a 44px action. RTL mirrors the layout. There is no carousel, invented testimonial, service metric, or new API request.
 
@@ -73,7 +73,7 @@ Dark secondary surfaces use cool cobalt `#23345B`; warning surfaces use the shar
 
 Content follows the order in which a store operator needs it:
 
-1. **Greeting and action.** Time-aware personal greeting, a short introduction, current date, and an Add product action when permitted.
+1. **Greeting and action.** Personal greeting based on the browser's local clock: morning from 05:00–11:59, afternoon from 12:00–17:59, evening from 18:00–04:59. Greeting and date update every minute and on window focus or returning to a visible tab, without reloading. A short introduction, current date, and an Add product action follow permission rules.
 2. **Operational notices.** Store status, a subscription grace-period warning, and employee branch context appear only when applicable.
 3. **Setup guide.** For owners with incomplete setup, three real milestones track the store logo, first category, and first product. Progress is derived from fetched store data; the next action goes to the existing setup destination. The guide disappears when complete.
 4. **Business metrics.** Total revenue, total orders, average order value, and pending orders. Supporting values identify today's activity or the relevant scope. Permission checks determine the visible metrics.
@@ -223,3 +223,5 @@ The dashboard uses restrained, fast motion; the auth brand illustration is the e
 - **Reduced motion:** `prefers-reduced-motion: reduce` disables the illustration, overview entrances and modal transitions. Keyboard-focused dashboard content skips entrance motion. Tables, fields and work surfaces have no continuous motion.
 
 Motion verification covered five auth layouts (including 320px Arabic mobile and the 1000px story-panel breakpoint), both overview roles, and centered dialogs/drawers in all eight language/theme/size combinations. The original ambient-motion checks covered pause persistence and resume. The current hover/focus pause behavior supersedes that control; its updated checks are recorded in `docs/dashboard-design-check.md`. Reduced motion, keyboard dismissal, focus trapping, contrast and overflow checks passed.
+
+Subscription feature checks use a dedicated circular icon style, independent of panel backgrounds. Premium checks use navy `#202A44` on mint `#CDE8D5`, preserving visibility in both themes and languages. Upgrade buttons retain their existing subscription semantics; a check on a current-plan action still denotes the current plan.

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../contexts/LanguageContext';
 import appLogo from '../../assets/app_logo_primary.png';
 
 export default function BrandLogo({
@@ -7,11 +8,12 @@ export default function BrandLogo({
     inverse?: boolean;
     compact?: boolean;
 }) {
+    const { isRTL } = useLanguage();
     return (
         <span
             className={`fadlos-brand ${inverse ? 'fadlos-brand-inverse' : ''}`}
             role="img"
-            aria-label="Fadlos"
+            aria-label={isRTL ? 'فضلوس' : 'Fadlos'}
         >
             <span
                 aria-hidden="true"
@@ -24,10 +26,10 @@ export default function BrandLogo({
             {!compact && (
                 <span
                     aria-hidden="true"
-                    dir="ltr"
-                    className="fadlos-brand-name"
+                    dir={isRTL ? 'rtl' : 'ltr'}
+                    className={`fadlos-brand-name ${isRTL ? 'fadlos-brand-name-ar' : ''}`}
                 >
-                    fadlos<span>.</span>
+                    {isRTL ? 'فضلوس' : 'fadlos'}<span>.</span>
                 </span>
             )}
         </span>

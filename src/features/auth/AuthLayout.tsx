@@ -37,7 +37,7 @@ export default function AuthLayout({
                 <Link
                     to="/login"
                     className="auth-brand-link"
-                    aria-label="Fadlos"
+                    aria-label={isRTL ? 'فضلوس' : 'Fadlos'}
                 >
                     <BrandLogo />
                 </Link>
@@ -96,7 +96,7 @@ export default function AuthLayout({
                     <Link
                         to="/login"
                         className="auth-mobile-brand"
-                        aria-label="Fadlos"
+                        aria-label={isRTL ? 'فضلوس' : 'Fadlos'}
                     >
                         <BrandLogo />
                     </Link>

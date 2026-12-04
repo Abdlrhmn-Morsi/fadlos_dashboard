@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CalendarDays, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../contexts/AuthContext';
@@ -12,9 +12,28 @@ export function DashboardHeading({
 }) {
     const { t, i18n } = useTranslation('dashboard');
     const { user } = useAuth();
-    const hour = new Date().getHours();
+    const [now, setNow] = useState(() => new Date());
+    useEffect(() => {
+        const refresh = () => setNow(new Date());
+        const onVisibility = () => {
+            if (!document.hidden) refresh();
+        };
+        const interval = window.setInterval(refresh, 60_000);
+        window.addEventListener('focus', refresh);
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+            window.clearInterval(interval);
+            window.removeEventListener('focus', refresh);
+            document.removeEventListener('visibilitychange', onVisibility);
+        };
+    }, []);
+    const hour = now.getHours();
     const greeting =
-        hour < 12 ? 'goodMorning' : hour < 18 ? 'goodAfternoon' : 'goodEvening';
+        hour >= 5 && hour < 12
+            ? 'goodMorning'
+            : hour >= 12 && hour < 18
+              ? 'goodAfternoon'
+              : 'goodEvening';
     return (
         <div className="dashboard-heading">
             <div>
@@ -36,7 +55,7 @@ export function DashboardHeading({
             <div className="dashboard-heading-actions">
                 <span className="dashboard-date">
                     <CalendarDays size={15} />
-                    {new Date().toLocaleDateString(i18n.language, {
+                    {now.toLocaleDateString(i18n.language, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',

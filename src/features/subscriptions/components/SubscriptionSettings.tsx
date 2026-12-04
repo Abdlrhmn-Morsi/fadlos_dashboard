@@ -707,22 +707,9 @@ const SubscriptionSettings = () => {
                                                     key={i}
                                                     className="flex items-start gap-3"
                                                 >
-                                                    <div
-                                                        className={
-                                                            'workspace-panel ' +
-                                                            (clsx(
-                                                                'mt-1 p-0.5 rounded-full shrink-0',
-                                                                isMax
-                                                                    ? 'bg-white/20 text-white'
-                                                                    : 'bg-emerald-100 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-                                                            ) || '')
-                                                        }
-                                                    >
-                                                        <Check
-                                                            size={10}
-                                                            strokeWidth={4}
-                                                        />
-                                                    </div>
+                                                    <span className="workspace-plan-feature-check" aria-hidden="true">
+                                                        <Check size={12} strokeWidth={2.5} />
+                                                    </span>
                                                     <span className="text-[13px] font-semibold leading-tight line-clamp-2">
                                                         {(() => {
                                                             if (

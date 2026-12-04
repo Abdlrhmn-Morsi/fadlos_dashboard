@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import BrandLogo from '../components/common/BrandLogo';
+import StoreAvatar from '../components/common/StoreAvatar';
 import MobileBottomNav, {
     type MobileNavItem,
 } from '../components/common/MobileBottomNav';
@@ -283,6 +284,9 @@ const DashboardLayout: React.FC = () => {
     };
     const isAdmin =
         user?.role === UserRole.SUPER_ADMIN || user?.role === UserRole.ADMIN;
+    const storeName = (isRTL
+        ? user?.store?.nameAr || user?.store?.name
+        : user?.store?.name || user?.store?.nameAr) || t('adminConsole');
     const mobileItems: MobileNavItem[] = [];
     if (!isAdmin || hasAdminPermission(AdminPermissions.ANALYTICS_VIEW)) {
         mobileItems.push({
@@ -414,7 +418,7 @@ const DashboardLayout: React.FC = () => {
                     <Link
                         to="/"
                         replace
-                        aria-label="Fadlos"
+                        aria-label={isRTL ? 'فضلوس' : 'Fadlos'}
                         className="flex items-center gap-2.5 min-w-0"
                     >
                         <BrandLogo inverse />
@@ -1308,38 +1312,15 @@ const DashboardLayout: React.FC = () => {
                             />
                         </button>
                         <div className="dashboard-topbar-store flex items-center gap-3">
-                            {user?.store?.logo && (
-                                <div className="relative">
-                                    <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 flex items-center justify-center shadow-md dark:shadow-slate-900/50 border border-slate-200 dark:border-slate-700 shrink-0">
-                                        <img
-                                            src={user.store.logo}
-                                            alt={`${user.store.name || 'Store'} logo`}
-                                            className="w-full h-full object-contain"
-                                        />
-                                    </div>
-                                    {user?.store?.isVerified && (
-                                        <div
-                                            className={clsx(
-                                                'absolute -bottom-1 -right-1 bg-white dark:bg-slate-900 rounded-full p-0.5 shadow-lg border border-slate-100 dark:border-slate-800 animate-in zoom-in duration-500',
-                                                isRTL ? '-right-1' : '-right-1', // Physical right is fine for bottom-right badge
-                                            )}
-                                        >
-                                            <BadgeCheck
-                                                size={14}
-                                                className="text-emerald-500"
-                                            />
-                                        </div>
-                                    )}
-                                </div>
+                            {!isAdmin && user?.store && (
+                                <StoreAvatar
+                                    name={storeName}
+                                    logo={user.store.logo}
+                                    verified={user.store.isVerified}
+                                />
                             )}
-                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 hidden sm:block">
-                                {user?.role === UserRole.SUPER_ADMIN
-                                    ? t('adminConsole')
-                                    : (isRTL
-                                          ? user?.store?.nameAr ||
-                                            user?.store?.name
-                                          : user?.store?.name) ||
-                                      t('adminConsole')}
+                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100" title={isAdmin ? t('adminConsole') : storeName}>
+                                {isAdmin ? t('adminConsole') : storeName}
                             </p>
                         </div>
                     </div>
