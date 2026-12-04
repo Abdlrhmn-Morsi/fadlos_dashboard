@@ -75,6 +75,7 @@ import { CacheProvider } from './contexts/CacheContext';
 import { Permissions } from './types/permissions';
 import { AdminPermissions } from './types/admin-permissions';
 import { UserRole } from './types/user-role';
+import { getAdminHome } from './admin-home';
 
 const ProtectedRoute = () => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -123,6 +124,9 @@ const AdminPermissionGate = ({ permission, children }: { permission: string, chi
 const AppContent = () => {
   const { isDark } = useTheme();
   const { user, hasPermission, hasAdminPermission } = useAuth();
+  const homePath = user?.role === UserRole.DELIVERY
+    ? '/delivery-dashboard'
+    : user?.role === UserRole.ADMIN ? getAdminHome(hasAdminPermission) : '/';
 
   return (
     <div className={isDark ? 'dark' : ''}>
@@ -134,7 +138,7 @@ const AppContent = () => {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<DashboardLayout />}>
-            <Route index element={<Dashboard />} />
+            <Route index element={homePath === '/' ? <Dashboard /> : <Navigate to={homePath} replace />} />
             <Route path="analytics" element={<PermissionGate permission={Permissions.ANALYTICS_VIEW}><Analytics /></PermissionGate>} />
 
             {/* Store Owner & Employee Routes */}
@@ -153,7 +157,7 @@ const AppContent = () => {
             <Route path="orders/batch-assign" element={<PermissionGate permission={Permissions.ORDERS_UPDATE}><BatchAssign /></PermissionGate>} />
             <Route path="orders/settlement" element={<PermissionGate permission={Permissions.CASH_SETTLEMENT_READ}><CashSettlement /></PermissionGate>} />
             <Route path="orders/:id" element={
-              (hasPermission(Permissions.ORDERS_VIEW) || hasPermission(Permissions.CLIENTS_VIEW))
+              (user?.role === UserRole.DELIVERY || hasPermission(Permissions.ORDERS_VIEW) || hasPermission(Permissions.CLIENTS_VIEW))
                 ? <OrderDetail />
                 : <Navigate to="/" replace />
             } />
@@ -171,7 +175,7 @@ const AppContent = () => {
             <Route path="clients" element={<PermissionGate permission={Permissions.CLIENTS_VIEW}><ClientList /></PermissionGate>} />
             <Route path="clients/:id" element={<PermissionGate permission={Permissions.CLIENTS_VIEW}><ClientList /></PermissionGate>} />
             <Route path="followers" element={<PermissionGate permission={Permissions.FOLLOWERS_VIEW}><FollowerList /></PermissionGate>} />
-            <Route path="delivery-areas" element={<PermissionGate permission={Permissions.SETTINGS_VIEW}><DeliveryAreasPage /></PermissionGate>} />
+            <Route path="delivery-areas" element={<PermissionGate permission={Permissions.DELIVERY_AREAS_VIEW}><DeliveryAreasPage /></PermissionGate>} />
             <Route path="branches" element={<PermissionGate permission={Permissions.SETTINGS_VIEW}><BranchesList /></PermissionGate>} />
 
             {/* Admin Routes */}
@@ -263,7 +267,7 @@ const AppContent = () => {
             <Route path="delivery-drivers/new" element={<PermissionGate permission={Permissions.DELIVERY_DRIVERS_CREATE}><DeliveryDriverForm /></PermissionGate>} />
             <Route path="delivery-drivers/:id" element={<PermissionGate permission={Permissions.DELIVERY_DRIVERS_VIEW}><DriverDetail /></PermissionGate>} />
             <Route path="delivery-drivers/edit/:id" element={<PermissionGate permission={Permissions.DELIVERY_DRIVERS_UPDATE}><DeliveryDriverForm /></PermissionGate>} />
-            <Route path="delivery-dashboard" element={<PermissionGate permission={Permissions.DELIVERY_DRIVERS_VIEW}><DriverDashboard /></PermissionGate>} />
+            <Route path="delivery-dashboard" element={user?.role === UserRole.DELIVERY ? <DriverDashboard /> : <Navigate to="/" replace />} />
 
             {/* Redirect unknown to dashboard */}
             <Route path="*" element={<Navigate to="/" replace />} />

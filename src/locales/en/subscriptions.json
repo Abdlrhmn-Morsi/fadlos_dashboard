@@ -155,7 +155,12 @@
             "staff_accounts": "Staff Accounts",
             "categories": "Categories",
             "promotion_ads_per_month": "Promotion Ads"
-        }
+        },
+        "currency": "Currency",
+        "paddlePriceIdMonthly": "Paddle monthly price ID",
+        "paddlePriceIdYearly": "Paddle yearly price ID",
+        "priceBindingHelp": "Prices and currency must match the selected Paddle prices. Existing subscriptions keep their historical price bindings.",
+        "invalidPrice": "Enter valid prices and a three-letter currency code."
     },
     "promotions": {
         "title": "Send Promotion Ad",
@@ -294,7 +299,8 @@
         "currentPlan": "Current Plan",
         "resourceUsage": "Resource Usage",
         "ordersThisMonth": "Orders This Month",
-        "unlockedFeatures": "Plan Features"
+        "unlockedFeatures": "Plan Features",
+        "purchasedPlan": "Purchased plan"
     },
     "billingHistory": {
         "title": "Billing History",
@@ -426,5 +432,12 @@
             "proceedToSwitch": "Yes, Switch to Paid",
             "waitForExpiry": "Wait for Expiration"
         }
-    }
+    },
+    "cancellationScheduled": "Cancellation scheduled",
+    "pendingCancellationNotice": "Provider cancellation is pending. Sync the subscription to retry before starting another checkout.",
+    "cancellationScheduledNotice": "Cancellation is scheduled. A new checkout will be available after the current subscription ends.",
+    "activeSubscriptionNotice": "Your current subscription must end before purchasing another plan.",
+    "reconcileError": "Payment confirmation is pending. Sync your subscription to refresh its status.",
+    "confirmingPayment": "Confirming payment…",
+    "checkoutPending": "Checkout is awaiting confirmation. Refresh after completing payment."
 }

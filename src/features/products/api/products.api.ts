@@ -4,6 +4,10 @@ import apiService from '../../../services/api.service';
  * Products Management API
  */
 export const productsApi = {
+    /** Fetch the global product catalog with the caller's authorized visibility. */
+    getGlobalProducts: async (params: any = {}) => {
+        return apiService.get('/products', { params });
+    },
     /**
      * Fetch products for the current store
      */

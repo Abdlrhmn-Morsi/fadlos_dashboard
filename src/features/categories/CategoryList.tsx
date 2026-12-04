@@ -1,5 +1,17 @@
+import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, Edit, Trash2, Tag, LayoutGrid, ArrowUpDown, MoreHorizontal, ShieldAlert, Crown } from 'lucide-react';
+import {
+    Plus,
+    Search,
+    Edit,
+    Trash2,
+    Tag,
+    LayoutGrid,
+    ArrowUpDown,
+    MoreHorizontal,
+    ShieldAlert,
+    Crown,
+} from 'lucide-react';
 import categoriesApi from './api/categories.api';
 import CategoryFormModal from './components/CategoryFormModal';
 import { ConfirmModal } from '../../components/ConfirmModal';
@@ -38,13 +50,13 @@ const CategoryList = () => {
     const [limit] = useState(10);
     const [totalPages, setTotalPages] = useState(1);
 
-
     // Delete confirmation state
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [deleteId, setDeleteId] = useState<string | null>(null);
 
     const [statusToggleItem, setStatusToggleItem] = useState<any>(null);
-    const isSystemAdmin = user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN;
+    const isSystemAdmin =
+        user?.role === UserRole.ADMIN || user?.role === UserRole.SUPER_ADMIN;
 
     // Search Debounce
     useEffect(() => {
@@ -81,7 +93,10 @@ const CategoryList = () => {
         window.addEventListener('focus', handleFocus);
 
         return () => {
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            document.removeEventListener(
+                'visibilitychange',
+                handleVisibilityChange,
+            );
             window.removeEventListener('focus', handleFocus);
         };
     }, [page, debouncedSearch]);
@@ -93,7 +108,7 @@ const CategoryList = () => {
             const params: any = {
                 page,
                 limit,
-                search: debouncedSearch || undefined
+                search: debouncedSearch || undefined,
             };
 
             // Check cache first
@@ -156,7 +171,9 @@ const CategoryList = () => {
             toast.success(t('deleteSuccess'));
 
             // Immediately remove from local state
-            setCategories(prevCategories => prevCategories.filter(cat => cat.id !== deleteId));
+            setCategories((prevCategories) =>
+                prevCategories.filter((cat) => cat.id !== deleteId),
+            );
 
             // Invalidate cache
             invalidateCache('categories');
@@ -174,9 +191,22 @@ const CategoryList = () => {
     const confirmStatusToggle = async () => {
         if (!statusToggleItem) return;
         try {
-            await categoriesApi.toggleStatus(statusToggleItem.id, !statusToggleItem.isActive);
-            toast.success(t('common:success', { defaultValue: 'Status updated via toggle' }));
-            setCategories(prevCategories => prevCategories.map(cat => cat.id === statusToggleItem.id ? { ...cat, isActive: !statusToggleItem.isActive } : cat));
+            await categoriesApi.toggleStatus(
+                statusToggleItem.id,
+                !statusToggleItem.isActive,
+            );
+            toast.success(
+                t('common:success', {
+                    defaultValue: 'Status updated via toggle',
+                }),
+            );
+            setCategories((prevCategories) =>
+                prevCategories.map((cat) =>
+                    cat.id === statusToggleItem.id
+                        ? { ...cat, isActive: !statusToggleItem.isActive }
+                        : cat,
+                ),
+            );
             invalidateCache('categories');
         } catch (error) {
             console.error('Failed to update category status', error);
@@ -197,23 +227,30 @@ const CategoryList = () => {
     };
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="workspace-page p-6 space-y-6">
             {/* Header Section */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    <h1 className="workspace-page-title text-3xl font-semibold text-slate-900 dark:text-white tracking-tight">
                         {t('title')}
                     </h1>
-                    <p className="text-slate-500 dark:text-slate-400 mt-1">
+                    <p className="text-slate-500 dark:text-slate-500 mt-1">
                         {t('subtitle')}
                     </p>
                 </div>
-                {hasPermission(Permissions.CATEGORIES_CREATE) && !storeId && (
-                    usage && usage.limits.categories !== -1 && categories.length >= usage.limits.categories ? (
+                {hasPermission(Permissions.CATEGORIES_CREATE) &&
+                    !storeId &&
+                    (usage &&
+                    usage.limits.categories !== -1 &&
+                    categories.length >= usage.limits.categories ? (
                         <button
                             onClick={() => navigate('/subscription')}
-                            className="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 text-white px-5 py-2.5 rounded-lg hover:from-amber-600 hover:to-amber-700 transition-colors w-full sm:w-auto font-medium shadow-sm hover:shadow"
-                            title={t('common:upgradeRequired', { feature: t('common:categoriesLimit', { defaultValue: 'categories' }) })}
+                            className="workspace-button flex items-center justify-center gap-2 bg-primary   text-white px-5 py-2.5 rounded-lg   transition-colors w-full sm:w-auto font-medium shadow-none hover:shadow-none"
+                            title={t('common:upgradeRequired', {
+                                feature: t('common:categoriesLimit', {
+                                    defaultValue: 'categories',
+                                }),
+                            })}
                         >
                             <Crown size={20} className="text-amber-100" />
                             <span>{t('addCategory')}</span>
@@ -222,61 +259,82 @@ const CategoryList = () => {
                         <button
                             onClick={async () => {
                                 try {
-                                    const usageData = await getMySubscriptionUsage();
-                                    if (usageData.limits.categories !== -1 && categories.length >= usageData.limits.categories) {
-                                        toast.error(t('common:upgradeRequired', { feature: t('common:categoriesLimit', { defaultValue: 'categories' }) }));
+                                    const usageData =
+                                        await getMySubscriptionUsage();
+                                    if (
+                                        usageData.limits.categories !== -1 &&
+                                        categories.length >=
+                                            usageData.limits.categories
+                                    ) {
+                                        toast.error(
+                                            t('common:upgradeRequired', {
+                                                feature: t(
+                                                    'common:categoriesLimit',
+                                                    {
+                                                        defaultValue:
+                                                            'categories',
+                                                    },
+                                                ),
+                                            }),
+                                        );
                                         navigate('/subscription');
                                         return;
                                     }
                                     handleAdd();
                                 } catch (error) {
-                                    toast.error(t('common:errorCheckingLimits'));
+                                    toast.error(
+                                        t('common:errorCheckingLimits'),
+                                    );
                                 }
                             }}
-                            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 font-medium"
+                            className="workspace-button flex items-center gap-2 bg-primary hover:bg-primary text-white px-5 py-2.5 rounded-lg shadow-none hover:shadow-none transition-all duration-200 font-medium"
+                            aria-label={String(t('addCategory'))}
                         >
                             <Plus size={20} />
                             <span>{t('addCategory')}</span>
                         </button>
-                    )
-                )}
+                    ))}
             </div>
 
             {/* Search and Filter Bar */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-4">
+            <div className="workspace-panel bg-white dark:bg-slate-900 rounded-2xl shadow-none border border-slate-200 dark:border-slate-800 p-4">
                 <div className="relative max-w-md">
-                    <Search className="absolute top-1/2 -translate-y-1/2 text-slate-400 start-3" size={20} />
+                    <Search
+                        className="absolute top-1/2 -translate-y-1/2 text-slate-500 start-3"
+                        size={20}
+                    />
                     <input
                         type="text"
                         placeholder={t('searchPlaceholder')}
-                        className="w-full py-2.5 bg-slate-50 dark:bg-slate-800 border-transparent focus:bg-white dark:focus:bg-slate-900 border focus:border-indigo-500 rounded-xl transition-all duration-200 outline-none ps-10 pe-4"
+                        className="workspace-input w-full py-2.5 bg-slate-50 dark:bg-slate-800 border-transparent focus:bg-white dark:focus:bg-slate-900 border focus:border-primary/20 rounded-xl transition-all duration-200 outline-none ps-10 pe-4"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
+                        aria-label={t('searchPlaceholder')}
                     />
                 </div>
             </div>
 
-
-
             {/* Categories Grid/Table */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full border-collapse">
+            <div className="workspace-panel bg-white dark:bg-slate-900 rounded-2xl shadow-none border border-slate-200 dark:border-slate-800 overflow-hidden">
+                <WorkspaceTableScroll className="overflow-x-auto">
+                    <table className="workspace-table w-full border-collapse">
                         <thead>
                             <tr className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
-                                <th className="px-6 py-5 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-start">
+                                <th className="px-6 py-5 text-xs font-semibold text-slate-500 dark:text-slate-500   text-start">
                                     {t('name')}
                                 </th>
-                                <th className="px-6 py-5 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-start">
-                                    {t('dashboard:totalProducts', { ns: 'dashboard' })}
+                                <th className="px-6 py-5 text-xs font-semibold text-slate-500 dark:text-slate-500   text-start">
+                                    {t('dashboard:totalProducts', {
+                                        ns: 'dashboard',
+                                    })}
                                 </th>
-                                <th className="px-6 py-5 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-start">
+                                <th className="px-6 py-5 text-xs font-semibold text-slate-500 dark:text-slate-500   text-start">
                                     {t('common:sortOrder')}
                                 </th>
-                                <th className="px-6 py-5 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-start">
+                                <th className="px-6 py-5 text-xs font-semibold text-slate-500 dark:text-slate-500   text-start">
                                     {t('status')}
                                 </th>
-                                <th className="px-6 py-5 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-end">
+                                <th className="px-6 py-5 text-xs font-semibold text-slate-500 dark:text-slate-500   text-end">
                                     {t('actions')}
                                 </th>
                             </tr>
@@ -285,20 +343,38 @@ const CategoryList = () => {
                             {loading ? (
                                 [...Array(3)].map((_, i) => (
                                     <tr key={i} className="animate-pulse">
-                                        <td className="px-6 py-4"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32"></div></td>
-                                        <td className="px-6 py-4"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12"></div></td>
-                                        <td className="px-6 py-4"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-16"></div></td>
-                                        <td className="px-6 py-4"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-20"></div></td>
+                                        <td className="px-6 py-4">
+                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32"></div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12"></div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-16"></div>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-20"></div>
+                                        </td>
                                         <td className="px-6 py-4"></td>
                                     </tr>
                                 ))
                             ) : categories.length === 0 ? (
                                 <tr>
-                                    <td colSpan={5} className="px-6 py-12 text-center">
-                                        <div className="flex flex-col items-center justify-center text-slate-400">
-                                            <LayoutGrid size={48} strokeWidth={1} />
-                                            <p className="mt-4 text-lg font-medium text-slate-600 dark:text-slate-300">{t('noCategoriesFound')}</p>
-                                            <p className="text-sm">{t('common:adjustSearch')}</p>
+                                    <td
+                                        colSpan={5}
+                                        className="px-6 py-12 text-center"
+                                    >
+                                        <div className="flex flex-col items-center justify-center text-slate-500">
+                                            <LayoutGrid
+                                                size={48}
+                                                strokeWidth={1}
+                                            />
+                                            <p className="mt-4 text-lg font-medium text-slate-600 dark:text-slate-500">
+                                                {t('noCategoriesFound')}
+                                            </p>
+                                            <p className="text-sm">
+                                                {t('common:adjustSearch')}
+                                            </p>
                                         </div>
                                     </td>
                                 </tr>
@@ -310,68 +386,118 @@ const CategoryList = () => {
                                     >
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 rounded-lg group-hover:scale-110 transition-transform duration-200">
+                                                <div className="p-2 bg-primary/5 dark:bg-primary text-primary dark:text-primary rounded-lg  transition-transform duration-200">
                                                     <Tag size={18} />
                                                 </div>
                                                 <div className="flex flex-col">
                                                     <span className="font-semibold text-slate-700 dark:text-slate-200">
-                                                        {isRTL ? category.nameAr || category.name : category.name}
+                                                        {isRTL
+                                                            ? category.nameAr ||
+                                                              category.name
+                                                            : category.name}
                                                     </span>
                                                     {category.isOverLimit && (
                                                         <div className="mt-1 flex items-center gap-1.5 text-amber-600 dark:text-amber-400 text-xs font-medium bg-amber-50 dark:bg-amber-900/20 px-3 py-1.5 rounded-lg w-fit">
-                                                            <ShieldAlert size={14} />
-                                                            {t('common:notAvailableInPlan', { defaultValue: 'Not available in your current plan' })}
+                                                            <ShieldAlert
+                                                                size={14}
+                                                            />
+                                                            {t(
+                                                                'common:notAvailableInPlan',
+                                                                {
+                                                                    defaultValue:
+                                                                        'Not available in your current plan',
+                                                                },
+                                                            )}
                                                         </div>
                                                     )}
                                                 </div>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                                            <span className="text-sm font-semibold text-slate-600 dark:text-slate-500">
                                                 {category.productCount || 0}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full w-fit text-sm font-medium">
+                                            <div className="flex items-center gap-2 text-slate-600 dark:text-slate-500 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full w-fit text-sm font-medium">
                                                 <ArrowUpDown size={14} />
                                                 {category.sort}
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">
-                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${category.isActive
-                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800'
-                                                : 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
-                                                }`}>
-                                                <span className={clsx("w-1.5 h-1.5 rounded-full me-1.5", category.isActive ? 'bg-emerald-500' : 'bg-slate-400')}></span>
-                                                {category.isActive ? t('active') : t('inactive')}
+                                            <span
+                                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                                                    category.isActive
+                                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800'
+                                                        : 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-500 dark:border-slate-700'
+                                                }`}
+                                            >
+                                                <span
+                                                    className={clsx(
+                                                        'w-1.5 h-1.5 rounded-full me-1.5',
+                                                        category.isActive
+                                                            ? 'bg-emerald-500'
+                                                            : 'bg-slate-400',
+                                                    )}
+                                                ></span>
+                                                {category.isActive
+                                                    ? t('active')
+                                                    : t('inactive')}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 text-end">
                                             <div className="flex items-center gap-2 transition-opacity duration-200 justify-end">
-                                                {hasPermission(Permissions.CATEGORIES_UPDATE) && (
+                                                {hasPermission(
+                                                    Permissions.CATEGORIES_UPDATE,
+                                                ) && (
                                                     <button
                                                         onClick={() => {
                                                             if (isSystemAdmin) {
-                                                                setStatusToggleItem(category);
+                                                                setStatusToggleItem(
+                                                                    category,
+                                                                );
                                                             } else {
-                                                                handleEdit(category);
+                                                                handleEdit(
+                                                                    category,
+                                                                );
                                                             }
                                                         }}
-                                                        className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-lg transition-all"
-                                                        title={isSystemAdmin ? t('toggleStatus', { defaultValue: 'Toggle Status' }) : t('common:edit')}
+                                                        className="workspace-icon-button p-2 text-slate-500 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary rounded-lg transition-all"
+                                                        title={
+                                                            isSystemAdmin
+                                                                ? t(
+                                                                      'toggleStatus',
+                                                                      {
+                                                                          defaultValue:
+                                                                              'Toggle Status',
+                                                                      },
+                                                                  )
+                                                                : t(
+                                                                      'common:edit',
+                                                                  )
+                                                        }
                                                     >
                                                         <Edit size={18} />
                                                     </button>
                                                 )}
-                                                {hasPermission(Permissions.CATEGORIES_DELETE) && !isSystemAdmin && (
-                                                    <button
-                                                        onClick={() => handleDeleteClick(category.id)}
-                                                        className="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-all"
-                                                        title={t('common:delete')}
-                                                    >
-                                                        <Trash2 size={18} />
-                                                    </button>
-                                                )}
+                                                {hasPermission(
+                                                    Permissions.CATEGORIES_DELETE,
+                                                ) &&
+                                                    !isSystemAdmin && (
+                                                        <button
+                                                            onClick={() =>
+                                                                handleDeleteClick(
+                                                                    category.id,
+                                                                )
+                                                            }
+                                                            className="workspace-icon-button p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded-lg transition-all"
+                                                            title={t(
+                                                                'common:delete',
+                                                            )}
+                                                        >
+                                                            <Trash2 size={18} />
+                                                        </button>
+                                                    )}
                                             </div>
                                         </td>
                                     </tr>
@@ -379,7 +505,7 @@ const CategoryList = () => {
                             )}
                         </tbody>
                     </table>
-                </div>
+                </WorkspaceTableScroll>
             </div>
 
             <Pagination
@@ -399,15 +525,20 @@ const CategoryList = () => {
 
                         if (editingCategory) {
                             // Update: Replace the existing category in the list
-                            setCategories(prevCategories =>
-                                prevCategories.map(cat =>
-                                    cat.id === savedCategory.id ? savedCategory : cat
-                                )
+                            setCategories((prevCategories) =>
+                                prevCategories.map((cat) =>
+                                    cat.id === savedCategory.id
+                                        ? savedCategory
+                                        : cat,
+                                ),
                             );
                             toast.success(t('saveSuccess'));
                         } else {
                             // Create: Add the new category to the list
-                            setCategories(prevCategories => [...prevCategories, savedCategory]);
+                            setCategories((prevCategories) => [
+                                ...prevCategories,
+                                savedCategory,
+                            ]);
                             toast.success(t('saveSuccess'));
                         }
 
@@ -428,7 +559,10 @@ const CategoryList = () => {
             <ConfirmModal
                 isOpen={!!statusToggleItem}
                 title={t('toggleStatus', { defaultValue: 'Toggle Status' })}
-                message={t('statusToggleConfirmation', { defaultValue: 'Are you sure you want to toggle the active status of this item?' })}
+                message={t('statusToggleConfirmation', {
+                    defaultValue:
+                        'Are you sure you want to toggle the active status of this item?',
+                })}
                 onConfirm={confirmStatusToggle}
                 onCancel={() => setStatusToggleItem(null)}
             />
@@ -437,4 +571,3 @@ const CategoryList = () => {
 };
 
 export default CategoryList;
-

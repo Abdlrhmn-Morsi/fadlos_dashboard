@@ -1,26 +1,34 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
+@import "./styles/brand.css";
+@import "./features/dashboard/dashboard.css";
+@import "./styles/workspace.css";
+@import "./styles/motion.css";
 
 @theme {
   /* Brand Colors */
-  --color-primary: #d97757;
-  --color-primary-hover: #c86342;
-  --color-primary-light: #fadece;
+  --color-primary: #3155d9;
+  --color-primary-hover: #2442b5;
+  --color-primary-light: #eaf0ff;
+  --color-secondary: #f3c94d;
+  --color-secondary-hover: #e5b936;
+  --color-secondary-light: #fff7db;
+  --color-accent: #cde8d5;
 
-  /* Warm Neutral Slate/Gray Scale for globally harmonized warm backgrounds */
-  --color-slate-50: #fcfaf9;
-  --color-slate-100: #f4f1ed;
-  --color-slate-200: #e6e0d9;
-  --color-slate-300: #d0c7bc;
-  --color-slate-400: #ada092;
-  --color-slate-500: #8c7e6f;
-  --color-slate-600: #6b6053;
-  --color-slate-700: #4a423a;
-  --color-slate-800: #2d2621;
-  --color-slate-900: #1a1614;
-  --color-slate-950: #0f0d0c;
+  /* Cobalt & Yellow: navy neutrals, yellow secondary surfaces, mint accents. */
+  --color-slate-50: #f7f9f5;
+  --color-slate-100: #eef2ef;
+  --color-slate-200: #dfe5e7;
+  --color-slate-300: #c3cdd7;
+  --color-slate-400: #8a98aa;
+  --color-slate-500: #65738a;
+  --color-slate-600: #4f5d74;
+  --color-slate-700: #38445f;
+  --color-slate-800: #28344d;
+  --color-slate-900: #202a44;
+  --color-slate-950: #111a2b;
 
-  /* Eradicate default blue-toned grays globally */
+  /* Keep gray utilities aligned with the shared neutral scale. */
   --color-gray-50: var(--color-slate-50);
   --color-gray-100: var(--color-slate-100);
   --color-gray-200: var(--color-slate-200);
@@ -34,11 +42,11 @@
   --color-gray-950: var(--color-slate-950);
 
   /* Spacing & Radii */
-  --radius-3xl: 0px;
-  --radius-2xl: 0px;
-  --radius-xl: 0px;
-  --radius-lg: 0px;
-  --radius-md: 0px;
+  --radius-3xl: 24px;
+  --radius-2xl: 20px;
+  --radius-xl: 16px;
+  --radius-lg: 12px;
+  --radius-md: 8px;
 
   /* Animations */
   --animate-float: float 3s ease-in-out infinite;

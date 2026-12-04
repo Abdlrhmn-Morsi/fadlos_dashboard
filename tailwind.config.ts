@@ -10,26 +10,27 @@ export default {
         extend: {
             colors: {
                 primary: {
-                    DEFAULT: '#d97757',
-                    hover: '#c86342',
-                    light: '#fadece',
+                    DEFAULT: '#3155d9',
+                    hover: '#2442b5',
+                    light: '#eaf0ff',
                 },
                 secondary: {
-                    DEFAULT: '#8b6f63',
-                    hover: '#70564b',
-                    light: '#f2eae5',
+                    DEFAULT: '#f3c94d',
+                    hover: '#e5b936',
+                    light: '#fff7db',
                 },
+                accent: '#cde8d5',
             },
             fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-                arabic: ['"Cairo"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                sans: ['"Plus Jakarta Sans"', '"IBM Plex Sans Arabic"', 'system-ui', '-apple-system', 'sans-serif'],
+                arabic: ['"IBM Plex Sans Arabic"', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
             },
             borderRadius: {
-                '3xl': '0px',
-                '2xl': '0px',
-                'xl': '0px',
-                'lg': '0px',
-                'md': '0px',
+                '3xl': '24px',
+                '2xl': '20px',
+                'xl': '16px',
+                'lg': '12px',
+                'md': '8px',
             },
             animation: {
                 'float': 'float 3s ease-in-out infinite',

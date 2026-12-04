@@ -59,6 +59,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         // Employees check their role permissions
         if (user.role === UserRole.EMPLOYEE) {
+            // The seller catalog endpoints grant these reads to every active employee.
+            if (permission === Permissions.PRODUCTS_VIEW || permission === Permissions.CATEGORIES_VIEW) {
+                return true;
+            }
             const permissions = user.employeeRole?.permissions || [];
             if (permissions.includes(permission)) return true;
 

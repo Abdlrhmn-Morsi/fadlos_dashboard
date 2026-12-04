@@ -1,118 +1,91 @@
-import React from 'react';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import {
+    ChevronLeft,
+    ChevronRight,
+    ChevronsLeft,
+    ChevronsRight,
+} from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
-import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-
 interface PaginationProps {
     currentPage: number;
     totalPages: number;
     onPageChange: (page: number) => void;
     isLoading?: boolean;
 }
-
-export const Pagination: React.FC<PaginationProps> = ({
+export function Pagination({
     currentPage,
     totalPages,
     onPageChange,
-    isLoading = false
-}) => {
+    isLoading = false,
+}: PaginationProps) {
     const { isRTL } = useLanguage();
     const { t } = useTranslation('common');
-
     if (totalPages <= 1) return null;
-
-    // Helper to generate page numbers to show
-    const getPageNumbers = () => {
-        const pages = [];
-        const maxPagesToShow = 5;
-
-        if (totalPages <= maxPagesToShow) {
-            for (let i = 1; i <= totalPages; i++) pages.push(i);
-        } else {
-            let start = Math.max(1, currentPage - 2);
-            let end = Math.min(totalPages, start + maxPagesToShow - 1);
-
-            if (end === totalPages) {
-                start = Math.max(1, end - maxPagesToShow + 1);
-            }
-
-            for (let i = start; i <= end; i++) {
-                pages.push(i);
-            }
-        }
-        return pages;
-    };
-
-    const pages = getPageNumbers();
-
-    const buttonClass = "flex items-center justify-center w-10 h-10 rounded-[4px] border transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed";
-    const activeClass = "bg-primary border-primary text-white shadow-sm";
-    const inactiveClass = "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-primary hover:text-primary";
-
-    const PrevIcon = isRTL ? ChevronRight : ChevronLeft;
-    const NextIcon = isRTL ? ChevronLeft : ChevronRight;
-    const FirstIcon = isRTL ? ChevronsRight : ChevronsLeft;
-    const LastIcon = isRTL ? ChevronsLeft : ChevronsRight;
-
+    const count = Math.min(5, totalPages);
+    const start = Math.max(
+        1,
+        Math.min(currentPage - 2, totalPages - count + 1),
+    );
+    const Prev = isRTL ? ChevronRight : ChevronLeft;
+    const Next = isRTL ? ChevronLeft : ChevronRight;
+    const First = isRTL ? ChevronsRight : ChevronsLeft;
+    const Last = isRTL ? ChevronsLeft : ChevronsRight;
     return (
-        <div className={clsx("flex items-center justify-center gap-2 mt-6", isRTL ? "flex-row-reverse" : "flex-row")}>
-            {/* First Page */}
+        <nav
+            className="workspace-pagination"
+            aria-label={t('workspace.pagination')}
+        >
             <button
+                type="button"
                 onClick={() => onPageChange(1)}
                 disabled={currentPage === 1 || isLoading}
-                className={clsx(buttonClass, inactiveClass)}
-                title={t('pagination.first', { defaultValue: 'First' })}
+                aria-label={t('pagination.first', {
+                    defaultValue: 'First page',
+                })}
             >
-                <FirstIcon size={18} />
+                <First size={16} />
             </button>
-
-            {/* Previous Page */}
             <button
+                type="button"
                 onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage === 1 || isLoading}
-                className={clsx(buttonClass, inactiveClass)}
-                title={t('pagination.previous', { defaultValue: 'Previous' })}
+                aria-label={t('pagination.previous', {
+                    defaultValue: 'Previous page',
+                })}
             >
-                <PrevIcon size={18} />
+                <Prev size={16} />
             </button>
-
-            {/* Page Numbers */}
-            <div className="flex items-center gap-1">
-                {pages.map(page => (
+            {Array.from({ length: count }, (_, index) => index + start).map(
+                (page) => (
                     <button
+                        type="button"
                         key={page}
                         onClick={() => onPageChange(page)}
                         disabled={isLoading}
-                        className={clsx(
-                            buttonClass,
-                            currentPage === page ? activeClass : inactiveClass
-                        )}
+                        aria-current={currentPage === page ? 'page' : undefined}
+                        aria-label={t('workspace.page', { number: page })}
                     >
                         {page}
                     </button>
-                ))}
-            </div>
-
-            {/* Next Page */}
+                ),
+            )}
             <button
+                type="button"
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === totalPages || isLoading}
-                className={clsx(buttonClass, inactiveClass)}
-                title={t('pagination.next', { defaultValue: 'Next' })}
+                aria-label={t('pagination.next', { defaultValue: 'Next page' })}
             >
-                <NextIcon size={18} />
+                <Next size={16} />
             </button>
-
-            {/* Last Page */}
             <button
+                type="button"
                 onClick={() => onPageChange(totalPages)}
                 disabled={currentPage === totalPages || isLoading}
-                className={clsx(buttonClass, inactiveClass)}
-                title={t('pagination.last', { defaultValue: 'Last' })}
+                aria-label={t('pagination.last', { defaultValue: 'Last page' })}
             >
-                <LastIcon size={18} />
+                <Last size={16} />
             </button>
-        </div>
+        </nav>
     );
-};
+}
+export default Pagination;

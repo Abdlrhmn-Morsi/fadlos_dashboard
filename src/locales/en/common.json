@@ -144,7 +144,8 @@
         "REJECTED": "Rejected",
         "PENDING": "Pending",
         "ACCEPTED": "Accepted",
-        "REMOVED": "Removed"
+        "REMOVED": "Removed",
+        "UNVERIFIED": "Unverified"
     },
     "driverTypes": {
         "STORE_DRIVER": "Store Driver",
@@ -495,36 +496,126 @@
             "name": "Manage Delivery Areas",
             "description": "• Add/Remove towns to delivery zones\n• Edit delivery fees and minimum order amounts\n• Reset all delivery configurations"
         },
-        "admin.stores.view": { "name": "View Stores", "description": "List all stores and view their details" },
-        "admin.stores.update_status": { "name": "Update Store Status", "description": "Activate, suspend, or deactivate stores" },
-        "admin.stores.delete": { "name": "Delete Stores", "description": "Permanently remove stores" },
-        "admin.store_verification.view": { "name": "View Store Verifications", "description": "View pending store verification requests" },
-        "admin.store_verification.manage": { "name": "Manage Store Verifications", "description": "Approve or reject store verifications" },
-        "admin.driver_verification.view": { "name": "View Driver Verifications", "description": "View pending freelancer driver requests" },
-        "admin.driver_verification.manage": { "name": "Manage Driver Verifications", "description": "Approve or reject driver verifications" },
-        "admin.reported_reviews.view": { "name": "View Reported Reviews", "description": "See list of reviews reported by store owners" },
-        "admin.reported_reviews.manage": { "name": "Manage Reported Reviews", "description": "Delete or dismiss reported reviews" },
-        "admin.cities.view": { "name": "View Cities", "description": "List system cities" },
-        "admin.cities.manage": { "name": "Manage Cities", "description": "Create, edit, and delete cities" },
-        "admin.towns.view": { "name": "View Towns", "description": "List towns and places" },
-        "admin.towns.manage": { "name": "Manage Towns", "description": "Create, edit, and delete towns and places" },
-        "admin.business_types.view": { "name": "View Business Types", "description": "List business types" },
-        "admin.business_types.manage": { "name": "Manage Business Types", "description": "Create, edit, and delete business types" },
-        "admin.business_categories.view": { "name": "View Business Categories", "description": "List business categories" },
-        "admin.business_categories.manage": { "name": "Manage Business Categories", "description": "Create, edit, and delete business categories" },
-        "admin.users.view": { "name": "View Users", "description": "List all system users" },
-        "admin.users.manage": { "name": "Manage Users", "description": "Edit users, change status" },
-        "admin.employees.view": { "name": "View Admin Employees", "description": "View list of system administration staff" },
-        "admin.employees.manage": { "name": "Manage Admin Employees", "description": "Add, edit, or remove admin staff" },
-        "admin.roles.manage": { "name": "Manage Admin Roles", "description": "Create and configure permission sets for admin staff" },
-        "admin.app_updates.manage": { "name": "Manage App Updates", "description": "Configure app version requirements" },
-        "admin.analytics.view": { "name": "Analytics & Billing", "description": "• Access system metrics and revenue performance\n• View platform distributions (Plans, Cities, Business Types)\n• Monitor billing transactions and history" },
-        "admin.products.view": { "name": "All Products View", "description": "• View and search all products across all stores\n• Access product details and variants" },
-        "admin.stores.products.update": { "name": "Manage All Products", "description": "• Edit product details, categories, and inventory for any store\n• Toggle product availability globally" },
-        "admin.categories.view": { "name": "All Categories View", "description": "• View and search all product categories across all stores" },
-        "admin.stores.categories.update": { "name": "Manage All Categories", "description": "• Create and edit product categories for any store\n• Reorder category display globally" },
-        "admin.addons.view": { "name": "All Add-ons View", "description": "• View and search all product add-ons across all stores" },
-        "admin.stores.addons.update": { "name": "Manage All Add-ons", "description": "• Create and edit product add-ons for any store\n• Update add-on pricing and stock globally" }
+        "admin.stores.view": {
+            "name": "View Stores",
+            "description": "List all stores and view their details"
+        },
+        "admin.stores.update_status": {
+            "name": "Update Store Status",
+            "description": "Activate, suspend, or deactivate stores"
+        },
+        "admin.stores.delete": {
+            "name": "Delete Stores",
+            "description": "Permanently remove stores"
+        },
+        "admin.store_verification.view": {
+            "name": "View Store Verifications",
+            "description": "View pending store verification requests"
+        },
+        "admin.store_verification.manage": {
+            "name": "Manage Store Verifications",
+            "description": "Approve or reject store verifications"
+        },
+        "admin.driver_verification.view": {
+            "name": "View Driver Verifications",
+            "description": "View pending freelancer driver requests"
+        },
+        "admin.driver_verification.manage": {
+            "name": "Manage Driver Verifications",
+            "description": "Approve or reject driver verifications"
+        },
+        "admin.reported_reviews.view": {
+            "name": "View Reported Reviews",
+            "description": "See list of reviews reported by store owners"
+        },
+        "admin.reported_reviews.manage": {
+            "name": "Manage Reported Reviews",
+            "description": "Delete or dismiss reported reviews"
+        },
+        "admin.cities.view": {
+            "name": "View Cities",
+            "description": "List system cities"
+        },
+        "admin.cities.manage": {
+            "name": "Manage Cities",
+            "description": "Create, edit, and delete cities"
+        },
+        "admin.towns.view": {
+            "name": "View Towns",
+            "description": "List towns and places"
+        },
+        "admin.towns.manage": {
+            "name": "Manage Towns",
+            "description": "Create, edit, and delete towns and places"
+        },
+        "admin.business_types.view": {
+            "name": "View Business Types",
+            "description": "List business types"
+        },
+        "admin.business_types.manage": {
+            "name": "Manage Business Types",
+            "description": "Create, edit, and delete business types"
+        },
+        "admin.business_categories.view": {
+            "name": "View Business Categories",
+            "description": "List business categories"
+        },
+        "admin.business_categories.manage": {
+            "name": "Manage Business Categories",
+            "description": "Create, edit, and delete business categories"
+        },
+        "admin.users.view": {
+            "name": "View Users",
+            "description": "List all system users"
+        },
+        "admin.users.manage": {
+            "name": "Manage Users",
+            "description": "Edit users, change status"
+        },
+        "admin.employees.view": {
+            "name": "View Admin Employees",
+            "description": "View list of system administration staff"
+        },
+        "admin.employees.manage": {
+            "name": "Manage Admin Employees",
+            "description": "Add, edit, or remove admin staff"
+        },
+        "admin.roles.manage": {
+            "name": "Manage Admin Roles",
+            "description": "Create and configure permission sets for admin staff"
+        },
+        "admin.app_updates.manage": {
+            "name": "Manage App Updates",
+            "description": "Configure app version requirements"
+        },
+        "admin.analytics.view": {
+            "name": "Analytics & Billing",
+            "description": "• Access system metrics and revenue performance\n• View platform distributions (Plans, Cities, Business Types)\n• Monitor billing transactions and history"
+        },
+        "admin.products.view": {
+            "name": "All Products View",
+            "description": "• View and search all products across all stores\n• Access product details and variants"
+        },
+        "admin.stores.products.update": {
+            "name": "Manage All Products",
+            "description": "• Edit product details, categories, and inventory for any store\n• Toggle product availability globally"
+        },
+        "admin.categories.view": {
+            "name": "All Categories View",
+            "description": "• View and search all product categories across all stores"
+        },
+        "admin.stores.categories.update": {
+            "name": "Manage All Categories",
+            "description": "• Create and edit product categories for any store\n• Reorder category display globally"
+        },
+        "admin.addons.view": {
+            "name": "All Add-ons View",
+            "description": "• View and search all product add-ons across all stores"
+        },
+        "admin.stores.addons.update": {
+            "name": "Manage All Add-ons",
+            "description": "• Create and edit product add-ons for any store\n• Update add-on pricing and stock globally"
+        }
     },
     "fields": {
         "status": "Status",
@@ -600,5 +691,41 @@
     "deactivateEmployee": "Deactivate Employee",
     "activateEmployee": "Activate Employee",
     "deleteEmployeeConfirmation": "Are you sure you want to delete this employee?",
-    "toggleEmployeeStatusConfirmation": "Are you sure you want to change this employee's status?"
+    "toggleEmployeeStatusConfirmation": "Are you sure you want to change this employee's status?",
+    "workspace": {
+        "closeDialog": "Close dialog",
+        "enterDetails": "Enter details…",
+        "table": "Data table",
+        "loading": "Loading…",
+        "page": "Page {{number}}",
+        "pagination": "Pagination",
+        "actions": {
+            "actions": "More actions",
+            "edit": "Edit",
+            "delete": "Delete",
+            "view": "View details",
+            "add": "Add",
+            "close": "Close",
+            "copy": "Copy",
+            "refresh": "Refresh",
+            "download": "Download",
+            "upload": "Upload image",
+            "search": "Search",
+            "back": "Go back",
+            "next": "Next",
+            "previous": "Previous",
+            "togglePassword": "Toggle password visibility",
+            "expand": "Expand",
+            "collapse": "Collapse",
+            "remove": "Remove",
+            "selectRow": "Select row",
+            "selectAll": "Select all rows"
+        },
+        "startDate": "Start date",
+        "endDate": "End date",
+        "yearlyBilling": "Yearly billing",
+        "deliveryMap": "Delivery location map",
+        "goOnline": "Go Online",
+        "goOffline": "Go Offline"
+    }
 }

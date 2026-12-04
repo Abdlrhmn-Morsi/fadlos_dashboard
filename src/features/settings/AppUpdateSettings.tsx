@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Save, AlertTriangle, History as HistoryIcon, ChevronRight } from 'lucide-react';
+import {
+    Save,
+    AlertTriangle,
+    History as HistoryIcon,
+    ChevronRight,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
 import clsx from 'clsx';
@@ -40,13 +45,17 @@ const AppUpdateSettings: React.FC = () => {
     const { t } = useTranslation('dashboard');
     const { isRTL } = useLanguage();
     const navigate = useNavigate();
-    const [activeTab, setActiveTab] = useState<PlatformType>(PlatformType.ANDROID);
+    const [activeTab, setActiveTab] = useState<PlatformType>(
+        PlatformType.ANDROID,
+    );
     const [activeApp, setActiveApp] = useState<AppType>(AppType.CUSTOMER);
     const [loading, setLoading] = useState(false);
     const [config, setConfig] = useState<AppVersionResponse | null>(null);
     const { hasAdminPermission } = useAuth();
 
-    const canManageAppUpdates = hasAdminPermission(AdminPermissions.APP_UPDATES_MANAGE);
+    const canManageAppUpdates = hasAdminPermission(
+        AdminPermissions.APP_UPDATES_MANAGE,
+    );
 
     // Local state for editing form
     const [formData, setFormData] = useState<AppVersionConfig>({
@@ -63,18 +72,24 @@ const AppUpdateSettings: React.FC = () => {
         try {
             setLoading(true);
             const response = await api.get('/app-version', {
-                params: { appType: activeApp }
+                params: { appType: activeApp },
             });
             // Handle wrapped response from TransformInterceptor
             const data = response.data.data || response.data;
             setConfig(data);
             if (data) {
                 // Initialize form data based on active tab
-                const platformData = activeTab === PlatformType.ANDROID ? data.android : data.ios;
+                const platformData =
+                    activeTab === PlatformType.ANDROID
+                        ? data.android
+                        : data.ios;
                 // Map API response to local state structure if needed (handling any key mismatches)
                 setFormData({
                     ...platformData,
-                    latest_version: (platformData as any).last_version || platformData.latest_version || ''
+                    latest_version:
+                        (platformData as any).last_version ||
+                        platformData.latest_version ||
+                        '',
                 });
             }
         } catch (error) {
@@ -92,19 +107,30 @@ const AppUpdateSettings: React.FC = () => {
     useEffect(() => {
         // update form data when tab changes or config loads
         if (config) {
-            const platformData = activeTab === PlatformType.ANDROID ? config.android : config.ios;
+            const platformData =
+                activeTab === PlatformType.ANDROID
+                    ? config.android
+                    : config.ios;
             setFormData({
                 ...platformData,
-                latest_version: (platformData as any).last_version || platformData.latest_version || ''
+                latest_version:
+                    (platformData as any).last_version ||
+                    platformData.latest_version ||
+                    '',
             });
         }
     }, [activeTab, config]);
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const handleInputChange = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    ) => {
         const { name, value, type } = e.target;
-        setFormData(prev => ({
+        setFormData((prev) => ({
             ...prev,
-            [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value
+            [name]:
+                type === 'checkbox'
+                    ? (e.target as HTMLInputElement).checked
+                    : value,
         }));
     };
 
@@ -145,42 +171,61 @@ const AppUpdateSettings: React.FC = () => {
         return (
             <div className="p-6 flex flex-col items-center justify-center min-h-[60vh]">
                 <AlertTriangle className="w-16 h-16 text-yellow-500 mb-4" />
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                <h2 className="workspace-section-title text-2xl font-semibold text-gray-900 dark:text-white mb-2">
                     {t('accessDenied', { defaultValue: 'Access Denied' })}
                 </h2>
-                <p className="text-gray-600 dark:text-gray-400 text-center max-w-md">
-                    {t('noPermissionToManageAppUpdates', { defaultValue: 'You do not have permission to manage app updates and version controls.' })}
+                <p className="text-gray-600 dark:text-slate-500 text-center max-w-md">
+                    {t('noPermissionToManageAppUpdates', {
+                        defaultValue:
+                            'You do not have permission to manage app updates and version controls.',
+                    })}
                 </p>
             </div>
         );
     }
 
     return (
-        <div className="p-6" dir={isRTL ? 'rtl' : 'ltr'}>
+        <div className="workspace-page p-6" dir={isRTL ? 'rtl' : 'ltr'}>
             <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                        {t('appUpdates', { defaultValue: 'App Update Controls' })}
+                    <h1 className="workspace-page-title text-2xl font-semibold text-gray-900 dark:text-white">
+                        {t('appUpdates', {
+                            defaultValue: 'App Update Controls',
+                        })}
                     </h1>
                     <div className="flex gap-2 mt-2">
                         <button
                             onClick={() => setActiveApp(AppType.CUSTOMER)}
-                            className={clsx(
-                                "px-4 py-1.5 text-sm font-bold transition-all",
-                                activeApp === AppType.CUSTOMER
-                                    ? "bg-primary text-white shadow-lg shadow-primary/25"
-                                    : "bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 hover:bg-slate-50"
+                            className={
+                                'workspace-button ' +
+                                (clsx(
+                                    'px-4 py-1.5 text-sm font-semibold transition-all',
+                                    activeApp === AppType.CUSTOMER
+                                        ? 'bg-primary text-white shadow-none shadow-none'
+                                        : 'bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 hover:bg-slate-50',
+                                ) || '')
+                            }
+                            aria-label={String(
+                                t('customerApp', {
+                                    defaultValue: 'Customer App',
+                                }),
                             )}
                         >
                             {t('customerApp', { defaultValue: 'Customer App' })}
                         </button>
                         <button
                             onClick={() => setActiveApp(AppType.DRIVER)}
-                            className={clsx(
-                                "px-4 py-1.5 text-sm font-bold transition-all",
-                                activeApp === AppType.DRIVER
-                                    ? "bg-primary text-white shadow-lg shadow-primary/25"
-                                    : "bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 hover:bg-slate-50"
+                            className={
+                                'workspace-button ' +
+                                (clsx(
+                                    'px-4 py-1.5 text-sm font-semibold transition-all',
+                                    activeApp === AppType.DRIVER
+                                        ? 'bg-primary text-white shadow-none shadow-none'
+                                        : 'bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 hover:bg-slate-50',
+                                ) || '')
+                            }
+                            aria-label={String(
+                                t('driverApp', { defaultValue: 'Driver App' }),
                             )}
                         >
                             {t('driverApp', { defaultValue: 'Driver App' })}
@@ -189,31 +234,53 @@ const AppUpdateSettings: React.FC = () => {
                 </div>
                 <button
                     onClick={() => navigate('/app-version-history')}
-                    className="flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors shadow-sm"
+                    className="workspace-button flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors shadow-none"
+                    aria-label={String(
+                        t('viewVersionHistory', {
+                            defaultValue: 'View Version History',
+                        }),
+                    )}
                 >
                     <HistoryIcon className="w-4 h-4 me-2" />
-                    {t('viewVersionHistory', { defaultValue: 'View Version History' })}
+                    {t('viewVersionHistory', {
+                        defaultValue: 'View Version History',
+                    })}
                 </button>
             </div>
 
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="workspace-panel bg-white dark:bg-gray-800 rounded-lg shadow-none border border-gray-200 dark:border-gray-700">
                 <div className="border-b border-gray-200 dark:border-gray-700">
-                    <nav className="flex px-6 space-x-8 rtl:space-x-reverse" aria-label="Tabs">
+                    <nav
+                        className="flex px-6 space-x-8 rtl:space-x-reverse"
+                        aria-label="Tabs"
+                    >
                         <button
                             onClick={() => setActiveTab(PlatformType.ANDROID)}
-                            className={`${activeTab === PlatformType.ANDROID
-                                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
-                                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors`}
+                            className={
+                                'workspace-button ' +
+                                (`${
+                                    activeTab === PlatformType.ANDROID
+                                        ? 'border-primary/20 text-primary dark:text-primary'
+                                        : 'border-transparent text-slate-500 hover:text-gray-700 hover:border-gray-300 dark:text-slate-500 dark:hover:text-slate-500'
+                                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors` ||
+                                    '')
+                            }
+                            aria-label={String('Android')}
                         >
                             Android
                         </button>
                         <button
                             onClick={() => setActiveTab(PlatformType.IOS)}
-                            className={`${activeTab === PlatformType.IOS
-                                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
-                                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors`}
+                            className={
+                                'workspace-button ' +
+                                (`${
+                                    activeTab === PlatformType.IOS
+                                        ? 'border-primary/20 text-primary dark:text-primary'
+                                        : 'border-transparent text-slate-500 hover:text-gray-700 hover:border-gray-300 dark:text-slate-500 dark:hover:text-slate-500'
+                                } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm transition-colors` ||
+                                    '')
+                            }
+                            aria-label={String('iOS')}
                         >
                             iOS
                         </button>
@@ -221,11 +288,12 @@ const AppUpdateSettings: React.FC = () => {
                 </div>
 
                 <div className="p-6 space-y-6">
-
-
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="md:col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            <label
+                                className="workspace-label block text-sm font-medium text-gray-700 dark:text-slate-500 mb-1"
+                                htmlFor="field-appupdatesettings-1"
+                            >
                                 {t('storeUrl', { defaultValue: 'Store URL' })}
                             </label>
                             <input
@@ -233,62 +301,116 @@ const AppUpdateSettings: React.FC = () => {
                                 name="store_url"
                                 value={formData.store_url || ''}
                                 onChange={handleInputChange}
-                                className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500"
-                                placeholder={activeTab === PlatformType.ANDROID ? "https://play.google.com/..." : "https://apps.apple.com/..."}
+                                className="workspace-input w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary/20 focus:border-primary/20"
+                                placeholder={
+                                    activeTab === PlatformType.ANDROID
+                                        ? 'https://play.google.com/...'
+                                        : 'https://apps.apple.com/...'
+                                }
+                                id="field-appupdatesettings-1"
+                                aria-label={String(
+                                    t('storeUrl', {
+                                        defaultValue: 'Store URL',
+                                    }),
+                                )}
                             />
-                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                {t('storeUrlDesc', { defaultValue: 'Link to the app updates.' })}
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-500">
+                                {t('storeUrlDesc', {
+                                    defaultValue: 'Link to the app updates.',
+                                })}
                             </p>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                {t('latestVersion', { defaultValue: 'Latest Version' })}
+                            <label
+                                className="workspace-label block text-sm font-medium text-gray-700 dark:text-slate-500 mb-1"
+                                htmlFor="field-appupdatesettings-2"
+                            >
+                                {t('latestVersion', {
+                                    defaultValue: 'Latest Version',
+                                })}
                             </label>
                             <input
                                 type="text"
                                 name="latest_version"
                                 value={formData.latest_version || ''}
                                 onChange={handleInputChange}
-                                className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                className="workspace-input w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary/20 focus:border-primary/20"
                                 placeholder="e.g. 1.5.0"
+                                id="field-appupdatesettings-2"
+                                aria-label={String(
+                                    t('latestVersion', {
+                                        defaultValue: 'Latest Version',
+                                    }),
+                                )}
                             />
-                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                {t('latestVersionDesc', { defaultValue: 'Current semantic version.' })}
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-500">
+                                {t('latestVersionDesc', {
+                                    defaultValue: 'Current semantic version.',
+                                })}
                             </p>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                {t('minSupportedVersion', { defaultValue: 'Minimum Supported Version' })}
+                            <label
+                                className="workspace-label block text-sm font-medium text-gray-700 dark:text-slate-500 mb-1"
+                                htmlFor="field-appupdatesettings-3"
+                            >
+                                {t('minSupportedVersion', {
+                                    defaultValue: 'Minimum Supported Version',
+                                })}
                             </label>
                             <input
                                 type="text"
                                 name="min_supported_version"
                                 value={formData.min_supported_version}
                                 onChange={handleInputChange}
-                                className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                className="workspace-input w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary/20 focus:border-primary/20"
                                 placeholder="e.g. 5.3.0"
+                                id="field-appupdatesettings-3"
+                                aria-label={String(
+                                    t('minSupportedVersion', {
+                                        defaultValue:
+                                            'Minimum Supported Version',
+                                    }),
+                                )}
                             />
-                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                {t('minSupportedVersionDesc', { defaultValue: 'Versions lower than this will be forced to update.' })}
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-500">
+                                {t('minSupportedVersionDesc', {
+                                    defaultValue:
+                                        'Versions lower than this will be forced to update.',
+                                })}
                             </p>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                {t('exactBlockedVersion', { defaultValue: 'Exact Blocked Version' })}
+                            <label
+                                className="workspace-label block text-sm font-medium text-gray-700 dark:text-slate-500 mb-1"
+                                htmlFor="field-appupdatesettings-4"
+                            >
+                                {t('exactBlockedVersion', {
+                                    defaultValue: 'Exact Blocked Version',
+                                })}
                             </label>
                             <input
                                 type="text"
                                 name="exact_blocked_version"
                                 value={formData.exact_blocked_version}
                                 onChange={handleInputChange}
-                                className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                className="workspace-input w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary/20 focus:border-primary/20"
                                 placeholder="e.g. 5.2.7"
+                                id="field-appupdatesettings-4"
+                                aria-label={String(
+                                    t('exactBlockedVersion', {
+                                        defaultValue: 'Exact Blocked Version',
+                                    }),
+                                )}
                             />
-                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                                {t('exactBlockedVersionDesc', { defaultValue: 'Block a specific buggy version from accessing the API.' })}
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-500">
+                                {t('exactBlockedVersionDesc', {
+                                    defaultValue:
+                                        'Block a specific buggy version from accessing the API.',
+                                })}
                             </p>
                         </div>
                     </div>
@@ -301,19 +423,33 @@ const AppUpdateSettings: React.FC = () => {
                                 name="is_force_update"
                                 checked={formData.is_force_update}
                                 onChange={handleInputChange}
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                className="workspace-choice h-4 w-4 text-primary focus:ring-primary/20 border-gray-300 rounded"
+                                aria-label={String(
+                                    t('forceUpdate', {
+                                        defaultValue:
+                                            'Force Update (Recommended for critical updates)',
+                                    }),
+                                )}
                             />
-                            <label htmlFor="is_force_update" className="block text-sm text-gray-900 dark:text-white ms-2">
-                                {t('forceUpdate', { defaultValue: 'Force Update (Recommended for critical updates)' })}
+                            <label
+                                htmlFor="is_force_update"
+                                className="workspace-label block text-sm text-gray-900 dark:text-white ms-2"
+                            >
+                                {t('forceUpdate', {
+                                    defaultValue:
+                                        'Force Update (Recommended for critical updates)',
+                                })}
                             </label>
                         </div>
                     </div>
 
                     <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-medium text-gray-900 dark:text-white flex items-center">
+                            <h3 className="workspace-card-title text-lg font-medium text-gray-900 dark:text-white flex items-center">
                                 <AlertTriangle className="h-5 w-5 text-yellow-500 me-2" />
-                                {t('maintenanceMode', { defaultValue: 'Maintenance Mode' })}
+                                {t('maintenanceMode', {
+                                    defaultValue: 'Maintenance Mode',
+                                })}
                             </h3>
                             <div className="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
                                 <input
@@ -322,24 +458,43 @@ const AppUpdateSettings: React.FC = () => {
                                     id="maintenance_mode_toggle"
                                     checked={formData.maintenance_mode}
                                     onChange={handleInputChange}
-                                    className="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"
+                                    className="workspace-choice toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"
+                                    aria-label={String(
+                                        t('maintenanceMode', {
+                                            defaultValue: 'Maintenance Mode',
+                                        }),
+                                    )}
                                 />
-                                <label htmlFor="maintenance_mode_toggle" className="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                                <label
+                                    htmlFor="maintenance_mode_toggle"
+                                    className="workspace-label toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"
+                                ></label>
                             </div>
                         </div>
 
                         {formData.maintenance_mode && (
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                                    {t('maintenanceMessage', { defaultValue: 'Maintenance Message' })}
+                                <label
+                                    className="workspace-label block text-sm font-medium text-gray-700 dark:text-slate-500 mb-1"
+                                    htmlFor="field-appupdatesettings-5"
+                                >
+                                    {t('maintenanceMessage', {
+                                        defaultValue: 'Maintenance Message',
+                                    })}
                                 </label>
                                 <textarea
                                     name="maintenance_message"
                                     value={formData.maintenance_message}
                                     onChange={handleInputChange}
                                     rows={3}
-                                    className="w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-blue-500 focus:border-blue-500"
+                                    className="workspace-textarea w-full rounded-lg border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-primary/20 focus:border-primary/20"
                                     placeholder="We'll be back soon..."
+                                    id="field-appupdatesettings-5"
+                                    aria-label={String(
+                                        t('maintenanceMessage', {
+                                            defaultValue: 'Maintenance Message',
+                                        }),
+                                    )}
                                 />
                             </div>
                         )}
@@ -349,10 +504,18 @@ const AppUpdateSettings: React.FC = () => {
                         <button
                             onClick={handleSave}
                             disabled={loading}
-                            className="flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                            className="workspace-button flex items-center px-4 py-2 border border-transparent rounded-lg shadow-none text-sm font-medium text-white bg-primary hover:bg-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/20 disabled:opacity-50"
                         >
                             <Save className="h-4 w-4 me-2" />
-                            {loading ? t('common:saving') : t('savePlatformSettings', { platform: activeTab === PlatformType.ANDROID ? 'Android' : 'iOS', defaultValue: `Save ${activeTab === PlatformType.ANDROID ? 'Android' : 'iOS'} Settings` })}
+                            {loading
+                                ? t('common:saving')
+                                : t('savePlatformSettings', {
+                                      platform:
+                                          activeTab === PlatformType.ANDROID
+                                              ? 'Android'
+                                              : 'iOS',
+                                      defaultValue: `Save ${activeTab === PlatformType.ANDROID ? 'Android' : 'iOS'} Settings`,
+                                  })}
                         </button>
                     </div>
                 </div>

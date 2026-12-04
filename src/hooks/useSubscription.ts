@@ -3,19 +3,20 @@ import { getMySubscriptionUsage, SubscriptionUsage } from '../features/subscript
 import { useAuth } from '../contexts/AuthContext';
 import { UserRole } from '../types/user-role';
 import { PlanFeature } from '../types/plan-feature';
-import { Permissions } from '../types/permissions';
 
 export const useSubscription = () => {
-    const { user, hasPermission } = useAuth();
+    const { user } = useAuth();
     const [usage, setUsage] = useState<SubscriptionUsage | null>(null);
     const [loading, setLoading] = useState(true);
 
     const fetchUsage = async () => {
         if (!user || (user.role !== UserRole.STORE_OWNER && user.role !== UserRole.EMPLOYEE)) {
+            setUsage(null);
             setLoading(false);
             return;
         }
 
+        setLoading(true);
         try {
             const data = await getMySubscriptionUsage();
             setUsage(data);
@@ -31,20 +32,11 @@ export const useSubscription = () => {
     }, [user?.id]);
 
     const hasFeature = (feature: PlanFeature | string): boolean => {
+        if (!user) return false;
         if (user?.role === UserRole.SUPER_ADMIN || user?.role === UserRole.ADMIN) return true;
 
-        // Priority 1: Check user.subscription from AuthContext (flattened from backend /auth/me)
-        if (user?.subscription?.features) {
-            return user.subscription.features.includes(feature as string);
-        }
-
-        // Priority 2: Use fetched usage data
-        if (!usage) return false;
-
-        // Fallback: If feature check is for analytics, also check plan name
-        if (feature === PlanFeature.ADVANCED_ANALYTICS && (usage.plan?.toLowerCase() === 'premium' || usage.plan?.toLowerCase() === 'pro')) {
-            return true;
-        }
+        // Usage contains the current effective entitlement, including expiry and grace periods.
+        if (!usage) return user?.subscription?.features?.includes(feature as string) ?? false;
 
         if (!Array.isArray(usage.features)) return false;
         return usage.features.includes(feature as string);

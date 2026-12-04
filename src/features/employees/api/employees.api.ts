@@ -22,6 +22,11 @@ export const EmployeesService = {
         return response.data;
     },
 
+    updatePassword: async (id: string, newPassword: string) => {
+        const response = await api.patch(`/employees/${id}/password`, { newPassword });
+        return response.data;
+    },
+
     deleteEmployee: async (id: string) => {
         await api.delete(`/employees/${id}`);
     },

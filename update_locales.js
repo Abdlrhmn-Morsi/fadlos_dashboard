@@ -1,7 +1,8 @@
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const localesPath = path.join(__dirname, 'src', 'locales');
+const localesPath = fileURLToPath(new URL('./src/locales', import.meta.url));
 const namespaces = ['products', 'categories', 'addons'];
 
 const enTranslations = {

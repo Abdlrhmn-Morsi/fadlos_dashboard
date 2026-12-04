@@ -1,6 +1,10 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { searchFreelancers, hireFreelancer, cancelHiringRequest } from '../api/delivery-drivers.api';
+import {
+    searchFreelancers,
+    hireFreelancer,
+    cancelHiringRequest,
+} from '../api/delivery-drivers.api';
 import { ConfirmModal } from '../../../components/ConfirmModal';
 import { toast } from '../../../utils/toast';
 import {
@@ -11,7 +15,7 @@ import {
     CheckCircle,
     Shield,
     Filter,
-    XCircle
+    XCircle,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { getCities } from '../../cities/api/cities.api';
@@ -30,7 +34,10 @@ const FreelancerMarketplace = () => {
     const [towns, setTowns] = useState<any[]>([]);
     const [places, setPlaces] = useState<any[]>([]);
     const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
-    const [cancelData, setCancelData] = useState<{ requestId: string, userId: string } | null>(null);
+    const [cancelData, setCancelData] = useState<{
+        requestId: string;
+        userId: string;
+    } | null>(null);
     const [isHireModalOpen, setIsHireModalOpen] = useState(false);
     const [hireId, setHireId] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
@@ -50,7 +57,13 @@ const FreelancerMarketplace = () => {
     const fetchTowns = async () => {
         try {
             const response = await getCities({ limit: 100 });
-            setTowns(Array.isArray(response) ? response : (response as any)?.data?.data || (response as any)?.data || []);
+            setTowns(
+                Array.isArray(response)
+                    ? response
+                    : (response as any)?.data?.data ||
+                          (response as any)?.data ||
+                          [],
+            );
         } catch (error) {
             console.error('Failed to fetch towns', error);
         }
@@ -77,9 +90,11 @@ const FreelancerMarketplace = () => {
                 available: true,
                 search: debouncedSearch,
                 page,
-                limit: 12
+                limit: 12,
             });
-            const filteredFreelancers = (response?.data || []).filter((f: any) => f.isAvailableForHiring !== false);
+            const filteredFreelancers = (response?.data || []).filter(
+                (f: any) => f.isAvailableForHiring !== false,
+            );
             setFreelancers(filteredFreelancers);
             setTotalPages(response?.meta?.totalPages || 1);
         } catch (error) {
@@ -100,7 +115,7 @@ const FreelancerMarketplace = () => {
     }, [fetchFreelancers]);
 
     const handleTownChange = (townId: string) => {
-        setFilters(prev => ({ ...prev, townId, placeId: '' }));
+        setFilters((prev) => ({ ...prev, townId, placeId: '' }));
         fetchPlaces(townId);
     };
 
@@ -122,12 +137,25 @@ const FreelancerMarketplace = () => {
             invalidateCache('delivery_drivers');
 
             // Update status locally
-            setFreelancers(prev => prev.map(f => f.id === userId ? { ...f, hiringStatus: null, hiringRequestId: null } : f));
+            setFreelancers((prev) =>
+                prev.map((f) =>
+                    f.id === userId
+                        ? { ...f, hiringStatus: null, hiringRequestId: null }
+                        : f,
+                ),
+            );
         } catch (error: any) {
             console.error('Failed to cancel hiring request', error);
             const errorData = error.response?.data?.message;
-            const errorKey = typeof errorData === 'string' ? errorData : Array.isArray(errorData) ? errorData[0] : null;
-            const message = errorKey ? String(t(`common:${errorKey}`, errorKey)) : t('delivery:drivers.drivers.cancel_hiring_failed');
+            const errorKey =
+                typeof errorData === 'string'
+                    ? errorData
+                    : Array.isArray(errorData)
+                      ? errorData[0]
+                      : null;
+            const message = errorKey
+                ? String(t(`common:${errorKey}`, errorKey))
+                : t('delivery:drivers.drivers.cancel_hiring_failed');
             toast.error(message);
         } finally {
             setHiringId(null);
@@ -139,7 +167,7 @@ const FreelancerMarketplace = () => {
         setHireId(deliveryId);
         setIsHireModalOpen(true);
     };
-    
+
     const confirmHire = async () => {
         if (!hireId) return;
         setHiringId(hireId);
@@ -148,20 +176,36 @@ const FreelancerMarketplace = () => {
             const response = await hireFreelancer(hireId);
             toast.success(t('delivery:drivers.hire_success'));
             invalidateCache('delivery_drivers');
-            
+
             // Extract the request ID from the response (relation is returned from backend)
-            const requestId = response?.relation?.id || response?.id || (response as any)?.data?.id;
-            
-            setFreelancers(prev => prev.map(f => f.id === hireId ? { 
-                ...f, 
-                hiringStatus: 'PENDING', 
-                hiringRequestId: requestId 
-            } : f));
+            const requestId =
+                response?.relation?.id ||
+                response?.id ||
+                (response as any)?.data?.id;
+
+            setFreelancers((prev) =>
+                prev.map((f) =>
+                    f.id === hireId
+                        ? {
+                              ...f,
+                              hiringStatus: 'PENDING',
+                              hiringRequestId: requestId,
+                          }
+                        : f,
+                ),
+            );
         } catch (error: any) {
             console.error('Failed to hire freelancer', error);
             const errorData = error.response?.data?.message;
-            const errorKey = typeof errorData === 'string' ? errorData : Array.isArray(errorData) ? errorData[0] : null;
-            const message = errorKey ? String(t(`common:${errorKey}`, errorKey)) : t('common.error', 'Failed to hire freelancer');
+            const errorKey =
+                typeof errorData === 'string'
+                    ? errorData
+                    : Array.isArray(errorData)
+                      ? errorData[0]
+                      : null;
+            const message = errorKey
+                ? String(t(`common:${errorKey}`, errorKey))
+                : t('common.error', 'Failed to hire freelancer');
             toast.error(message);
         } finally {
             setHiringId(null);
@@ -170,26 +214,32 @@ const FreelancerMarketplace = () => {
     };
 
     return (
-        <div className="bg-white dark:bg-slate-900 p-6 rounded shadow-sm">
+        <div className="workspace-panel bg-white dark:bg-slate-900 p-6 rounded shadow-none">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
                 <div>
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <User size={24} className="text-indigo-600" />
+                    <h2 className="workspace-section-title text-xl font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                        <User size={24} className="text-primary" />
                         {t('delivery:drivers.find_freelancers')}
                     </h2>
-                    <p className="text-sm text-slate-500">{t('delivery:drivers.marketplace_desc')}</p>
+                    <p className="text-sm text-slate-500">
+                        {t('delivery:drivers.marketplace_desc')}
+                    </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
                     {/* Search Input */}
                     <div className="relative min-w-[240px]">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+                        <Search
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+                            size={18}
+                        />
                         <input
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder={t('common:search_placeholder')}
-                            className="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-sm"
+                            className="workspace-input w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+                            aria-label={t('common:search_placeholder')}
                         />
                     </div>
 
@@ -199,7 +249,8 @@ const FreelancerMarketplace = () => {
                     <select
                         value={filters.townId}
                         onChange={(e) => handleTownChange(e.target.value)}
-                        className="px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-sm"
+                        className="workspace-select px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+                        aria-label={String(t('common:all_towns'))}
                     >
                         <option value="">{t('common:all_towns')}</option>
                         {towns.map((town: any) => (
@@ -212,9 +263,15 @@ const FreelancerMarketplace = () => {
                     {/* Place Filter */}
                     <select
                         value={filters.placeId}
-                        onChange={(e) => setFilters(prev => ({ ...prev, placeId: e.target.value }))}
+                        onChange={(e) =>
+                            setFilters((prev) => ({
+                                ...prev,
+                                placeId: e.target.value,
+                            }))
+                        }
                         disabled={!filters.townId}
-                        className="px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-sm disabled:opacity-50"
+                        className="workspace-select px-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm disabled:opacity-50"
+                        aria-label={String(t('common:all_places'))}
                     >
                         <option value="">{t('common:all_places')}</option>
                         {places.map((place: any) => (
@@ -228,26 +285,43 @@ const FreelancerMarketplace = () => {
 
             {loading ? (
                 <div className="flex justify-center py-24">
-                    <div className="w-10 h-10 border-4 border-indigo-600/20 border-t-indigo-600 rounded-full animate-spin" />
+                    <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
                 </div>
             ) : (freelancers || []).length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                     {(freelancers || []).map((profile: any) => (
-                        <div key={profile.id} className="group flex flex-col border border-slate-200 dark:border-slate-700 rounded-2xl p-6 hover:shadow-xl hover:border-indigo-500/30 transition-all bg-white dark:bg-slate-900">
+                        <div
+                            key={profile.id}
+                            className="workspace-panel group flex flex-col border border-slate-200 dark:border-slate-700 rounded-2xl p-6 hover:shadow-none hover:border-primary/30 transition-all bg-white dark:bg-slate-900"
+                        >
                             <div className="flex items-start justify-between mb-5">
                                 <div className="flex items-center gap-4">
                                     <div className="relative flex-shrink-0">
-                                        <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center text-indigo-600 font-bold text-xl overflow-hidden group-hover:scale-105 transition-transform">
+                                        <div className="w-14 h-14 rounded-2xl bg-primary/5 dark:bg-primary flex items-center justify-center text-primary font-semibold text-xl overflow-hidden  transition-transform">
                                             {profile.avatarUrl ? (
-                                                <img src={profile.avatarUrl} alt={profile.profile?.user?.name} className="w-full h-full object-cover" />
+                                                <img
+                                                    src={profile.avatarUrl}
+                                                    alt={
+                                                        profile.profile?.user
+                                                            ?.name
+                                                    }
+                                                    className="w-full h-full object-cover"
+                                                />
                                             ) : (
-                                                profile.profile?.user?.name?.charAt(0) || '?'
+                                                profile.profile?.user?.name?.charAt(
+                                                    0,
+                                                ) || '?'
                                             )}
                                         </div>
                                     </div>
                                     <div>
-                                        <h3 className="font-bold text-slate-900 dark:text-white text-lg leading-tight">{profile.profile?.user?.name || t('delivery:drivers.unknown_driver')}</h3>
-                                        <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-semibold uppercase tracking-wider mt-1">
+                                        <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white text-lg leading-tight">
+                                            {profile.profile?.user?.name ||
+                                                t(
+                                                    'delivery:drivers.unknown_driver',
+                                                )}
+                                        </h3>
+                                        <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-semibold   mt-1">
                                             <Shield size={12} />
                                             {t('common:verified')}
                                         </div>
@@ -257,96 +331,138 @@ const FreelancerMarketplace = () => {
 
                             <div className="space-y-4 mb-6">
                                 <div className="flex items-start gap-3">
-                                    <MapPin size={18} className="text-slate-400 mt-0.5" />
+                                    <MapPin
+                                        size={18}
+                                        className="text-slate-500 mt-0.5"
+                                    />
                                     <div className="flex flex-wrap gap-1.5">
                                         {profile.towns?.length > 0 ? (
                                             profile.towns.map((tn: any) => (
-                                                <span key={tn.id} className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded">
-                                                    {isRTL ? tn.arName : tn.enName}
+                                                <span
+                                                    key={tn.id}
+                                                    className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-500 px-2 py-0.5 rounded"
+                                                >
+                                                    {isRTL
+                                                        ? tn.arName
+                                                        : tn.enName}
                                                 </span>
                                             ))
                                         ) : (
-                                            <span className="text-sm text-slate-400 italic">{t('common:no_location')}</span>
+                                            <span className="text-sm text-slate-500 italic">
+                                                {t('common:no_location')}
+                                            </span>
                                         )}
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-400">
-                                    <Truck size={18} className="text-slate-400" />
+                                <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-500">
+                                    <Truck
+                                        size={18}
+                                        className="text-slate-500"
+                                    />
                                     <span>
                                         <span className="font-medium text-slate-900 dark:text-slate-200">
-                                            {profile.vehicleType ? t(`common:vehicle_types.${profile.vehicleType.toLowerCase()}`) : '---'}
+                                            {profile.vehicleType
+                                                ? t(
+                                                      `common:vehicle_types.${profile.vehicleType.toLowerCase()}`,
+                                                  )
+                                                : '---'}
                                         </span>
-                                        {profile.vehiclePlateNumber && <span className="text-slate-300 dark:text-slate-600 mx-2">|</span>}
+                                        {profile.vehiclePlateNumber && (
+                                            <span className="text-slate-500 dark:text-slate-600 mx-2">
+                                                |
+                                            </span>
+                                        )}
                                         {profile.vehiclePlateNumber}
                                     </span>
                                 </div>
                             </div>
 
                             <div className="mt-auto">
-                            {profile.hiringStatus === 'ACCEPTED' ? (
-                                <button
-                                    disabled
-                                    className="w-full py-3 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-not-allowed"
-                                >
-                                    <CheckCircle size={20} />
-                                    {t('common:alreadyHired')}
-                                </button>
-                            ) : profile.hiringStatus === 'PENDING' ? (
-                                <div className="flex gap-2">
+                                {profile.hiringStatus === 'ACCEPTED' ? (
                                     <button
                                         disabled
-                                        className="flex-1 py-3 bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 font-bold rounded-xl transition-all flex items-center justify-center gap-2 cursor-not-allowed"
+                                        className="workspace-button w-full py-3 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 font-semibold rounded-xl transition-all flex items-center justify-center gap-2 cursor-not-allowed"
+                                        aria-label={String(
+                                            t('common:alreadyHired'),
+                                        )}
                                     >
                                         <CheckCircle size={20} />
-                                        {t('common:requestSent')}
+                                        {t('common:alreadyHired')}
                                     </button>
+                                ) : profile.hiringStatus === 'PENDING' ? (
+                                    <div className="flex gap-2">
+                                        <button
+                                            disabled
+                                            className="workspace-button flex-1 py-3 bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 font-semibold rounded-xl transition-all flex items-center justify-center gap-2 cursor-not-allowed"
+                                            aria-label={String(
+                                                t('common:requestSent'),
+                                            )}
+                                        >
+                                            <CheckCircle size={20} />
+                                            {t('common:requestSent')}
+                                        </button>
+                                        <button
+                                            onClick={() =>
+                                                handleCancelRequest(
+                                                    profile.hiringRequestId,
+                                                    profile.id,
+                                                )
+                                            }
+                                            disabled={hiringId === profile.id}
+                                            className="workspace-button px-4 py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-900/20 dark:hover:bg-rose-900/40 dark:text-rose-400 font-semibold rounded-xl transition-all flex items-center justify-center disabled:opacity-50 active:scale-[0.98]"
+                                            title={t(
+                                                'delivery:drivers.cancel_hiring',
+                                            )}
+                                        >
+                                            {hiringId === profile.id ? (
+                                                <div className="w-5 h-5 border-2 border-rose-600/30 border-t-rose-600 rounded-full animate-spin" />
+                                            ) : (
+                                                <XCircle size={20} />
+                                            )}
+                                        </button>
+                                    </div>
+                                ) : (
                                     <button
-                                        onClick={() => handleCancelRequest(profile.hiringRequestId, profile.id)}
+                                        onClick={() => handleHire(profile.id)}
                                         disabled={hiringId === profile.id}
-                                        className="px-4 py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-900/20 dark:hover:bg-rose-900/40 dark:text-rose-400 font-bold rounded-xl transition-all flex items-center justify-center disabled:opacity-50 active:scale-[0.98]"
-                                        title={t('delivery:drivers.cancel_hiring')}
+                                        className="workspace-button w-full py-3 bg-primary hover:bg-primary text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed shadow-none shadow-none active:scale-[0.98]"
+                                        aria-label={String(
+                                            t('common:sendRequest'),
+                                        )}
                                     >
                                         {hiringId === profile.id ? (
-                                            <div className="w-5 h-5 border-2 border-rose-600/30 border-t-rose-600 rounded-full animate-spin" />
+                                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                                         ) : (
-                                            <XCircle size={20} />
+                                            <CheckCircle size={20} />
                                         )}
+                                        {t('common:sendRequest')}
                                     </button>
-                                </div>
-                            ) : (
-                                <button
-                                    onClick={() => handleHire(profile.id)}
-                                    disabled={hiringId === profile.id}
-                                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed shadow-lg shadow-indigo-600/20 active:scale-[0.98]"
-                                >
-                                    {hiringId === profile.id ? (
-                                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                    ) : (
-                                        <CheckCircle size={20} />
-                                    )}
-                                    {t('common:sendRequest')}
-                                </button>
-                            )}
+                                )}
                             </div>
                         </div>
                     ))}
                 </div>
             ) : (
-                <div className="flex flex-col items-center justify-center py-24 text-slate-400 bg-slate-50/50 dark:bg-slate-800/30 rounded-2xl border-2 border-dashed border-slate-100 dark:border-slate-800">
+                <div className="flex flex-col items-center justify-center py-24 text-slate-500 bg-slate-50/50 dark:bg-slate-800/30 rounded-2xl border-2 border-dashed border-slate-100 dark:border-slate-800">
                     <div className="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-6">
-                        <Search size={40} className="text-slate-300" />
+                        <Search size={40} className="text-slate-500" />
                     </div>
-                    <p className="text-lg font-medium text-slate-500 dark:text-slate-400 mb-2">{t('common:no_results')}</p>
-                    <p className="text-sm max-w-xs text-center">{t('common:adjustSearch')}</p>
+                    <p className="text-lg font-medium text-slate-500 dark:text-slate-500 mb-2">
+                        {t('common:no_results')}
+                    </p>
+                    <p className="text-sm max-w-xs text-center">
+                        {t('common:adjustSearch')}
+                    </p>
                 </div>
             )}
 
             {!loading && totalPages > 1 && (
                 <div className="flex justify-center mt-8 gap-2">
                     <button
-                        onClick={() => setPage(p => Math.max(1, p - 1))}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
                         disabled={page === 1}
-                        className="px-4 py-2 border rounded-lg disabled:opacity-50"
+                        className="workspace-button px-4 py-2 border rounded-lg disabled:opacity-50"
+                        aria-label={String(t('common:previous'))}
                     >
                         {t('common:previous')}
                     </button>
@@ -354,9 +470,12 @@ const FreelancerMarketplace = () => {
                         {page} / {totalPages}
                     </span>
                     <button
-                        onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                        onClick={() =>
+                            setPage((p) => Math.min(totalPages, p + 1))
+                        }
                         disabled={page === totalPages}
-                        className="px-4 py-2 border rounded-lg disabled:opacity-50"
+                        className="workspace-button px-4 py-2 border rounded-lg disabled:opacity-50"
+                        aria-label={String(t('common:next'))}
                     >
                         {t('common:next')}
                     </button>
@@ -367,7 +486,9 @@ const FreelancerMarketplace = () => {
                 <ConfirmModal
                     isOpen={isCancelModalOpen}
                     title={t('delivery:drivers.drivers.cancel_hiring_title')}
-                    message={t('delivery:drivers.drivers.confirm_cancel_hiring')}
+                    message={t(
+                        'delivery:drivers.drivers.confirm_cancel_hiring',
+                    )}
                     onConfirm={confirmCancelRequest}
                     onCancel={() => {
                         setIsCancelModalOpen(false);

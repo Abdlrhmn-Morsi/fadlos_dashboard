@@ -145,7 +145,8 @@
         "REJECTED": "مرفوض",
         "PENDING": "قيد الانتظار",
         "ACCEPTED": "مقبول",
-        "REMOVED": "محذوف"
+        "REMOVED": "محذوف",
+        "UNVERIFIED": "غير موثق"
     },
     "driverTypes": {
         "STORE_DRIVER": "سائق متجر",
@@ -690,5 +691,41 @@
     "deactivateEmployee": "تعطيل الموظف",
     "activateEmployee": "تنشيط الموظف",
     "deleteEmployeeConfirmation": "هل أنت متأكد أنك تريد حذف هذا الموظف؟",
-    "toggleEmployeeStatusConfirmation": "هل أنت متأكد أنك تريد تغيير حالة هذا الموظف؟"
+    "toggleEmployeeStatusConfirmation": "هل أنت متأكد أنك تريد تغيير حالة هذا الموظف؟",
+    "workspace": {
+        "closeDialog": "إغلاق النافذة",
+        "enterDetails": "أدخل التفاصيل…",
+        "table": "جدول البيانات",
+        "loading": "جارٍ التحميل…",
+        "page": "الصفحة {{number}}",
+        "pagination": "التنقل بين الصفحات",
+        "actions": {
+            "actions": "إجراءات أخرى",
+            "edit": "تعديل",
+            "delete": "حذف",
+            "view": "عرض التفاصيل",
+            "add": "إضافة",
+            "close": "إغلاق",
+            "copy": "نسخ",
+            "refresh": "تحديث",
+            "download": "تنزيل",
+            "upload": "رفع صورة",
+            "search": "بحث",
+            "back": "رجوع",
+            "next": "التالي",
+            "previous": "السابق",
+            "togglePassword": "إظهار أو إخفاء كلمة المرور",
+            "expand": "توسيع",
+            "collapse": "طي",
+            "remove": "إزالة",
+            "selectRow": "تحديد الصف",
+            "selectAll": "تحديد جميع الصفوف"
+        },
+        "startDate": "تاريخ البداية",
+        "endDate": "تاريخ النهاية",
+        "yearlyBilling": "الفوترة السنوية",
+        "deliveryMap": "خريطة موقع التوصيل",
+        "goOnline": "بدء استقبال الطلبات",
+        "goOffline": "إيقاف استقبال الطلبات"
+    }
 }

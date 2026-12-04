@@ -1,0 +1,58 @@
+:root {
+  --fadlos-brand: #3155d9;
+  --fadlos-action: #2442b5;
+  --fadlos-navigation: #1b2c68;
+  --fadlos-mint: #cde8d5;
+  --fadlos-yellow: #f3c94d;
+  --fadlos-secondary: var(--fadlos-yellow);
+  --fadlos-accent: var(--fadlos-mint);
+  --fadlos-secondary-soft: #fff7db;
+  --fadlos-secondary-dark: #23345b;
+  --fadlos-canvas: #f7f9f5;
+  --fadlos-ink: #202a44;
+}
+.fadlos-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fadlos-ink);
+  flex-shrink: 0;
+}
+.fadlos-brand-mark {
+  display: block;
+  width: 38px;
+  height: 38px;
+  background: var(--fadlos-brand);
+  mask-size: contain;
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+.fadlos-brand-name {
+  font-size: 29px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1.5px;
+}
+.fadlos-brand-name > span {
+  color: var(--fadlos-brand);
+}
+.dark .fadlos-brand {
+  color: #edf2ff;
+}
+.fadlos-brand-inverse {
+  color: #f7f9f5;
+}
+.fadlos-brand-inverse .fadlos-brand-mark,
+.fadlos-brand-inverse .fadlos-brand-name > span {
+  background-color: #8fa8ff;
+}
+.fadlos-brand-inverse .fadlos-brand-name > span {
+  color: #8fa8ff;
+  background: transparent;
+}
+html[lang='ar'] body {
+  font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+}
+.fadlos-brand {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}

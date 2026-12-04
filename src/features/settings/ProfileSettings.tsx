@@ -1,3 +1,4 @@
+import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -11,7 +12,7 @@ import {
     EyeOff,
     CheckCircle,
     Camera,
-    Phone
+    Phone,
 } from 'lucide-react';
 import ResetPasswordModal from './components/ResetPasswordModal';
 import { updateProfile, updatePassword } from '../users/api/users.api';
@@ -31,20 +32,22 @@ const ProfileSettings = () => {
     const [showPasswords, setShowPasswords] = useState({
         old: false,
         new: false,
-        confirm: false
+        confirm: false,
     });
 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { user, refreshProfile } = useAuth();
     const [isResetModalOpen, setIsResetModalOpen] = useState(false);
-    const [imagePreview, setImagePreview] = useState<string | null>(user?.profileImage || null);
+    const [imagePreview, setImagePreview] = useState<string | null>(
+        user?.profileImage || null,
+    );
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
     const [profileData, setProfileData] = useState({
         name: user?.name || '',
         username: user?.username || '',
         phone: user?.phone || '',
-        email: user?.email || '' // Read only
+        email: user?.email || '', // Read only
     });
 
     useEffect(() => {
@@ -53,7 +56,7 @@ const ProfileSettings = () => {
                 name: user.name || '',
                 username: user.username || '',
                 phone: user.phone || '',
-                email: user.email || ''
+                email: user.email || '',
             });
             setImagePreview(user.profileImage || null);
         }
@@ -62,12 +65,12 @@ const ProfileSettings = () => {
     const [passwordData, setPasswordData] = useState({
         currentPassword: '',
         newPassword: '',
-        confirmPassword: ''
+        confirmPassword: '',
     });
 
     const handleProfileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setProfileData(prev => ({ ...prev, [name]: value }));
+        setProfileData((prev) => ({ ...prev, [name]: value }));
     };
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -84,7 +87,7 @@ const ProfileSettings = () => {
 
     const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setPasswordData(prev => ({ ...prev, [name]: value }));
+        setPasswordData((prev) => ({ ...prev, [name]: value }));
     };
 
     const handleProfileSubmit = async (e: React.FormEvent) => {
@@ -107,7 +110,11 @@ const ProfileSettings = () => {
         } catch (error: any) {
             console.error('Failed to update profile:', error);
             const message = error.response?.data?.message;
-            toast.error(Array.isArray(message) ? message[0] : message || t('common:errorUpdatingData'));
+            toast.error(
+                Array.isArray(message)
+                    ? message[0]
+                    : message || t('common:errorUpdatingData'),
+            );
         } finally {
             setSavingProfile(false);
         }
@@ -123,13 +130,13 @@ const ProfileSettings = () => {
         try {
             await updatePassword({
                 currentPassword: passwordData.currentPassword,
-                newPassword: passwordData.newPassword
+                newPassword: passwordData.newPassword,
             });
             toast.success(t('common:success'));
             setPasswordData({
                 currentPassword: '',
                 newPassword: '',
-                confirmPassword: ''
+                confirmPassword: '',
             });
         } catch (error: any) {
             console.error('Failed to update password:', error);
@@ -141,72 +148,91 @@ const ProfileSettings = () => {
     };
 
     const togglePasswordVisibility = (key: keyof typeof showPasswords) => {
-        setShowPasswords(prev => ({ ...prev, [key]: !prev[key] }));
+        setShowPasswords((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
     return (
-        <div className="p-6 space-y-8 animate-in animate-fade" dir={isRTL ? 'rtl' : 'ltr'}>
+        <div
+            className="workspace-page p-6 space-y-8 animate-in animate-fade"
+            dir={isRTL ? 'rtl' : 'ltr'}
+        >
             <div className="max-w-4xl mx-auto flex items-center gap-4 mb-12">
-                <div className="p-4 bg-primary-light dark:bg-primary/20 rounded-none shadow-inner">
+                <div className="p-4 bg-primary-light dark:bg-primary/20 rounded-lg shadow-inner">
                     <User size={32} className="text-primary" />
                 </div>
                 <div>
-                    <h2 className="text-4xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
-                        {activeTab === 'profile' ? t('common:accountSettings') : t('common:updatePassword')}
-                    </h2>
+                    <h1 className="workspace-page-title text-4xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
+                        {activeTab === 'profile'
+                            ? t('common:accountSettings')
+                            : t('common:updatePassword')}
+                    </h1>
                     <p className="text-slate-500 font-medium">
                         {activeTab === 'profile'
                             ? t('common:manageProfileDesc')
-                            : t('common:managePasswordDesc')
-                        }
+                            : t('common:managePasswordDesc')}
                     </p>
                 </div>
             </div>
 
             {/* Personal Information Section */}
             {activeTab === 'profile' && (
-                <section className="max-w-4xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <section className="workspace-panel max-w-4xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-none overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
                         <User size={20} className="text-primary" />
-                        <h3 className="font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-widest text-sm">{t('common:personalInformation')}</h3>
+                        <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-slate-100   text-sm">
+                            {t('common:personalInformation')}
+                        </h3>
                     </div>
 
-                    <form onSubmit={handleProfileSubmit} className="p-8 space-y-8">
+                    <form
+                        onSubmit={handleProfileSubmit}
+                        className="workspace-form p-8 space-y-8"
+                    >
                         {/* Profile Image Upload */}
                         <div className="flex flex-col items-center gap-4 mb-8">
                             <div className="relative group">
-                                <div className="w-32 h-32 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-900 shadow-xl relative">
+                                <div className="w-32 h-32 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 border-4 border-white dark:border-slate-900 shadow-none relative">
                                     {imagePreview ? (
-                                        <img src={imagePreview} alt="Profile" className="w-full h-full object-cover" />
+                                        <img
+                                            src={imagePreview}
+                                            alt="Profile"
+                                            className="w-full h-full object-cover"
+                                        />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-slate-300">
+                                        <div className="w-full h-full flex items-center justify-center text-slate-500">
                                             <User size={64} />
                                         </div>
                                     )}
                                 </div>
-                                <button
+                                <WorkspaceIconButton
                                     type="button"
-                                    onClick={() => fileInputRef.current?.click()}
-                                    className="absolute bottom-0 end-0 p-3 bg-primary text-white rounded-full shadow-lg hover:bg-primary-dark transition-all transform hover:scale-110 active:scale-95 z-10"
+                                    onClick={() =>
+                                        fileInputRef.current?.click()
+                                    }
+                                    className="workspace-icon-button absolute bottom-0 end-0 p-3 bg-primary text-white rounded-full shadow-none hover:bg-primary-dark transition-all transform  active:scale-95 z-10"
+                                    action="upload"
                                 >
                                     <Camera size={20} />
-                                </button>
+                                </WorkspaceIconButton>
                                 <input
                                     type="file"
                                     ref={fileInputRef}
                                     onChange={handleImageChange}
-                                    className="hidden"
+                                    className="workspace-file hidden"
                                     accept="image/*"
                                 />
                             </div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">
+                            <p className="text-xs font-semibold text-slate-500  ">
                                 {t('common:changeProfilePicture')}
                             </p>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-xs font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                <label
+                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    htmlFor="field-profilesettings-1"
+                                >
                                     <User size={14} /> {t('common:fullName')}
                                 </label>
                                 <input
@@ -215,12 +241,17 @@ const ProfileSettings = () => {
                                     value={profileData.name}
                                     onChange={handleProfileChange}
                                     required
-                                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-none focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-bold text-slate-900 dark:text-slate-100"
+                                    className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100"
+                                    id="field-profilesettings-1"
+                                    aria-label={String(t('common:fullName'))}
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-xs font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                <label
+                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    htmlFor="field-profilesettings-2"
+                                >
                                     <User size={14} /> {t('common:username')}
                                 </label>
                                 <input
@@ -229,24 +260,34 @@ const ProfileSettings = () => {
                                     value={profileData.username}
                                     onChange={handleProfileChange}
                                     required
-                                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-none focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-bold text-slate-900 dark:text-slate-100"
+                                    className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100"
+                                    id="field-profilesettings-2"
+                                    aria-label={String(t('common:username'))}
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-xs font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                <label
+                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    htmlFor="field-profilesettings-3"
+                                >
                                     <Mail size={14} /> {t('common:email')}
                                 </label>
                                 <input
                                     type="email"
                                     value={profileData.email}
                                     readOnly
-                                    className="w-full px-5 py-4 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-none text-slate-500 cursor-not-allowed font-bold"
+                                    className="workspace-input w-full px-5 py-4 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 cursor-not-allowed font-semibold"
+                                    id="field-profilesettings-3"
+                                    aria-label={String(t('common:email'))}
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-xs font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                <label
+                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    htmlFor="field-profilesettings-4"
+                                >
                                     <Phone size={14} /> {t('common:phone')}
                                 </label>
                                 <input
@@ -254,7 +295,9 @@ const ProfileSettings = () => {
                                     name="phone"
                                     value={profileData.phone}
                                     onChange={handleProfileChange}
-                                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-none focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-bold text-slate-900 dark:text-slate-100"
+                                    className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100"
+                                    id="field-profilesettings-4"
+                                    aria-label={String(t('common:phone'))}
                                 />
                             </div>
                         </div>
@@ -263,9 +306,17 @@ const ProfileSettings = () => {
                             <button
                                 type="submit"
                                 disabled={savingProfile}
-                                className="flex items-center gap-3 px-8 py-4 bg-primary text-white font-extrabold uppercase tracking-widest text-xs rounded-none shadow-lg shadow-primary/20  transition-all disabled:opacity-50"
+                                className="workspace-button flex items-center gap-3 px-8 py-4 bg-primary text-white font-semibold   text-xs rounded-lg shadow-none shadow-none  transition-all disabled:opacity-50"
+                                aria-label={String(t('common:save'))}
                             >
-                                {savingProfile ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                                {savingProfile ? (
+                                    <Loader2
+                                        size={16}
+                                        className="animate-spin"
+                                    />
+                                ) : (
+                                    <Save size={16} />
+                                )}
                                 {t('common:save')}
                             </button>
                         </div>
@@ -275,38 +326,65 @@ const ProfileSettings = () => {
 
             {/* Security Section */}
             {activeTab === 'security' && (
-                <section className="max-w-4xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-none shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
+                <section className="workspace-panel max-w-4xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-none overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
                     <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
                         <Lock size={20} className="text-primary" />
-                        <h3 className="font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-widest text-sm">{t('common:updatePassword')}</h3>
+                        <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-slate-100   text-sm">
+                            {t('common:updatePassword')}
+                        </h3>
                     </div>
 
-                    <form onSubmit={handlePasswordSubmit} className="p-8 space-y-6">
+                    <form
+                        onSubmit={handlePasswordSubmit}
+                        className="workspace-form p-8 space-y-6"
+                    >
                         <div className="space-y-2">
-                            <label className="text-xs font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                            <label
+                                className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                htmlFor="field-profilesettings-5"
+                            >
                                 <Lock size={14} /> {t('common:oldPassword')}
                             </label>
                             <div className="relative">
                                 <input
-                                    type={showPasswords.old ? "text" : "password"}
+                                    type={
+                                        showPasswords.old ? 'text' : 'password'
+                                    }
                                     name="currentPassword"
                                     value={passwordData.currentPassword}
                                     onChange={handlePasswordChange}
-                                    className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-none focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-bold text-slate-900 dark:text-slate-100 pe-12"
+                                    className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 pe-12"
+                                    id="field-profilesettings-5"
+                                    aria-label={String(t('common:oldPassword'))}
                                 />
-                                <button
+                                <WorkspaceIconButton
                                     type="button"
-                                    onClick={() => togglePasswordVisibility('old')}
-                                    className="absolute top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors end-4"
+                                    onClick={() =>
+                                        togglePasswordVisibility('old')
+                                    }
+                                    className="workspace-button absolute top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors end-4"
+                                    action="togglePassword"
                                 >
-                                    {showPasswords.old ? <EyeOff size={18} /> : <Eye size={18} />}
-                                </button>
+                                    {showPasswords.old ? (
+                                        <EyeOff size={18} />
+                                    ) : (
+                                        <Eye size={18} />
+                                    )}
+                                </WorkspaceIconButton>
                             </div>
-                            <div className={clsx("flex pt-1", isRTL ? "justify-start" : "justify-end")}>
+                            <div
+                                className={clsx(
+                                    'flex pt-1',
+                                    isRTL ? 'justify-start' : 'justify-end',
+                                )}
+                            >
                                 <button
                                     type="button"
                                     onClick={() => setIsResetModalOpen(true)}
-                                    className="text-xs font-bold text-primary hover:text-primary-dark transition-colors underline decoration-2 decoration-primary/20 underline-offset-4"
+                                    className="workspace-button text-xs font-semibold text-primary hover:text-primary-dark transition-colors underline decoration-2 decoration-primary/20 underline-offset-4"
+                                    aria-label={String(
+                                        t('common:forgotPasswordBtn'),
+                                    )}
                                 >
                                     {t('common:forgotPasswordBtn')}
                                 </button>
@@ -315,48 +393,85 @@ const ProfileSettings = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-xs font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                <label
+                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    htmlFor="field-profilesettings-6"
+                                >
                                     <Lock size={14} /> {t('common:newPassword')}
                                 </label>
                                 <div className="relative">
                                     <input
-                                        type={showPasswords.new ? "text" : "password"}
+                                        type={
+                                            showPasswords.new
+                                                ? 'text'
+                                                : 'password'
+                                        }
                                         name="newPassword"
                                         value={passwordData.newPassword}
                                         onChange={handlePasswordChange}
                                         required
-                                        className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-none focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-bold text-slate-900 dark:text-slate-100 pe-12"
+                                        className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 pe-12"
+                                        id="field-profilesettings-6"
+                                        aria-label={String(
+                                            t('common:newPassword'),
+                                        )}
                                     />
-                                    <button
+                                    <WorkspaceIconButton
                                         type="button"
-                                        onClick={() => togglePasswordVisibility('new')}
-                                        className="absolute top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors end-4"
+                                        onClick={() =>
+                                            togglePasswordVisibility('new')
+                                        }
+                                        className="workspace-button absolute top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors end-4"
+                                        action="togglePassword"
                                     >
-                                        {showPasswords.new ? <EyeOff size={18} /> : <Eye size={18} />}
-                                    </button>
+                                        {showPasswords.new ? (
+                                            <EyeOff size={18} />
+                                        ) : (
+                                            <Eye size={18} />
+                                        )}
+                                    </WorkspaceIconButton>
                                 </div>
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-xs font-extrabold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                                    <Lock size={14} /> {t('common:confirmPassword')}
+                                <label
+                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    htmlFor="field-profilesettings-7"
+                                >
+                                    <Lock size={14} />{' '}
+                                    {t('common:confirmPassword')}
                                 </label>
                                 <div className="relative">
                                     <input
-                                        type={showPasswords.confirm ? "text" : "password"}
+                                        type={
+                                            showPasswords.confirm
+                                                ? 'text'
+                                                : 'password'
+                                        }
                                         name="confirmPassword"
                                         value={passwordData.confirmPassword}
                                         onChange={handlePasswordChange}
                                         required
-                                        className="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-none focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-bold text-slate-900 dark:text-slate-100 pe-12"
+                                        className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 pe-12"
+                                        id="field-profilesettings-7"
+                                        aria-label={String(
+                                            t('common:confirmPassword'),
+                                        )}
                                     />
-                                    <button
+                                    <WorkspaceIconButton
                                         type="button"
-                                        onClick={() => togglePasswordVisibility('confirm')}
-                                        className="absolute top-1/2 -translate-y-1/2 text-slate-400 hover:text-primary transition-colors end-4"
+                                        onClick={() =>
+                                            togglePasswordVisibility('confirm')
+                                        }
+                                        className="workspace-button absolute top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors end-4"
+                                        action="togglePassword"
                                     >
-                                        {showPasswords.confirm ? <EyeOff size={18} /> : <Eye size={18} />}
-                                    </button>
+                                        {showPasswords.confirm ? (
+                                            <EyeOff size={18} />
+                                        ) : (
+                                            <Eye size={18} />
+                                        )}
+                                    </WorkspaceIconButton>
                                 </div>
                             </div>
                         </div>
@@ -365,9 +480,17 @@ const ProfileSettings = () => {
                             <button
                                 type="submit"
                                 disabled={savingPassword}
-                                className="flex items-center gap-3 px-8 py-4 bg-slate-900 dark:bg-primary text-white font-extrabold uppercase tracking-widest text-xs rounded-none shadow-lg  transition-all disabled:opacity-50"
+                                className="workspace-button flex items-center gap-3 px-8 py-4 bg-slate-900 dark:bg-primary text-white font-semibold   text-xs rounded-lg shadow-none  transition-all disabled:opacity-50"
+                                aria-label={String(t('common:updatePassword'))}
                             >
-                                {savingPassword ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
+                                {savingPassword ? (
+                                    <Loader2
+                                        size={16}
+                                        className="animate-spin"
+                                    />
+                                ) : (
+                                    <Save size={16} />
+                                )}
                                 {t('common:updatePassword')}
                             </button>
                         </div>

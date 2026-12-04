@@ -26,4 +26,12 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  {
+    files: ['fix_api.js', 'update_locales.js'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['public/OneSignalSDK.sw.js', 'public/OneSignalSDKWorker.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
 ])

@@ -1,5 +1,13 @@
 import OneSignal from 'react-onesignal';
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import React, {
+    createContext,
+    useContext,
+    useEffect,
+    useState,
+    useCallback,
+    useRef,
+    useMemo,
+} from 'react';
 import api from '../../../services/api';
 import { useAuth } from '../../../contexts/AuthContext';
 import { UserRole } from '../../../types/user-role';
@@ -27,7 +35,11 @@ interface NotificationContextType {
     isLoading: boolean;
     markAsRead: (id: string) => Promise<void>;
     markAllAsRead: () => Promise<void>;
-    fetchNotifications: (page?: number, markSeen?: boolean, filters?: any) => Promise<void>;
+    fetchNotifications: (
+        page?: number,
+        markSeen?: boolean,
+        filters?: any,
+    ) => Promise<void>;
     fetchUnreadCount: (filters?: any) => Promise<void>;
     showNotificationList: boolean;
     setShowNotificationList: (show: boolean) => void;
@@ -36,9 +48,13 @@ interface NotificationContextType {
     activeFilters: any;
 }
 
-const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
+const NotificationContext = createContext<NotificationContextType | undefined>(
+    undefined,
+);
 
-export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
+    children,
+}) => {
     const [unreadCount, setUnreadCount] = useState(0);
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -54,19 +70,29 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         if (authUser?.role !== UserRole.EMPLOYEE) return {};
 
         // If employee has Store Management permissions, show all notifications related to their store
-        if (hasPermission(Permissions.STORE_VIEW) || hasPermission(Permissions.STORE_UPDATE)) {
+        if (
+            hasPermission(Permissions.STORE_VIEW) ||
+            hasPermission(Permissions.STORE_UPDATE)
+        ) {
             return {}; // No type filter = see everything
         }
 
         const types: string[] = [];
 
         // If employee has Order permissions, show order notifications
-        if (hasPermission(Permissions.ORDERS_VIEW) || hasPermission(Permissions.ORDERS_UPDATE)) {
+        if (
+            hasPermission(Permissions.ORDERS_VIEW) ||
+            hasPermission(Permissions.ORDERS_UPDATE)
+        ) {
             types.push('order');
         }
 
         // If employee has User Management (clients) permissions, show review notifications
-        if (hasPermission(Permissions.CLIENTS_VIEW) || hasPermission(Permissions.FOLLOWERS_VIEW) || hasPermission(Permissions.USERS_UPDATE)) {
+        if (
+            hasPermission(Permissions.CLIENTS_VIEW) ||
+            hasPermission(Permissions.FOLLOWERS_VIEW) ||
+            hasPermission(Permissions.USERS_UPDATE)
+        ) {
             types.push('review');
         }
 
@@ -90,74 +116,98 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         }
         try {
             const params = { ...filters };
-            const response = await api.get('/notifications/unread-count', { params });
-            const count = response.data.data?.data?.unreadCount ?? response.data.data?.unreadCount ?? 0;
+            const response = await api.get('/notifications/unread-count', {
+                params,
+            });
+            const count =
+                response.data.data?.data?.unreadCount ??
+                response.data.data?.unreadCount ??
+                0;
             setUnreadCount(count);
         } catch (error) {
             // Silently handle
         }
     }, []);
 
-    const fetchNotifications = useCallback(async (page = 1, markAll = false, filters?: any) => {
-        if (filters?.__none__) {
-            setNotifications([]);
-            setIsLoading(false);
-            return;
-        }
-        setIsLoading(true);
-        const params: any = { page, limit: 10, ...filters };
+    const fetchNotifications = useCallback(
+        async (page = 1, markAll = false, filters?: any) => {
+            if (filters?.__none__) {
+                setNotifications([]);
+                setIsLoading(false);
+                return;
+            }
+            setIsLoading(true);
+            const params: any = { page, limit: 10, ...filters };
 
-        try {
-            // Check cache for first page
-            if (page === 1) {
-                const cacheKey = 'notifications';
-                const cachedData = getCache<Notification[]>(cacheKey, params);
-                if (cachedData && Array.isArray(cachedData)) {
-                    console.log('[Cache] Loading notifications from cache:', cachedData.length);
-                    setNotifications(cachedData);
-                    setIsLoading(false);
+            try {
+                // Check cache for first page
+                if (page === 1) {
+                    const cacheKey = 'notifications';
+                    const cachedData = getCache<Notification[]>(
+                        cacheKey,
+                        params,
+                    );
+                    if (cachedData && Array.isArray(cachedData)) {
+                        console.log(
+                            '[Cache] Loading notifications from cache:',
+                            cachedData.length,
+                        );
+                        setNotifications(cachedData);
+                        setIsLoading(false);
 
-                    // If markAll is requested, make a separate API call to mark as seen
-                    if (markAll) {
-                        try {
-                            await api.get('/notifications', { params: { ...params, markAll: true } });
+                        // If markAll is requested, make a separate API call to mark as seen
+                        if (markAll) {
+                            try {
+                                await api.get('/notifications', {
+                                    params: { ...params, markAll: true },
+                                });
+                                fetchUnreadCount(filters);
+                            } catch (error) {
+                                // Silently handle
+                            }
+                        } else {
                             fetchUnreadCount(filters);
-                        } catch (error) {
-                            // Silently handle
                         }
-                    } else {
-                        fetchUnreadCount(filters);
+                        return;
                     }
-                    return;
+                    console.log('[Cache] No cached notifications found');
                 }
-                console.log('[Cache] No cached notifications found');
+
+                console.log('[API] Fetching notifications from API');
+
+                // Add markAll to params if needed
+                if (markAll) {
+                    params.markAll = true;
+                }
+
+                const response = await api.get('/notifications', { params });
+                const newNotifications =
+                    response.data.data?.data || response.data.data || [];
+
+                if (page === 1) {
+                    setNotifications(
+                        Array.isArray(newNotifications) ? newNotifications : [],
+                    );
+                    // Always cache first page (without markAll in the cache key)
+                    const cacheParams = { page, limit: 10, ...filters };
+                    setCache('notifications', newNotifications, cacheParams);
+                } else {
+                    setNotifications((prev) => [
+                        ...prev,
+                        ...(Array.isArray(newNotifications)
+                            ? newNotifications
+                            : []),
+                    ]);
+                }
+                fetchUnreadCount(filters);
+            } catch (error) {
+                // Silently handle
+            } finally {
+                setIsLoading(false);
             }
-
-            console.log('[API] Fetching notifications from API');
-
-            // Add markAll to params if needed
-            if (markAll) {
-                params.markAll = true;
-            }
-
-            const response = await api.get('/notifications', { params });
-            const newNotifications = response.data.data?.data || response.data.data || [];
-
-            if (page === 1) {
-                setNotifications(Array.isArray(newNotifications) ? newNotifications : []);
-                // Always cache first page (without markAll in the cache key)
-                const cacheParams = { page, limit: 10, ...filters };
-                setCache('notifications', newNotifications, cacheParams);
-            } else {
-                setNotifications(prev => [...prev, ...(Array.isArray(newNotifications) ? newNotifications : [])]);
-            }
-            fetchUnreadCount(filters);
-        } catch (error) {
-            // Silently handle
-        } finally {
-            setIsLoading(false);
-        }
-    }, [fetchUnreadCount, getCache, setCache]);
+        },
+        [fetchUnreadCount, getCache, setCache],
+    );
 
     const playNotificationSound = (soundPath = '/notification_sound.mp3') => {
         try {
@@ -168,10 +218,12 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
             }
 
             console.log('[NotificationSound] Attempting play:', soundPath);
-            audioRef.current.play()
+            audioRef.current
+                .play()
                 .then(() => console.log('[NotificationSound] Success'))
-                .catch((err) => console.warn('[NotificationSound] Blocked/Error:', err));
-
+                .catch((err) =>
+                    console.warn('[NotificationSound] Blocked/Error:', err),
+                );
         } catch (e) {
             // Silently handle
         }
@@ -180,10 +232,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const markAsRead = async (id: string) => {
         try {
             await api.patch(`/notifications/${id}/mark-read`);
-            setNotifications(prev =>
-                prev.map(n => n.id === id ? { ...n, isRead: true } : n)
+            setNotifications((prev) =>
+                prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
             );
-            setUnreadCount(prev => Math.max(0, prev - 1));
+            setUnreadCount((prev) => Math.max(0, prev - 1));
             // Invalidate cache when marking as read
             invalidateCache('notifications');
         } catch (error) {
@@ -194,7 +246,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const markAllAsRead = async () => {
         try {
             await api.patch('/notifications/mark-all-read');
-            setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+            setNotifications((prev) =>
+                prev.map((n) => ({ ...n, isRead: true })),
+            );
             setUnreadCount(0);
             // Invalidate cache when marking all as read
             invalidateCache('notifications');
@@ -233,7 +287,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 if (OneSignal.User.externalId) {
                     OneSignal.logout();
                 }
-            } catch (e) { }
+            } catch (e) {}
             return;
         }
 
@@ -242,8 +296,11 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
         const unlockAudio = () => {
             // Create a temporary silent audio to unlock the browser's audio policy
-            const silentAudio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFRm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==');
-            silentAudio.play()
+            const silentAudio = new Audio(
+                'data:audio/wav;base64,UklGRigAAABXQVZFRm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==',
+            );
+            silentAudio
+                .play()
                 .then(() => {
                     setIsAudioBlocked(false);
                 })
@@ -265,7 +322,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const initOneSignal = async () => {
             try {
                 await OneSignal.init({
-                    appId: (import.meta as any).env.VITE_ONESIGNAL_APP_ID || '02d9099a-d519-499a-9768-1a4010512a3f',
+                    appId:
+                        (import.meta as any).env.VITE_ONESIGNAL_APP_ID ||
+                        '02d9099a-d519-499a-9768-1a4010512a3f',
                     allowLocalhostAsSecureOrigin: true,
                 });
 
@@ -278,35 +337,58 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
                     }
                 }
 
-                OneSignal.Notifications.addEventListener('foregroundWillDisplay', (event) => {
-                    console.log('[OneSignal] Foreground Notification:', event.notification);
-                    const notification = event.notification;
-                    const data = notification.additionalData as any;
-                    console.log('[OneSignal] Additional Data:', data);
+                OneSignal.Notifications.addEventListener(
+                    'foregroundWillDisplay',
+                    (event) => {
+                        console.log(
+                            '[OneSignal] Foreground Notification:',
+                            event.notification,
+                        );
+                        const notification = event.notification;
+                        const data = notification.additionalData as any;
+                        console.log('[OneSignal] Additional Data:', data);
 
-                    // Determine which sound to play
-                    let soundToPlay = '/notification_sound.mp3';
-                    if (data && (data.type === 'order' || data.trigger === 'new_order' || data.isOrder === true)) {
-                        soundToPlay = '/notification_sound_order.mp3';
+                        // Determine which sound to play
+                        let soundToPlay = '/notification_sound.mp3';
+                        if (
+                            data &&
+                            (data.type === 'order' ||
+                                data.trigger === 'new_order' ||
+                                data.isOrder === true)
+                        ) {
+                            soundToPlay = '/notification_sound_order.mp3';
 
-                        if (data.trigger === 'new_order' || (data.type === 'order' && !data.actionType && !data.trigger)) {
-                            toast.success(t('dashboard:newOrderTitle'));
-                        } else if (data.actionType === 'DRIVER_ORDER_REJECTED') {
-                            toast.error(notification.title || t('dashboard:driverRejectedOrder'));
-                        } else {
-                            // General order update
-                            toast(notification.title || t('dashboard:orderUpdated'));
+                            if (
+                                data.trigger === 'new_order' ||
+                                (data.type === 'order' &&
+                                    !data.actionType &&
+                                    !data.trigger)
+                            ) {
+                                toast.success(t('dashboard:newOrderTitle'));
+                            } else if (
+                                data.actionType === 'DRIVER_ORDER_REJECTED'
+                            ) {
+                                toast.error(
+                                    notification.title ||
+                                        t('dashboard:driverRejectedOrder'),
+                                );
+                            } else {
+                                // General order update
+                                toast(
+                                    notification.title ||
+                                        t('dashboard:orderUpdated'),
+                                );
+                            }
                         }
-                    }
 
-                    playNotificationSound(soundToPlay);
-                    // Invalidate cache when new notification arrives
-                    invalidateCache('notifications');
-                    // Use latest filters from the ref
-                    fetchUnreadCount(filtersRef.current);
-                    fetchNotifications(1, false, filtersRef.current);
-                });
-
+                        playNotificationSound(soundToPlay);
+                        // Invalidate cache when new notification arrives
+                        invalidateCache('notifications');
+                        // Use latest filters from the ref
+                        fetchUnreadCount(filtersRef.current);
+                        fetchNotifications(1, false, filtersRef.current);
+                    },
+                );
             } catch (error) {
                 // OneSignal initialization failed
             }
@@ -322,22 +404,23 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }, [authUser?.id]); // Only initialize when user ID changes
 
     return (
-        <NotificationContext.Provider value={{
-            unreadCount,
-            notifications,
-            isLoading,
-            markAsRead,
-            markAllAsRead,
-            fetchUnreadCount,
-            fetchNotifications,
-            showNotificationList,
-            setShowNotificationList,
-            loginOneSignal,
-            isAudioBlocked,
-            activeFilters: memoizedFilters
-        }}>
+        <NotificationContext.Provider
+            value={{
+                unreadCount,
+                notifications,
+                isLoading,
+                markAsRead,
+                markAllAsRead,
+                fetchUnreadCount,
+                fetchNotifications,
+                showNotificationList,
+                setShowNotificationList,
+                loginOneSignal,
+                isAudioBlocked,
+                activeFilters: memoizedFilters,
+            }}
+        >
             {children}
-
         </NotificationContext.Provider>
     );
 };
@@ -345,7 +428,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 export const useNotification = () => {
     const context = useContext(NotificationContext);
     if (!context) {
-        throw new Error('useNotification must be used within a NotificationProvider');
+        throw new Error(
+            'useNotification must be used within a NotificationProvider',
+        );
     }
     return context;
 };

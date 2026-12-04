@@ -2,14 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { useRecoilState } from 'recoil';
 import { fetchDashboardStats } from './api/dashboard.api';
 import { getMyStore } from '../stores/api/stores.api';
-import { getMySubscriptionUsage, SubscriptionUsage } from '../subscriptions/api/subscriptions.api';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
+import {
+    getMySubscriptionUsage,
+    SubscriptionUsage,
+} from '../subscriptions/api/subscriptions.api';
+import { AlertCircle } from 'lucide-react';
 import { UserRole } from '../../types/user-role';
 import {
     dashboardStatsState,
     dashboardLoadingState,
     dashboardErrorState,
-    dashboardChartDataState
+    dashboardChartDataState,
 } from './store/dashboard.store';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
@@ -26,8 +29,11 @@ const Dashboard: React.FC = () => {
     const [loading, setLoading] = useRecoilState(dashboardLoadingState);
     const [error, setError] = useRecoilState(dashboardErrorState);
     const [chartData, setChartData] = useRecoilState(dashboardChartDataState);
+    const [attempt, setAttempt] = useState(0);
     const [storeDetails, setStoreDetails] = useState<any>(null);
-    const [subscription, setSubscription] = useState<SubscriptionUsage | null>(null);
+    const [subscription, setSubscription] = useState<SubscriptionUsage | null>(
+        null,
+    );
     const { getCache, setCache } = useCache();
     const { user, hasPermission } = useAuth();
 
@@ -57,7 +63,10 @@ const Dashboard: React.FC = () => {
                     for (let i = 6; i >= 0; i--) {
                         const d = new Date();
                         d.setDate(d.getDate() - i);
-                        skeletonData.push({ label: d.toLocaleDateString('sv-SE'), revenue: 0 });
+                        skeletonData.push({
+                            label: d.toLocaleDateString('sv-SE'),
+                            revenue: 0,
+                        });
                     }
                     setChartData(skeletonData);
                 } else {
@@ -65,7 +74,10 @@ const Dashboard: React.FC = () => {
                 }
 
                 // Role-Specific Additional Data
-                if (user?.role === UserRole.STORE_OWNER || user?.role === UserRole.EMPLOYEE) {
+                if (
+                    user?.role === UserRole.STORE_OWNER ||
+                    user?.role === UserRole.EMPLOYEE
+                ) {
                     // Fetch Store Details
                     const cachedStore = getCache<any>(storeCacheKey);
                     if (cachedStore) {
@@ -83,7 +95,8 @@ const Dashboard: React.FC = () => {
                     // Fetch Subscription for Store Owners
                     if (user?.role === UserRole.STORE_OWNER) {
                         const subCacheKey = 'subscription-usage';
-                        const cachedSub = getCache<SubscriptionUsage>(subCacheKey);
+                        const cachedSub =
+                            getCache<SubscriptionUsage>(subCacheKey);
                         if (cachedSub) {
                             setSubscription(cachedSub);
                         } else {
@@ -100,7 +113,7 @@ const Dashboard: React.FC = () => {
 
                 setError(null);
             } catch (err: any) {
-                console.error("Dashboard load error:", err);
+                console.error('Dashboard load error:', err);
                 setError(t('failedToLoad'));
             } finally {
                 setLoading(false);
@@ -108,29 +121,75 @@ const Dashboard: React.FC = () => {
         };
 
         loadDashboardData();
-    }, [user]);
+    }, [
+        user,
+        attempt,
+        getCache,
+        setCache,
+        setChartData,
+        setError,
+        setLoading,
+        setStats,
+        t,
+    ]);
 
-    if (loading || !user) return <LoadingSpinner />;
-    
-    if (error) return (
-        <div className="p-6 bg-rose-50 border border-rose-200 rounded text-rose-600 font-medium m-6 text-center">
-            {error}
-        </div>
-    );
+    if (loading || !user)
+        return (
+            <div
+                className="dashboard-page dashboard-loading"
+                role="status"
+                aria-label={t('workspace.loading')}
+                aria-busy="true"
+            >
+                <span className="sr-only">{t('workspace.loading')}</span>
+                <div className="dashboard-loading-title" />
+                <div className="dashboard-loading-intro" />
+                <div className="dashboard-metrics">
+                    {Array.from({ length: 4 }, (_, index) => (
+                        <div className="dashboard-loading-metric" key={index} />
+                    ))}
+                </div>
+                <div className="dashboard-loading-chart" />
+            </div>
+        );
+
+    if (error)
+        return (
+            <div className="dashboard-page">
+                <div
+                    className="dashboard-panel dashboard-empty dashboard-load-error"
+                    role="alert"
+                >
+                    <AlertCircle size={30} strokeWidth={1.4} />
+                    <h1>{error}</h1>
+                    <p>{t('workspace.loadErrorIntro')}</p>
+                    <button
+                        type="button"
+                        className="dashboard-button"
+                        onClick={() => setAttempt((value) => value + 1)}
+                    >
+                        {t('workspace.retry')}
+                    </button>
+                </div>
+            </div>
+        );
 
     return (
-        <div className={clsx(
-            "p-6 max-w-full mx-auto min-h-full bg-[#fdfdfd] dark:bg-slate-950 transition-colors duration-500",
-            isRTL ? "font-cairo" : "font-inter"
-        )}>
-            {user.role === UserRole.SUPER_ADMIN || user.role === UserRole.ADMIN ? (
+        <div
+            className={clsx(
+                'dashboard-page dashboard-motion min-h-full transition-colors',
+                isRTL ? 'font-arabic' : 'font-sans',
+            )}
+        >
+            {user.role === UserRole.SUPER_ADMIN ||
+            user.role === UserRole.ADMIN ? (
                 <AdminDashboard stats={stats} />
             ) : (
-                <StoreDashboard 
-                    stats={stats} 
-                    user={user} 
-                    storeDetails={storeDetails} 
-                    subscription={subscription} 
+                <StoreDashboard
+                    stats={stats}
+                    user={user}
+                    storeDetails={storeDetails}
+                    subscription={subscription}
                     hasPermission={hasPermission}
                 />
             )}

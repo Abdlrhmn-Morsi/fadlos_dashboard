@@ -1,5 +1,7 @@
-import React from 'react';
-import { AlertCircle } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { AlertTriangle, CircleHelp, LoaderCircle, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import WorkspaceDialog from './WorkspaceDialog';
 
 interface ConfirmationModalProps {
     isOpen: boolean;
@@ -11,13 +13,9 @@ interface ConfirmationModalProps {
     cancelLabel?: string;
     isLoading?: boolean;
     type?: 'danger' | 'warning' | 'info';
-    children?: React.ReactNode;
+    children?: ReactNode;
 }
-
-import { useLanguage } from '../../contexts/LanguageContext';
-import { useTranslation } from 'react-i18next';
-
-const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
+export default function ConfirmationModal({
     isOpen,
     title,
     message,
@@ -27,69 +25,56 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
     cancelLabel,
     isLoading = false,
     type = 'info',
-    children
-}) => {
-    const { t } = useTranslation(['common']);
-    const { isRTL } = useLanguage();
-    if (!isOpen) return null;
-
-    const finalConfirmLabel = confirmLabel || t('confirm');
-    const finalCancelLabel = cancelLabel || t('cancel');
-
-    const getIcon = () => {
-        switch (type) {
-            case 'danger': return <AlertCircle className="text-rose-500" size={32} />;
-            case 'warning': return <AlertCircle className="text-amber-500" size={32} />;
-            default: return <AlertCircle className="text-indigo-500" size={32} />;
-        }
-    };
-
+    children,
+}: ConfirmationModalProps) {
+    const { t } = useTranslation('common');
+    const Icon =
+        type === 'danger'
+            ? Trash2
+            : type === 'warning'
+              ? AlertTriangle
+              : CircleHelp;
     return (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center p-4" dir={isRTL ? 'rtl' : 'ltr'}>
-            <div
-                className="absolute inset-0 bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-sm animate-in animate-fade duration-300"
-                onClick={isLoading ? undefined : onCancel}
-            />
-            <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl w-full max-w-md relative z-10 animate-in zoom-in-95 duration-300 overflow-hidden border border-slate-200 dark:border-slate-800">
-                <div className="p-6 text-center">
-                    <div className="flex justify-center mb-4">
-                        <div className={`p-3 rounded-full ${type === 'danger' ? 'bg-rose-50 dark:bg-rose-900/20' : type === 'warning' ? 'bg-amber-50 dark:bg-amber-900/20' : 'bg-indigo-50 dark:bg-indigo-900/20'}`}>
-                            {getIcon()}
-                        </div>
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{title}</h3>
-                    <p className="text-slate-500 dark:text-slate-400 mb-6">{message}</p>
-
-                    {children}
-
-                    <div className="flex gap-3 justify-center">
+        <WorkspaceDialog
+            isOpen={isOpen}
+            onClose={onCancel}
+            title={title}
+            busy={isLoading}
+            width="440px"
+            footer={
+                <>
+                    <button
+                        type="button"
+                        className="workspace-button workspace-button-secondary"
+                        onClick={onCancel}
+                        disabled={isLoading}
+                    >
+                        {cancelLabel || t('cancel')}
+                    </button>
+                    {confirmLabel !== '' && (
                         <button
-                            onClick={onCancel}
+                            type="button"
+                            className={`workspace-button ${type === 'danger' ? 'workspace-button-danger' : 'workspace-button-primary'}`}
+                            onClick={onConfirm}
                             disabled={isLoading}
-                            className="px-5 py-2.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 font-medium transition-colors disabled:opacity-50"
                         >
-                            {finalCancelLabel}
+                            {isLoading && (
+                                <LoaderCircle
+                                    size={16}
+                                    className="animate-spin"
+                                />
+                            )}
+                            {confirmLabel || t('confirm')}
                         </button>
-                        {confirmLabel !== "" && (
-                            <button
-                                onClick={onConfirm}
-                                disabled={isLoading}
-                                className={`px-5 py-2.5 text-white rounded-lg font-medium transition-all shadow-lg shadow-indigo-500/20 hover:shadow-xl hover:shadow-indigo-500/30 disabled:opacity-50 flex items-center gap-2 ${type === 'danger'
-                                    ? 'bg-rose-600 hover:bg-rose-700 shadow-rose-500/20 hover:shadow-rose-500/30'
-                                    : type === 'warning'
-                                        ? 'bg-amber-600 hover:bg-amber-700 shadow-amber-500/20 hover:shadow-amber-500/30'
-                                        : 'bg-indigo-600 hover:bg-indigo-700'
-                                    }`}
-                            >
-                                {isLoading && <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white"></div>}
-                                {finalConfirmLabel}
-                            </button>
-                        )}
-                    </div>
-                </div>
+                    )}
+                </>
+            }
+        >
+            <div className={`workspace-dialog-symbol is-${type}`}>
+                <Icon size={24} />
             </div>
-        </div>
+            <p className="workspace-dialog-message">{message}</p>
+            {children}
+        </WorkspaceDialog>
     );
-};
-
-export default ConfirmationModal;
+}

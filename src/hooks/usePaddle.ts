@@ -7,74 +7,77 @@ declare global {
     }
 }
 
-// Always use the main CDN - sandbox is set via Paddle.Environment.set()
 const PADDLE_SCRIPT_URL = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+let initialization: Promise<any> | null = null;
+const completionListeners = new Set<(transactionId: string) => void>();
 
-function loadPaddleScript(): Promise<void> {
-    return new Promise((resolve, reject) => {
-        if (window.Paddle) {
-            resolve();
-            return;
+function initializePaddle(): Promise<any> {
+    if (initialization) return initialization;
+    initialization = (async () => {
+        const token = import.meta.env.VITE_PADDLE_CLIENT_TOKEN;
+        if (!token || token === 'test_token') throw new Error('Paddle client token is not configured');
+        if (!window.Paddle) {
+            await new Promise<void>((resolve, reject) => {
+                let script = document.querySelector<HTMLScriptElement>(`script[src="${PADDLE_SCRIPT_URL}"]`);
+                const isNew = !script;
+                script ??= document.createElement('script');
+                const element = script;
+                element.addEventListener('load', () => resolve(), { once: true });
+                element.addEventListener('error', () => {
+                    element.remove();
+                    reject(new Error('Paddle script failed to load'));
+                }, { once: true });
+                if (isNew) {
+                    element.src = PADDLE_SCRIPT_URL;
+                    element.async = true;
+                    document.head.appendChild(element);
+                }
+            });
         }
-
-        const existing = document.querySelector(`script[src="${PADDLE_SCRIPT_URL}"]`);
-        if (existing) {
-            existing.addEventListener('load', () => resolve());
-            existing.addEventListener('error', () => reject(new Error('Paddle script failed to load')));
-            return;
+        if (!window.Paddle) throw new Error('Paddle failed to initialize');
+        const eventCallback = (event: { name: string; data?: { transaction_id?: string } }) => {
+            const transactionId = event.data?.transaction_id;
+            if (['checkout.completed', 'checkout.closed'].includes(event.name) && transactionId) {
+                completionListeners.forEach((listener) => listener(transactionId));
+            }
+        };
+        // The SDK survives SPA remounts and development hot reloads.
+        if (window.Paddle.Initialized) {
+            window.Paddle.Update({ eventCallback });
+        } else {
+            if (token.startsWith('test_')) window.Paddle.Environment.set('sandbox');
+            window.Paddle.Initialize({ token, eventCallback });
         }
-
-        const script = document.createElement('script');
-        script.src = PADDLE_SCRIPT_URL;
-        script.async = true;
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error('Paddle script failed to load'));
-        document.head.appendChild(script);
+        return window.Paddle;
+    })().catch((error) => {
+        initialization = null;
+        throw error;
     });
+    return initialization;
 }
 
-export const usePaddle = () => {
-    const paddleRef = useRef<any>(null);
+export const usePaddle = (onCompleted?: (transactionId: string) => Promise<void>) => {
+    const callbackRef = useRef(onCompleted);
+    callbackRef.current = onCompleted;
 
     useEffect(() => {
-        const token = import.meta.env.VITE_PADDLE_CLIENT_TOKEN;
-        if (!token || token === 'test_token') {
-            console.warn('Paddle: No valid client token set.');
-            return;
-        }
-
-        loadPaddleScript()
-            .then(() => {
-                if (window.Paddle && !paddleRef.current) {
-                    // Set sandbox mode for test tokens before initializing
-                    if (token.startsWith('test_')) {
-                        window.Paddle.Environment.set('sandbox');
-                    }
-                    window.Paddle.Initialize({ token });
-                    paddleRef.current = window.Paddle;
-                    console.log('Paddle initialized successfully');
-                }
-            })
-            .catch((err) => {
-                console.error('Failed to load Paddle script:', err);
+        const listener = (transactionId: string) => {
+            callbackRef.current?.(transactionId).catch((error) => {
+                console.error('Failed to reconcile completed checkout:', error);
             });
+        };
+        completionListeners.add(listener);
+        initializePaddle().catch((error) => console.error('Failed to initialize Paddle:', error));
+        return () => { completionListeners.delete(listener); };
     }, []);
 
-    const openCheckout = useCallback((transactionId: string) => {
-        if (!paddleRef.current) {
-            console.error('Paddle not initialized');
-            return;
-        }
-
-        paddleRef.current.Checkout.open({
-            settings: {
-                displayMode: 'overlay',
-                theme: 'light',
-                locale: 'en',
-            },
+    const openCheckout = useCallback(async (transactionId: string) => {
+        const paddle = await initializePaddle();
+        paddle.Checkout.open({
+            settings: { displayMode: 'overlay', theme: 'light', locale: 'en' },
             transactionId,
         });
     }, []);
 
-    return { paddle: paddleRef.current, openCheckout };
+    return { openCheckout };
 };

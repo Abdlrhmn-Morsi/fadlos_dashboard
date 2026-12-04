@@ -4,9 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CreditCard } from 'lucide-react';
 
 const SubscriptionPage = () => {
-    return (
-        <SubscriptionSettings />
-    );
+    return <SubscriptionSettings />;
 };
 
 export default SubscriptionPage;

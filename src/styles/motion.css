@@ -1,0 +1,105 @@
+/* Motion is progressive enhancement. Content and controls are usable at frame one. */
+:root {
+  --motion-arrive: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-depart: cubic-bezier(0.4, 0, 1, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-motion
+    > .dashboard-workspace
+    > :is(
+      .dashboard-heading,
+      section,
+      .dashboard-notice,
+      .dashboard-columns,
+      .dashboard-grid
+    ) {
+    animation: dashboard-arrive 240ms var(--motion-arrive) backwards;
+  }
+  .dashboard-motion > .dashboard-workspace > :nth-child(2) {
+    animation-delay: 35ms;
+  }
+  .dashboard-motion > .dashboard-workspace > :nth-child(3) {
+    animation-delay: 65ms;
+  }
+  .dashboard-motion > .dashboard-workspace > :nth-child(n + 4) {
+    animation-delay: 90ms;
+  }
+  .dashboard-motion .dashboard-metric {
+    animation: dashboard-arrive 220ms var(--motion-arrive) backwards;
+  }
+  .dashboard-motion .dashboard-metric:nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .dashboard-motion .dashboard-metric:nth-child(3) {
+    animation-delay: 75ms;
+  }
+  .dashboard-motion .dashboard-metric:nth-child(n + 4) {
+    animation-delay: 100ms;
+  }
+  .workspace-modal-backdrop {
+    transition: opacity 180ms var(--motion-arrive);
+  }
+  .workspace-modal-backdrop[data-closed] {
+    opacity: 0;
+  }
+  .workspace-modal-backdrop[data-leave] {
+    transition-duration: 120ms;
+  }
+  .workspace-modal-panel {
+    transition:
+      transform 200ms var(--motion-arrive),
+      opacity 180ms var(--motion-arrive);
+  }
+  .workspace-modal-panel[data-closed] {
+    transform: translateY(8px) scale(0.99);
+    opacity: 0;
+  }
+  .workspace-modal-panel[data-leave] {
+    transition-duration: 140ms;
+    transition-timing-function: var(--motion-depart);
+  }
+  .workspace-drawer .workspace-modal-panel {
+    transition-duration: 220ms;
+  }
+  .workspace-drawer .workspace-modal-panel[data-closed] {
+    transform: translateX(24px);
+  }
+  .workspace-drawer[dir='rtl'] .workspace-modal-panel[data-closed] {
+    transform: translateX(-24px);
+  }
+  .workspace-drawer .workspace-modal-panel[data-leave] {
+    transition-duration: 150ms;
+  }
+  /* Keyboard actions retain the immediate behavior of the work controls. */
+  .dashboard-shell:has(:focus-visible) .dashboard-motion * {
+    animation: none;
+  }
+  .workspace-modal:focus-visible
+    :is(.workspace-modal-panel, .workspace-modal-backdrop),
+  .workspace-modal:has(:focus-visible)
+    :is(.workspace-modal-panel, .workspace-modal-backdrop),
+  .workspace-modal[data-instant='true']
+    :is(.workspace-modal-panel, .workspace-modal-backdrop) {
+    transition: none;
+  }
+}
+@keyframes dashboard-arrive {
+  from {
+    opacity: 1;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .dashboard-motion,
+  .dashboard-motion * {
+    animation: none !important;
+  }
+  .workspace-modal-panel,
+  .workspace-modal-backdrop {
+    transition: none !important;
+  }
+}

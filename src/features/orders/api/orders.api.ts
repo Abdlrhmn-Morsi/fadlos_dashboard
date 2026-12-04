@@ -7,6 +7,14 @@ export const ordersApi = {
     /**
      * Fetch orders with optional filters
      */
+    getDriverOrders: async (params: { status?: string[]; page?: number; limit?: number } = {}) => {
+        return apiService.get('/delivery/orders', { params });
+    },
+
+    getDriverOrder: async (id: string) => {
+        return apiService.get(`/delivery/orders/${id}`);
+    },
+
     getOrders: async (params: any = {}) => {
         return apiService.get('/orders', { params });
     },
@@ -42,6 +50,14 @@ export const ordersApi = {
     /**
      * Return an order (Driver)
      */
+    startDriverOrder: async (id: string) => {
+        return apiService.patch(`/delivery/orders/${id}/start`);
+    },
+
+    rejectDriverOrder: async (id: string, reason: string) => {
+        return apiService.patch(`/delivery/orders/${id}/reject`, { reason });
+    },
+
     returnOrder: async (id: string, reason: string) => {
         return apiService.patch(`/delivery/orders/${id}/return`, { reason });
     },
@@ -104,7 +120,7 @@ export const ordersApi = {
         if (proofImage) {
             formData.append('proofImage', proofImage);
         }
-        return apiService.patch(`/orders/${id}/confirm-delivery`, formData, {
+        return apiService.patch(`/delivery/orders/${id}/confirm`, formData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
             },

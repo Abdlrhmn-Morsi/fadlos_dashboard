@@ -155,7 +155,12 @@
             "staff_accounts": "حسابات الموظفين",
             "categories": "الفئات",
             "promotion_ads_per_month": "إعلانات ترويجية"
-        }
+        },
+        "currency": "العملة",
+        "paddlePriceIdMonthly": "معرّف السعر الشهري في Paddle",
+        "paddlePriceIdYearly": "معرّف السعر السنوي في Paddle",
+        "priceBindingHelp": "يجب أن تتطابق الأسعار والعملة مع الأسعار المحددة في Paddle. تحتفظ الاشتراكات الحالية بارتباطاتها بالأسعار السابقة.",
+        "invalidPrice": "أدخل أسعارًا صحيحة ورمز عملة من ثلاثة أحرف."
     },
     "promotions": {
         "title": "إرسال إعلان ترويجي",
@@ -294,7 +299,8 @@
         "currentPlan": "الخطة الحالية",
         "resourceUsage": "استخدام الموارد",
         "ordersThisMonth": "طلبات هذا الشهر",
-        "unlockedFeatures": "ميزات الخطة"
+        "unlockedFeatures": "ميزات الخطة",
+        "purchasedPlan": "الباقة المشتراة"
     },
     "billingHistory": {
         "title": "تاريخ الفوترة",
@@ -422,5 +428,12 @@
             "proceedToSwitch": "نعم، قم بالتبديل إلى المدفوع",
             "waitForExpiry": "الانتظار حتى انتهاء الصلاحية"
         }
-    }
+    },
+    "cancellationScheduled": "تمت جدولة الإلغاء",
+    "pendingCancellationNotice": "إلغاء الاشتراك لدى مزود الدفع قيد الانتظار. زامن الاشتراك لإعادة المحاولة قبل بدء عملية دفع جديدة.",
+    "cancellationScheduledNotice": "تمت جدولة الإلغاء. ستتاح عملية دفع جديدة بعد انتهاء الاشتراك الحالي.",
+    "activeSubscriptionNotice": "يجب أن ينتهي اشتراكك الحالي قبل شراء باقة أخرى.",
+    "reconcileError": "تأكيد الدفع قيد الانتظار. زامن اشتراكك لتحديث حالته.",
+    "confirmingPayment": "جارٍ تأكيد الدفع…",
+    "checkoutPending": "عملية الدفع بانتظار التأكيد. حدّث الحالة بعد إتمام الدفع."
 }

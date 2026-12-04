@@ -173,5 +173,7 @@
     "batchAssignConfirmMessage": "Are you sure you want to assign {{count}} orders to {{driverName}}?",
     "batchAssignDriverWarning": "Note: You cannot assign any more orders to this driver until they deliver the current ones first.",
     "assignmentRule": "Logistics Rule",
-    "searchOrders": "Search orders by customer name or phone..."
+    "searchOrders": "Search orders by customer name or phone...",
+    "rejectAssignedOrder": "Decline assignment",
+    "rejectAssignedOrderWarning": "Declining releases this order for another driver. Enter a reason."
 }
