@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Loop the auth workspace illustration smoothly after its entrance, keeping full opacity and stationary form controls.
+- Pause the decorative float on story hover or form focus, disable it for reduced motion and hidden mobile artwork.
+
 ## release-2026-12-05 — 2026-12-05
 
 ### Fixed

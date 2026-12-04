@@ -185,3 +185,10 @@ The selected headline is “منصّة واحدة. رؤية أشمل.” / “On
 Verified 28 isolated Chromium configurations: EN/AR × light/dark × 320×844, 390×844, 1000×800, 1440×1000, 1000×650, 1280×720 and 1920×1080. Asset loading, exact localized headline, no page-wide overflow, copy/art/footer separation, at least 24px footer clearance, finite motion, reduced motion, WCAG A/AA axe checks and runtime checks passed. Independent EN/AR animation samples confirmed movement followed by a finished, fully opaque image at 3.8 seconds. The footer uses a reserved grid row and wrapping labels, avoiding the reported clipping.
 
 Login errors/success, password visibility, registration, email verification with Arabic code normalization, and the complete password recovery flow passed using API fixtures. No real accounts were changed. Lint, targeted auth lint, TypeScript and 39 Node regression tests passed. The normal build hits a local `node_modules/.vite-temp` permission error; the production build passed with `npm run build -- --configLoader runner`. Browser checks use emulation, not physical devices.
+
+
+## Continuous auth illustration — 2026-12-05
+
+The illustration now repeats a seamless six-second float after its entrance. The image stays opaque, while the caption and check animate only once. Story hover or form focus pauses only the repeating float and resumes it afterward. Reduced motion and the mobile-hidden story have no illustration animation; the previously removed pause/play button remains absent.
+
+Twelve Chromium fixture configurations (EN/AR × light/dark × 390×844, 1000×650 and 1440×1000) passed. Checks sampled multiple loop iterations and both sides of the loop boundary, verified full opacity, changing transforms, hover/focus pause and resume, reduced motion, mobile inactivity, footer clearance and no horizontal overflow or runtime errors. One desktop profile also ran for an additional real-time loop. Lint and the production build with `--configLoader runner` passed; the default loader still encounters the existing local `.vite-temp` permissions issue. No authentication logic changed.

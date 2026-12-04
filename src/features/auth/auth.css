@@ -684,7 +684,7 @@
   color: #bfdfcb;
 }
 
-/* A finite illustration sequence keeps the form steady and needs no pause control. */
+/* Keep the introduction finite; only the decorative image continues floating. */
 .auth-illustration-scene {
   position: relative;
   width: 100%;
@@ -697,7 +697,13 @@
 }
 @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
   .auth-business-art {
-    animation: auth-workspace-arrive 3800ms var(--motion-arrive) both;
+    animation:
+      auth-workspace-arrive 3800ms var(--motion-arrive) both,
+      auth-workspace-float 6s cubic-bezier(0.45, 0, 0.55, 1) 3800ms infinite;
+  }
+  .auth-story:hover .auth-business-art,
+  .auth-shell:has(.auth-main:focus-within) .auth-business-art {
+    animation-play-state: running, paused;
   }
   .auth-business-caption {
     animation: auth-caption-arrive 650ms var(--motion-arrive) 500ms both;
@@ -712,6 +718,10 @@
   50% { transform: translateY(-7px) rotate(1deg); }
   76% { transform: translateY(3px) rotate(-0.5deg); }
   100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+@keyframes auth-workspace-float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-6px) rotate(0.6deg); }
 }
 @keyframes auth-caption-arrive {
   from { opacity: 0; transform: translateY(12px); }

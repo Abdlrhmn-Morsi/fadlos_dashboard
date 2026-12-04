@@ -4183,5 +4183,23 @@
     "nodeTestsPassed": 39,
     "build": "pass with --configLoader runner; default loader blocked by local .vite-temp permissions",
     "scope": "isolated browser fixtures"
+  },
+  "authContinuousMotionFollowup": {
+    "date": "2026-12-05",
+    "configurations": 12,
+    "result": "pass",
+    "loopDurationMs": 6000,
+    "loopBoundary": "continuous",
+    "opacity": "fully opaque after entrance",
+    "pauseResume": [
+      "story hover",
+      "form focus"
+    ],
+    "reducedMotion": "disabled",
+    "mobile": "inactive",
+    "footerClipping": "none",
+    "runtimeErrors": 0,
+    "lint": "pass",
+    "build": "pass with --configLoader runner"
   }
 }
