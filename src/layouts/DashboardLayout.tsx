@@ -1426,14 +1426,22 @@ const DashboardLayout: React.FC = () => {
                 ref={logoutDialog}
                 className="dashboard-search-dialog dashboard-logout-dialog"
                 aria-labelledby="logout-title"
+                aria-describedby="logout-description"
             >
                 <div className="dashboard-logout-content">
-                    <LogOut size={24} />
+                    <div
+                        className="workspace-dialog-symbol is-danger dashboard-logout-symbol"
+                        aria-hidden="true"
+                    >
+                        <LogOut size={24} />
+                    </div>
                     <h2 id="logout-title">
                         {t('dashboard:workspace.logoutTitle')}
                     </h2>
-                    <p>{t('dashboard:workspace.logoutIntro')}</p>
-                    <div>
+                    <p id="logout-description">
+                        {t('dashboard:workspace.logoutIntro')}
+                    </p>
+                    <div className="dashboard-logout-actions">
                         <button
                             type="button"
                             autoFocus
@@ -1445,7 +1453,7 @@ const DashboardLayout: React.FC = () => {
                         </button>
                         <button
                             type="button"
-                            className="dashboard-button dashboard-button-primary"
+                            className="dashboard-button dashboard-button-danger"
                             onClick={confirmLogout}
                             disabled={loggingOut}
                         >

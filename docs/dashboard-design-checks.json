@@ -4121,5 +4121,36 @@
     "matchingOpaqueBrownBackgrounds": 0,
     "setupAndDialogChecks": 4,
     "failures": 0
+  },
+  "logoutDialogFollowUp": {
+    "modes": 16,
+    "dialogStates": 32,
+    "languages": [
+      "en",
+      "ar"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      "320×740",
+      "390×844",
+      "844×390",
+      "1440×1000"
+    ],
+    "confirmationIconCentered": true,
+    "logoutIconCentered": true,
+    "logoutCenteredInViewport": true,
+    "centeredLocalizedLogoutCopy": true,
+    "redSymbolAndAction": true,
+    "cancelInitialFocus": true,
+    "cancelAndEscapeNoLogoutRequests": true,
+    "keyboardFocusTrap": true,
+    "loadingDisabledActions": true,
+    "confirmedLogoutRedirect": true,
+    "failures": 0,
+    "axeViolationCases": 0,
+    "environment": "Isolated Chromium API fixtures; no real plan update or logout request"
   }
 }

@@ -130,6 +130,10 @@ The subsequent animation pass retained this layout baseline and added targeted b
 
 Collapsed icons are centered in their active/inactive buttons and the rail, with balanced native scrollbar gutters. The sidebar scrollbar uses a transparent track and a 6px rounded muted thumb. It appears during scrolling, then hides after one second of inactivity without moving the icons. Checked 16 Chromium states: EN/AR, light/dark, expanded/collapsed desktop and 320/390px mobile menus. Wheel and keyboard scrolling, idle hiding, center coordinates, stable layout, reduced motion, and runtime checks passed. Scrollbars were explicitly enabled in headless Chrome for visual verification. TypeScript, targeted lint, and the production build passed; the existing bundle-size advisory remains.
 
+## Centered confirmation icons and logout dialog
+
+Shared confirmation/status symbols are centered in the dialog body. Logout is centered horizontally and vertically, with centered explicit logout text, a red symbol and red action, and a neutral Cancel action that receives initial focus. Verified 32 dialog states across EN/AR, light/dark, 320×740, 390×844, 844×390 landscape and 1440×1000 desktop. Plan-confirmation icon centers and logout dialog/icon centers match the viewport or panel axis. Contrast/axe checks, 44px action targets, keyboard focus trapping, cancellation, Escape, pending disabled buttons and confirmed logout redirect passed in all 16 modes. Cancel/Escape issued no logout request; the confirmed request was intercepted by the isolated fixture. TypeScript, targeted lint and production build passed. No real plan or account state was changed.
+
 ## Hospitality home banner
 
 The store/admin home now begins with a bilingual hospitality banner, a fictional young adult male host in a casual cobalt T-shirt, and a permission-aware link. There is no food imagery. The transparent source portrait and clothing edit were reviewed at native resolution, including face and hands. A 960×720 WebP of about 56KB is used in the app; the full-resolution PNG master remains in `output/imagegen/`.

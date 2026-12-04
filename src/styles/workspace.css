@@ -406,6 +406,7 @@
   background: var(--work-soft);
   color: var(--work-action);
   margin-bottom: 18px;
+  margin-inline: auto;
 }
 .workspace-dialog-symbol.is-success {
   background: var(--work-mint);

@@ -57,6 +57,8 @@ Premium/locked buttons share the same start-aligned label column and vertical ce
 
 Notifications use the same neutral surfaces and accent language. The dropdown has a visible close action, an unread count, a meaningful empty state, and Escape/outside-click dismissal. On small screens it spans the available viewport width. The sign-out dialog uses a concise explanation and clear cancel/confirm choices.
 
+Confirmation/status symbols are horizontally centered in the shared dialog body. Logout uses a native dialog centered on both viewport axes, with a centered red logout symbol, centered “Log out?” title and explicit account-logout message, a neutral Cancel action, and a red Log out action. Arabic carries the same meaning. The cancel action receives initial focus; native focus trapping and Escape dismissal remain available. Portrait/landscape layouts retain viewport margins and 44px action targets. Layout changes do not submit plan updates or change the logout endpoint.
+
 ## Hospitality home banner
 
 Both dashboard home views begin with a compact hospitality banner, before the personal greeting. The message is “Hospitality, made personal.” with localized Arabic copy about welcoming customers and thoughtful service. The visual is a generated fictional young adult male host in a casual cobalt T-shirt, holding a tablet and making a welcoming gesture. It contains no food imagery. His identity, youthful age, pose and natural photo texture are preserved through the clothing edit; the portrait was reviewed at native resolution, including face and hands.

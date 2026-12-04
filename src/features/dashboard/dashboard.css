@@ -1378,15 +1378,17 @@ a.dashboard-ranked-item:hover strong {
   color: var(--dash-accent);
 }
 .dashboard-logout-dialog {
-  max-width: 400px;
-  margin-top: 22vh;
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow-y: auto;
 }
 .dashboard-logout-content {
   padding: 32px;
+  text-align: center;
 }
-.dashboard-logout-content > svg {
-  color: var(--dash-accent);
-  margin-bottom: 20px;
+.dashboard-logout-symbol {
+  margin-block: 0 20px;
 }
 .dashboard-logout-content h2 {
   font-size: 21px;
@@ -1398,11 +1400,44 @@ a.dashboard-ranked-item:hover strong {
   line-height: 1.8;
   margin-top: 8px;
 }
-.dashboard-logout-content > div {
+.dashboard-logout-actions {
   display: flex;
+  justify-content: center;
   gap: 12px;
   margin-top: 28px;
   flex-wrap: wrap;
+}
+.dashboard-logout-actions .dashboard-button {
+  min-height: 44px;
+}
+.dashboard-button-danger,
+.dark .dashboard-button-danger {
+  background: #b12f49;
+  border-color: #b12f49;
+  color: #fff;
+}
+.dashboard-button-danger:hover,
+.dark .dashboard-button-danger:hover {
+  background: #96243b;
+  border-color: #96243b;
+}
+@media (max-width: 767px) {
+  .dashboard-logout-content {
+    padding: 24px;
+  }
+}
+@media (max-height: 500px) {
+  .dashboard-logout-content {
+    padding: 20px;
+  }
+  .dashboard-logout-symbol {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 14px;
+  }
+  .dashboard-logout-actions {
+    margin-top: 20px;
+  }
 }
 .dashboard-notification-trigger {
   display: flex;
