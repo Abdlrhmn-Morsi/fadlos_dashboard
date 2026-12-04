@@ -4152,5 +4152,36 @@
     "failures": 0,
     "axeViolationCases": 0,
     "environment": "Isolated Chromium API fixtures; no real plan update or logout request"
+  },
+  "authBusinessIllustrationFollowup": {
+    "date": "2026-12-05",
+    "configurations": 28,
+    "languages": [
+      "en",
+      "ar"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "viewports": [
+      "320x844",
+      "390x844",
+      "1000x800",
+      "1440x1000",
+      "1000x650",
+      "1280x720",
+      "1920x1080"
+    ],
+    "asset": "src/assets/auth/business-workspace.webp",
+    "durationMs": 3800,
+    "footerClipping": "pass",
+    "reducedMotion": "pass",
+    "axeViolations": 0,
+    "runtimeErrors": 0,
+    "authFlows": "pass",
+    "nodeTestsPassed": 39,
+    "build": "pass with --configLoader runner; default loader blocked by local .vite-temp permissions",
+    "scope": "isolated browser fixtures"
   }
 }

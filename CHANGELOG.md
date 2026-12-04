@@ -8,8 +8,16 @@
 - Center the logout dialog and its contents on desktop, mobile, and landscape screens.
 - Use a red logout icon and action, with explicit logout messages in English and Arabic.
 - Keep Cancel focused initially, readable contrast, and 44px logout action targets.
+- Reserve space for the auth panel footer so icons and labels stay inside its rounded edges on short screens.
+
+### Changed
+
+- Address business owners with “منصّة واحدة. رؤية أشمل.” / “One platform. A clearer view.” and supporting team, customer and operations copy.
+- Replace the auth logo illustration with an optimized, transparent business-workspace illustration; keep the application logo unchanged.
+- Animate its entrance once within four seconds, respecting reduced motion and hidden mobile artwork, without a pause control.
 
 ### Validation
 
 - Sixteen browser configurations covered plan confirmation, logout centering, keyboard focus, cancellation, Escape, pending actions, and confirmed logout with isolated API fixtures.
-- Production build, TypeScript, lint, and the repository's Node regression tests were checked before release.
+- Twenty-eight auth language/theme/viewport configurations passed footer, illustration, motion and accessibility checks; authentication flows passed with isolated fixtures.
+- TypeScript, lint and 39 Node regression tests passed. Production build passed using `--configLoader runner`; the default loader is blocked by local `.vite-temp` permissions.

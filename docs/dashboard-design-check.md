@@ -176,3 +176,12 @@ The bar occupies its own flex row below the main scroll region. Its top edge mee
 
 - [English mobile dashboard](/Users/royal/.codex/visualizations/2026/12/04/01a241a1-9c08-74d0-9d0e-f914bed1b1b3/mobile-dashboard-bottom-nav-en.png)
 - [Arabic dark mobile dashboard](/Users/royal/.codex/visualizations/2026/12/04/01a241a1-9c08-74d0-9d0e-f914bed1b1b3/mobile-dashboard-bottom-nav-ar.png)
+
+
+## Business-owner auth illustration and footer — 2026-12-05
+
+The selected headline is “منصّة واحدة. رؤية أشمل.” / “One platform. A clearer view.” Teams, customers and operations replace food-oriented messaging. A new transparent cobalt/mint business-workspace illustration replaces the large logo tile; the application logo stays unchanged. The one-time CSS entrance settles in 3.8 seconds, without a pause control. Reduced motion and hidden mobile artwork have no illustration animation.
+
+Verified 28 isolated Chromium configurations: EN/AR × light/dark × 320×844, 390×844, 1000×800, 1440×1000, 1000×650, 1280×720 and 1920×1080. Asset loading, exact localized headline, no page-wide overflow, copy/art/footer separation, at least 24px footer clearance, finite motion, reduced motion, WCAG A/AA axe checks and runtime checks passed. Independent EN/AR animation samples confirmed movement followed by a finished, fully opaque image at 3.8 seconds. The footer uses a reserved grid row and wrapping labels, avoiding the reported clipping.
+
+Login errors/success, password visibility, registration, email verification with Arabic code normalization, and the complete password recovery flow passed using API fixtures. No real accounts were changed. Lint, targeted auth lint, TypeScript and 39 Node regression tests passed. The normal build hits a local `node_modules/.vite-temp` permission error; the production build passed with `npm run build -- --configLoader runner`. Browser checks use emulation, not physical devices.

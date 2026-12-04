@@ -1,19 +1,18 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
     Check,
     LockKeyhole,
-    Package,
-    Pause,
-    Play,
-    ShoppingBag,
-    Truck,
+    LayoutDashboard,
+    HeartHandshake,
+    UsersRound,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
 import BrandLogo from '../../components/common/BrandLogo';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
 import ThemeToggle from '../../components/common/ThemeToggle';
+import businessWorkspace from '../../assets/auth/business-workspace.webp';
 import './auth.css';
 
 export default function AuthLayout({
@@ -29,33 +28,6 @@ export default function AuthLayout({
 }) {
     const { t } = useTranslation('auth');
     const { isRTL } = useLanguage();
-    const [motionPaused, setMotionPaused] = useState(() => {
-        try {
-            return (
-                localStorage.getItem('fadlos-illustration-paused') === 'true'
-            );
-        } catch {
-            return false;
-        }
-    });
-    const [pageVisible, setPageVisible] = useState(() => !document.hidden);
-
-    useEffect(() => {
-        const updateVisibility = () => setPageVisible(!document.hidden);
-        document.addEventListener('visibilitychange', updateVisibility);
-        return () =>
-            document.removeEventListener('visibilitychange', updateVisibility);
-    }, []);
-
-    const toggleMotion = () => {
-        const next = !motionPaused;
-        setMotionPaused(next);
-        try {
-            localStorage.setItem('fadlos-illustration-paused', String(next));
-        } catch {
-            // The control still works when browser storage is unavailable.
-        }
-    };
     return (
         <div
             className={`auth-shell ${isRTL ? 'font-arabic' : 'font-sans'}`}
@@ -72,80 +44,50 @@ export default function AuthLayout({
                 <div className="auth-story-copy">
                     <span className="auth-eyebrow">
                         <i />
-                        {t('modern.forLocalBusiness')}
+                        {t('modern.forBusinessOwners')}
                     </span>
                     <p className="auth-story-title">
-                        {t('modern.goodFood')}
+                        {t('modern.businessTitle')}
                         <br />
-                        <span>{t('modern.closeToHome')}</span>
+                        <span>{t('modern.businessHighlight')}</span>
                     </p>
                     <p className="auth-story-description">
                         {t('modern.storyIntro')}
                     </p>
                 </div>
-                <div
-                    className="auth-illustration-scene"
-                    data-motion-paused={motionPaused || !pageVisible}
-                >
+                <div className="auth-illustration-scene">
                     <div className="auth-illustration" aria-hidden="true">
-                        <div className="auth-illustration-orbit" />
-                        <span className="auth-illustration-mark">
-                            <BrandLogo compact />
-                        </span>
-                        <div className="auth-store-label">
-                            <span>
-                                <ShoppingBag size={22} />
-                            </span>
-                            <div>
-                                <strong>{t('modern.yourBusiness')}</strong>
-                                <small>{t('modern.roomToGrow')}</small>
-                            </div>
-                            <i>
+                        <img
+                            className="auth-business-art"
+                            src={businessWorkspace}
+                            alt=""
+                            width={960}
+                            height={640}
+                            decoding="async"
+                        />
+                        <div
+                            className="auth-business-caption"
+                            dir={isRTL ? 'rtl' : 'ltr'}
+                        >
+                            <span className="auth-business-check">
                                 <Check size={16} />
-                            </i>
-                        </div>
-                        <div className="auth-order-label">
-                            <Package size={20} />
-                            <span>{t('modern.everythingInOrder')}</span>
-                            <span className="auth-order-dot" />
+                            </span>
+                            <span>{t('modern.welcomeTitle')}</span>
                         </div>
                     </div>
-                    <button
-                        type="button"
-                        className="auth-motion-toggle"
-                        onClick={toggleMotion}
-                        aria-label={t(
-                            motionPaused
-                                ? 'modern.playAnimation'
-                                : 'modern.pauseAnimation',
-                        )}
-                    >
-                        {motionPaused ? (
-                            <Play size={13} />
-                        ) : (
-                            <Pause size={13} />
-                        )}
-                        <span>
-                            {t(
-                                motionPaused
-                                    ? 'modern.playAnimation'
-                                    : 'modern.pauseAnimation',
-                            )}
-                        </span>
-                    </button>
                 </div>
                 <div className="auth-story-footer">
                     <span>
-                        <Package size={16} />
-                        {t('modern.products')}
+                        <UsersRound size={16} />
+                        {t('modern.team')}
                     </span>
                     <span>
-                        <ShoppingBag size={16} />
-                        {t('modern.orders')}
+                        <HeartHandshake size={16} />
+                        {t('modern.customers')}
                     </span>
                     <span>
-                        <Truck size={16} />
-                        {t('modern.delivery')}
+                        <LayoutDashboard size={16} />
+                        {t('modern.operations')}
                     </span>
                 </div>
             </aside>
