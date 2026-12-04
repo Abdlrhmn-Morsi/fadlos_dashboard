@@ -1,0 +1,174 @@
+# Dashboard design verification
+
+Checked 4 December 2026 against the Cobalt & Mint system in [Design.md](../Design.md). All final checks below passed after fixes and focused reruns.
+
+## Coverage
+
+| Check | Coverage | Result |
+| --- | --- | --- |
+| Dashboard routes, including the store overview | 69 routes × 8 combinations = 552 | Pass |
+| Administrator overview | All 8 combinations | Pass |
+| Open dialogs and client drawer | 44 states × 8 = 352 | Pass |
+| Settings tabs, delivery tabs, selectors and variant fields | 20 states × 8 = 160 | Pass |
+| Lower sections of long forms and detail pages | 21 routes × 8 = 168 | Pass |
+| Dark-theme hover states | 6 control types × 4 = 24 | Pass |
+| Permission selection with Enter and Space | 2 forms × 8 = 16 | Pass |
+| Order filters, keyboard table scrolling and translated delivery controls | All 8 combinations | Pass |
+
+The eight combinations cross English/Arabic, light/dark, and mobile **390 × 844** / desktop **1440 × 1000**. Tests ran in isolated Chromium contexts with store-owner and super-admin fixtures. The administrator overview was checked separately. Rendered tables use shared styling and contained, keyboard-focusable horizontal scrolling; visible fields use the shared form system. Portal dialogs were checked while open.
+
+Final tested states had no detected unintended page overflow, uncaught page errors, raw translation keys, duplicate control IDs, or axe WCAG A/AA violations. Dialog titles were populated, focus stayed inside open dialogs, and Escape dismissed them. These automated checks complement the screenshot review; they do not establish complete WCAG conformance.
+
+## Corrections made
+
+- Replaced remaining square, shadowed table containers and legacy button treatments with the shared borders, corners, surfaces and action colors.
+- Made lookup, user and store page headings consistent with the page-title hierarchy.
+- Wrapped mobile analytics date filters and gave the main scrolling area keyboard access.
+- Corrected dark status surfaces, premium-plan text and secondary hover contrast, including columns outside the mobile table viewport.
+- Gave plan price fields unique IDs and named resource-limit controls. Named order-progress buttons and the delivery map.
+- Reworked order-status filter cards as keyboard-operable buttons with pressed states and quiet shared surfaces.
+- Made individual permissions and permission groups keyboard-operable, with checked/mixed states.
+- Added real step titles to password-recovery dialogs and a meaningful verification-code label.
+- Localized delivery controls and current-delivery copy, preserved Arabic typography, and mirrored directional icons.
+- Improved banner-upload hover contrast and made the sticky settings header opaque so scrolling content cannot reduce label contrast.
+- Provided initial chart dimensions to avoid transient chart-size console warnings.
+
+All API writes were intercepted fixtures. No real store, user, payment or password record was changed. Third-party push and map content were isolated from the UI fixtures.
+
+## Build checks
+
+Production build, TypeScript and diff checks passed. Targeted TypeScript-aware lint reported **0 errors** and **63 existing hook-dependency warnings**. The existing large-bundle warning remains.
+
+## Page-by-page record
+
+Each route below passed every combination. The compact machine-readable record is [dashboard-design-checks.json](dashboard-design-checks.json).
+
+| Route | Combinations | Result |
+| --- | --- | --- |
+| / | 8 / 8 | Pass |
+| /addons | 8 / 8 | Pass |
+| /addons/edit/qa1 | 8 / 8 | Pass |
+| /addons/new | 8 / 8 | Pass |
+| /admin-analytics | 8 / 8 | Pass |
+| /admin-employees | 8 / 8 | Pass |
+| /admin-employees/edit/qa1 | 8 / 8 | Pass |
+| /admin-employees/new | 8 / 8 | Pass |
+| /admin-roles | 8 / 8 | Pass |
+| /admin-roles/edit/qa1 | 8 / 8 | Pass |
+| /admin-roles/new | 8 / 8 | Pass |
+| /analytics | 8 / 8 | Pass |
+| /app-updates | 8 / 8 | Pass |
+| /app-version-history | 8 / 8 | Pass |
+| /billing-history | 8 / 8 | Pass |
+| /billing-transactions | 8 / 8 | Pass |
+| /branches | 8 / 8 | Pass |
+| /business-categories | 8 / 8 | Pass |
+| /business-types | 8 / 8 | Pass |
+| /categories | 8 / 8 | Pass |
+| /cities | 8 / 8 | Pass |
+| /clients | 8 / 8 | Pass |
+| /clients/qa1 | 8 / 8 | Pass |
+| /delivery-areas | 8 / 8 | Pass |
+| /delivery-dashboard | 8 / 8 | Pass |
+| /delivery-drivers | 8 / 8 | Pass |
+| /delivery-drivers/edit/qa1 | 8 / 8 | Pass |
+| /delivery-drivers/new | 8 / 8 | Pass |
+| /delivery-drivers/qa1 | 8 / 8 | Pass |
+| /drivers/verification | 8 / 8 | Pass |
+| /drivers/verification/qa1 | 8 / 8 | Pass |
+| /employees | 8 / 8 | Pass |
+| /employees/edit/qa1 | 8 / 8 | Pass |
+| /employees/new | 8 / 8 | Pass |
+| /followers | 8 / 8 | Pass |
+| /global-addons | 8 / 8 | Pass |
+| /global-categories | 8 / 8 | Pass |
+| /global-products | 8 / 8 | Pass |
+| /notifications | 8 / 8 | Pass |
+| /orders | 8 / 8 | Pass |
+| /orders/batch-assign | 8 / 8 | Pass |
+| /orders/qa1 | 8 / 8 | Pass |
+| /orders/settlement | 8 / 8 | Pass |
+| /plans-management | 8 / 8 | Pass |
+| /products | 8 / 8 | Pass |
+| /products/edit/qa1 | 8 / 8 | Pass |
+| /products/new | 8 / 8 | Pass |
+| /products/qa1 | 8 / 8 | Pass |
+| /profile-settings | 8 / 8 | Pass |
+| /promocodes | 8 / 8 | Pass |
+| /promocodes/edit/qa1 | 8 / 8 | Pass |
+| /promocodes/new | 8 / 8 | Pass |
+| /promotions/history | 8 / 8 | Pass |
+| /reported-reviews | 8 / 8 | Pass |
+| /reviews | 8 / 8 | Pass |
+| /roles | 8 / 8 | Pass |
+| /roles/edit/qa1 | 8 / 8 | Pass |
+| /roles/new | 8 / 8 | Pass |
+| /send-promotion | 8 / 8 | Pass |
+| /settings | 8 / 8 | Pass |
+| /store-settings | 8 / 8 | Pass |
+| /stores | 8 / 8 | Pass |
+| /stores/qa1 | 8 / 8 | Pass |
+| /stores/verification | 8 / 8 | Pass |
+| /subscription | 8 / 8 | Pass |
+| /subscription-codes | 8 / 8 | Pass |
+| /towns | 8 / 8 | Pass |
+| /usage | 8 / 8 | Pass |
+| /users | 8 / 8 | Pass |
+
+## Visual evidence
+
+- [Desktop order filters and table](/Users/royal/.codex/visualizations/2026/12/04/01a241a1-9c08-74d0-9d0e-f914bed1b1b3/verified-dashboard-orders-desktop.png)
+- [Arabic mobile product table](/Users/royal/.codex/visualizations/2026/12/04/01a241a1-9c08-74d0-9d0e-f914bed1b1b3/verified-dashboard-products-arabic-mobile.png)
+- [Arabic mobile category dialog](/Users/royal/.codex/visualizations/2026/12/04/01a241a1-9c08-74d0-9d0e-f914bed1b1b3/verified-dashboard-category-arabic-modal.png)
+- [Mobile settings below the fold](/Users/royal/.codex/visualizations/2026/12/04/01a241a1-9c08-74d0-9d0e-f914bed1b1b3/verified-dashboard-store-settings-mobile.png)
+
+## Motion follow-up
+
+The subsequent animation pass retained this layout baseline and added targeted browser checks for the animated auth illustration, store/admin overview entrances, and centered dialogs/end drawers in all eight combinations. Pause/resume and stored preference, the 1000px artwork breakpoint, 320/390px mobile, keyboard-immediate behavior, reduced motion, modal focus/Escape, contrast and overflow passed. See the Motion section in [Design.md](../Design.md) for timing and behavior.
+
+## Sidebar alignment and scrollbar follow-up
+
+Collapsed icons are centered in their active/inactive buttons and the rail, with balanced native scrollbar gutters. The sidebar scrollbar uses a transparent track and a 6px rounded muted thumb. It appears during scrolling, then hides after one second of inactivity without moving the icons. Checked 16 Chromium states: EN/AR, light/dark, expanded/collapsed desktop and 320/390px mobile menus. Wheel and keyboard scrolling, idle hiding, center coordinates, stable layout, reduced motion, and runtime checks passed. Scrollbars were explicitly enabled in headless Chrome for visual verification. TypeScript, targeted lint, and the production build passed; the existing bundle-size advisory remains.
+
+## Hospitality home banner
+
+The store/admin home now begins with a bilingual hospitality banner, a fictional young adult male host in a casual cobalt T-shirt, and a permission-aware link. There is no food imagery. The transparent source portrait and clothing edit were reviewed at native resolution, including face and hands. A 960×720 WebP of about 56KB is used in the app; the full-resolution PNG master remains in `output/imagegen/`.
+
+Verified 32 Chromium fixture states: store owner/super admin × EN/AR × light/dark × 320/390/768/1440px. Image loading, localized copy, a 44px action, no photo/text overlap, no horizontal overflow, keyboard navigation, reduced motion, and WCAG A/AA axe checks passed without runtime or console warnings. Twelve employee/admin permission profiles passed, including the existing employee catalogue-read fallback and admins with/without store-view permission. TypeScript, targeted lint and production build passed.
+
+## Brown-surface removal
+
+Dark secondary surfaces now use cool cobalt `#23345B`. Setup, plan cards, auth, warning/confirmation symbols, and legacy amber/yellow/orange status or hover surfaces no longer use brown/olive fills. Yellow warning labels remain meaningful on cool backgrounds.
+
+A dark-theme sweep covered all 69 dashboard routes in English at 1440px and Arabic at 390px (138 states), inspecting rendered backgrounds for the removed brown/olive range. No matching opaque backgrounds, page-wide overflow, or runtime errors were found. Four focused EN/AR × 390/1440px checks verified the incomplete setup surface and an open confirmation dialog, including contrast/accessibility checks. Tests used isolated populated fixtures and browser emulation; no real records were changed.
+
+## Premium sidebar alignment follow-up
+
+Premium-row follow-up: locked sidebar buttons now share start-aligned text and vertically centered grid items with regular links. Crowns stay in the trailing column and no longer shift labels or sit above the icon center. A BASIC-plan fixture verifies analytics, feedback, promo codes, clients, and followers in EN/AR, light/dark, 390px mobile and 1440px desktop; desktop checks also cover collapsed icons and hidden crowns. Locked actions still navigate to the subscription page.
+
+## Cobalt & Yellow theme and deeper sidebar
+
+The latest approved palette uses yellow `#F3C94D` as secondary and mint `#CDE8D5` as accent. The sidebar uses the deeper cobalt shade `#1B2C68`, with yellow selection/logo, off-white labels, blue hover states, and a mint scrolling thumb. Shared theme/Tailwind values, mobile selection, setup surfaces, subscription cards, and the auth story use the new roles. Semantic success/error colors remain meaningful.
+
+Verified 64 populated-fixture Chromium states: overview/setup, products, add-ons, product form, category dialog, subscription, plan management, and login × EN/AR × light/dark × 390/1440px. No WCAG A/AA axe violations, page-wide overflow, or runtime errors were found. TypeScript and the production build passed. Targeted lint has no errors and two existing hook-dependency warnings in the subscription screens. The existing build bundle-size advisory remains. See [Design.md](../Design.md) for current colors; earlier screenshots above document the previous palette.
+
+## Mobile sidebar opening and closing
+
+Verified eight transition states: EN/AR × light/dark × 320/390px. Browser measurements confirm a running `translate` transition and intermediate on-screen positions during both opening and closing, plus intermediate backdrop opacity in both directions. Close button, Escape, backdrop click, navigation selection, rapid reversal, focus restoration, closed-menu inert state, desktop resizing, and reduced motion passed. The backdrop remains mounted to support its exit fade and does not intercept input when closing. TypeScript, layout lint, and the production build passed.
+
+## Mobile dashboard and bottom navigation follow-up
+
+Verified locally in Chromium with isolated populated API fixtures. These are browser-emulated screens; physical iOS/Android devices were not tested. No real records were changed.
+
+| Check | Coverage | Result |
+| --- | --- | --- |
+| Narrow route sweep | All 69 routes at 320×844, English/light and Arabic/dark (138 states) | No page-wide overflow, runtime errors, or WCAG A/AA axe violations; tables stay inside scroll containers |
+| Bottom navigation and full menu | Store owner and super admin; EN/AR; light/dark; 320, 390, 430, 768px portrait and 844×390 landscape (40 states) | Correct destinations, active states, 44px targets, focus trapping/restoration, Escape, current-route dismissal, desktop resizing, reduced motion |
+| Restricted employees | No order permission, orders.view, orders.update | Order shortcut follows permissions; product shortcut matches the existing sidebar |
+| Modal and drawer | Category form and client history, EN/light and AR/dark, 320/390px portrait and 844px landscape (12 states) | Inside viewport, no horizontal overflow, trapped focus, Escape, no axe violations |
+| Utility interactions | EN/AR at 320px | Logout from menu, search shortcut over menu, nested-route active states, language switching |
+
+The bar occupies its own flex row below the main scroll region. Its top edge meets the main region's bottom edge on every route, so it does not cover table pagination or form actions. Closed mobile navigation is inert. Route changes reset the main scroll position. Store Settings now has one main landmark; focused reruns passed in both languages. Compact modal form actions stack below 381px to keep long Arabic labels readable; the category form uses this shared pattern. TypeScript, targeted lint, and the production build passed. The existing bundle-size advisory remains.
+
+- [English mobile dashboard](/Users/royal/.codex/visualizations/2026/12/04/01a241a1-9c08-74d0-9d0e-f914bed1b1b3/mobile-dashboard-bottom-nav-en.png)
+- [Arabic dark mobile dashboard](/Users/royal/.codex/visualizations/2026/12/04/01a241a1-9c08-74d0-9d0e-f914bed1b1b3/mobile-dashboard-bottom-nav-ar.png)

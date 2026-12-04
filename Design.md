@@ -1,0 +1,219 @@
+# Fadlos dashboard design
+
+Updated: 4 December 2026
+
+## Purpose and audience
+
+The dashboard and authentication flow serve store owners and their employees managing daily operations, and administrators overseeing the Fadlos platform. It should feel professional, calm, trustworthy, and immediately useful. English and Arabic, light and dark themes, and small screens are equal parts of the design.
+
+The supplied Vondera dashboard is the structural reference: persistent navigation, a compact utility bar, a personal greeting, clear alerts, generous work surfaces, and focused actions. The approved **Cobalt & Yellow (05)** brand reference supersedes the earlier Cobalt & Mint and terracotta explorations. Its six colors apply throughout the dashboard, every operational page, and authentication.
+
+## Visual foundation
+
+| Brand role | Exact color | Use                                           |
+| ---------- | ----------- | --------------------------------------------- |
+| Brand      | `#3155D9`   | Logo mark, navigation, charts, brand emphasis |
+| Action     | `#2442B5`   | Primary buttons and accessible links          |
+| Secondary  | `#F3C94D`   | Selected navigation, setup, plan, and auth surfaces |
+| Accent     | `#CDE8D5`   | Small supporting highlights and mint details |
+| Background | `#F7F9F5`   | Application canvas                            |
+| Text       | `#202A44`   | Headings, labels, and text on yellow surfaces |
+
+The shared source of truth is `src/styles/brand.css`, with matching Tailwind theme values in `src/index.css` and `tailwind.config.ts`. Semantic error and order-state colors remain available. Yellow is never used as small text on a light background.
+
+| Dashboard token    | Light     | Dark      |
+| ------------------ | --------- | --------- |
+| `--dash-bg`        | `#F7F9F5` | `#111A2B` |
+| `--dash-surface`   | `#FFFFFF` | `#1B263D` |
+| `--dash-ink`       | `#202A44` | `#F1F5FF` |
+| `--dash-muted`     | `#53627B` | `#B3C0D5` |
+| `--dash-line`      | `#DFE5E7` | `#34415A` |
+| `--dash-accent`    | `#2442B5` | `#A6BBFF` |
+| `--dash-accent-bg` | `#EDF2FF` | `#25365D` |
+
+The sidebar uses deep cobalt (`#1B2C68`, a darker navigation shade of the brand) in both themes. Its active row uses yellow (`#F3C94D`) with navy (`#202A44`) text; inactive text is off-white and hover rows use action blue (`#2442B5`). Cards use 12px corners, controls and navigation use 8–9px, and temporary overlays use 16px. Yellow differentiates helpful setup and subscription surfaces, with pale yellow in light mode and cool cobalt tints in dark mode for quieter cards. Mint is reserved for small accents and semantic success feedback. Avoid ornamental glows, excessive gradients, and heavy card shadows. The chart's area fill communicates actual revenue data.
+
+The existing logo silhouette is preserved and recolored at render time through a CSS mask in the shared `BrandLogo` component. The wordmark remains left-to-right in Arabic layouts.
+
+## Typography and rhythm
+
+- English: Plus Jakarta Sans. Arabic: [IBM Plex Sans Arabic](https://www.ibm.com/design/language/typography/typeface/), loaded at weights 400, 500, 600, and 700. Arabic uses natural tracking and a generous line height. The Latin Fadlos wordmark retains Plus Jakarta Sans.
+- Page heading: 24–32px, weight 650. One `h1` per dashboard.
+- Section and panel headings: 14px, weight 650, sentence case.
+- Primary metrics: 23–32px, weight 650, tabular numerals; currency is secondary.
+- Body: 12–13px. Supporting labels: 10–11px, with deliberate contrast.
+- Only the small workspace eyebrow and navigation groups use uppercase. Arabic has no artificial letter spacing.
+- Use a 4px spacing rhythm. Desktop page padding is 32px; panel gaps are 24px; metric gaps are 16px. Cards use 20–24px padding.
+
+## Shared application shell
+
+The 256px sidebar contains the Fadlos wordmark, grouped navigation, permission/plan indicators, and a separated sign-out action. It can collapse to an 80px rail. Current navigation uses a yellow row with a navy label and an `aria-current` state. Page icons use Lucide outlines at stroke weight 1.7; navigation uses 20px icons at 1.8. Route-specific symbols distinguish products, receipts, people, branches, delivery, geography, approvals, and financial tools. Navigation labels remain mounted while opacity and translation animate. The sidebar width and main-content offset share a 240ms cubic-bezier(.22, 1, .36, 1) transition. In the collapsed rail, the 38px Fadlos mark stays visible while the wordmark fades and contracts. A named expand/collapse button stays at the rail boundary. Reduced-motion preferences remove these transitions; mobile navigation always opens at full width.
+
+The desktop utility bar is 76px high. It contains store identity, page search, language and theme controls, account access, and notifications. Search supports Command/Ctrl+K, filters the routes already present in the user's authorized navigation, and uses a native modal dialog for keyboard focus, Escape, and focus restoration. Locked features remain subscription actions in the sidebar.
+
+Collapsed navigation icons are centered in their buttons and aligned with the rail's center. The sidebar reserves balanced scrollbar gutters so icons and labels do not move when scrolling starts. Its native scrollbar has a transparent track and a 6px rounded mint thumb, shown during scrolling and hidden after one second of inactivity. It supports wheel, touch, keyboard, and native thumb dragging; Firefox uses its thin native scrollbar fallback. Sidebar scroll visibility is scoped to navigation and does not change table or main-content scrollbars.
+
+Premium/locked buttons share the same start-aligned label column and vertical centering as ordinary navigation links. Their crown sits in the trailing grid column, centered vertically; RTL mirrors this arrangement. In the collapsed rail, the crown and label are hidden while the main icon remains centered. Locked actions continue to open the subscription page.
+
+Notifications use the same neutral surfaces and accent language. The dropdown has a visible close action, an unread count, a meaningful empty state, and Escape/outside-click dismissal. On small screens it spans the available viewport width. The sign-out dialog uses a concise explanation and clear cancel/confirm choices.
+
+## Hospitality home banner
+
+Both dashboard home views begin with a compact hospitality banner, before the personal greeting. The message is “Hospitality, made personal.” with localized Arabic copy about welcoming customers and thoughtful service. The visual is a generated fictional young adult male host in a casual cobalt T-shirt, holding a tablet and making a welcoming gesture. It contains no food imagery. His identity, youthful age, pose and natural photo texture are preserved through the clothing edit; the portrait was reviewed at native resolution, including face and hands.
+
+The full-resolution transparent PNG master is retained in `output/imagegen/hospitality-host-casual-master.png`. The application imports the optimized 960×720 transparent WebP in `src/assets/dashboard/hospitality-host.webp` (about 56KB). Deep cobalt, yellow type/action, and a mint arch frame the portrait. Desktop shows the full waist-up composition; mobile uses a tighter portrait crop in a separate column, preserving readable copy and a 44px action. RTL mirrors the layout. There is no carousel, invented testimonial, service metric, or new API request.
+
+The action respects existing permissions: store settings for authorized business managers, orders or catalogue for employees, and stores for authorized admins. Omit the action when no relevant destination is allowed. Semantic links support keyboard navigation and a visible mint focus outline. The existing restrained overview entrance and reduced-motion behavior also apply to the banner.
+
+Dark secondary surfaces use cool cobalt `#23345B`; warning surfaces use the shared cool blue token. Do not introduce brown/olive surfaces for setup, plans, warnings, dialogs, or auth in dark mode. Yellow remains a readable accent and semantic warning cue.
+
+## Store dashboard
+
+Content follows the order in which a store operator needs it:
+
+1. **Greeting and action.** Time-aware personal greeting, a short introduction, current date, and an Add product action when permitted.
+2. **Operational notices.** Store status, a subscription grace-period warning, and employee branch context appear only when applicable.
+3. **Setup guide.** For owners with incomplete setup, three real milestones track the store logo, first category, and first product. Progress is derived from fetched store data; the next action goes to the existing setup destination. The guide disappears when complete.
+4. **Business metrics.** Total revenue, total orders, average order value, and pending orders. Supporting values identify today's activity or the relevant scope. Permission checks determine the visible metrics.
+5. **Performance workspace.** A wide revenue chart sits beside a narrower order summary. A 7/30-day selector filters the actual returned chart data and updates the period total. No synthetic sales are displayed. Empty revenue has an explanatory state.
+6. **Store in numbers.** A quiet strip of catalogue, audience, employee, and delivery counts, respecting existing data availability and permissions.
+7. **Products and plan.** Ranked best sellers with useful product actions, alongside current subscription status, period end, subscription management, and store settings. Empty products offer an appropriate creation action.
+8. **Role-specific detail.** Top clients appear when available and permitted. Employees without financial/order permissions retain their product/category/add-on overview.
+
+The order summary includes every known status. Confirmed, preparing, ready, and driver-assigned orders are grouped as **In progress**. Delivered and delivered-confirmed are grouped as **Delivered**. Pending, on the way, cancelled, and returned remain separate. Each group has an explicit label and count; color is supplementary. Hover text identifies the source statuses.
+
+## Admin dashboard
+
+The admin uses the same components, geometry, icon style, and spacing as the store view.
+
+- **Needs attention:** actionable counts for pending stores, store verifications, driver verifications, and reported reviews. Zero counts show a calm all-clear state.
+- **Platform overview:** revenue, orders, stores, and active subscriptions, followed by quieter user/driver/product totals.
+- **Review and ranking:** pending store/driver approvals and top-performing stores. Whole rows are keyboard-accessible links to the permitted destination.
+- **Recent subscriptions:** a horizontally scrollable semantic table with store, plan, status, and date. Missing rows show a useful empty state.
+- **Infrastructure:** a compact metrics strip for customers, employees, cities, towns, business types, and categories.
+
+Admin permissions control actions and sections. A staff account must not see financial sections just because it can open the dashboard. The redesign does not introduce API endpoints or change backend authorization.
+
+## Operational pages and shared components
+
+The same system covers products, categories and add-ons; orders and clients; stores and branches; employees and permissions; drivers and verification; cities, towns and delivery areas; subscriptions, plans and codes; settlements, wallets and payments; notifications, promotions, followers, settings and profile. List, detail, create, edit and review pages all use the same geometry, typography, controls, and status palette.
+
+- **Tables:** quiet canvas headers, 11px semibold labels, 12px rows, consistent 20px horizontal padding, subtle separators, and restrained hover. `WorkspaceTableScroll` contains wide tables in a labeled, keyboard-focusable region. Pagination has named controls and `aria-current`.
+- **Forms:** visible labels, accessible field names, 8px control corners, neutral surfaces, cobalt focus rings, readable placeholders, clear required fields, and grouped actions separated by a thin rule. Native selects, date, file, checkbox and radio controls retain their behavior. Toggle buttons expose switch state. Individual permission controls expose checked states and support Space/Enter; group buttons expose pressed or mixed states. Plan fields have IDs unique to their plan.
+- **Cards and details:** white or dark surface, 12px corners, one quiet border, consistent heading hierarchy, and semantic status chips. Responsive identity panels keep long store/client names inside the viewport. Empty states offer the relevant permitted next step.
+- **Actions and icons:** primary actions use action blue and white text; secondary actions use neutral surfaces and borders. Destructive and success actions keep accessible semantic colors. `WorkspaceIconButton` and `WorkspaceIconLink` provide localized names and matching focus targets. Color is supplementary to status text.
+- **Dialogs and drawers:** `WorkspaceDialog` supplies title, close control, backdrop, scrollable body, optional footer, focus management, and pending state. Forms, confirmations, review flows, subscription-code dialogs and client history share it. The end drawer mirrors in RTL. On phones, content fits the viewport and the body scrolls within the panel.
+- **Feedback:** loading indicators include accessible status text. Empty/loading/error states share the same surfaces. Long tables scroll locally; page headers and action groups wrap on phones. Dark theme uses lighter text and semantic colors against navy surfaces.
+
+`src/styles/workspace.css` owns `--work-*` surface, text, border, action, secondary, mint, and danger tokens plus shared component states. Feature classes identify panels, page/section headings, fields, labels, tables, and form actions. Avoid per-page ornamental gradients, arbitrary accent palettes, heavy shadows, tiny uppercase text, and duplicated custom overlay implementations.
+
+## Authentication flow
+
+All public account screens share `AuthLayout`, `AuthField`, `AuthMessage`, `AuthSubmit`, and the same Cobalt & Yellow tokens. They support Arabic/English, dark/light, mobile layouts, keyboard focus, browser autofill, and password visibility toggles with accessible names.
+
+### Shared layout
+
+At desktop widths, a yellow brand panel introduces Fadlos with “Good food. Close to home.” and a restrained illustration made from the actual logo silhouette, Lucide icons, and noninteractive product/operations labels. There are no invented revenue figures, testimonials, or customer counts. The form occupies a quiet adjacent column, with language/theme controls above and a concise security footer below.
+
+Below 1000px, the story panel is replaced by a compact brand header. Form content stays fully available. At small phone widths the registration fields become one column. Inputs are 48px high; primary buttons use action blue and a visible pending label. Errors appear inline with `role="alert"`; success feedback uses `role="status"`.
+
+### Sign in
+
+A personal welcome, identifier field with `autocomplete="username"`, password with `autocomplete="current-password"`, recovery link, primary Sign in action, and store-registration link. The existing API and cookie authentication remain in place. Verification-required responses pass the temporary verification token through router state. The previous nonfunctional remember-me checkbox is omitted. Optional push-notification registration runs separately so it cannot hold up a successful sign-in.
+
+### Registration
+
+A single form contains two clear fieldsets: account details and store identity. It preserves name, username, phone, email, password, Arabic store name, and English store name. Registration requires at least eight password characters to match the backend DTO. Optional Arabic-to-English transliteration never overwrites a manually entered name or a newer Arabic value. Success follows the existing verification/login destination.
+
+### Email verification
+
+One accessible six-digit input supports paste and `autocomplete="one-time-code"`. Arabic and Persian numerals are normalized for the existing endpoint. The resend action retains a 60-second cooldown, pending feedback, errors, and resend confirmation. Missing verification context returns the user to login. Temporary tokens remain in memory/router state.
+
+### Password recovery
+
+The same layout shows three explicit steps: email, code verification, and new password. Each step preserves the existing endpoint and bearer-token handoff. Step transitions move keyboard focus to the new content. Password confirmation is checked before submitting, and the eight-character reset minimum matches sign-in validation, so the new password can be used immediately. Success shows a clear confirmation and a return-to-login action. Returning to an earlier step clears later sensitive values and invalidated session state.
+
+## Responsive behavior
+
+| Width            | Behavior                                                                                         |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| 1280px and above | Full sidebar, store identity, search field, account details, wide revenue column                 |
+| 1024–1279px      | Full sidebar; compact account controls and hidden duplicate store identity                       |
+| 768–1023px       | Overlay menu, persistent bottom navigation, and 24px page padding                               |
+| Below 768px      | 64px utility bar; bottom navigation; icon search; stacked content; two metric columns; 16px horizontal page padding |
+
+Panels have `min-width: 0`. Tables scroll within their own container. Long names truncate within the available row width. The main content has an independent vertical scroll area. The navigation closes after route changes and on Escape. The sidebar's collapsed brand and toggle remain accessible.
+
+Below 1024px, a bottom bar sits outside the main scroll area and reserves its own height, including safe-area padding. Store teams see Home, Orders, Products, and More; platform admins see Home, Stores, Users, and More. Shortcuts follow the same role and permission checks as the sidebar. More opens the full navigation for all remaining pages. Primary destinations include their detail/form routes; secondary routes highlight More. Labels and ordering mirror in Arabic. Each target is at least 44px, with a yellow active surface and navy text and reduced-motion support. The bar is hidden on desktop and in print.
+
+The mobile menu is a named modal dialog: focus stays inside it, the background is inert, Escape/outside click dismisses it, and focus returns to the trigger. The closed sidebar is removed from keyboard and assistive-technology navigation. Selecting a menu link dismisses it even when it points to the current page. Route changes reset the main scroll position. Resizing to desktop dismisses the mobile overlay and restores the desktop sidebar. Compact modal form actions stack below 381px to keep long Arabic labels readable.
+
+Mobile opening and closing both slide the persistent sidebar over 280ms using `cubic-bezier(.22, 1, .36, 1)`. Animate Tailwind's individual `translate` property, alongside the existing desktop width/transform transitions. The persistent backdrop fades in and out over 220ms; it stops intercepting input as soon as closing starts. RTL slides from the right. Rapid reversals continue from the current position, and focus is set without scrolling. Reduced-motion preferences make both slide and fade immediate.
+
+## Interaction, accessibility, and states
+
+- Semantic buttons and links, visible keyboard focus, labeled icon controls, one page heading, and a skip-to-content link.
+- Shared Headless UI dialogs and the client drawer trap focus, restore it on dismissal, and support Escape and outside dismissal. Their busy state disables dismissal for protected pending operations. The page-search dialog uses the native dialog element.
+- Skeletons preserve the dashboard hierarchy while data loads. Fetch failures show an explanatory message and retry action.
+- Empty states explain what will appear and offer a permitted next action where useful.
+- Numbers and dates use the active locale. RTL mirrors structural direction and directional arrows.
+- Reduced-motion preferences disable motion. Print styles remove navigation and interactive chrome.
+- Shadows are reserved for temporary overlays. Hover states use borders, text, and restrained surface changes.
+- Overview styling uses dedicated dashboard components. All other authenticated pages live under `.workspace-pages`; shared portal dialogs use `.workspace-modal`. Public authentication uses its dedicated auth components. All three share brand tokens and typography.
+
+## Implementation map
+
+| Responsibility                                  | Source                                                                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Navigation, utility bar, sign-out               | `src/layouts/DashboardLayout.tsx`                                                                                        |
+| Page search                                     | `src/components/common/DashboardSearch.tsx`                                                                              |
+| Data loading, skeleton, retry                   | `src/features/dashboard/Dashboard.tsx`                                                                                   |
+| Heading, metric, panel-heading primitives       | `src/features/dashboard/components/DashboardUI.tsx`                                                                      |
+| Store overview                                  | `src/features/dashboard/components/StoreDashboard.tsx`                                                                   |
+| Revenue chart and period selection              | `src/features/dashboard/components/RevenueChart.tsx`                                                                     |
+| Admin overview                                  | `src/features/dashboard/components/AdminDashboard.tsx`                                                                   |
+| All operational page tokens and components      | `src/styles/workspace.css`                                                                                               |
+| Shared modal, drawer, icon and table primitives | `src/components/ui/WorkspaceDialog.tsx`, `WorkspaceIconButton.tsx`, `WorkspaceIconLink.tsx`, `WorkspaceTableScroll.tsx`  |
+| Pagination and loading feedback                 | `src/components/common/Pagination.tsx`, `LoadingSpinner.tsx`                                                             |
+| Design tokens, component styling, breakpoints   | `src/features/dashboard/dashboard.css`                                                                                   |
+| Notification controls                           | `src/features/notification/components/NotificationBadge.tsx`, `NotificationList.tsx`                                     |
+| Shared auth layout and controls                 | `src/features/auth/AuthLayout.tsx`, `AuthUI.tsx`, `auth.css`                                                             |
+| Auth routes and validation                      | `src/features/auth/Login.tsx`, `Register.tsx`, `VerifyEmail.tsx`, `ForgotPassword.tsx`, `auth.utils.ts`                  |
+| Brand tokens and logo                           | `src/styles/brand.css`, `src/components/common/BrandLogo.tsx`                                                            |
+| English and Arabic copy                         | `src/locales/en/dashboard.json`, `src/locales/ar/dashboard.json`, `src/locales/en/auth.json`, `src/locales/ar/auth.json` |
+
+## Verification expectations
+
+Use isolated browser fixtures for store owners, administrators, limited employees, empty stores, and error states. Check populated and empty data, 320/390/768/1024/1440px layouts, English and Arabic, both themes, search, chart period changes, navigation, notifications, sign-out cancellation, and error retry. Fixtures must stay outside the production source and must never create a production authentication bypass.
+
+Run a production build, a targeted TypeScript-aware lint pass, automated accessibility checks, and the repository type check. Report unrelated baseline failures separately.
+
+## Verification record — 4 December 2026
+
+- Production build passed using `npm run build -- --configLoader runner`. The alternate config loader avoids a pre-existing write-permission problem in the local Vite cache.
+- The TypeScript-aware ESLint pass completed with zero errors and 63 existing hook-dependency warnings; `git diff --check` passed.
+- Isolated Chromium fixtures covered 14 dashboard and 18 auth screen/theme/role combinations, including 320–1440px widths, English/Arabic, populated/empty content, light/dark themes, limited employees, and mobile admin tables. The final tested screens had no page errors, unintended viewport overflow, or WCAG A/AA violations from axe.
+- Interaction checks covered page search and focus restoration, chart-period changes, navigation, notification display/dismissal, sign-out cancellation, loading, retry recovery, sign-in failure/success, registration and verification, resend cooldown, Arabic numerals, password mismatch/length validation, reset-token handoff, recovery back navigation, and sensitive-field clearing.
+- Authentication tests used intercepted fixture endpoints in isolated browser contexts. No real account was created, password changed, or production authentication bypass added.
+- The repository type check passes after restoring the missing permission references in the global product and category pages.
+- The full dashboard verification covers **69 routes × 8 combinations (552 page checks)**: English/Arabic, light/dark, 390 × 844 mobile and 1440 × 1000 desktop. The administrator overview was also checked in all eight combinations. Final checks and focused reruns found no uncaught page errors, unintended page overflow, raw translation keys, duplicate control IDs, or WCAG A/AA axe violations.
+- Sidebar checks verified new icons, the persistent collapsed logo, expansion/collapse, RTL/mobile navigation, and loaded IBM Plex Sans Arabic font weights. Reduced-motion behavior is implemented through the shared media query.
+- Populated-content interaction checks passed for product pagination, category creation, branch form dismissal, client drawer keyboard focus and close, yearly billing, store/driver verification dialogs, subscription codes, plan management, and Arabic mobile dialogs/drawers. These tested surfaces had zero page errors or WCAG A/AA axe violations. All writes were intercepted fixtures; no real records changed.
+
+## Complete dashboard verification
+
+The page-by-page evidence and exact coverage are recorded in [docs/dashboard-design-check.md](docs/dashboard-design-check.md), with a [machine-readable matrix](docs/dashboard-design-checks.json). In addition to the route matrix, checks covered **44 open dialog states across eight combinations (352)**, **20 alternate tab/selector states (160)**, and **21 long-form/detail pages scrolled to their lower content (168)**. Dark hover states, keyboard table scrolling, order-status filters, permission selection, Arabic delivery controls and both role-specific overviews were verified separately.
+
+The shared workspace system also owns the legacy `.table-container` and `.btn` entry points, so older management lists use the same corners, surfaces and actions. Order filter cards use neutral surfaces and pressed states. Status tints remain readable in dark mode; secondary hover surfaces stay quiet. The settings header is opaque to preserve contrast over scrolling content. Operational tables and forms appear immediately. The dashboard overview uses a short, restrained entrance, and the auth brand illustration is the dedicated ambient-motion area.
+
+## Motion
+
+The dashboard uses restrained, fast motion; the auth brand illustration is the expressive moment. Shared timings and easing live in `src/styles/motion.css`, with illustration animation beside the auth styles. All motion is progressive enhancement and uses transform/opacity, without adding an animation dependency.
+
+- **Auth illustration:** the logo tile drifts by 8px and tilts between −8° and −5° over seven seconds. The two labels drift by 6px on independent 6.5/8-second cycles. The mint accent follows the 32-second orbit. Status dots and action buttons stay steady.
+- **Control:** a localized Pause/Play animation button sits outside the decorative `aria-hidden` artwork. Its choice persists in browser storage. Ambient motion pauses when the page is hidden, and does not run when the story panel is hidden below 1000px.
+- **Overview:** headings, metrics and major sections rise by 6px over 220–240ms, with at most a 100ms stagger. Text remains fully opaque, and values are never counted up or replaced with transitional numbers. Normal data updates do not restart a mounted section's entrance.
+- **Dialogs:** shared Headless UI transitions introduce the backdrop over 180ms and centered panels over 200ms. End drawers move by 24px over 220ms, mirrored in RTL. Exits are shorter where the containing component remains mounted. Keyboard opening and Escape dismissal remain immediate.
+- **Reduced motion:** `prefers-reduced-motion: reduce` disables the illustration, overview entrances and modal transitions. Keyboard-focused dashboard content skips entrance motion. Tables, fields and work surfaces have no continuous motion.
+
+Motion verification covered five auth layouts (including 320px Arabic mobile and the 1000px story-panel breakpoint), both overview roles, and centered dialogs/drawers in all eight language/theme/size combinations. Pause persistence, resume, reduced motion, keyboard dismissal, focus trapping, contrast and overflow checks passed.

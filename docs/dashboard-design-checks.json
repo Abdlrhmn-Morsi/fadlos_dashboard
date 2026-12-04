@@ -1,0 +1,4125 @@
+{
+  "date": "2026-12-04",
+  "browser": "Chromium",
+  "viewports": {
+    "mobile": "390 × 844",
+    "desktop": "1440 × 1000"
+  },
+  "languages": [
+    "Arabic",
+    "English"
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "pageChecks": 552,
+  "dialogChecks": 352,
+  "tabChecks": 160,
+  "lowerContentChecks": 168,
+  "adminOverviewChecks": 8,
+  "hoverChecks": 24,
+  "permissionKeyboardChecks": 16,
+  "interactionChecks": 8,
+  "routes": [
+    {
+      "route": "/",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/addons",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/addons/edit/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        }
+      ]
+    },
+    {
+      "route": "/addons/new",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        }
+      ]
+    },
+    {
+      "route": "/admin-analytics",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        }
+      ]
+    },
+    {
+      "route": "/admin-employees",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/admin-employees/edit/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        }
+      ]
+    },
+    {
+      "route": "/admin-employees/new",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 7
+        }
+      ]
+    },
+    {
+      "route": "/admin-roles",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/admin-roles/edit/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        }
+      ]
+    },
+    {
+      "route": "/admin-roles/new",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        }
+      ]
+    },
+    {
+      "route": "/analytics",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/app-updates",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        }
+      ]
+    },
+    {
+      "route": "/app-version-history",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/billing-history",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/billing-transactions",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        }
+      ]
+    },
+    {
+      "route": "/branches",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/business-categories",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        }
+      ]
+    },
+    {
+      "route": "/business-types",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/categories",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/cities",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/clients",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/clients/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/delivery-areas",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/delivery-dashboard",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/delivery-drivers",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/delivery-drivers/edit/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        }
+      ]
+    },
+    {
+      "route": "/delivery-drivers/new",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 5
+        }
+      ]
+    },
+    {
+      "route": "/delivery-drivers/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/drivers/verification",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/drivers/verification/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/employees",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/employees/edit/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        }
+      ]
+    },
+    {
+      "route": "/employees/new",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 8
+        }
+      ]
+    },
+    {
+      "route": "/followers",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/global-addons",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/global-categories",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/global-products",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        }
+      ]
+    },
+    {
+      "route": "/notifications",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/orders",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 5
+        }
+      ]
+    },
+    {
+      "route": "/orders/batch-assign",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 6
+        }
+      ]
+    },
+    {
+      "route": "/orders/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/orders/settlement",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/plans-management",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 24
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 24
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 24
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 24
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 24
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 24
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 24
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 24
+        }
+      ]
+    },
+    {
+      "route": "/products",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        }
+      ]
+    },
+    {
+      "route": "/products/edit/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 17
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 17
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 17
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 17
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 17
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 17
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 17
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 17
+        }
+      ]
+    },
+    {
+      "route": "/products/new",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 18
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 18
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 18
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 18
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 18
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 18
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 18
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 18
+        }
+      ]
+    },
+    {
+      "route": "/products/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/profile-settings",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        }
+      ]
+    },
+    {
+      "route": "/promocodes",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/promocodes/edit/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        }
+      ]
+    },
+    {
+      "route": "/promocodes/new",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 13
+        }
+      ]
+    },
+    {
+      "route": "/promotions/history",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/reported-reviews",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/reviews",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/roles",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 1
+        }
+      ]
+    },
+    {
+      "route": "/roles/edit/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        }
+      ]
+    },
+    {
+      "route": "/roles/new",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 3
+        }
+      ]
+    },
+    {
+      "route": "/send-promotion",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 4
+        }
+      ]
+    },
+    {
+      "route": "/settings",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/store-settings",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/stores",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        }
+      ]
+    },
+    {
+      "route": "/stores/qa1",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 4
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 4
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 4
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 4
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 4
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 4
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 4
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 4
+        }
+      ]
+    },
+    {
+      "route": "/stores/verification",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        }
+      ]
+    },
+    {
+      "route": "/subscription",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/subscription-codes",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        }
+      ]
+    },
+    {
+      "route": "/towns",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 2
+        }
+      ]
+    },
+    {
+      "route": "/usage",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 0,
+          "fields": 0
+        }
+      ]
+    },
+    {
+      "route": "/users",
+      "modes": [
+        {
+          "mode": "en-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "en-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-390-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-light",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        },
+        {
+          "mode": "ar-1440-dark",
+          "result": "pass",
+          "tables": 1,
+          "fields": 3
+        }
+      ]
+    }
+  ],
+  "mobileFollowUp": {
+    "date": "2026-12-04",
+    "browser": "Local headless Chromium, emulated viewports, isolated populated API fixtures",
+    "pageChecks": 138,
+    "pageModes": [
+      "320×844 English/light",
+      "320×844 Arabic/dark"
+    ],
+    "navigationChecks": 40,
+    "navigationWidths": [
+      320,
+      390,
+      430,
+      768,
+      844
+    ],
+    "navigationLandscape": "844×390",
+    "navigationLanguages": [
+      "en",
+      "ar"
+    ],
+    "navigationThemes": [
+      "light",
+      "dark"
+    ],
+    "navigationRoles": [
+      "store_owner",
+      "super_admin"
+    ],
+    "employeePermissionChecks": 3,
+    "dialogChecks": 12,
+    "utilityChecks": 2,
+    "settingsLandmarkReruns": [
+      {
+        "lang": "en",
+        "mains": 1,
+        "overflow": false,
+        "violations": []
+      },
+      {
+        "lang": "ar",
+        "mains": 1,
+        "overflow": false,
+        "violations": []
+      }
+    ],
+    "finalFailures": 0,
+    "overflowCases": 0,
+    "axeViolationCases": 0,
+    "limitations": [
+      "No physical iOS or Android device testing",
+      "Fixture data; no real writes"
+    ],
+    "routeResults": [
+      {
+        "route": "/products/new",
+        "result": "pass"
+      },
+      {
+        "route": "/",
+        "result": "pass"
+      },
+      {
+        "route": "/analytics",
+        "result": "pass"
+      },
+      {
+        "route": "/products",
+        "result": "pass"
+      },
+      {
+        "route": "/addons/new",
+        "result": "pass"
+      },
+      {
+        "route": "/addons",
+        "result": "pass"
+      },
+      {
+        "route": "/products/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/products/edit/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/orders/batch-assign",
+        "result": "pass"
+      },
+      {
+        "route": "/addons/edit/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/categories",
+        "result": "pass"
+      },
+      {
+        "route": "/orders",
+        "result": "pass"
+      },
+      {
+        "route": "/orders/settlement",
+        "result": "pass"
+      },
+      {
+        "route": "/promocodes/new",
+        "result": "pass"
+      },
+      {
+        "route": "/promocodes",
+        "result": "pass"
+      },
+      {
+        "route": "/orders/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/promocodes/edit/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/clients/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/reviews",
+        "result": "pass"
+      },
+      {
+        "route": "/clients",
+        "result": "pass"
+      },
+      {
+        "route": "/followers",
+        "result": "pass"
+      },
+      {
+        "route": "/delivery-areas",
+        "result": "pass"
+      },
+      {
+        "route": "/branches",
+        "result": "pass"
+      },
+      {
+        "route": "/users",
+        "result": "pass"
+      },
+      {
+        "route": "/stores",
+        "result": "pass"
+      },
+      {
+        "route": "/stores/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/business-types",
+        "result": "pass"
+      },
+      {
+        "route": "/reported-reviews",
+        "result": "pass"
+      },
+      {
+        "route": "/cities",
+        "result": "pass"
+      },
+      {
+        "route": "/business-categories",
+        "result": "pass"
+      },
+      {
+        "route": "/towns",
+        "result": "pass"
+      },
+      {
+        "route": "/global-products",
+        "result": "pass"
+      },
+      {
+        "route": "/global-categories",
+        "result": "pass"
+      },
+      {
+        "route": "/drivers/verification",
+        "result": "pass"
+      },
+      {
+        "route": "/global-addons",
+        "result": "pass"
+      },
+      {
+        "route": "/drivers/verification/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/stores/verification",
+        "result": "pass"
+      },
+      {
+        "route": "/billing-transactions",
+        "result": "pass"
+      },
+      {
+        "route": "/subscription-codes",
+        "result": "pass"
+      },
+      {
+        "route": "/plans-management",
+        "result": "pass"
+      },
+      {
+        "route": "/admin-analytics",
+        "result": "pass"
+      },
+      {
+        "route": "/admin-roles/edit/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/admin-roles",
+        "result": "pass"
+      },
+      {
+        "route": "/admin-roles/new",
+        "result": "pass"
+      },
+      {
+        "route": "/store-settings",
+        "result": "pass"
+      },
+      {
+        "route": "/admin-employees/edit/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/admin-employees/new",
+        "result": "pass"
+      },
+      {
+        "route": "/admin-employees",
+        "result": "pass"
+      },
+      {
+        "route": "/profile-settings",
+        "result": "pass"
+      },
+      {
+        "route": "/settings",
+        "result": "pass"
+      },
+      {
+        "route": "/app-version-history",
+        "result": "pass"
+      },
+      {
+        "route": "/app-updates",
+        "result": "pass"
+      },
+      {
+        "route": "/subscription",
+        "result": "pass"
+      },
+      {
+        "route": "/billing-history",
+        "result": "pass"
+      },
+      {
+        "route": "/send-promotion",
+        "result": "pass"
+      },
+      {
+        "route": "/usage",
+        "result": "pass"
+      },
+      {
+        "route": "/promotions/history",
+        "result": "pass"
+      },
+      {
+        "route": "/notifications",
+        "result": "pass"
+      },
+      {
+        "route": "/roles",
+        "result": "pass"
+      },
+      {
+        "route": "/roles/new",
+        "result": "pass"
+      },
+      {
+        "route": "/employees/edit/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/employees",
+        "result": "pass"
+      },
+      {
+        "route": "/roles/edit/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/employees/new",
+        "result": "pass"
+      },
+      {
+        "route": "/delivery-drivers/edit/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/delivery-drivers/qa1",
+        "result": "pass"
+      },
+      {
+        "route": "/delivery-drivers",
+        "result": "pass"
+      },
+      {
+        "route": "/delivery-drivers/new",
+        "result": "pass"
+      },
+      {
+        "route": "/delivery-dashboard",
+        "result": "pass"
+      }
+    ]
+  },
+  "themeFollowUp": {
+    "date": "2026-12-04",
+    "palette": "Cobalt & Yellow (05)",
+    "sidebar": "#1B2C68",
+    "brand": "#3155D9",
+    "action": "#2442B5",
+    "secondary": "#F3C94D",
+    "accent": "#CDE8D5",
+    "checks": 64,
+    "viewports": [
+      390,
+      1440
+    ],
+    "languages": [
+      "en",
+      "ar"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "routes": [
+      "/addons",
+      "/products",
+      "/products/new",
+      "/",
+      "/plans-management",
+      "/categories",
+      "/subscription",
+      "/login"
+    ],
+    "failures": 0,
+    "axeViolationCases": 0,
+    "overflowCases": 0,
+    "runtimeErrorCases": 0,
+    "environment": "Chromium with isolated populated API fixtures; no real records changed"
+  },
+  "sidebarTransitionFollowUp": {
+    "checks": 8,
+    "viewports": [
+      320,
+      390
+    ],
+    "languages": [
+      "en",
+      "ar"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "slideMs": 280,
+    "backdropMs": 220,
+    "openCloseFramesVerified": true,
+    "closeMethods": [
+      "close button",
+      "Escape",
+      "backdrop",
+      "navigation link"
+    ],
+    "rapidReversal": true,
+    "focusRestored": true,
+    "reducedMotion": true,
+    "desktopResize": true,
+    "failures": 0
+  },
+  "hospitalityBannerFollowUp": {
+    "date": "2026-12-04",
+    "bannerChecks": 32,
+    "languages": [
+      "en",
+      "ar"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "widths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "roles": [
+      "store_owner",
+      "super_admin"
+    ],
+    "permissionChecks": 12,
+    "failures": 0,
+    "axeViolationCases": 0,
+    "overflowCases": 0,
+    "image": "src/assets/dashboard/hospitality-host.webp",
+    "imageBytes": 57404,
+    "master": "output/imagegen/hospitality-host-casual-master.png",
+    "subject": "Fictional young adult male hospitality host in casual cobalt T-shirt; no food",
+    "nativeFaceAndHandsReview": true
+  },
+  "brownSurfaceFollowUp": {
+    "date": "2026-12-04",
+    "routeChecks": 138,
+    "routes": 69,
+    "modes": [
+      "English dark 1440px",
+      "Arabic dark 390px"
+    ],
+    "secondaryDark": "#23345B",
+    "matchingOpaqueBrownBackgrounds": 0,
+    "setupAndDialogChecks": 4,
+    "failures": 0
+  }
+}
