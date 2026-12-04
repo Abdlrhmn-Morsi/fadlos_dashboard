@@ -4228,5 +4228,26 @@
     "targetedLintExistingWarnings": 3,
     "build": "pass with --configLoader runner",
     "environment": "Isolated Chromium API fixtures; no real settings or subscription mutations"
+  },
+  "promotionalNotificationCopyFollowup": {
+    "date": "2026-12-05",
+    "configurations": 8,
+    "pageStates": 32,
+    "routes": [
+      "/subscription",
+      "/send-promotion?source=clients",
+      "/promotions/history",
+      "/usage"
+    ],
+    "termAr": "إشعارات ترويجية",
+    "termEn": "Promotional notifications",
+    "monthlyAllowance": "counts sends; one send can reach multiple recipients",
+    "axeViolations": 0,
+    "runtimeErrors": 0,
+    "overflow": false,
+    "lint": "pass",
+    "targetedLintExistingWarnings": 1,
+    "build": "pass with --configLoader runner",
+    "notificationsSent": 0
   }
 }

@@ -205,3 +205,10 @@ Eight dashboard configurations (EN/AR × light/dark × 390/1440px) passed home s
 Sixteen controlled-clock browser cases covered EN/AR and merchant/admin home views at the 05:00, 12:00, 18:00 and midnight boundaries. The greeting changed while the same page remained mounted; midnight updated the localized date. Focus after a clock change refreshed the greeting immediately. The heading uses the browser's local timezone, a minute refresh and visibility/focus listeners with cleanup. Late night remains an evening greeting until 05:00.
 
 TypeScript, repository lint, production build with `--configLoader runner`, and 22 affected Node regression tests passed. Targeted TypeScript-aware lint has no errors and three existing hook-dependency warnings in store/subscription settings. The default build loader still hits the existing local `.vite-temp` permission issue.
+
+
+## Promotional notification wording — 2026-12-05
+
+Subscription limits, usage, permissions, compose and history copy now use “إشعارات ترويجية” / “Promotional notifications”. Compose help explains that the monthly allowance counts sends and one send may reach multiple recipients. Internal resource/API keys and quota behavior remain unchanged.
+
+Eight Chromium fixture configurations (EN/AR × light/dark × 390/1440px) passed across subscription, send, history and usage views (32 page states). Checks verified the new wording, monthly limit label, visible send-count explanation, no old advertising labels, no page-wide overflow, and no runtime errors. Compose WCAG A/AA axe checks passed in all eight configurations. Lint and production build with `--configLoader runner` passed; targeted lint reports one existing hook-dependency warning. The default build loader retains its existing local `.vite-temp` permission issue. No notifications were sent.

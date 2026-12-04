@@ -129,6 +129,9 @@ export const PromotionAdModal: React.FC<PromotionAdModalProps> = ({
         <Modal isOpen={isOpen} onClose={onClose} title={t('promotions.title')}>
             <div className="space-y-6 py-2">
                 {/* Credits Status */}
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                    {t('promotions.description')}
+                </p>
                 <div
                     className={clsx(
                         'p-4 rounded-xl flex items-center justify-between border',

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Clarify promotional push notification terminology across subscription limits, usage, permissions, sending and history; explain that monthly allowances count sends.
+
 - Align the home banner with the approved business-owner slogan in Arabic and English.
 - Localize the Fadlos wordmark and show the store logo beside its name, with initials for unavailable images and profile refresh after saving settings.
 - Restore readable Premium feature checkmarks using navy on mint.

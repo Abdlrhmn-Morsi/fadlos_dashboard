@@ -296,7 +296,7 @@
     "Variants": "Variants",
     "Delivery Drivers": "Delivery Drivers",
     "Cash Settlement": "Cash Settlement",
-    "Promotion Ads": "Promotion Ads",
+    "Promotion Ads": "Promotional notifications",
     "Delivery Areas": "Delivery Areas",
     "Settings": "Settings",
     "Analytics": "Analytics",
@@ -481,12 +481,12 @@
             "description": "• Mark pending collections as settled\n• Create new settlement batches"
         },
         "promotion_ads.view": {
-            "name": "View Promotion History",
-            "description": "• View sent promotion ads and their history"
+            "name": "View promotional notification history",
+            "description": "• View sent promotional notifications and their history"
         },
         "promotion_ads.send": {
-            "name": "Send Promotion Ads",
-            "description": "• Send push notification ads to followers and clients"
+            "name": "Send promotional notifications",
+            "description": "• Send promotional push notifications to followers and clients"
         },
         "delivery_areas.view": {
             "name": "View Delivery Areas",

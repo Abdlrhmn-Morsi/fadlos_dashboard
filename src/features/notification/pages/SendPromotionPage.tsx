@@ -521,6 +521,9 @@ const SendPromotionPage: React.FC = () => {
                             {t('promotions.history', 'History')}
                         </button>
                     </div>
+                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
+                        {t('promotions.description')}
+                    </p>
                     <div className="flex items-center gap-2 mt-1">
                         <span
                             className={clsx(

@@ -299,7 +299,7 @@
     "Addons": "الإضافات",
     "Delivery Drivers": "مناديب التوصيل",
     "Cash Settlement": "تحصيل المبالغ النقدية",
-    "Promotion Ads": "عروض ترويجية",
+    "Promotion Ads": "إشعارات ترويجية",
     "Delivery Areas": "مناطق التوصيل",
     "All Content Management": "إدارة جميع المحتويات",
     "permissions": {
@@ -480,11 +480,11 @@
             "description": "• تحديد المبالغ قيد التحصيل كمسددة\n• إنشاء مجموعات تسديد نقدية جديدة"
         },
         "promotion_ads.view": {
-            "name": "عرض سجل الإعلانات الترويجية",
+            "name": "عرض سجل الإشعارات الترويجية",
             "description": "• النظر إلى الإعلانات المرسلة وسجل العروض"
         },
         "promotion_ads.send": {
-            "name": "إرسال إعلانات ترويجية",
+            "name": "إرسال إشعارات ترويجية",
             "description": "• توزيع إشعارات وعروض لعملاء ومتابعي المتجر"
         },
         "delivery_areas.view": {
