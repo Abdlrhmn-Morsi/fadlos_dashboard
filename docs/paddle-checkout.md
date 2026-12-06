@@ -10,8 +10,10 @@ Paddle appends `_ptxn` to payment links, including payment-method update links.
 The `/checkout` page loads Paddle.js without requiring an application session.
 A single valid transaction identifier is required before loading the SDK;
 Paddle opens the supplied transaction automatically. The page redirects to login
-on the administrator or an unconfigured portal. It never grants store access or
-marks a subscription paid. The signed backend webhook remains authoritative.
+on the administrator or an unconfigured portal. An anonymous session-bootstrap
+or refresh failure must reject the API request without navigating away from
+`/checkout`; ordinary protected pages retain their login redirects. It never
+grants store access or marks a subscription paid. The signed backend webhook remains authoritative.
 
 Only `VITE_PADDLE_CLIENT_TOKEN` is bundled in the frontend. Store the API key and
 webhook signing secret as Sensitive backend variables in Cloudways. Preserve

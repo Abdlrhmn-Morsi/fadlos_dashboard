@@ -29,6 +29,15 @@ api.interceptors.request.use(
 let isRefreshing = false;
 let refreshPromise: Promise<any> | null = null;
 
+function redirectToLoginWhenRequired() {
+    const path = window.location.pathname.replace(/\/+$/, '');
+    // Paddle payment links must survive an anonymous auth bootstrap. API
+    // failures still reject normally; protected routes keep their login guard.
+    if (path !== '/login' && path !== '/checkout') {
+        window.location.href = '/login';
+    }
+}
+
 // Response interceptor for handling errors
 api.interceptors.response.use(
     (response) => {
@@ -41,9 +50,7 @@ api.interceptors.response.use(
         if (error.response && error.response.status === 401 && !originalRequest._retry) {
             // We ignore 401s from the refresh endpoint itself to prevent infinite loops
             if (originalRequest.url === '/auth/refresh-token' || originalRequest.url?.includes('login')) {
-                if (window.location.pathname !== '/login') {
-                    window.location.href = '/login';
-                }
+                redirectToLoginWhenRequired();
                 return Promise.reject(error);
             }
 
@@ -57,9 +64,7 @@ api.interceptors.response.use(
                     })
                     .catch((err) => {
                         // Refresh token failed/expired
-                        if (window.location.pathname !== '/login') {
-                            window.location.href = '/login';
-                        }
+                        redirectToLoginWhenRequired();
                         return Promise.reject(err);
                     })
                     .finally(() => {
