@@ -430,8 +430,28 @@
   .dashboard-hospitality-art img {
     inset-block-end: -20px;
     height: calc(100% + 20px);
-    object-fit: cover;
-    object-position: center top;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+}
+@media (max-width: 599px) {
+  .dashboard-hospitality-banner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .dashboard-hospitality-art {
+    width: min(100%, 320px);
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    margin-inline: auto;
+    margin-block-end: -20px;
+  }
+  .dashboard-hospitality-art::before {
+    inset: 28px 12% 0;
+  }
+  .dashboard-hospitality-art img {
+    inset-block-end: 0;
+    height: 100%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
