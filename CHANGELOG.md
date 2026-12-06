@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Center toolbar theme icons and compact account avatars within their hover backgrounds, with separators outside the button surface in both directions.
+
 - Clarify promotional push notification terminology across subscription limits, usage, permissions, sending and history; explain that monthly allowances count sends.
 
 - Align the home banner with the approved business-owner slogan in Arabic and English.

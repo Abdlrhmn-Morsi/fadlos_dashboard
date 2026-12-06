@@ -212,3 +212,10 @@ TypeScript, repository lint, production build with `--configLoader runner`, and 
 Subscription limits, usage, permissions, compose and history copy now use “إشعارات ترويجية” / “Promotional notifications”. Compose help explains that the monthly allowance counts sends and one send may reach multiple recipients. Internal resource/API keys and quota behavior remain unchanged.
 
 Eight Chromium fixture configurations (EN/AR × light/dark × 390/1440px) passed across subscription, send, history and usage views (32 page states). Checks verified the new wording, monthly limit label, visible send-count explanation, no old advertising labels, no page-wide overflow, and no runtime errors. Compose WCAG A/AA axe checks passed in all eight configurations. Lint and production build with `--configLoader runner` passed; targeted lint reports one existing hook-dependency warning. The default build loader retains its existing local `.vite-temp` permission issue. No notifications were sent.
+
+
+## Toolbar hover alignment — 2026-12-06
+
+Theme icons, language contents and compact account avatars are centered inside rounded hover surfaces. Directional separators sit outside the button background; account-label margins no longer offset the wider account group. Changes are scoped to the dashboard toolbar.
+
+Sixteen isolated Chromium fixtures passed: EN/AR × light/dark × 320/390/1200/1440px, including account labels both hidden and visible. Measurements confirmed balanced padding, centered contents (within 0.6px), unchanged button positions on hover, matching notification-icon alignment, and no page-wide overflow or runtime errors. One font-loading-stalled case was rerun with a bounded font wait and passed. Lint and the production build with `--configLoader runner` passed; the default loader still encounters the existing local `.vite-temp` permission issue. No live accounts or profile data were changed.
