@@ -92,3 +92,25 @@ scenes featuring people, load and follow `$real-human-model` from
 `/Users/royal/.codex/skills/real-human-model/SKILL.md`. Apply its required
 realism check before every relevant image-tool call, including variants
 and retries.
+
+## Project-local engineering skills
+
+This repository vendors the full Addy Osmani skill pack in
+[.agents/skills](.agents/skills), pinned in
+[.agents/INSTALLATION.json](.agents/INSTALLATION.json). Use these local copies
+for this project; no global installation or workspace-level skill directory
+is required. Load only the skills relevant to the task.
+
+- Read `CONSTRAINTS.md` when present before changing code. Use
+  [.agents/skills/constraint-driven-development/SKILL.md](.agents/skills/constraint-driven-development/SKILL.md)
+  when defining or changing quality standards. Preserve agreed limits and
+  existing checks; never weaken them to make a change pass.
+- Use
+  [.agents/skills/accessibility-engineering/SKILL.md](.agents/skills/accessibility-engineering/SKILL.md)
+  to audit and fix existing interfaces. Combine automated checks with keyboard,
+  contrast, zoom, reduced-motion, and assistive-technology testing, and report
+  unperformed checks. Use Flutter semantics and native accessibility tooling
+  for mobile apps. Backend-only work needs no interface accessibility audit.
+- Preserve this repository's architecture, design guidance, verification
+  commands, and Git workflow. Skill installation does not authorize
+  production releases or unrelated refactors.
