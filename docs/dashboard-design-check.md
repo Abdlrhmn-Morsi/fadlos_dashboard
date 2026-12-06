@@ -219,3 +219,11 @@ Eight Chromium fixture configurations (EN/AR × light/dark × 390/1440px) passed
 Theme icons, language contents and compact account avatars are centered inside rounded hover surfaces. Directional separators sit outside the button background; account-label margins no longer offset the wider account group. Changes are scoped to the dashboard toolbar.
 
 Sixteen isolated Chromium fixtures passed: EN/AR × light/dark × 320/390/1200/1440px, including account labels both hidden and visible. Measurements confirmed balanced padding, centered contents (within 0.6px), unchanged button positions on hover, matching notification-icon alignment, and no page-wide overflow or runtime errors. One font-loading-stalled case was rerun with a bounded font wait and passed. Lint and the production build with `--configLoader runner` passed; the default loader still encounters the existing local `.vite-temp` permission issue. No live accounts or profile data were changed.
+
+## Full banner portrait — 2026-12-06
+
+Mobile image sizing now contains the original portrait instead of cropping it. Below 600px, copy and artwork stack, with the portrait at its natural 4:3 ratio and a 320px width cap. Wider layouts retain columns. The existing asset, copy, permissions and destinations are unchanged.
+
+Thirty-two isolated Chromium administrator-home fixtures passed: EN/AR × light/dark × 320/403/599/600/767/768/1024/1440px. Checks verified the image fits inside the banner, copy/art separation, RTL, loaded image dimensions, the existing stores destination, 44px action height, and no horizontal overflow or runtime errors. English and Arabic 403px screenshots were visually reviewed for complete hands and tablet. Four focused axe WCAG A/AA/2.1 AA/2.2 AA checks passed; keyboard Tab reached the banner action with a visible focus outline. Reduced motion was enabled throughout. Lint passed. Production build passed with `--configLoader runner`; the default loader remains blocked by local `.vite-temp` permissions, and the existing bundle-size advisory remains.
+
+This focused audit does not establish full WCAG conformance. Manual screen-reader testing, physical-device testing, native browser zoom, forced colors and pa11y were not performed for this change. No live data was modified.

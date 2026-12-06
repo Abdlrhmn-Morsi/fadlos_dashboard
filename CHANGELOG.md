@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show the full home-banner portrait on mobile, placing it below the copy on narrow screens so neither hand nor the tablet is cropped.
+
 - Center toolbar theme icons and compact account avatars within their hover backgrounds, with separators outside the button surface in both directions.
 
 - Clarify promotional push notification terminology across subscription limits, usage, permissions, sending and history; explain that monthly allowances count sends.
