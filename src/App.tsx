@@ -76,9 +76,10 @@ import { Permissions } from './types/permissions';
 import { AdminPermissions } from './types/admin-permissions';
 import { UserRole } from './types/user-role';
 import { getAdminHome } from './admin-home';
+import { getPortal, portalAllowsRegistration, portalAllowsRole } from './portal';
 
 const ProtectedRoute = () => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
 
   if (isLoading) {
     return <div className="min-h-screen flex items-center justify-center bg-white dark:bg-slate-950">
@@ -86,21 +87,20 @@ const ProtectedRoute = () => {
     </div>;
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated || !portalAllowsRole(getPortal(), user?.role)) {
     return <Navigate to="/login" replace />;
   }
   return <Outlet />;
 };
 
-const PermissionGate = ({ permission, children, adminPermission }: { permission: string, children: React.ReactNode, adminPermission?: string }) => {
-  const { hasPermission, hasAdminPermission, user, isLoading } = useAuth();
+const PermissionGate = ({ permission, children, adminPermission }: { permission: string | string[], children: React.ReactNode, adminPermission?: string }) => {
+  const { hasPermission, hasAdminPermission, isLoading } = useAuth();
 
   if (isLoading) return null;
 
   const isAccessAllowed = 
-    hasPermission(permission) || 
-    (adminPermission && hasAdminPermission(adminPermission)) ||
-    hasAdminPermission(AdminPermissions.STORES_VIEW); // General access for Admins to view store content
+    (Array.isArray(permission) ? permission : [permission]).some(hasPermission) ||
+    (adminPermission && hasAdminPermission(adminPermission));
 
   if (!isAccessAllowed) {
     return <Navigate to="/" replace />;
@@ -132,7 +132,7 @@ const AppContent = () => {
     <div className={isDark ? 'dark' : ''}>
       <Routes>
         <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+        <Route path="/register" element={portalAllowsRegistration(getPortal()) ? <Register /> : <Navigate to="/login" replace />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
 
@@ -142,16 +142,16 @@ const AppContent = () => {
             <Route path="analytics" element={<PermissionGate permission={Permissions.ANALYTICS_VIEW}><Analytics /></PermissionGate>} />
 
             {/* Store Owner & Employee Routes */}
-            <Route path="products" element={<PermissionGate permission={Permissions.PRODUCTS_VIEW}><ProductList /></PermissionGate>} />
-            <Route path="products/new" element={<PermissionGate permission={Permissions.PRODUCTS_CREATE}><ProductForm /></PermissionGate>} />
-            <Route path="products/:id" element={<ProductDetail />} />
-            <Route path="products/edit/:id" element={<PermissionGate permission={Permissions.PRODUCTS_UPDATE}><ProductForm /></PermissionGate>} />
+            <Route path="products" element={<PermissionGate permission={Permissions.PRODUCTS_VIEW} adminPermission={AdminPermissions.GLOBAL_PRODUCTS_VIEW}><ProductList /></PermissionGate>} />
+            <Route path="products/new" element={<PermissionGate permission={Permissions.PRODUCTS_CREATE} adminPermission={AdminPermissions.STORES_PRODUCTS_UPDATE}><ProductForm /></PermissionGate>} />
+            <Route path="products/:id" element={<PermissionGate permission={Permissions.PRODUCTS_VIEW} adminPermission={AdminPermissions.GLOBAL_PRODUCTS_VIEW}><ProductDetail /></PermissionGate>} />
+            <Route path="products/edit/:id" element={<PermissionGate permission={Permissions.PRODUCTS_UPDATE} adminPermission={AdminPermissions.STORES_PRODUCTS_UPDATE}><ProductForm /></PermissionGate>} />
 
-            <Route path="addons" element={<PermissionGate permission={Permissions.ADDONS_VIEW}><AddonsList /></PermissionGate>} />
-            <Route path="addons/new" element={<PermissionGate permission={Permissions.ADDONS_CREATE}><AddonForm /></PermissionGate>} />
-            <Route path="addons/edit/:id" element={<PermissionGate permission={Permissions.ADDONS_VIEW}><AddonForm /></PermissionGate>} />
+            <Route path="addons" element={<PermissionGate permission={Permissions.ADDONS_VIEW} adminPermission={AdminPermissions.GLOBAL_ADDONS_VIEW}><AddonsList /></PermissionGate>} />
+            <Route path="addons/new" element={<PermissionGate permission={Permissions.ADDONS_CREATE} adminPermission={AdminPermissions.STORES_ADDONS_UPDATE}><AddonForm /></PermissionGate>} />
+            <Route path="addons/edit/:id" element={<PermissionGate permission={[Permissions.ADDONS_VIEW, Permissions.ADDONS_UPDATE]} adminPermission={AdminPermissions.STORES_ADDONS_UPDATE}><AddonForm /></PermissionGate>} />
 
-            <Route path="categories" element={<PermissionGate permission={Permissions.CATEGORIES_VIEW}><CategoryList /></PermissionGate>} />
+            <Route path="categories" element={<PermissionGate permission={Permissions.CATEGORIES_VIEW} adminPermission={AdminPermissions.GLOBAL_CATEGORIES_VIEW}><CategoryList /></PermissionGate>} />
 
             <Route path="orders" element={<PermissionGate permission={Permissions.ORDERS_VIEW}><OrderList /></PermissionGate>} />
             <Route path="orders/batch-assign" element={<PermissionGate permission={Permissions.ORDERS_UPDATE}><BatchAssign /></PermissionGate>} />
@@ -224,8 +224,8 @@ const AppContent = () => {
             <Route path="store-settings" element={<PermissionGate permission={Permissions.STORE_VIEW}><StoreSettings /></PermissionGate>} />
             <Route path="profile-settings" element={<ProfileSettings />} />
             <Route path="settings" element={<Settings />} />
-            <Route path="app-updates" element={<AppUpdateSettings />} />
-            <Route path="app-version-history" element={<AppVersionHistory />} />
+            <Route path="app-updates" element={<AdminPermissionGate permission={AdminPermissions.APP_UPDATES_MANAGE}><AppUpdateSettings /></AdminPermissionGate>} />
+            <Route path="app-version-history" element={<AdminPermissionGate permission={AdminPermissions.APP_UPDATES_MANAGE}><AppVersionHistory /></AdminPermissionGate>} />
             <Route path="subscription" element={
               (user?.role === UserRole.STORE_OWNER || user?.role === UserRole.SUPER_ADMIN || user?.role === UserRole.ADMIN)
                 ? <SubscriptionPage />
@@ -241,8 +241,8 @@ const AppContent = () => {
                 ? <UsagePage />
                 : <Navigate to="/" replace />
             } />
-            <Route path="send-promotion" element={<SendPromotionPage />} />
-            <Route path="promotions/history" element={<PromotionHistoryPage />} />
+            <Route path="send-promotion" element={<PermissionGate permission={Permissions.PROMOTION_ADS_SEND}><SendPromotionPage /></PermissionGate>} />
+            <Route path="promotions/history" element={<PermissionGate permission={Permissions.PROMOTION_ADS_VIEW}><PromotionHistoryPage /></PermissionGate>} />
 
             <Route path="notifications" element={
               (user?.role === UserRole.SUPER_ADMIN || user?.role === UserRole.ADMIN || user?.role === UserRole.STORE_OWNER ||

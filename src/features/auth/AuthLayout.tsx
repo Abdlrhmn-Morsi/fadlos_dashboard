@@ -14,6 +14,7 @@ import LanguageSwitcher from '../../components/common/LanguageSwitcher';
 import ThemeToggle from '../../components/common/ThemeToggle';
 import businessWorkspace from '../../assets/auth/business-workspace.webp';
 import './auth.css';
+import { getPortal } from '../../portal';
 
 export default function AuthLayout({
     title,
@@ -28,6 +29,7 @@ export default function AuthLayout({
 }) {
     const { t } = useTranslation('auth');
     const { isRTL } = useLanguage();
+    const admin = getPortal() === 'admin';
     return (
         <div
             className={`auth-shell ${isRTL ? 'font-arabic' : 'font-sans'}`}
@@ -44,7 +46,7 @@ export default function AuthLayout({
                 <div className="auth-story-copy">
                     <span className="auth-eyebrow">
                         <i />
-                        {t('modern.forBusinessOwners')}
+                        {t(admin ? 'admin.audience' : 'modern.forBusinessOwners')}
                     </span>
                     <p className="auth-story-title">
                         {t('modern.businessTitle')}
@@ -52,7 +54,7 @@ export default function AuthLayout({
                         <span>{t('modern.businessHighlight')}</span>
                     </p>
                     <p className="auth-story-description">
-                        {t('modern.storyIntro')}
+                        {t(admin ? 'admin.storyIntro' : 'modern.storyIntro')}
                     </p>
                 </div>
                 <div className="auth-illustration-scene">
@@ -108,7 +110,7 @@ export default function AuthLayout({
                 <main className={`auth-main ${wide ? 'auth-main-wide' : ''}`}>
                     <div className="auth-form-heading">
                         <p className="auth-eyebrow">
-                            {t('modern.merchantWorkspace')}
+                            {t(admin ? 'admin.workspace' : 'modern.merchantWorkspace')}
                         </p>
                         <h1>{title}</h1>
                         <p>{description}</p>
@@ -117,7 +119,7 @@ export default function AuthLayout({
                 </main>
                 <footer className="auth-footer">
                     <LockKeyhole size={13} />
-                    <span>{t('modern.secureWorkspace')}</span>
+                    <span>{t(admin ? 'admin.secureWorkspace' : 'modern.secureWorkspace')}</span>
                     <span className="auth-footer-dot">·</span>
                     <span>Fadlos</span>
                 </footer>

@@ -8,6 +8,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import AuthLayout from './AuthLayout';
 import { AuthField, AuthMessage, AuthSubmit } from './AuthUI';
 import { authError } from './auth.utils';
+import { getPortal, portalAllowsRegistration, portalAllowsRole } from '../../portal';
 
 export default function Login() {
     const { t } = useTranslation('auth');
@@ -17,21 +18,23 @@ export default function Login() {
     const [formData, setFormData] = useState({ identifier: '', password: '' });
     const { loginOneSignal } = useNotification();
     const { login } = useAuth();
+    const portal = getPortal();
+    const isAdmin = portal === 'admin';
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
         setLoading(true);
         setError(null);
         try {
             const response = await authApi.login(formData);
-            if (response.user) {
+            if (!portalAllowsRole(portal, response.user?.role)) {
+                setError(t('invalidCredentials'));
+            } else if (response.requiresVerification) {
+                navigate('/verify-email', { state: { token: response.verificationToken } });
+            } else if (response.user) {
                 await login(response.user);
                 if (response.user.id) void loginOneSignal(response.user.id);
                 navigate('/', { replace: true });
-            } else if (response.requiresVerification)
-                navigate('/verify-email', {
-                    state: { token: response.verificationToken },
-                });
-            else setError(t('modern.signInError'));
+            } else setError(t('modern.signInError'));
         } catch (error: unknown) {
             setError(authError(error, t('invalidCredentials')));
         } finally {
@@ -40,9 +43,10 @@ export default function Login() {
     };
     return (
         <AuthLayout
-            title={t('modern.welcomeBack')}
-            description={t('modern.signInIntro')}
+            title={t(isAdmin ? 'admin.signInTitle' : 'modern.welcomeBack')}
+            description={t(isAdmin ? 'admin.signInIntro' : 'modern.signInIntro')}
         >
+            {portal === 'unconfigured' && <AuthMessage>{t('portalNotConfigured')}</AuthMessage>}
             {error && <AuthMessage>{error}</AuthMessage>}
             <form className="auth-form" onSubmit={handleSubmit}>
                 <AuthField
@@ -86,10 +90,10 @@ export default function Login() {
                 />
                 <AuthSubmit loading={loading}>{t('signIn')}</AuthSubmit>
             </form>
-            <p className="auth-switch">
+            {portalAllowsRegistration(portal) && <p className="auth-switch">
                 {t('noAccount')}{' '}
                 <Link to="/register">{t('modern.createYourStore')}</Link>
-            </p>
+            </p>}
         </AuthLayout>
     );
 }

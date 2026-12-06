@@ -40,6 +40,7 @@ function authFor(user) {
         '../types/user-role': { UserRole },
         '../types/permissions': { Permissions },
         './CacheContext': { useCache: () => ({ clearAllCache: () => {} }) },
+        '../portal': { getPortal: () => 'legacy', portalAllowsRole: () => true },
     });
     return context.AuthProvider({ children: null }).props.value;
 }

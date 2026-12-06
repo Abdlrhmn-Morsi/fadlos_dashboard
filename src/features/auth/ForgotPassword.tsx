@@ -6,9 +6,12 @@ import authApi from './api/auth.api';
 import AuthLayout from './AuthLayout';
 import { AuthField, AuthMessage, AuthSteps, AuthSubmit } from './AuthUI';
 import { authError, normalizeCode } from './auth.utils';
+import { getPortal } from '../../portal';
 
 export default function ForgotPassword() {
     const { t } = useTranslation('auth');
+    const admin = getPortal() === 'admin';
+    const scopedPortal = ['admin', 'business'].includes(getPortal());
     const [step, setStep] = useState(1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -87,7 +90,7 @@ export default function ForgotPassword() {
         t('modern.newPasswordTitle'),
     ];
     const descriptions = [
-        t('requestCodeInstruction'),
+        t(scopedPortal ? 'portalRecoveryInstruction' : 'requestCodeInstruction'),
         t('verifyCodeInstruction'),
         t('resetPasswordInstruction'),
     ];
@@ -96,7 +99,7 @@ export default function ForgotPassword() {
             title={complete ? t('modern.passwordUpdated') : titles[step - 1]}
             description={
                 complete
-                    ? t('modern.passwordUpdatedIntro')
+                    ? t(admin ? 'admin.passwordUpdatedIntro' : 'modern.passwordUpdatedIntro')
                     : descriptions[step - 1]
             }
         >
@@ -133,10 +136,10 @@ export default function ForgotPassword() {
                                 <AuthField
                                     id="reset-email"
                                     name="email"
-                                    label={t('emailAddress')}
-                                    type="email"
+                                    label={t(scopedPortal ? 'identifier' : 'emailAddress')}
+                                    type={scopedPortal ? 'text' : 'email'}
                                     icon={Mail}
-                                    autoComplete="email"
+                                    autoComplete={scopedPortal ? 'username' : 'email'}
                                     dir="ltr"
                                     placeholder={t('emailPlaceholder')}
                                     value={formData.email}

@@ -227,3 +227,16 @@ Motion verification covered five auth layouts (including 320px Arabic mobile and
 Subscription feature checks use a dedicated circular icon style, independent of panel backgrounds. Premium checks use navy `#202A44` on mint `#CDE8D5`, preserving visibility in both themes and languages. Upgrade buttons retain their existing subscription semantics; a check on a current-plan action still denotes the current plan.
 
 Promotional push notifications are named “إشعارات ترويجية” / “Promotional notifications” across plan limits, usage, permissions, compose and history views. Monthly allowances count sends; each send may reach multiple recipients. The compose page/modal explains that distinction. Internal API/resource keys such as `promotion_ads_per_month` remain unchanged.
+
+## Business and platform portal separation — 6 December 2026
+
+The dashboard is deployed for `business.fadlos.com` and `admin.fadlos.com` from
+the same source, with explicit business/admin build configuration. The admin
+login and recovery screens address the Fadlos platform team and omit store
+registration, including direct registration navigation. The business portal
+retains owner and employee sign-in, store registration and verification. Both
+preserve the existing brand, illustration, Arabic/English copy, themes and mobile
+layout. Account recovery accepts a unique username when an email is shared.
+Backend role-family validation and separate portal cookies enforce the split;
+frontend navigation alone does not grant access. Deployment details are in
+[docs/portals.md](docs/portals.md).

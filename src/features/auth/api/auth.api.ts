@@ -1,4 +1,5 @@
 import apiService from '../../../services/api.service';
+import { getPortal, portalAllowsRegistration, portalAuthPath } from '../../../portal';
 
 /**
  * Authentication & Registration API
@@ -8,13 +9,14 @@ export const authApi = {
      * Login user
      */
     login: async (credentials: any) => {
-        return apiService.post('/auth/login', credentials);
+        return apiService.post(portalAuthPath(getPortal(), 'login'), credentials);
     },
 
     /**
      * Register a new store owner
      */
     registerStoreOwner: async (data: any) => {
+        if (!portalAllowsRegistration(getPortal())) throw new Error('Store registration is unavailable in this portal');
         return apiService.post('/auth/register/store-owner', data);
     },
 
@@ -61,7 +63,7 @@ export const authApi = {
      * Request a password reset code
      */
     forgotPassword: async (identifier: string, role?: string) => {
-        return apiService.post('/auth/forgot-password', { identifier, role });
+        return apiService.post(portalAuthPath(getPortal(), 'forgot-password'), { identifier, role });
     },
 
     /**

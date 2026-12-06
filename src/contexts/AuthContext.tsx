@@ -3,6 +3,7 @@ import api from '../services/api';
 import { UserRole } from '../types/user-role';
 import { useCache } from './CacheContext';
 import { Permissions } from '../types/permissions';
+import { getPortal, portalAllowsRole } from '../portal';
 
 interface User {
     id: string;
@@ -98,11 +99,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, [user]);
 
     const refreshProfile = useCallback(async () => {
+        if (getPortal() === 'unconfigured') {
+            setUser(null);
+            setIsLoading(false);
+            return;
+        }
         try {
             const response = await api.get('/auth/me');
             // Assuming profile response is { success, message, user } or similar
             const profileUser = response.data?.user || response.data?.data?.user || response.data?.data;
-            if (profileUser) {
+            if (profileUser && portalAllowsRole(getPortal(), profileUser.role)) {
                 setUser(profileUser);
             } else {
                 setUser(null);

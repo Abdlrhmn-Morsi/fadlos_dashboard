@@ -45,6 +45,7 @@ function routesFor(role, adminPermissions = [], staffPermissions = [], source = 
         './types/permissions': { Permissions },
         './types/admin-permissions': { AdminPermissions },
         './admin-home': adminHomeExports,
+        './portal': { getPortal: () => 'legacy', portalAllowsRegistration: () => true, portalAllowsRole: () => true },
     };
     vm.runInNewContext(outputText, { exports, require: (id) => dependencies[id] ?? { default: id } });
     function flatten(element) {
@@ -124,6 +125,23 @@ test('every restricted admin landing section uses the same permission as its act
     }
 });
 
+
+test('store-view administration does not grant business writes or team management', () => {
+    const routes = routesFor(roles.ADMIN, [AdminPermissions.STORES_VIEW]);
+    for (const path of ['products/new', 'products/edit/:id', 'addons/new', 'roles/new', 'employees/new', 'promocodes/new']) {
+        const gate = routes.find((route) => route.props.path === path).props.element;
+        assert.equal(gate.type(gate.props).type, 'Navigate', path);
+    }
+});
+
+test('addon detail preserves read-only viewers and authorized editors without granting unrelated staff access', () => {
+    for (const permission of [Permissions.ADDONS_VIEW, Permissions.ADDONS_UPDATE]) {
+        const route = routesFor(roles.EMPLOYEE, [], [permission]).find(route => route.props.path === 'addons/edit/:id');
+        assert.notEqual(route.props.element.type(route.props.element.props).type, 'Navigate');
+    }
+    const denied = routesFor(roles.EMPLOYEE, [], []).find(route => route.props.path === 'addons/edit/:id');
+    assert.equal(denied.props.element.type(denied.props.element.props).type, 'Navigate');
+});
 
 test('delivery area route requires its own read permission instead of general settings access', () => {
     const settingsRoutes = routesFor(roles.EMPLOYEE, [], [Permissions.SETTINGS_VIEW]);
