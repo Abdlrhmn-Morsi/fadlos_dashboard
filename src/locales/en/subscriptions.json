@@ -439,5 +439,13 @@
     "activeSubscriptionNotice": "Your current subscription must end before purchasing another plan.",
     "reconcileError": "Payment confirmation is pending. Sync your subscription to refresh its status.",
     "confirmingPayment": "Confirming payment…",
-    "checkoutPending": "Checkout is awaiting confirmation. Refresh after completing payment."
+    "checkoutPending": "Checkout is awaiting confirmation. Refresh after completing payment.",
+    "checkoutLink": {
+        "title": "Secure payment",
+        "description": "Complete your Fadlos subscription payment with Paddle.",
+        "instruction": "Your payment form opens securely with Paddle. Your subscription updates after payment is confirmed.",
+        "invalid": "Open the complete payment link from your email or business portal.",
+        "unavailable": "The payment form could not load. Refresh this page to try again.",
+        "return": "Return to the business portal"
+    }
 }

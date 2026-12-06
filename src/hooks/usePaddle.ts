@@ -11,7 +11,7 @@ const PADDLE_SCRIPT_URL = 'https://cdn.paddle.com/paddle/v2/paddle.js';
 let initialization: Promise<any> | null = null;
 const completionListeners = new Set<(transactionId: string) => void>();
 
-function initializePaddle(): Promise<any> {
+export function initializePaddle(): Promise<any> {
     if (initialization) return initialization;
     initialization = (async () => {
         const token = import.meta.env.VITE_PADDLE_CLIENT_TOKEN;

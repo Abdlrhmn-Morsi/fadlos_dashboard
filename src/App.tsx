@@ -52,6 +52,7 @@ import DriverVerificationPage from './features/delivery/pages/DriverVerification
 import DriverDetail from './features/delivery/pages/DriverDetail';
 import AdminDriverDetail from './features/delivery/pages/AdminDriverDetail';
 import SubscriptionPage from './features/subscriptions/pages/SubscriptionPage';
+import CheckoutLinkPage from './features/subscriptions/pages/CheckoutLinkPage';
 import UsagePage from './features/subscriptions/pages/UsagePage';
 import BillingHistory from './features/subscriptions/components/BillingHistory';
 import PlansManagement from './features/subscriptions-admin/pages/PlansManagement';
@@ -135,6 +136,7 @@ const AppContent = () => {
         <Route path="/register" element={portalAllowsRegistration(getPortal()) ? <Register /> : <Navigate to="/login" replace />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/checkout" element={<CheckoutLinkPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<DashboardLayout />}>
