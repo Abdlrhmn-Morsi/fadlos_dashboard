@@ -96,6 +96,7 @@
         "fri": "Fri",
         "sat": "Sat"
     },
+    "chooseBusinessType": "Choose the type that best describes your business.",
     "selectType": "Select Type",
     "selectTypeFirst": "Please select a business type first to see categories",
     "reviewsAndFeedback": "Reviews & Feedback",

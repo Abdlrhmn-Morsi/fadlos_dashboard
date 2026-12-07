@@ -111,6 +111,8 @@ The same system covers products, categories and add-ons; orders and clients; sto
 
 `src/styles/workspace.css` owns `--work-*` surface, text, border, action, secondary, mint, and danger tokens plus shared component states. Feature classes identify panels, page/section headings, fields, labels, tables, and form actions. Avoid per-page ornamental gradients, arbitrary accent palettes, heavy shadows, tiny uppercase text, and duplicated custom overlay implementations.
 
+The business-type picker uses compact start-aligned rows with a distinct icon per known type and native single-choice radios. Rows use one column in narrow containers and two above 440px, a quiet cobalt selected surface, and one visible focus outline. Unknown types keep a store icon. No icon rotation or selection scaling.
+
 Selected business categories use a cobalt check on a white circular badge. Indicators are decorative; buttons expose their selected state with `aria-pressed`, and read-only controls are natively disabled.
 
 Store settings navigation uses a fixed 24px icon column and a start-aligned title/description column on desktop, mirrored in RTL. Descriptions wrap inside the row. The selected section exposes its pressed state; phones retain horizontally scrollable icon navigation.

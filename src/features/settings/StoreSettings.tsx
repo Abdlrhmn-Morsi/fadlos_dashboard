@@ -62,6 +62,8 @@ import {
     validateVerificationDocument,
 } from '../stores/verification-document';
 
+import BusinessTypePicker from './BusinessTypePicker';
+
 const SOCIAL_PLATFORMS = [
     { name: 'Facebook', icon: <Facebook size={16} className="text-primary" /> },
     {
@@ -1053,93 +1055,14 @@ const StoreSettings = () => {
                                     </div>
 
                                     <div className="p-8 space-y-12">
-                                        {/* Redesigned Business Types Selection */}
-                                        <div className="space-y-6">
-                                            <div className="flex flex-col gap-1">
-                                                <label className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2">
-                                                    <Layout
-                                                        size={14}
-                                                        className="text-primary"
-                                                    />{' '}
-                                                    {t('common:businessTypes')}
-                                                </label>
-                                                <p className="text-[11px] text-slate-500 font-medium">
-                                                    {t(
-                                                        'selectType',
-                                                        'Select your primary business model',
-                                                    )}
-                                                </p>
-                                            </div>
-
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                                {businessTypes.map((type) => (
-                                                    <div
-                                                        key={type.id}
-                                                        onClick={() =>
-                                                            !isReadOnly &&
-                                                            handleChange({
-                                                                target: {
-                                                                    name: 'businessTypeId',
-                                                                    value: type.id,
-                                                                },
-                                                            } as any)
-                                                        }
-                                                        className={clsx(
-                                                            'relative p-1 rounded-2xl transition-all duration-300 group cursor-pointer',
-                                                            formData.businessTypeId ===
-                                                                type.id
-                                                                ? 'bg-primary/5    shadow-none shadow-none scale-[1.02]'
-                                                                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 ',
-                                                            isReadOnly &&
-                                                                'pointer-events-none ',
-                                                        )}
-                                                    >
-                                                        <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl p-5 h-full flex flex-col items-center text-center gap-4">
-                                                            <div
-                                                                className={clsx(
-                                                                    'p-4 rounded-xl transition-all duration-500',
-                                                                    formData.businessTypeId ===
-                                                                        type.id
-                                                                        ? 'bg-primary text-white rotate-6'
-                                                                        : 'bg-slate-50 dark:bg-slate-800 text-slate-500 ',
-                                                                )}
-                                                            >
-                                                                <Briefcase
-                                                                    size={32}
-                                                                />
-                                                            </div>
-                                                            <div className="space-y-1">
-                                                                <h4
-                                                                    className={clsx(
-                                                                        'font-semibold text-sm transition-colors',
-                                                                        formData.businessTypeId ===
-                                                                            type.id
-                                                                            ? 'text-primary dark:text-white'
-                                                                            : 'text-slate-700 dark:text-slate-500',
-                                                                    )}
-                                                                >
-                                                                    {localStorage.getItem(
-                                                                        'i18nextLng',
-                                                                    ) === 'ar'
-                                                                        ? type.ar_name
-                                                                        : type.en_name}
-                                                                </h4>
-                                                            </div>
-                                                            {formData.businessTypeId ===
-                                                                type.id && (
-                                                                <div className="absolute top-4 right-4 bg-primary text-white p-1 rounded-full shadow-none animate-in zoom-in-50">
-                                                                    <CheckCircle
-                                                                        size={
-                                                                            16
-                                                                        }
-                                                                    />
-                                                                </div>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
+                                        <BusinessTypePicker
+                                            types={businessTypes}
+                                            value={formData.businessTypeId}
+                                            disabled={isReadOnly}
+                                            onChange={(id) => handleChange({
+                                                target: { name: 'businessTypeId', value: id },
+                                            } as React.ChangeEvent<HTMLSelectElement>)}
+                                        />
 
                                         {/* Redesigned Business Categories Selection */}
                                         <div className="space-y-6">

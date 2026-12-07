@@ -1188,3 +1188,74 @@ main
   background: #cde8d5;
   color: #202a44;
 }
+
+/* Compact, single-choice store classification. */
+.business-type-picker {
+  container-type: inline-size;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+.business-type-help {
+  margin-block: 4px 16px;
+  color: var(--work-muted);
+  font-size: 12px;
+}
+.business-type-options {
+  display: grid;
+  gap: 12px;
+}
+.business-type-choice {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 16px;
+  border: 1px solid var(--work-line);
+  border-radius: 8px;
+  color: var(--work-ink);
+  background: var(--work-surface);
+  text-align: start;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.business-type-choice > svg {
+  color: var(--work-muted);
+}
+.business-type-choice:has(input:checked) {
+  border-color: var(--work-action);
+  background: var(--work-soft);
+}
+.business-type-choice:has(input:checked) > svg {
+  color: var(--work-action);
+}
+.business-type-choice:has(input:focus-visible) {
+  outline: 2px solid var(--work-action);
+  outline-offset: 3px;
+}
+.business-type-picker:not(:disabled) .business-type-choice:hover {
+  border-color: var(--work-action);
+}
+.business-type-picker:disabled .business-type-choice {
+  cursor: default;
+}
+.workspace-pages .workspace-form .business-type-radio {
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--work-action);
+  cursor: inherit;
+}
+.workspace-pages .business-type-choice input:focus-visible {
+  outline: none;
+}
+@container (min-width: 440px) {
+  .business-type-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
