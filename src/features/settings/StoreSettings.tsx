@@ -10,6 +10,7 @@ import {
     Briefcase,
     Loader2,
     CheckCircle,
+    Check,
     XCircle,
     Camera,
     CreditCard,
@@ -1177,6 +1178,8 @@ const StoreSettings = () => {
                                                                     category.id
                                                                 }
                                                                 type="button"
+                                                                disabled={isReadOnly}
+                                                                aria-pressed={formData.businessCategoryIds.includes(category.id)}
                                                                 onClick={() =>
                                                                     !isReadOnly &&
                                                                     handleCategoryChange(
@@ -1205,35 +1208,21 @@ const StoreSettings = () => {
                                                                           category.name
                                                                         : category.name}
                                                                 </span>
-                                                                <div
-                                                                    className={
-                                                                        'workspace-panel ' +
-                                                                        (clsx(
-                                                                            'transition-all duration-300',
-                                                                            formData.businessCategoryIds.includes(
-                                                                                category.id,
-                                                                            )
-                                                                                ? 'bg-white/20 text-white rounded-full p-0.5'
-                                                                                : 'text-slate-500 group-hover:text-primary',
-                                                                        ) || '')
-                                                                    }
-                                                                >
-                                                                    {formData.businessCategoryIds.includes(
-                                                                        category.id,
-                                                                    ) ? (
-                                                                        <CheckCircle
-                                                                            size={
-                                                                                14
-                                                                            }
-                                                                        />
-                                                                    ) : (
-                                                                        <Plus
-                                                                            size={
-                                                                                14
-                                                                            }
-                                                                        />
+                                                                <span
+                                                                    aria-hidden="true"
+                                                                    className={clsx(
+                                                                        'inline-flex shrink-0 items-center justify-center rounded-full p-0.5',
+                                                                        formData.businessCategoryIds.includes(category.id)
+                                                                            ? 'bg-white text-primary'
+                                                                            : 'text-slate-500 group-hover:text-primary',
                                                                     )}
-                                                                </div>
+                                                                >
+                                                                    {formData.businessCategoryIds.includes(category.id) ? (
+                                                                        <Check size={14} strokeWidth={2.5} />
+                                                                    ) : (
+                                                                        <Plus size={14} />
+                                                                    )}
+                                                                </span>
                                                             </button>
                                                         ),
                                                     )}

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Make selected business-category checkmarks visible against their badge and expose each category’s selected state.
+
 - Place verification submission last in a single-column form, support PDF document cards and administrator review links, and validate document format/size with localized feedback.
 - Restore readable contrast for rejected verification notices.
 

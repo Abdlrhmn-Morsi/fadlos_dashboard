@@ -111,6 +111,8 @@ The same system covers products, categories and add-ons; orders and clients; sto
 
 `src/styles/workspace.css` owns `--work-*` surface, text, border, action, secondary, mint, and danger tokens plus shared component states. Feature classes identify panels, page/section headings, fields, labels, tables, and form actions. Avoid per-page ornamental gradients, arbitrary accent palettes, heavy shadows, tiny uppercase text, and duplicated custom overlay implementations.
 
+Selected business categories use a cobalt check on a white circular badge. Indicators are decorative; buttons expose their selected state with `aria-pressed`, and read-only controls are natively disabled.
+
 Store settings navigation uses a fixed 24px icon column and a start-aligned title/description column on desktop, mirrored in RTL. Descriptions wrap inside the row. The selected section exposes its pressed state; phones retain horizontally scrollable icon navigation.
 
 Delivery settings keep maximum active orders per driver, driver hiring, and commission settings in one vertical column at every viewport width.
