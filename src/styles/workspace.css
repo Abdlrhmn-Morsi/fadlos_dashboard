@@ -506,6 +506,29 @@
 .workspace-loading svg {
   color: var(--work-action);
 }
+.workspace-loading.is-inline {
+  display: inline-flex;
+  padding: 0;
+  min-height: 0;
+  color: inherit;
+}
+.driver-verification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+}
+.driver-verification-actions > button {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: 44px;
+}
+.driver-verification-actions .workspace-loading.is-inline {
+  white-space: nowrap;
+}
+.workspace-loading.is-inline svg {
+  color: inherit;
+}
 [dir='rtl'] .workspace-page-title,
 [dir='rtl'] .workspace-section-title,
 [dir='rtl'] .workspace-card-title {

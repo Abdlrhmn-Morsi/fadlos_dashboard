@@ -252,3 +252,14 @@ layout. Account recovery accepts a unique username when an email is shared.
 Backend role-family validation and separate portal cookies enforce the split;
 frontend navigation alone does not grant access. Deployment details are in
 [docs/portals.md](docs/portals.md).
+
+## Driver verification decisions — 8 December 2026
+
+Driver profile photos use a fixed 80px circular frame that cannot shrink beside
+long names. Names and bidirectional usernames wrap within the card. The driver
+type comes from the administrator delivery profile. Verification actions reflect
+the saved status: pending applications offer Verify/Reject, verified profiles
+offer Revoke verification, and rejected profiles offer Verify. Rejection and
+revocation require a nonblank reason. The dialogs omit Admin Notes. Actions wrap
+to full-width rows on narrow screens, including Arabic, and loading indicators
+stay inline instead of inheriting the page loader's minimum height.

@@ -128,5 +128,12 @@
         "current": "Current Deliveries",
         "no_active": "No active deliveries",
         "no_active_desc": "New orders will appear here when assigned"
+    },
+    "verificationDecision": {
+        "verify": "Verify driver",
+        "revoke": "Revoke verification",
+        "verifiedDescription": "This driver is verified. Revoke verification only if the documents need to be reviewed again.",
+        "revokeDescription": "Revoke this driver’s verification? A reason is required and will be shown to the driver.",
+        "revokeReason": "Reason for revoking verification"
     }
 }

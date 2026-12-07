@@ -1,4 +1,5 @@
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
+import { canSubmitDriverVerification, getDriverVerificationActions } from '../driver-verification';
 import React, { useEffect, useState } from 'react';
 import { ConfirmModal } from '../../../components/ConfirmModal';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
@@ -185,23 +186,27 @@ const DriverDetail: React.FC = () => {
         isOpen: boolean;
         status: string;
         rejectionReason: string;
-        notes: string;
-    }>({ isOpen: false, status: '', rejectionReason: '', notes: '' });
+    }>({ isOpen: false, status: '', rejectionReason: '' });
 
     const [verifying, setVerifying] = useState(false);
 
+    const verificationActions = getDriverVerificationActions(driver?.verificationStatus);
+    const isRevoking = driver?.verificationStatus === 'VERIFIED';
+
     const confirmVerification = async () => {
-        if (!id) return;
+        if (!id || verifying || !canSubmitDriverVerification(
+            driver?.verificationStatus, verificationModal.status, verificationModal.rejectionReason,
+        )) return;
         setVerifying(true);
         try {
             const reason =
                 verificationModal.status === 'REJECTED'
-                    ? verificationModal.rejectionReason
+                    ? verificationModal.rejectionReason.trim()
                     : undefined;
-            await verifyDriver(
+            const updated = await verifyDriver(
                 id,
                 verificationModal.status,
-                verificationModal.notes,
+                undefined,
                 reason,
             );
             toast.success(
@@ -210,11 +215,12 @@ const DriverDetail: React.FC = () => {
                     'Driver verification updated successfully',
                 ),
             );
-            setVerificationModal({ ...verificationModal, isOpen: false });
-
-            // Refresh driver data
-            const response: any = await getDriverById(id, isSystemAdmin);
-            setDriver(response.data || response);
+            setDriver((previous: any) => ({
+                ...previous,
+                verificationStatus: updated.verificationStatus || verificationModal.status,
+                rejectionReason: reason || null,
+            }));
+            setVerificationModal({ isOpen: false, status: '', rejectionReason: '' });
         } catch (error) {
             console.error('Failed to verify driver', error);
             toast.error(
@@ -636,80 +642,38 @@ const DriverDetail: React.FC = () => {
                                 ) && (
                                     <div className="md:col-span-2 mt-8 pt-8 border-t border-slate-100 dark:border-slate-800">
                                         <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-lg border border-slate-100 dark:border-slate-800/50">
-                                            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                                            <div className="flex flex-col items-stretch gap-5">
                                                 <div>
-                                                    <h3 className="workspace-card-title text-xs font-semibold   text-slate-800 dark:text-slate-200 mb-1">
-                                                        {t(
-                                                            'delivery:finalAuditDecision',
-                                                            'Final Audit Decision',
-                                                        )}
+                                                    <h3 className="workspace-card-title mb-1">
+                                                        {t('delivery:finalAuditDecision')}
                                                     </h3>
-                                                    <p className="text-xs text-slate-500 dark:text-slate-500 font-medium">
-                                                        {t(
-                                                            'delivery:auditInstruction',
-                                                            'Evaluate the documentation and update the driver verification status.',
-                                                        )}
+                                                    <p className="text-xs text-slate-500">
+                                                        {driver.verificationStatus === 'VERIFIED'
+                                                            ? t('delivery:verificationDecision.verifiedDescription')
+                                                            : t('delivery:auditInstruction')}
                                                     </p>
                                                 </div>
-                                                <div className="flex items-center gap-4 shrink-0">
-                                                    <button
-                                                        onClick={() =>
-                                                            setVerificationModal(
-                                                                {
-                                                                    isOpen: true,
-                                                                    status: 'REJECTED',
-                                                                    rejectionReason:
-                                                                        '',
-                                                                    notes: '',
-                                                                },
-                                                            )
-                                                        }
-                                                        className="workspace-button px-8 py-3 bg-white dark:bg-slate-900 text-rose-600 border border-rose-200 dark:border-rose-900/50 text-xs font-semibold   rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/10 transition-all flex items-center gap-3 shadow-none active:translate-y-0.5"
-                                                        aria-label={String(
-                                                            t(
-                                                                'reject',
-                                                                'Reject Access',
-                                                            ),
-                                                        )}
-                                                    >
-                                                        <XCircle
-                                                            size={16}
-                                                            strokeWidth={2.5}
-                                                        />
-                                                        {t(
-                                                            'reject',
-                                                            'Reject Access',
-                                                        )}
-                                                    </button>
-                                                    <button
-                                                        onClick={() =>
-                                                            setVerificationModal(
-                                                                {
-                                                                    isOpen: true,
-                                                                    status: 'VERIFIED',
-                                                                    rejectionReason:
-                                                                        '',
-                                                                    notes: '',
-                                                                },
-                                                            )
-                                                        }
-                                                        className="workspace-button px-8 py-3 bg-emerald-600 text-white text-xs font-semibold   rounded-lg hover:bg-emerald-700 transition-all flex items-center gap-3 shadow-none shadow-none active:translate-y-0.5 ring-2 ring-emerald-500/10 ring-offset-2 dark:ring-offset-slate-900"
-                                                        aria-label={String(
-                                                            t(
-                                                                'delivery:verifyPersonnel',
-                                                                'Verify Personnel',
-                                                            ),
-                                                        )}
-                                                    >
-                                                        <CheckCircle
-                                                            size={16}
-                                                            strokeWidth={2.5}
-                                                        />
-                                                        {t(
-                                                            'delivery:verifyPersonnel',
-                                                            'Verify Personnel',
-                                                        )}
-                                                    </button>
+                                                <div className="driver-verification-actions">
+                                                    {(verificationActions.includes('REJECT') || verificationActions.includes('REVOKE')) && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setVerificationModal({ isOpen: true, status: 'REJECTED', rejectionReason: '' })}
+                                                            className="workspace-button workspace-button-danger px-4 py-3"
+                                                        >
+                                                            <XCircle size={18} aria-hidden="true" />
+                                                            {isRevoking ? t('delivery:verificationDecision.revoke') : t('reject', 'Reject')}
+                                                        </button>
+                                                    )}
+                                                    {verificationActions.includes('VERIFY') && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setVerificationModal({ isOpen: true, status: 'VERIFIED', rejectionReason: '' })}
+                                                            className="workspace-button px-4 py-3 bg-emerald-700 text-white hover:bg-emerald-800"
+                                                        >
+                                                            <CheckCircle size={18} aria-hidden="true" />
+                                                            {t('delivery:verificationDecision.verify')}
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -826,9 +790,9 @@ const DriverDetail: React.FC = () => {
                     <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 shadow-none overflow-hidden relative">
                         <div className="absolute top-0 right-0 w-24 h-24 bg-slate-50 dark:bg-slate-800/50 rounded-full blur-3xl -z-0 -translate-y-1/2 translate-x-1/2" />
 
-                        <div className="flex items-center gap-5 mb-8 relative z-10">
-                            <div className="w-20 h-20 rounded-lg border border-slate-200 dark:border-slate-700 p-1 bg-white dark:bg-slate-800 shadow-none relative group/avatar">
-                                <div className="w-full h-full rounded-[2px] overflow-hidden bg-slate-100 dark:bg-slate-900">
+                        <div className="flex flex-wrap items-center gap-4 mb-8 relative z-10">
+                            <div className="w-20 h-20 shrink-0 rounded-full border border-slate-200 dark:border-slate-700 p-1 bg-white dark:bg-slate-800 shadow-none relative group/avatar">
+                                <div className="w-full h-full rounded-full overflow-hidden bg-slate-100 dark:bg-slate-900">
                                     {driver.avatarUrl ? (
                                         <img
                                             src={driver.avatarUrl}
@@ -852,19 +816,19 @@ const DriverDetail: React.FC = () => {
                                     )}
                                 />
                             </div>
-                            <div>
-                                <h1 className="workspace-page-title text-lg font-semibold text-slate-900 dark:text-slate-100 leading-tight  tracking-tight">
+                            <div className="min-w-0 flex-1 basis-40">
+                                <h1 className="text-xl font-semibold text-slate-900 dark:text-slate-100 leading-snug break-words">
                                     {driver.profile?.user?.name}
                                 </h1>
-                                <p className="text-xs font-semibold text-slate-500 mt-1 flex items-center gap-2">
-                                    <span className="">@</span>
-                                    {driver.profile?.user?.username}
-                                    <span className="w-1 h-1 rounded-full bg-slate-200 dark:bg-slate-800" />
+                                <p className="text-xs font-semibold text-slate-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                                    <bdi className="break-all">
+                                        @{driver.profile?.user?.username}
+                                    </bdi>
+                                    <span aria-hidden="true" className="w-1 h-1 shrink-0 rounded-full bg-slate-200 dark:bg-slate-800" />
                                     <span className="text-[11px] text-primary font-semibold  ">
                                         {t(
                                             'driverTypes.' +
-                                                (driver.deliveryProfile
-                                                    ?.driverType ||
+                                                (driver.driverType ||
                                                     'FREELANCER'),
                                         )}
                                     </span>
@@ -1224,7 +1188,7 @@ const DriverDetail: React.FC = () => {
                                 {transitioning ? (
                                     <LoadingSpinner
                                         size="sm"
-                                        fullHeight={false}
+                                        inline
                                     />
                                 ) : (
                                     t('common.confirm')
@@ -1239,6 +1203,7 @@ const DriverDetail: React.FC = () => {
             {verificationModal.isOpen && (
                 <WorkspaceDialog
                     isOpen={true}
+                    busy={verifying}
                     onClose={() =>
                         setVerificationModal({
                             ...verificationModal,
@@ -1250,20 +1215,20 @@ const DriverDetail: React.FC = () => {
                             <ShieldCheck size={16} className="text-primary" />
                             {verificationModal.status === 'VERIFIED'
                                 ? t('approve', 'Approve')
-                                : t('reject', 'Reject')}{' '}
+                                : isRevoking ? t('delivery:verificationDecision.revoke') : t('reject', 'Reject')}{' '}
                             {driver?.name}
                         </>
                     }
                     width="448px"
                 >
-                    <div className="p-6">
+                    <div>
                         <p className="text-xs text-slate-500 dark:text-slate-500 font-medium mb-4 leading-relaxed">
                             {verificationModal.status === 'VERIFIED'
                                 ? t(
                                       'approve_confirm_msg',
                                       'Are you sure you want to verify this driver? They will be able to start accepting orders immediately.',
                                   )
-                                : t(
+                                : isRevoking ? t('delivery:verificationDecision.revokeDescription') : t(
                                       'reject_confirm_msg',
                                       "Please provide a reason for rejecting this driver's application.",
                                   )}
@@ -1275,11 +1240,12 @@ const DriverDetail: React.FC = () => {
                                     className="workspace-label text-[11px] font-semibold   text-slate-500"
                                     htmlFor="field-admindriverdetail-3"
                                 >
-                                    {t('rejection_reason', 'Rejection Reason')}
+                                    {isRevoking ? t('delivery:verificationDecision.revokeReason') : t('rejection_reason', 'Rejection Reason')}
                                 </label>
                                 <textarea
                                     className="workspace-textarea w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none transition-all placeholder:text-slate-500"
                                     rows={3}
+                                    required
                                     placeholder={t(
                                         'provide_rejection_reason',
                                         'Provide a reason for rejection (required)',
@@ -1293,52 +1259,13 @@ const DriverDetail: React.FC = () => {
                                     }
                                     id="field-admindriverdetail-3"
                                     aria-label={String(
-                                        t(
-                                            'rejection_reason',
-                                            'Rejection Reason',
-                                        ),
+                                        isRevoking ? t('delivery:verificationDecision.revokeReason') : t('rejection_reason', 'Rejection Reason'),
                                     )}
                                 />
                             </div>
                         )}
 
-                        <div className="space-y-2 mb-6">
-                            <label
-                                className="workspace-label text-[11px] font-semibold   text-slate-500"
-                                htmlFor="field-admindriverdetail-4"
-                            >
-                                {t('admin_notes', 'Admin Notes')} (
-                                {t('optional', 'Optional')})
-                            </label>
-                            <textarea
-                                className="workspace-textarea w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary/20 outline-none transition-all placeholder:text-slate-500"
-                                rows={2}
-                                placeholder={t(
-                                    'provide_notes',
-                                    'Internal notes (optional)',
-                                )}
-                                value={verificationModal.notes}
-                                onChange={(e) =>
-                                    setVerificationModal((prev) => ({
-                                        ...prev,
-                                        notes: e.target.value,
-                                    }))
-                                }
-                                id="field-admindriverdetail-4"
-                                aria-label={String(
-                                    [
-                                        t('admin_notes', 'Admin Notes'),
-                                        '(',
-                                        t('optional', 'Optional'),
-                                        ')',
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' '),
-                                )}
-                            />
-                        </div>
-
-                        <div className="flex items-center gap-3">
+                        <div className="driver-verification-actions mt-6">
                             <button
                                 onClick={() =>
                                     setVerificationModal({
@@ -1347,6 +1274,7 @@ const DriverDetail: React.FC = () => {
                                     })
                                 }
                                 className="workspace-button flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-500 rounded-lg font-semibold   text-xs transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95"
+                                disabled={verifying}
                                 aria-label={String(t('cancel', 'Cancel'))}
                             >
                                 {t('cancel', 'Cancel')}
@@ -1354,9 +1282,9 @@ const DriverDetail: React.FC = () => {
                             <button
                                 onClick={confirmVerification}
                                 disabled={
-                                    verifying ||
-                                    (verificationModal.status === 'REJECTED' &&
-                                        !verificationModal.rejectionReason)
+                                    verifying || !canSubmitDriverVerification(
+                                        driver?.verificationStatus, verificationModal.status, verificationModal.rejectionReason,
+                                    )
                                 }
                                 className={
                                     'workspace-button ' +
@@ -1371,7 +1299,7 @@ const DriverDetail: React.FC = () => {
                                 {verifying ? (
                                     <LoadingSpinner
                                         size="sm"
-                                        fullHeight={false}
+                                        inline
                                     />
                                 ) : (
                                     t('confirm', 'Confirm')

@@ -4,17 +4,20 @@ interface LoadingSpinnerProps {
     fullHeight?: boolean;
     size?: 'sm' | 'md' | 'lg';
     text?: string;
+    inline?: boolean;
 }
 export default function LoadingSpinner({
     fullHeight = true,
     size = 'md',
     text,
+    inline = false,
 }: LoadingSpinnerProps) {
     const { t } = useTranslation('common');
     const label = text || t('workspace.loading');
+    const Container = inline ? 'span' : 'div';
     return (
-        <div
-            className={`workspace-loading ${fullHeight ? 'is-full-height' : ''}`}
+        <Container
+            className={`workspace-loading ${inline ? 'is-inline' : fullHeight ? 'is-full-height' : ''}`}
             role="status"
             aria-label={label}
             aria-busy="true"
@@ -25,6 +28,6 @@ export default function LoadingSpinner({
                 aria-hidden="true"
             />
             <span>{label}</span>
-        </div>
+        </Container>
     );
 }
