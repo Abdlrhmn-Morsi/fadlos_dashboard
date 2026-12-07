@@ -113,6 +113,8 @@ The same system covers products, categories and add-ons; orders and clients; sto
 
 Store settings navigation uses a fixed 24px icon column and a start-aligned title/description column on desktop, mirrored in RTL. Descriptions wrap inside the row. The selected section exposes its pressed state; phones retain horizontally scrollable icon navigation.
 
+Delivery settings keep maximum active orders per driver, driver hiring, and commission settings in one vertical column at every viewport width.
+
 ## Authentication flow
 
 All public account screens share `AuthLayout`, `AuthField`, `AuthMessage`, `AuthSubmit`, and the same Cobalt & Yellow tokens. They support Arabic/English, dark/light, mobile layouts, keyboard focus, browser autofill, and password visibility toggles with accessible names.

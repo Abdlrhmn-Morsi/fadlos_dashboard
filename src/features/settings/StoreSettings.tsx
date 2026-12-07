@@ -1859,7 +1859,7 @@ const StoreSettings = () => {
                                         </h3>
                                     </div>
 
-                                    <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                                    <div className="p-8 grid grid-cols-1 gap-8">
                                         <div className="space-y-4">
                                             <label
                                                 className="workspace-label text-[11px] font-semibold text-slate-500   flex items-center gap-2 ps-1"
@@ -1927,7 +1927,7 @@ const StoreSettings = () => {
                                         </div>
 
                                         {/* Commission Settings - Full width */}
-                                        <div className="md:col-span-2 space-y-4 pt-6 border-t border-slate-100 dark:border-slate-800">
+                                        <div className="space-y-4 pt-6 border-t border-slate-100 dark:border-slate-800">
                                             <div className="space-y-1">
                                                 <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-sm flex items-center gap-2">
                                                     <CreditCard

@@ -243,3 +243,12 @@ The settings section buttons previously inherited centered justification from th
 Eight isolated owner fixtures passed EN/AR × light/dark × 390/1440px. Desktop icon centers and text starts align within 1px; mobile/desktop have no page overflow. All six sections switched correctly with one pressed button. Space activation and visible keyboard focus passed. Four scoped axe WCAG A/AA/2.1 AA/2.2 AA audits passed; reduced motion was enabled. Screenshots were reviewed in EN/light and AR/dark. No API writes were made. Manual screen-reader, native zoom, physical-device and forced-color checks were not performed.
 
 TypeScript, source lint, all 61 Node regression tests and production build with `--configLoader runner` passed. Full repository lint still reports the same 180 errors in unchanged vendored `.agents` scripts; checks were not relaxed. Existing build-loader permission and CSS/bundle advisories remain.
+
+
+## Driver settings vertical layout — 7 December 2026
+
+The maximum active orders field, driver hiring card and commission settings now share one column at every viewport width. Removed the commission row's two-column span to prevent an implicit second grid column. No values, validation, permissions or save behavior changed.
+
+Sixteen isolated Chromium fixtures passed EN/AR × light/dark × 320/768/1024/1440px. The three rows align and stack with at least 24px separation and no page overflow. Tab reaches the hiring checkbox after the maximum-orders input; Space toggles it both ways. Four scoped axe WCAG A/AA/2.1 AA/2.2 AA checks passed; reduced motion was enabled. EN/light and AR/dark screenshots were reviewed, including visible checkbox focus. No real API writes or runtime errors occurred. Manual screen-reader, native zoom, forced-color and physical-device checks were not performed.
+
+TypeScript, source lint, 61 Node tests and production build with `--configLoader runner` passed. Full repository lint retains the same 180 errors in unchanged vendored `.agents` scripts; no checks were weakened. Existing build advisories remain.
