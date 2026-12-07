@@ -55,6 +55,12 @@ import { UserRole } from '../../types/user-role';
 import { useSubscription } from '../../hooks/useSubscription';
 import { PlanFeature } from '../../types/plan-feature';
 
+import VerificationDocumentPreview from '../stores/components/VerificationDocumentPreview';
+import {
+    VERIFICATION_DOCUMENT_ACCEPT,
+    validateVerificationDocument,
+} from '../stores/verification-document';
+
 const SOCIAL_PLATFORMS = [
     { name: 'Facebook', icon: <Facebook size={16} className="text-primary" /> },
     {
@@ -146,6 +152,22 @@ const StoreSettings = () => {
     const [verificationPhotoPreview, setVerificationPhotoPreview] = useState<
         string | null
     >(null);
+    const [verificationFilePreview, setVerificationFilePreview] = useState<
+        string | null
+    >(null);
+    const [verificationFileError, setVerificationFileError] = useState<string | null>(null);
+    useEffect(() => {
+        const file = verificationForm.commercialRegisterPhoto;
+        if (!file) {
+            setVerificationFilePreview(null);
+            return;
+        }
+        const url = URL.createObjectURL(file);
+        setVerificationFilePreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [verificationForm.commercialRegisterPhoto]);
+    const verificationDocumentUrl =
+        verificationFilePreview || verificationPhotoPreview;
     const [justSubmitted, setJustSubmitted] = useState(false);
 
     // Form states
@@ -541,17 +563,15 @@ const StoreSettings = () => {
         e: React.ChangeEvent<HTMLInputElement>,
     ) => {
         const file = e.target.files?.[0];
-        if (file) {
-            setVerificationForm((prev) => ({
-                ...prev,
-                commercialRegisterPhoto: file,
-            }));
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                setVerificationPhotoPreview(reader.result as string);
-            };
-            reader.readAsDataURL(file);
+        if (!file) return;
+        const error = validateVerificationDocument(file);
+        if (error) {
+            setVerificationFileError(error);
+            e.target.value = '';
+            return;
         }
+        setVerificationFileError(null);
+        setVerificationForm((prev) => ({ ...prev, commercialRegisterPhoto: file }));
     };
 
     const handleSubmitVerification = async (
@@ -585,6 +605,19 @@ const StoreSettings = () => {
             setSubmittingVerification(false);
         }
     };
+
+    const verificationUploadButton = (
+        <button
+            type="button"
+            className="workspace-button workspace-button-secondary flex-1 gap-2 px-4"
+            disabled={submittingVerification}
+            onClick={() => verificationPhotoInputRef.current?.click()}
+            aria-describedby="verification-document-help verification-document-error"
+        >
+            <ImageIcon size={18} aria-hidden="true" />
+            {verificationDocumentUrl ? t('changeDocument') : t('uploadPhoto')}
+        </button>
+    );
 
     return (
         <div
@@ -2305,7 +2338,7 @@ const StoreSettings = () => {
                                             <div className="space-y-10 animate-in fade-in duration-1000">
                                                 {verificationData?.status ===
                                                     StoreVerificationStatus.REJECTED && (
-                                                    <div className="bg-primary     border border-rose-200 dark:border-rose-900/50 rounded-2xl p-8 flex flex-col sm:flex-row items-center gap-8 shadow-none shadow-none active:scale-[0.99] transition-transform">
+                                                    <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-8 flex flex-col sm:flex-row items-center gap-8 shadow-none shadow-none active:scale-[0.99] transition-transform">
                                                         <div className="p-5 bg-rose-100 dark:bg-rose-900/40 rounded-2xl text-rose-600 dark:text-rose-400 shadow-none">
                                                             <AlertTriangle
                                                                 size={36}
@@ -2361,7 +2394,7 @@ const StoreSettings = () => {
                                                     </p>
                                                 </div>
 
-                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                                <div className="grid grid-cols-1 gap-6">
                                                     <div className="space-y-6">
                                                         <div className="space-y-4">
                                                             <label
@@ -2405,151 +2438,79 @@ const StoreSettings = () => {
                                                                 )}
                                                             />
                                                         </div>
-
-                                                        <div className="pt-4 flex flex-col gap-4">
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    handleSubmitVerification()
-                                                                }
-                                                                disabled={
-                                                                    submittingVerification ||
-                                                                    !verificationForm.commercialRegisterNumber ||
-                                                                    (!verificationForm.commercialRegisterPhoto &&
-                                                                        !verificationData)
-                                                                }
-                                                                className="workspace-button w-full flex items-center justify-center gap-4 px-8 py-5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold   text-xs rounded-xl shadow-none hover:bg-primary dark:hover:bg-primary-focus hover:text-white transition-all transform  active:scale-95 disabled:opacity-50 disabled:pointer-events-none group"
-                                                            >
-                                                                {submittingVerification ? (
-                                                                    <Loader2
-                                                                        size={
-                                                                            18
-                                                                        }
-                                                                        className="animate-spin"
-                                                                    />
-                                                                ) : (
-                                                                    <Save
-                                                                        size={
-                                                                            18
-                                                                        }
-                                                                        className="group-hover:rotate-6 transition-transform"
-                                                                    />
-                                                                )}
-                                                                {verificationData
-                                                                    ? t(
-                                                                          'reSubmitVerification',
-                                                                      )
-                                                                    : t(
-                                                                          'submitForVerification',
-                                                                      )}
-                                                            </button>
-                                                            <p className="text-slate-500 text-[11px] italic text-center font-medium leading-relaxed px-6">
-                                                                {t(
-                                                                    'verificationAcknowledge',
-                                                                    'By submitting, you certify that all information provided is accurate and legitimate.',
-                                                                )}
-                                                            </p>
-                                                        </div>
                                                     </div>
 
                                                     <div className="space-y-4">
-                                                        <label
-                                                            className="workspace-label text-[11px] font-semibold text-slate-500   mb-1 ps-1 flex items-center gap-2"
-                                                            htmlFor="field-storesettings-16"
-                                                        >
-                                                            <Camera
-                                                                size={14}
-                                                                className="text-secondary"
-                                                            />{' '}
-                                                            {t(
-                                                                'crPhotoLabel',
-                                                                'Commercial Register Photo',
-                                                            )}
+                                                        <label className="workspace-label flex items-center gap-2" htmlFor="field-storesettings-16">
+                                                            <Briefcase size={14} aria-hidden="true" />
+                                                            {t('crDocumentLabel')}
                                                         </label>
-                                                        <div
-                                                            onClick={() =>
-                                                                verificationPhotoInputRef.current?.click()
-                                                            }
-                                                            className={clsx(
-                                                                'relative w-full aspect-[4/3] rounded-2xl border-2 border-dashed transition-all cursor-pointer group flex flex-col items-center justify-center overflow-hidden',
-                                                                verificationPhotoPreview
-                                                                    ? 'border-primary/50 bg-slate-50 dark:bg-slate-800'
-                                                                    : 'border-slate-200 dark:border-slate-800 hover:border-primary/50 bg-slate-50/50 dark:bg-slate-800/20',
-                                                            )}
-                                                        >
-                                                            {verificationPhotoPreview ? (
-                                                                <>
-                                                                    <img
-                                                                        src={
-                                                                            verificationPhotoPreview
-                                                                        }
-                                                                        alt="Verification Preview"
-                                                                        className="w-full h-full object-contain"
-                                                                    />
-                                                                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
-                                                                        <div className="flex flex-col items-center gap-2 text-white scale-90  transition-transform">
-                                                                            <Camera
-                                                                                size={
-                                                                                    24
-                                                                                }
-                                                                            />
-                                                                            <span className="font-semibold text-[11px]  ">
-                                                                                {t(
-                                                                                    'changeDocument',
-                                                                                )}
-                                                                            </span>
-                                                                        </div>
-                                                                    </div>
-                                                                </>
-                                                            ) : (
-                                                                <div className="flex flex-col items-center gap-4 text-slate-500 group-hover:text-primary transition-colors">
-                                                                    <div className="workspace-panel p-6 bg-white dark:bg-slate-900 rounded-3xl shadow-none  transition-shadow">
-                                                                        <ImageIcon
-                                                                            size={
-                                                                                48
-                                                                            }
-                                                                            strokeWidth={
-                                                                                1
-                                                                            }
-                                                                        />
-                                                                    </div>
-                                                                    <div className="text-center space-y-1">
-                                                                        <span className="font-semibold text-xs   text-slate-500 group-hover:text-primary">
-                                                                            {t(
-                                                                                'uploadPhoto',
-                                                                            )}
-                                                                        </span>
-                                                                        <p className="text-[11px] font-semibold ">
-                                                                            JPG,
-                                                                            PNG
-                                                                            or
-                                                                            PDF
-                                                                            (Max
-                                                                            10MB)
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
-                                                            )}
-                                                            <input
-                                                                type="file"
-                                                                ref={
-                                                                    verificationPhotoInputRef
-                                                                }
-                                                                className="workspace-file hidden"
-                                                                accept="image/*,.pdf"
-                                                                onChange={
-                                                                    handleVerificationFileChange
-                                                                }
-                                                                id="field-storesettings-16"
-                                                                aria-label={String(
-                                                                    t(
-                                                                        'crPhotoLabel',
-                                                                        'Commercial Register Photo',
-                                                                    ),
-                                                                )}
+                                                        <p id="verification-document-help" className="text-xs text-slate-500">{t('verificationDocumentFormats')}</p>
+                                                        {verificationDocumentUrl ? (
+                                                            <VerificationDocumentPreview
+                                                                url={verificationDocumentUrl}
+                                                                fileName={verificationForm.commercialRegisterPhoto?.name}
+                                                                mimeType={verificationForm.commercialRegisterPhoto?.type}
+                                                                action={verificationUploadButton}
                                                             />
-                                                        </div>
+                                                        ) : (
+                                                            <div className="flex">{verificationUploadButton}</div>
+                                                        )}
+                                                        <input
+                                                            type="file"
+                                                            ref={verificationPhotoInputRef}
+                                                            className="hidden"
+                                                            accept={VERIFICATION_DOCUMENT_ACCEPT}
+                                                            onChange={handleVerificationFileChange}
+                                                            disabled={submittingVerification}
+                                                            id="field-storesettings-16"
+                                                            aria-describedby="verification-document-help verification-document-error"
+                                                            aria-invalid={!!verificationFileError}
+                                                        />
+                                                        <p id="verification-document-error" role="alert" className="text-sm text-rose-700 dark:text-rose-300">
+                                                            {verificationFileError ? t(verificationFileError) : ''}
+                                                        </p>
                                                     </div>
+                                                </div>
+                                                <div className="border-t border-slate-200 pt-6 flex flex-col gap-4 dark:border-slate-700">
+                                                    <p className="text-slate-500 text-[11px] italic text-center font-medium leading-relaxed px-6">
+                                                        {t(
+                                                            'verificationAcknowledge',
+                                                            'By submitting, you certify that all information provided is accurate and legitimate.',
+                                                        )}
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            handleSubmitVerification()
+                                                        }
+                                                        disabled={
+                                                            submittingVerification ||
+                                                            !verificationForm.commercialRegisterNumber.trim() ||
+                                                            (!verificationForm.commercialRegisterPhoto &&
+                                                                !verificationData?.commercialRegisterPhoto)
+                                                        }
+                                                        className="workspace-button w-full flex items-center justify-center gap-4 px-8 py-5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-semibold   text-xs rounded-xl shadow-none hover:bg-primary dark:hover:bg-primary-focus hover:text-white transition-all transform  active:scale-95 disabled:opacity-50 disabled:pointer-events-none group"
+                                                    >
+                                                        {submittingVerification ? (
+                                                            <Loader2
+                                                                size={18}
+                                                                className="animate-spin"
+                                                            />
+                                                        ) : (
+                                                            <Save
+                                                                size={18}
+                                                                className="group-hover:rotate-6 transition-transform"
+                                                            />
+                                                        )}
+                                                        {verificationData
+                                                            ? t(
+                                                                  'reSubmitVerification',
+                                                              )
+                                                            : t(
+                                                                  'submitForVerification',
+                                                              )}
+                                                    </button>
                                                 </div>
                                             </div>
                                         )}

@@ -1,3 +1,4 @@
+import VerificationDocumentPreview from './components/VerificationDocumentPreview';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../components/ui/WorkspaceDialog';
 import React, { useEffect, useState } from 'react';
@@ -11,7 +12,6 @@ import {
     Clock,
     Eye,
     AlertTriangle,
-    ExternalLink,
 } from 'lucide-react';
 import {
     getVerificationRequests,
@@ -469,37 +469,13 @@ const StoreVerificationRequests = () => {
                             <div className="space-y-4">
                                 <label className="workspace-label block text-[11px] font-semibold text-slate-500   mb-1 ps-1">
                                     {t(
-                                        'crPhotoLabel',
-                                        'Commercial Register Photo',
+                                        'crDocumentLabel',
+                                        'Commercial Register Document',
                                     )}
                                 </label>
-                                <div className="relative group rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 aspect-[4/3] bg-slate-950 flex items-center justify-center">
+                                <div>
                                     {selectedRequest.commercialRegisterPhoto ? (
-                                        <>
-                                            <img
-                                                src={
-                                                    selectedRequest.commercialRegisterPhoto
-                                                }
-                                                alt="CR"
-                                                className="w-full h-full object-contain"
-                                            />
-                                            <a
-                                                href={
-                                                    selectedRequest.commercialRegisterPhoto
-                                                }
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                aria-label={t(
-                                                    'crPhotoLabel',
-                                                    'Commercial Register Photo',
-                                                )}
-                                                className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm"
-                                            >
-                                                <div className="workspace-panel bg-white/10 p-4 rounded-full text-white backdrop-blur-md border border-white/20">
-                                                    <ExternalLink size={24} />
-                                                </div>
-                                            </a>
-                                        </>
+                                        <VerificationDocumentPreview url={selectedRequest.commercialRegisterPhoto} />
                                     ) : (
                                         <div className="flex flex-col items-center gap-4 text-slate-700">
                                             <AlertTriangle

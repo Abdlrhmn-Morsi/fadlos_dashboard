@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Place verification submission last in a single-column form, support PDF document cards and administrator review links, and validate document format/size with localized feedback.
+- Restore readable contrast for rejected verification notices.
+
 - Stack the driver hiring option below the maximum active orders field at every screen size.
 
 - Align store-settings navigation icons and text in consistent columns, mirror the alignment in Arabic, and expose the selected section to assistive technology.

@@ -115,6 +115,8 @@ Store settings navigation uses a fixed 24px icon column and a start-aligned titl
 
 Delivery settings keep maximum active orders per driver, driver hiring, and commission settings in one vertical column at every viewport width.
 
+Store verification uses a single-column form: register number, document picker, acknowledgment and the final submit action. PDF uploads display a compact document row with its name/type; View and Change share the card footer. Images retain a contained preview. Both owner submission and administrator review offer a named document link. Accepted formats and the existing 10 MB limit are visible, and invalid files receive localized feedback.
+
 ## Authentication flow
 
 All public account screens share `AuthLayout`, `AuthField`, `AuthMessage`, `AuthSubmit`, and the same Cobalt & Yellow tokens. They support Arabic/English, dark/light, mobile layouts, keyboard focus, browser autofill, and password visibility toggles with accessible names.
