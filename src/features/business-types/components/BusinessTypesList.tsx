@@ -1,6 +1,8 @@
+import BusinessTypeIcon from './BusinessTypeIcon';
+import { BUSINESS_TYPE_ICON_ACCEPT, businessTypePayload, validateBusinessTypeIcon } from '../business-type-icon';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRecoilState } from 'recoil';
 import { Briefcase, Plus, Search, Edit2 } from 'lucide-react';
 import {
@@ -34,6 +36,23 @@ const BusinessTypesList = () => {
         businessTypeStatusModalState,
     );
 
+    const [iconFile, setIconFile] = useState<File | null>(null);
+    const [iconPreview, setIconPreview] = useState<string | null>(null);
+    const [iconError, setIconError] = useState('');
+    const [saving, setSaving] = useState(false);
+    useEffect(() => {
+        if (!modal.isOpen) {
+            setIconFile(null);
+            setIconError('');
+        }
+    }, [modal.isOpen]);
+    useEffect(() => {
+        if (!iconFile) { setIconPreview(null); return; }
+        const url = URL.createObjectURL(iconFile);
+        setIconPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }, [iconFile]);
+
     const openStatus = (
         type: 'success' | 'error' | 'confirm',
         title: string,
@@ -65,13 +84,15 @@ const BusinessTypesList = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (saving) return;
+        setSaving(true);
         try {
-            const payload = {
+            const payload = businessTypePayload({
                 en_name: modal.currentType.en_name,
                 ar_name: modal.currentType.ar_name,
                 // Code is auto-generated in backend
                 is_active: modal.currentType.is_active,
-            };
+            }, iconFile);
 
             if (modal.isEditing) {
                 await updateBusinessType(modal.currentType.id, payload);
@@ -89,8 +110,12 @@ const BusinessTypesList = () => {
             openStatus(
                 'error',
                 t('common:error'),
-                error.response?.data?.message || error.message,
+                error.response?.data?.message === 'invalidBusinessTypeIcon'
+                    ? t('iconUploadFailed')
+                    : error.response?.data?.message || error.message,
             );
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -231,7 +256,8 @@ const BusinessTypesList = () => {
                                             className="table-row group"
                                         >
                                             <td className="table-cell">
-                                                <div className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                                <div className="flex items-center gap-3 text-[15px] font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors">
+                                                    <BusinessTypeIcon icon={type.icon} />
                                                     {type.en_name}
                                                 </div>
                                             </td>
@@ -315,9 +341,10 @@ const BusinessTypesList = () => {
 
             <Modal
                 isOpen={modal.isOpen}
-                onClose={() =>
-                    setModal((prev: any) => ({ ...prev, isOpen: false }))
-                }
+                busy={saving}
+                onClose={() => {
+                    if (!saving) setModal((prev: any) => ({ ...prev, isOpen: false }));
+                }}
                 title={
                     modal.isEditing
                         ? t('sectorOptimization')
@@ -328,6 +355,29 @@ const BusinessTypesList = () => {
                     onSubmit={handleSubmit}
                     className="workspace-form space-y-8"
                 >
+                    <div className="space-y-3">
+                        <label className="workspace-label" htmlFor="business-type-icon-file">{t('iconLabel')}</label>
+                        <p id="business-type-icon-help" className="text-xs text-slate-500">{t('iconHelp')}</p>
+                        <input
+                            disabled={saving}
+                            id="business-type-icon-file"
+                            className="workspace-file business-type-icon-input w-full max-w-full"
+                            type="file"
+                            accept={BUSINESS_TYPE_ICON_ACCEPT}
+                            aria-describedby="business-type-icon-help business-type-icon-error"
+                            aria-invalid={!!iconError}
+                            onChange={e => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                const error = validateBusinessTypeIcon(file);
+                                if (error) { setIconError(error); e.target.value = ''; return; }
+                                setIconError('');
+                                setIconFile(file);
+                            }}
+                        />
+                        <BusinessTypeIcon icon={iconPreview || modal.currentType.icon} className="h-16 w-16" />
+                        <p id="business-type-icon-error" role="alert" className="text-sm text-rose-700 dark:text-rose-300">{iconError ? t(iconError) : ''}</p>
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-3">
                             <label
@@ -342,6 +392,7 @@ const BusinessTypesList = () => {
                                 {t('identityEn')}
                             </label>
                             <input
+                            disabled={saving}
                                 type="text"
                                 value={modal.currentType.en_name}
                                 onChange={(e) =>
@@ -356,7 +407,7 @@ const BusinessTypesList = () => {
                                 required
                                 placeholder={t('placeholderEn')}
                                 className={
-                                    'workspace-input ' +
+                                    'workspace-input w-full ' +
                                     (clsx(
                                         'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100',
                                     ) || '')
@@ -378,6 +429,7 @@ const BusinessTypesList = () => {
                                 {t('identityAr')}
                             </label>
                             <input
+                            disabled={saving}
                                 type="text"
                                 value={modal.currentType.ar_name}
                                 onChange={(e) =>
@@ -392,7 +444,7 @@ const BusinessTypesList = () => {
                                 required
                                 placeholder={t('placeholderAr')}
                                 className={
-                                    'workspace-input ' +
+                                    'workspace-input w-full ' +
                                     (clsx(
                                         'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100',
                                     ) || '')
@@ -440,6 +492,7 @@ const BusinessTypesList = () => {
                         )}
                     >
                         <input
+                            disabled={saving}
                             type="checkbox"
                             checked={modal.currentType.is_active}
                             onChange={(e) =>
@@ -468,6 +521,7 @@ const BusinessTypesList = () => {
                         )}
                     >
                         <button
+                            disabled={saving}
                             type="button"
                             className="workspace-button btn btn-secondary"
                             onClick={() =>
@@ -481,10 +535,11 @@ const BusinessTypesList = () => {
                             {t('common:cancel')}
                         </button>
                         <button
+                            disabled={saving}
                             type="submit"
                             className="workspace-button btn btn-primary"
                         >
-                            {modal.isEditing
+                            {saving ? t('savingIcon') : modal.isEditing
                                 ? t('common:update')
                                 : t('common:create')}
                         </button>

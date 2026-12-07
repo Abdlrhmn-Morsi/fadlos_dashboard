@@ -15,7 +15,7 @@ export const getBusinessTypes = async (): Promise<any[]> => {
     }
 };
 
-export const createBusinessType = async (payload: Record<string, any>) => {
+export const createBusinessType = async (payload: Record<string, any> | FormData) => {
     try {
         return await apiService.post('/business-types', payload);
     } catch (error) {
@@ -23,7 +23,7 @@ export const createBusinessType = async (payload: Record<string, any>) => {
     }
 };
 
-export const updateBusinessType = async (id: string, payload: Record<string, any>) => {
+export const updateBusinessType = async (id: string, payload: Record<string, any> | FormData) => {
     try {
         return await apiService.patch(`/business-types/${id}`, payload);
     } catch (error) {

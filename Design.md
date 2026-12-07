@@ -111,7 +111,7 @@ The same system covers products, categories and add-ons; orders and clients; sto
 
 `src/styles/workspace.css` owns `--work-*` surface, text, border, action, secondary, mint, and danger tokens plus shared component states. Feature classes identify panels, page/section headings, fields, labels, tables, and form actions. Avoid per-page ornamental gradients, arbitrary accent palettes, heavy shadows, tiny uppercase text, and duplicated custom overlay implementations.
 
-The business-type picker uses compact start-aligned rows with a distinct icon per known type and native single-choice radios. Rows use one column in narrow containers and two above 440px, a quiet cobalt selected surface, and one visible focus outline. Unknown types keep a store icon. No icon rotation or selection scaling.
+The business-type picker uses compact start-aligned rows with administrator-uploaded images and native single-choice radios. Rows use one column in narrow containers and two above 440px, a quiet cobalt selected surface, and one visible focus outline. Missing or failed images render no icon and no placeholder; the name remains visible. Administrators upload optional PNG/JPG/WebP images up to 2 MB as the first field in both business-type Create and Edit forms, before the name fields. The upload control precedes its preview. There is no icon mapping based on the business type name or code. No icon rotation or selection scaling.
 
 Selected business categories use a cobalt check on a white circular badge. Indicators are decorative; buttons expose their selected state with `aria-pressed`, and read-only controls are natively disabled.
 

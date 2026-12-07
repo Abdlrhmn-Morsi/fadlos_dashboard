@@ -1207,7 +1207,7 @@ main
 }
 .business-type-choice {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 18px;
+  grid-template-columns: minmax(0, 1fr) 18px;
   align-items: center;
   gap: 12px;
   min-height: 68px;
@@ -1221,15 +1221,12 @@ main
   font-weight: 600;
   cursor: pointer;
 }
-.business-type-choice > svg {
-  color: var(--work-muted);
+.business-type-choice:has(.business-type-image) {
+  grid-template-columns: 24px minmax(0, 1fr) 18px;
 }
 .business-type-choice:has(input:checked) {
   border-color: var(--work-action);
   background: var(--work-soft);
-}
-.business-type-choice:has(input:checked) > svg {
-  color: var(--work-action);
 }
 .business-type-choice:has(input:focus-visible) {
   outline: 2px solid var(--work-action);
@@ -1258,4 +1255,9 @@ main
   .business-type-options {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.workspace-modal .business-type-icon-input:focus-visible {
+  outline: 2px solid var(--work-action);
+  outline-offset: 3px;
 }

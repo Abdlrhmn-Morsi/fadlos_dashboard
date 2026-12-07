@@ -1,4 +1,10 @@
 {
+    "iconUploadFailed": "The icon could not be uploaded. Your changes were not saved. Try another image or retry.",
+    "iconLabel": "Business type icon (optional)",
+    "iconHelp": "Upload a PNG, JPG or WebP image up to 2 MB. It appears beside this type in store settings. Without an image, only the name appears.",
+    "iconTypeError": "Choose a PNG, JPG or WebP image.",
+    "iconSizeError": "Choose a non-empty image up to 2 MB.",
+    "savingIcon": "Saving…",
     "title": "Commerce Sectors",
     "searchPlaceholder": "Sector lookup...",
     "newCategory": "New Category",

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Let administrators upload custom business-type icons as the first field during create/edit, with the preview below the selector; display uploaded images in store settings and show no icon when an image is missing or cannot load.
+
 - Open store settings from the toolbar company identity when the user can view store settings.
 - Explain freelance-driver commission with percentage, fixed-fee and no-commission examples in Arabic and English.
 

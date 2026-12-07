@@ -3,6 +3,7 @@ export interface BusinessType {
     en_name: string;
     ar_name: string;
     code: string;
+    icon?: string | null;
     is_active: boolean;
 }
 
