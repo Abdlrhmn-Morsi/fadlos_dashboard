@@ -135,7 +135,7 @@ A single form contains two clear fieldsets: account details and store identity. 
 
 ### Email verification
 
-One accessible six-digit input supports paste and `autocomplete="one-time-code"`. Arabic and Persian numerals are normalized for the existing endpoint. The resend action retains a 60-second cooldown, pending feedback, errors, and resend confirmation. Missing verification context returns the user to login. Temporary tokens remain in memory/router state.
+Email verification uses six individually named numeric boxes inside one labeled group. Digits retain left-to-right order in both languages. Typing advances focus; arrows and Backspace/Delete support correction. Pasting or autofilling a complete code fills all boxes, including Arabic and Persian numerals normalized for the existing endpoint. Focus is visible, errors are associated with each box, and pending verification/resend disables editing. The resend action retains its 60-second cooldown, pending feedback, errors, and confirmation. Missing verification context returns the user to login. Temporary tokens remain in memory/router state.
 
 ### Password recovery
 

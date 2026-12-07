@@ -6,8 +6,9 @@ import authApi from './api/auth.api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotification } from '../notification/context/NotificationContext';
 import AuthLayout from './AuthLayout';
-import { AuthField, AuthMessage, AuthSubmit } from './AuthUI';
-import { authError, normalizeCode } from './auth.utils';
+import { AuthMessage, AuthSubmit } from './AuthUI';
+import { authError } from './auth.utils';
+import VerificationCodeInput from './VerificationCodeInput';
 
 export default function VerifyEmail() {
     const { t } = useTranslation('auth');
@@ -73,27 +74,17 @@ export default function VerifyEmail() {
             title={t('verifyEmailTitle')}
             description={t('verifyEmailSubtitle')}
         >
-            {error && <AuthMessage>{error}</AuthMessage>}
+            {error && (
+                <div id="verification-code-error">
+                    <AuthMessage>{error}</AuthMessage>
+                </div>
+            )}
             {message && <AuthMessage success>{message}</AuthMessage>}
             <form className="auth-form" onSubmit={handleSubmit}>
-                <AuthField
-                    id="verification-code"
-                    autoFocus
-                    name="code"
-                    label={t('resetCode')}
-                    className="auth-code"
-                    autoComplete="one-time-code"
-                    inputMode="numeric"
-                    dir="ltr"
-                    pattern="[0-9]{6}"
-                    maxLength={6}
-                    minLength={6}
-                    placeholder="000000"
-                    value={code}
-                    onChange={(event) =>
-                        setCode(normalizeCode(event.target.value))
-                    }
-                    required
+                <VerificationCodeInput
+                    onChange={setCode}
+                    disabled={loading || resending}
+                    errorId={error ? 'verification-code-error' : undefined}
                 />
                 <AuthSubmit
                     loading={loading}
