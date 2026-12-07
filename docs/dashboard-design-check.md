@@ -271,3 +271,10 @@ Removed the shared panel styling from the category indicator, which forced a whi
 ## Compact business-type picker — 7 December 2026
 
 Replaced large nested clickable cards with a labeled native radio fieldset. Seven known business types have distinct Lucide icons; unknown types fall back to a store icon. Container-based one/two-column rows keep a stable 68px minimum height, start alignment and a selected/focus state without rotation or scaling. Changing a type retains the existing dependent-category reset behavior. Four new Node behavior tests passed; all 70 Node tests, TypeScript, source lint and production build passed. Twelve isolated Chromium fixtures passed EN/AR × light/dark × 320/768/1440px, including unique icons, one checked value, ArrowDown selection, cleared category selection, visible focus, no page overflow and scoped axe audits. Native zoom, screen-reader, forced-color and physical-device checks were not performed. Full-lint baseline errors and existing build advisories remain.
+
+
+## Store identity link and commission explanation — 7 December 2026
+
+The toolbar company logo/name is one `/store-settings` link for business users who can view store settings. Administrator identity and identities without the view permission remain static. The link has a 44px minimum target, current-page state and visible keyboard focus. Freelance commission copy explains that deductions apply to delivery fees, with percentage (20 EGP, 10%, driver 18), fixed (20 EGP, 5 EGP, driver 15) and no-commission examples in both languages. No commission calculation, saved value or permission changed.
+
+Eight isolated Chromium fixtures passed EN/AR × light/dark × 390/1440px. Checks covered link destination/Enter activation, visible focus and target size, three example rows with correct numbers, readable normal text, no page overflow and scoped axe checks. TypeScript, source lint, all 70 Node tests and production build passed. Known full-lint errors/build advisories remain. Reduced motion was enabled; native zoom, forced-color, screen-reader and physical-device checks were not performed. No real API writes occurred.

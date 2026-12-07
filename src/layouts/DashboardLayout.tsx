@@ -287,6 +287,16 @@ const DashboardLayout: React.FC = () => {
     const storeName = (isRTL
         ? user?.store?.nameAr || user?.store?.name
         : user?.store?.name || user?.store?.nameAr) || t('adminConsole');
+    const storeIdentity = (
+        <>
+            {!isAdmin && user?.store && (
+                <StoreAvatar name={storeName} logo={user.store.logo} verified={user.store.isVerified} />
+            )}
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100" title={isAdmin ? t('adminConsole') : storeName}>
+                {isAdmin ? t('adminConsole') : storeName}
+            </p>
+        </>
+    );
     const mobileItems: MobileNavItem[] = [];
     if (!isAdmin || hasAdminPermission(AdminPermissions.ANALYTICS_VIEW)) {
         mobileItems.push({
@@ -1311,18 +1321,19 @@ const DashboardLayout: React.FC = () => {
                                 className={isRTL ? 'rotate-180' : ''}
                             />
                         </button>
-                        <div className="dashboard-topbar-store flex items-center gap-3">
-                            {!isAdmin && user?.store && (
-                                <StoreAvatar
-                                    name={storeName}
-                                    logo={user.store.logo}
-                                    verified={user.store.isVerified}
-                                />
-                            )}
-                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100" title={isAdmin ? t('adminConsole') : storeName}>
-                                {isAdmin ? t('adminConsole') : storeName}
-                            </p>
-                        </div>
+                        {!isAdmin && user?.store && hasPermission(Permissions.STORE_VIEW) ? (
+                            <Link
+                                to="/store-settings"
+                                className="dashboard-topbar-store dashboard-topbar-store-link flex items-center gap-3"
+                                aria-current={location.pathname === '/store-settings' ? 'page' : undefined}
+                            >
+                                {storeIdentity}
+                            </Link>
+                        ) : (
+                            <div className="dashboard-topbar-store flex items-center gap-3">
+                                {storeIdentity}
+                            </div>
+                        )}
                     </div>
                     <DashboardSearch navigation={navigationRef} />
                     <div className="dashboard-topbar-tools flex items-center gap-3">

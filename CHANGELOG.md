@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Open store settings from the toolbar company identity when the user can view store settings.
+- Explain freelance-driver commission with percentage, fixed-fee and no-commission examples in Arabic and English.
+
 - Replace oversized business-type cards with compact icon rows and native single-choice keyboard controls.
 
 - Make selected business-category checkmarks visible against their badge and expose each category’s selected state.

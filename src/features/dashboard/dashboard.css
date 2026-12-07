@@ -195,6 +195,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.dashboard-topbar-store-link {
+  min-height: 44px;
+  padding: 4px;
+  margin: -4px;
+  border-radius: 8px;
+}
+.dashboard-topbar-store-link:hover {
+  background: var(--dash-accent-bg);
+}
+.dashboard-topbar-store-link:focus-visible {
+  outline: 2px solid var(--dash-accent);
+  outline-offset: 3px;
+}
 .dashboard-topbar-store img {
   box-shadow: none;
 }

@@ -1881,9 +1881,14 @@ const StoreSettings = () => {
                                                     />{' '}
                                                     {t('driverCommission')}
                                                 </h4>
-                                                <p className="text-slate-500 text-[11px] italic leading-relaxed max-w-2xl">
+                                                <p className="text-slate-500 text-xs leading-relaxed max-w-2xl">
                                                     {t('driverCommissionDesc')}
                                                 </p>
+                                                <ul className="max-w-2xl space-y-2 pt-2 ps-5 list-disc text-xs text-slate-500 leading-relaxed">
+                                                    <li>{t('driverCommissionPercentageExample')}</li>
+                                                    <li>{t('driverCommissionFixedExample')}</li>
+                                                    <li>{t('driverCommissionNoneExample')}</li>
+                                                </ul>
                                             </div>
 
                                             <div
