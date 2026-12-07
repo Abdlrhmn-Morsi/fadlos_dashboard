@@ -111,6 +111,8 @@ The same system covers products, categories and add-ons; orders and clients; sto
 
 `src/styles/workspace.css` owns `--work-*` surface, text, border, action, secondary, mint, and danger tokens plus shared component states. Feature classes identify panels, page/section headings, fields, labels, tables, and form actions. Avoid per-page ornamental gradients, arbitrary accent palettes, heavy shadows, tiny uppercase text, and duplicated custom overlay implementations.
 
+Store settings navigation uses a fixed 24px icon column and a start-aligned title/description column on desktop, mirrored in RTL. Descriptions wrap inside the row. The selected section exposes its pressed state; phones retain horizontally scrollable icon navigation.
+
 ## Authentication flow
 
 All public account screens share `AuthLayout`, `AuthField`, `AuthMessage`, `AuthSubmit`, and the same Cobalt & Yellow tokens. They support Arabic/English, dark/light, mobile layouts, keyboard focus, browser autofill, and password visibility toggles with accessible names.

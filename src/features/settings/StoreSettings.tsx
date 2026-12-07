@@ -647,7 +647,7 @@ const StoreSettings = () => {
                                     {t('menu', 'Navigation')}
                                 </h2>
                             </div>
-                            <nav className="flex lg:flex-col overflow-x-auto lg:overflow-x-visible no-scrollbar p-2 lg:p-3 gap-1">
+                            <nav className="store-settings-navigation flex lg:flex-col overflow-x-auto lg:overflow-x-visible no-scrollbar p-2 lg:p-3 gap-1" aria-label={t('menu', 'Navigation')}>
                                 {TABS.map((tab) => (
                                     <button
                                         key={tab.id}
@@ -665,6 +665,7 @@ const StoreSettings = () => {
                                             ) || '')
                                         }
                                         aria-label={String(tab.label)}
+                                        aria-pressed={activeTab === tab.id}
                                     >
                                         <tab.icon
                                             size={20}
@@ -675,11 +676,11 @@ const StoreSettings = () => {
                                                     : 'grayscale ',
                                             )}
                                         />
-                                        <div className="hidden lg:block text-start">
+                                        <div className="hidden lg:block min-w-0 text-start">
                                             <div className="text-sm leading-none">
                                                 {tab.label}
                                             </div>
-                                            <div className="text-[11px] font-medium  mt-1 lines-1">
+                                            <div className="text-[11px] font-medium mt-1 break-words leading-relaxed">
                                                 {tab.desc}
                                             </div>
                                         </div>

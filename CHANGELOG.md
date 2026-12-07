@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align store-settings navigation icons and text in consistent columns, mirror the alignment in Arabic, and expose the selected section to assistive technology.
+
 - Replace the email verification field with six numeric boxes, with automatic focus, full-code paste/autofill, Arabic digits and keyboard correction.
 
 - Show the full home-banner portrait on mobile, placing it below the copy on narrow screens so neither hand nor the tablet is cropped.

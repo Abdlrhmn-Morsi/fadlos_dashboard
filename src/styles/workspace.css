@@ -236,6 +236,19 @@
 .workspace-button:hover {
   box-shadow: none;
 }
+@media (min-width: 1024px) {
+  .store-settings-navigation .workspace-button {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    justify-content: start;
+    gap: 12px;
+    width: 100%;
+    text-align: start;
+  }
+  .store-settings-navigation .workspace-button > svg:first-child {
+    justify-self: center;
+  }
+}
 .workspace-button:disabled,
 .workspace-icon-button:disabled {
   opacity: 0.5;
