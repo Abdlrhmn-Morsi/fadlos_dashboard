@@ -1,3 +1,4 @@
+import ClientToolbar from './ClientToolbar';
 import WorkspaceDialog from '../../components/ui/WorkspaceDialog';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
@@ -6,15 +7,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
     User,
     ShoppingBag,
-    DollarSign,
     Calendar,
     Search,
     ArrowUpDown,
     ChevronRight,
     X,
     Loader2,
-    TrendingUp,
-    TrendingDown,
     Clock,
     Package,
     ArrowLeft,
@@ -22,8 +20,6 @@ import {
     MapPin,
     Eye,
     Mail,
-    RefreshCw,
-    Megaphone,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -333,240 +329,33 @@ const ClientList = () => {
     };
 
     return (
-        <div className="workspace-page relative min-h-screen bg-slate-50 dark:bg-slate-950 p-6">
-            {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-                <div>
-                    <div className="flex flex-wrap items-center gap-3">
-                        <h1 className="workspace-page-title text-2xl font-semibold text-slate-900 dark:text-white  tracking-tight">
-                            {t('title')}
-                        </h1>
-                        <span className="px-2.5 py-0.5 bg-primary/10 text-primary text-[11px] font-semibold rounded  ">
-                            {totalItems} {t('common:results')}
-                        </span>
-                    </div>
-                    <p className="text-sm text-slate-500 font-medium">
-                        {t('subtitle')}
-                    </p>
-                </div>
-
-                <form
-                    onSubmit={handleSearch}
-                    className="workspace-form relative w-full md:w-80"
-                >
-                    <Search
-                        className={clsx(
-                            'absolute top-1/2 -translate-y-1/2 text-slate-500',
-                            isRTL ? 'right-3' : 'left-3',
-                        )}
-                        size={18}
-                    />
-                    <input
-                        type="text"
-                        placeholder={t('searchPlaceholder')}
-                        className={
-                            'workspace-input ' +
-                            (clsx(
-                                'w-full pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all shadow-none',
-                                isRTL ? 'pr-10' : 'pl-10',
-                            ) || '')
-                        }
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        aria-label={t('searchPlaceholder')}
-                    />
-                </form>
-
-                <div className="flex flex-wrap items-center gap-3">
-                    <button
-                        onClick={async () => {
-                            try {
-                                setSyncing(true);
-                                await clientsApi.syncClientStats();
-                                toast.success(t('statsSynced'));
-                                fetchClients();
-                            } catch (error) {
-                                toast.error(t('common:errorFetchingData'));
-                            } finally {
-                                setSyncing(false);
-                            }
-                        }}
-                        disabled={syncing}
-                        className="workspace-button flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-emerald-400 transition-all shadow-none hover:shadow-none text-emerald-600 font-semibold text-xs  disabled:opacity-50 whitespace-nowrap"
-                        aria-label={String(t('syncStats'))}
-                    >
-                        <RefreshCw
-                            size={16}
-                            className={syncing ? 'animate-spin' : ''}
-                        />
-                        {t('syncStats')}
-                    </button>
-                    {hasPermission(Permissions.PROMOTION_ADS_VIEW) && (
-                        <button
-                            onClick={() => navigate('/promotions/history')}
-                            className="workspace-button flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-primary/50 transition-all shadow-none hover:shadow-none text-primary font-semibold text-xs  whitespace-nowrap"
-                            aria-label={String(
-                                t('subscriptions:promotions.history'),
-                            )}
-                        >
-                            <Clock size={16} />
-                            {t('subscriptions:promotions.history')}
-                        </button>
-                    )}
-                    {hasPermission(Permissions.PROMOTION_ADS_SEND) && (
-                        <button
-                            onClick={() =>
-                                navigate('/send-promotion?source=clients')
-                            }
-                            className="workspace-button flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-semibold   hover:bg-primary/90 transition-all shadow-none shadow-none  active:translate-y-0 whitespace-nowrap"
-                            aria-label={String(
-                                t('subscriptions:promotions.send'),
-                            )}
-                        >
-                            <Megaphone size={16} />
-                            {t('subscriptions:promotions.send')}
-                        </button>
-                    )}
-                </div>
-            </div>
-
-            {/* Sorting Actions */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                <button
-                    onClick={() => toggleSort('totalSpent')}
-                    className={
-                        'workspace-button ' +
-                        (clsx(
-                            'p-4 rounded-xl border transition-all group',
-                            isRTL ? 'text-right' : 'text-left',
-                            sortBy === 'totalSpent'
-                                ? 'bg-primary border-primary text-white shadow-none shadow-none'
-                                : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 hover:border-primary/50',
-                        ) || '')
+        <div className="workspace-page clients-page relative">
+            <ClientToolbar
+                total={totalItems}
+                search={searchTerm}
+                onSearchChange={setSearchTerm}
+                onSearch={handleSearch}
+                sortBy={sortBy}
+                order={order}
+                onSort={toggleSort}
+                syncing={syncing}
+                onSync={async () => {
+                    try {
+                        setSyncing(true);
+                        await clientsApi.syncClientStats();
+                        toast.success(t('statsSynced'));
+                        fetchClients();
+                    } catch {
+                        toast.error(t('common:errorFetchingData'));
+                    } finally {
+                        setSyncing(false);
                     }
-                    aria-label={String(t('highestSpenders'))}
-                >
-                    <div className="flex justify-between items-start mb-2">
-                        <DollarSign
-                            size={20}
-                            className={
-                                sortBy === 'totalSpent'
-                                    ? 'text-white/80'
-                                    : 'text-primary'
-                            }
-                        />
-                        {sortBy === 'totalSpent' &&
-                            (order === 'DESC' ? (
-                                <TrendingUp size={16} />
-                            ) : (
-                                <TrendingDown size={16} />
-                            ))}
-                    </div>
-                    <p
-                        className={clsx(
-                            'text-xs font-semibold   mb-1',
-                            sortBy === 'totalSpent'
-                                ? 'text-white/70'
-                                : 'text-slate-500',
-                        )}
-                    >
-                        {t('highestSpenders')}
-                    </p>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {t('sortByTotalSpent')}
-                    </p>
-                </button>
-
-                <button
-                    onClick={() => toggleSort('totalOrders')}
-                    className={
-                        'workspace-button ' +
-                        (clsx(
-                            'p-4 rounded-xl border transition-all group',
-                            isRTL ? 'text-right' : 'text-left',
-                            sortBy === 'totalOrders'
-                                ? 'bg-primary border-primary/20 text-white shadow-none shadow-none'
-                                : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 hover:border-primary/20',
-                        ) || '')
-                    }
-                    aria-label={String(t('mostActive'))}
-                >
-                    <div className="flex justify-between items-start mb-2">
-                        <ShoppingBag
-                            size={20}
-                            className={
-                                sortBy === 'totalOrders'
-                                    ? 'text-white/80'
-                                    : 'text-primary'
-                            }
-                        />
-                        {sortBy === 'totalOrders' &&
-                            (order === 'DESC' ? (
-                                <TrendingUp size={16} />
-                            ) : (
-                                <TrendingDown size={16} />
-                            ))}
-                    </div>
-                    <p
-                        className={clsx(
-                            'text-xs font-semibold   mb-1',
-                            sortBy === 'totalOrders'
-                                ? 'text-white/70'
-                                : 'text-slate-500',
-                        )}
-                    >
-                        {t('mostActive')}
-                    </p>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {t('sortByTotalOrders')}
-                    </p>
-                </button>
-
-                <button
-                    onClick={() => toggleSort('deliveredOrders')}
-                    className={
-                        'workspace-button ' +
-                        (clsx(
-                            'p-4 rounded-xl border transition-all group',
-                            isRTL ? 'text-right' : 'text-left',
-                            sortBy === 'deliveredOrders'
-                                ? 'bg-emerald-600 border-emerald-600 text-white shadow-none shadow-none'
-                                : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 hover:border-emerald-400',
-                        ) || '')
-                    }
-                    aria-label={String(t('mostDelivered'))}
-                >
-                    <div className="flex justify-between items-start mb-2">
-                        <Package
-                            size={20}
-                            className={
-                                sortBy === 'deliveredOrders'
-                                    ? 'text-white/80'
-                                    : 'text-emerald-500'
-                            }
-                        />
-                        {sortBy === 'deliveredOrders' &&
-                            (order === 'DESC' ? (
-                                <TrendingUp size={16} />
-                            ) : (
-                                <TrendingDown size={16} />
-                            ))}
-                    </div>
-                    <p
-                        className={clsx(
-                            'text-xs font-semibold   mb-1',
-                            sortBy === 'deliveredOrders'
-                                ? 'text-white/70'
-                                : 'text-slate-500',
-                        )}
-                    >
-                        {t('mostDelivered')}
-                    </p>
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                        {t('sortByDeliveredOrders')}
-                    </p>
-                </button>
-            </div>
+                }}
+                canViewHistory={hasPermission(Permissions.PROMOTION_ADS_VIEW)}
+                canSend={hasPermission(Permissions.PROMOTION_ADS_SEND)}
+                onHistory={() => navigate('/promotions/history')}
+                onSend={() => navigate('/send-promotion?source=clients')}
+            />
 
             {/* Table */}
             <div className="workspace-panel bg-white dark:bg-slate-900 rounded-2xl shadow-none border border-slate-200 dark:border-slate-800 overflow-hidden">

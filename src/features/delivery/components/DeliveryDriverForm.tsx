@@ -869,11 +869,12 @@ const DeliveryDriverForm = () => {
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-8">
+                        <div className="driver-service-areas-grid">
                             {/* Towns Selection Dropdown */}
-                            <div className="space-y-4" ref={townRef}>
+                            <div className="driver-service-field" ref={townRef}>
                                 <label
                                     className="workspace-label flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-500"
+                                    id="driver-service-towns-label"
                                     htmlFor="field-deliverydriverform-6"
                                 >
                                     <MapPin
@@ -886,6 +887,9 @@ const DeliveryDriverForm = () => {
                                 <div className="relative">
                                     <button
                                         type="button"
+                                        aria-labelledby="driver-service-towns-label driver-service-towns-values"
+                                        aria-expanded={townDropdownOpen}
+                                        onKeyDown={(event) => { if (event.key === 'Escape') setTownDropdownOpen(false); }}
                                         onClick={() =>
                                             setTownDropdownOpen(
                                                 !townDropdownOpen,
@@ -894,14 +898,14 @@ const DeliveryDriverForm = () => {
                                         className={
                                             'workspace-button ' +
                                             (clsx(
-                                                'w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium transition-all text-left',
+                                                'driver-service-select w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium transition-all text-left',
                                                 townDropdownOpen
                                                     ? 'ring-2 ring-primary/20 border-primary/20'
                                                     : 'hover:border-slate-300 dark:hover:border-slate-600',
                                             ) || '')
                                         }
                                     >
-                                        <div className="flex flex-wrap gap-1.5 overflow-hidden">
+                                        <div id="driver-service-towns-values" className="flex flex-wrap gap-1.5 overflow-hidden">
                                             {formData.townIds.length > 0 ? (
                                                 <div className="flex flex-wrap gap-1.5">
                                                     {formData.townIds.map(
@@ -1100,9 +1104,10 @@ const DeliveryDriverForm = () => {
                             </div>
 
                             {/* Places Selection Dropdown */}
-                            <div className="space-y-4" ref={placeRef}>
+                            <div className="driver-service-field" ref={placeRef}>
                                 <label
                                     className="workspace-label flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-500"
+                                    id="driver-service-places-label"
                                     htmlFor="field-deliverydriverform-7"
                                 >
                                     <MapPin
@@ -1116,6 +1121,9 @@ const DeliveryDriverForm = () => {
                                     <button
                                         type="button"
                                         disabled={formData.townIds.length === 0}
+                                        aria-labelledby="driver-service-places-label driver-service-places-values"
+                                        aria-expanded={placeDropdownOpen}
+                                        onKeyDown={(event) => { if (event.key === 'Escape') setPlaceDropdownOpen(false); }}
                                         onClick={() =>
                                             setPlaceDropdownOpen(
                                                 !placeDropdownOpen,
@@ -1124,7 +1132,7 @@ const DeliveryDriverForm = () => {
                                         className={
                                             'workspace-button ' +
                                             (clsx(
-                                                'w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium transition-all text-left',
+                                                'driver-service-select w-full flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium transition-all text-left',
                                                 placeDropdownOpen
                                                     ? 'ring-2 ring-primary/20 border-primary/20'
                                                     : 'hover:border-slate-300 dark:hover:border-slate-600',
@@ -1133,7 +1141,7 @@ const DeliveryDriverForm = () => {
                                             ) || '')
                                         }
                                     >
-                                        <div className="flex flex-wrap gap-1.5 overflow-hidden">
+                                        <div id="driver-service-places-values" className="flex flex-wrap gap-1.5 overflow-hidden">
                                             {formData.placeIds.length > 0 ? (
                                                 <div className="flex flex-wrap gap-1.5">
                                                     {formData.placeIds.map(

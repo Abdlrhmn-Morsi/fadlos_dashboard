@@ -1417,3 +1417,11 @@ button.store-detail-stat:hover { border-color: var(--work-action); }
   .delivery-areas-heading > div:first-child { padding: 12px; }
   .delivery-areas-heading svg { width: 28px; height: 28px; }
 }
+
+/* Driver service-area fields retain start-aligned selections and trailing arrows. */
+.driver-service-areas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.driver-service-field { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.workspace-button.driver-service-select { justify-content: space-between; text-align: start; min-height: 44px; }
+.driver-service-select > div { flex: 1; min-width: 0; text-align: start; }
+.driver-service-select > svg { flex-shrink: 0; margin-inline-start: auto; }
+@media (max-width: 700px) { .driver-service-areas-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } }

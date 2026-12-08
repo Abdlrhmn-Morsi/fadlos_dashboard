@@ -38,5 +38,9 @@
     "lifetimeValue": "Lifetime Value",
     "totalPurchases": "Total Purchases",
     "deliveredOrders": "Delivered Orders",
-    "goToOrderFulfillment": "Go to Order Fulfillment"
+    "goToOrderFulfillment": "Go to Order Fulfillment",
+    "sortBy": "Sort by",
+    "sortClients": "Sort clients",
+    "ascending": "Ascending",
+    "descending": "Descending"
 }

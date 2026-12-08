@@ -38,5 +38,9 @@
     "lifetimeValue": "القيمة الإجمالية للعميل",
     "totalPurchases": "إجمالي المشتريات",
     "deliveredOrders": "الطلبات المسلمة",
-    "goToOrderFulfillment": "الانتقال لتنفيذ الطلب"
+    "goToOrderFulfillment": "الانتقال لتنفيذ الطلب",
+    "sortBy": "الترتيب",
+    "sortClients": "ترتيب العملاء",
+    "ascending": "تصاعدياً",
+    "descending": "تنازلياً"
 }

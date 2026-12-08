@@ -281,3 +281,12 @@ select the main image; duplicate image URLs are omitted. Stock, orders and units
 sold share a quiet fact row, followed by SKU and description. Variants and
 add-ons use separate sections. Mobile stacks the gallery and summary; Arabic
 mirrors the layout. Missing media uses a clear placeholder instead of a logo.
+
+## Client tools and driver service areas — 8 December 2026
+
+Client search and compact sort controls share a neutral toolbar below the page
+heading and aligned actions. Sort buttons show pressed state and direction,
+retain the existing descending/ascending/reset cycle, and scroll within their
+row on narrow screens. Driver town/place fields use equal columns on desktop
+and stack on mobile; selected chips align to the reading start and chevrons to
+the opposite edge. Both layouts mirror in Arabic and use shared workspace tokens.
