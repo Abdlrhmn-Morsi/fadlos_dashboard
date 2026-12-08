@@ -106,5 +106,11 @@
   "globalTitle": "إدارة جميع المنتجات",
   "globalSubtitle": "البحث في المنتجات وإدارتها عبر جميع المتاجر",
   "toggleStatus": "تبديل الحالة",
-  "statusToggleConfirmation": "هل أنت متأكد أنك تريد تبديل حالة تنشيط هذا العنصر؟"
+  "statusToggleConfirmation": "هل أنت متأكد أنك تريد تبديل حالة تنشيط هذا العنصر؟",
+  "noImage": "لا توجد صورة متاحة",
+  "imageNumber": "الصورة {{number}}",
+  "viewImage": "عرض الصورة {{number}}",
+  "outOfStock": "نفد المخزون",
+  "retry": "حاول مرة أخرى",
+  "backToProducts": "العودة إلى المنتجات"
 }

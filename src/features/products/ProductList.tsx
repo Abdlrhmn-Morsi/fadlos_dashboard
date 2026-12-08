@@ -1,3 +1,4 @@
+import './product-detail.css';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import React, { useState, useEffect } from 'react';
 import {
@@ -560,7 +561,22 @@ const ProductList = () => {
                                 products.map((product) => (
                                     <tr
                                         key={product.id}
-                                        className="group hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors duration-200"
+                                        className="product-list-row group hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors duration-200"
+                                        onClick={(event) => {
+                                            // Keep native links and menu actions independent of row navigation.
+                                            if (
+                                                event.target instanceof Element &&
+                                                event.target.closest(
+                                                    'a, button, input, select, textarea, [role="menuitem"]',
+                                                )
+                                            ) {
+                                                return;
+                                            }
+                                            if (window.getSelection()?.toString()) {
+                                                return;
+                                            }
+                                            navigate(`/products/${product.id}`);
+                                        }}
                                     >
                                         <td className="px-6 py-4">
                                             <div className="flex items-center gap-4">
@@ -612,18 +628,16 @@ const ProductList = () => {
                                                 </div>
                                                 <div>
                                                     <div className="flex flex-col">
-                                                        <h3
-                                                            onClick={() =>
-                                                                navigate(
-                                                                    `/products/${product.id}`,
-                                                                )
-                                                            }
-                                                            className="workspace-card-title font-semibold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary cursor-pointer transition-colors"
-                                                        >
-                                                            {isRTL
-                                                                ? product.nameAr ||
-                                                                  product.name
-                                                                : product.name}
+                                                        <h3 className="workspace-card-title">
+                                                            <Link
+                                                                to={`/products/${product.id}`}
+                                                                className="product-list-link font-semibold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary transition-colors"
+                                                            >
+                                                                {isRTL
+                                                                    ? product.nameAr ||
+                                                                      product.name
+                                                                    : product.name}
+                                                            </Link>
                                                         </h3>
                                                         {(product as any)
                                                             .isOverLimit && (

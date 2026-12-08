@@ -106,5 +106,11 @@
   "globalTitle": "All Product Management",
   "globalSubtitle": "Search and manage products across all stores",
   "toggleStatus": "Toggle Status",
-  "statusToggleConfirmation": "Are you sure you want to toggle the active status of this item?"
+  "statusToggleConfirmation": "Are you sure you want to toggle the active status of this item?",
+  "noImage": "No image available",
+  "imageNumber": "Image {{number}}",
+  "viewImage": "View image {{number}}",
+  "outOfStock": "Out of stock",
+  "retry": "Try again",
+  "backToProducts": "Back to products"
 }

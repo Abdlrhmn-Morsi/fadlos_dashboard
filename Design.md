@@ -270,3 +270,14 @@ Active stores use a small check-circle indicator beside the store identity in th
 utility bar; the existing verified badge remains on the store avatar. The dashboard
 omits active and approved-verification success banners. Pending, inactive,
 suspended, rejected and not-submitted notices remain visible independently.
+
+## Product browsing and details — 8 December 2026
+
+Product table rows open the existing detail route, with a native product-name
+link for keyboard navigation and independent menu actions. The detail view puts
+an image gallery beside a compact pricing and inventory summary in equal-width,
+top- and bottom-aligned columns. Lower sections share equal columns and height. Thumbnails
+select the main image; duplicate image URLs are omitted. Stock, orders and units
+sold share a quiet fact row, followed by SKU and description. Variants and
+add-ons use separate sections. Mobile stacks the gallery and summary; Arabic
+mirrors the layout. Missing media uses a clear placeholder instead of a logo.
