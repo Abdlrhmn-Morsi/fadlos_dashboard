@@ -258,7 +258,7 @@ const StoreVerificationRequests = () => {
                                         {t('crNumber')}
                                     </th>
                                     <th className="px-6 py-5 text-start text-[11px] font-semibold text-slate-500   border-b border-slate-100 dark:border-slate-800">
-                                        {t('status')}
+                                        {t('common:status')}
                                     </th>
                                     <th className="px-6 py-5 text-start text-[11px] font-semibold text-slate-500   border-b border-slate-100 dark:border-slate-800">
                                         {t('submittedAt', 'Submitted At')}
@@ -414,26 +414,28 @@ const StoreVerificationRequests = () => {
                     isOpen={true}
                     onClose={() => setShowReviewModal(false)}
                     title={<>{t('reviewVerification')}</>}
-                    width="672px"
+                    width="720px"
+                    className="store-verification-dialog"
+                    busy={isSubmitting}
                 >
                     {/* Modal Header */}
 
                     {/* Modal Body */}
-                    <div className="p-10 space-y-8">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                            <div className="space-y-6">
-                                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-100 dark:border-slate-800/50">
+                    <div className="store-verification-content">
+                        <div className="store-verification-overview">
+                            <div className="store-verification-facts">
+                                <div className="store-verification-fact">
                                     <label className="workspace-label block text-[11px] font-semibold text-slate-500   mb-2">
                                         {t('crNumber')}
                                     </label>
-                                    <div className="text-lg font-semibold text-slate-900 dark:text-white font-mono ">
+                                    <div className="store-verification-register" dir="ltr">
                                         {
                                             selectedRequest.commercialRegisterNumber
                                         }
                                     </div>
                                 </div>
 
-                                <div className="bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-6 border border-slate-100 dark:border-slate-800/50">
+                                <div className="store-verification-fact">
                                     <label className="workspace-label block text-[11px] font-semibold text-slate-500   mb-2">
                                         {t('submittedAt', 'Submitted At')}
                                     </label>
@@ -529,7 +531,7 @@ const StoreVerificationRequests = () => {
                     </div>
 
                     {/* Modal Footer */}
-                    <div className="px-10 py-8 bg-slate-50/80 dark:bg-slate-800/40 border-t border-slate-100 dark:border-slate-800 backdrop-blur-sm flex flex-col sm:flex-row items-center gap-4">
+                    <div className="store-verification-actions">
                         <button
                             onClick={() =>
                                 handleReview(StoreVerificationStatus.REJECTED)

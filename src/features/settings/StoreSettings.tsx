@@ -50,7 +50,7 @@ import { toast } from '../../utils/toast';
 import toolsApi from '../../services/tools.api';
 import { useAuth } from '../../contexts/AuthContext';
 import { Permissions } from '../../types/permissions';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { UserRole } from '../../types/user-role';
 import { useSubscription } from '../../hooks/useSubscription';
@@ -89,6 +89,7 @@ const StoreSettings = () => {
     const [availableCategories, setAvailableCategories] = useState<any[]>([]);
     const { user, hasPermission, refreshProfile } = useAuth();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const { hasFeature } = useSubscription();
     const canEditCommission = hasFeature(PlanFeature.FREELANCER_COMMISSION);
 
@@ -144,13 +145,19 @@ const StoreSettings = () => {
         | 'availability'
         | 'management'
         | 'verification'
-    >('branding');
+    >(() => searchParams.get('tab') === 'verification' ? 'verification' : 'branding');
     const [verificationData, setVerificationData] = useState<any>(null);
     const [submittingVerification, setSubmittingVerification] = useState(false);
     const [verificationForm, setVerificationForm] = useState({
         commercialRegisterNumber: '',
         commercialRegisterPhoto: null as File | null,
     });
+    const settingsNavigationRef = useRef<HTMLElement>(null);
+    useEffect(() => {
+        if (!loading && window.matchMedia('(max-width: 1023px)').matches) {
+            settingsNavigationRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+    }, [activeTab, loading]);
     const verificationPhotoInputRef = useRef<HTMLInputElement>(null);
     const [verificationPhotoPreview, setVerificationPhotoPreview] = useState<
         string | null
@@ -683,7 +690,7 @@ const StoreSettings = () => {
                                     {t('menu', 'Navigation')}
                                 </h2>
                             </div>
-                            <nav className="store-settings-navigation flex lg:flex-col overflow-x-auto lg:overflow-x-visible no-scrollbar p-2 lg:p-3 gap-1" aria-label={t('menu', 'Navigation')}>
+                            <nav ref={settingsNavigationRef} className="store-settings-navigation flex lg:flex-col overflow-x-auto lg:overflow-x-visible no-scrollbar p-2 lg:p-3 gap-1" aria-label={t('menu', 'Navigation')}>
                                 {TABS.map((tab) => (
                                     <button
                                         key={tab.id}
@@ -700,10 +707,12 @@ const StoreSettings = () => {
                                                     : 'text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200',
                                             ) || '')
                                         }
-                                        aria-label={String(tab.label)}
+                                        aria-label={tab.id === 'verification' && verificationData?.status === StoreVerificationStatus.REJECTED ? `${tab.label}: ${t('verificationStatus.REJECTED')}` : String(tab.label)}
                                         aria-pressed={activeTab === tab.id}
                                     >
-                                        <tab.icon
+                                        {tab.id === 'verification' && verificationData?.status === StoreVerificationStatus.REJECTED ? (
+                                            <AlertTriangle size={20} className="verification-tab-warning" aria-hidden="true" />
+                                        ) : <tab.icon
                                             size={20}
                                             className={clsx(
                                                 'shrink-0 transition-transform',
@@ -712,9 +721,11 @@ const StoreSettings = () => {
                                                     : 'grayscale ',
                                             )}
                                         />
+                                        }
                                         <div className="hidden lg:block min-w-0 text-start">
                                             <div className="text-sm leading-none">
                                                 {tab.label}
+                                                {tab.id === 'verification' && verificationData?.status === StoreVerificationStatus.REJECTED && <span className="verification-tab-badge">{t('verificationStatus.REJECTED')}</span>}
                                             </div>
                                             <div className="text-[11px] font-medium mt-1 break-words leading-relaxed">
                                                 {tab.desc}
@@ -2107,7 +2118,7 @@ const StoreSettings = () => {
 
                         {activeTab === 'verification' && (
                             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-8">
-                                <section className="workspace-panel bg-white dark:bg-slate-900 border-y sm:border border-slate-200/60 dark:border-slate-800/60 sm:rounded shadow-none shadow-none dark:shadow-none overflow-hidden hover:shadow-none hover:shadow-none transition-all duration-500">
+                                <section className="store-settings-verification-panel workspace-panel bg-white dark:bg-slate-900 border-y sm:border border-slate-200/60 dark:border-slate-800/60 sm:rounded shadow-none shadow-none dark:shadow-none overflow-hidden hover:shadow-none hover:shadow-none transition-all duration-500">
                                     <div className="px-10 py-7 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between bg-slate-50/40 dark:bg-slate-800/20 backdrop-blur-sm">
                                         <div className="flex items-center gap-4">
                                             <div className="p-2.5 bg-primary/10 rounded-lg">
@@ -2116,9 +2127,9 @@ const StoreSettings = () => {
                                                     className="text-primary"
                                                 />
                                             </div>
-                                            <h3 className="workspace-card-title font-semibold text-slate-800 dark:text-slate-200   text-sm">
+                                            <h2 className="workspace-card-title font-semibold text-slate-800 dark:text-slate-200   text-sm">
                                                 {t('storeVerification')}
-                                            </h3>
+                                            </h2>
                                         </div>
                                         {verificationData && (
                                             <div
@@ -2151,11 +2162,11 @@ const StoreSettings = () => {
                                                     <CheckCircle size={48} />
                                                 </div>
                                                 <div className="text-center">
-                                                    <h4 className="text-xl font-semibold text-slate-900 dark:text-white  tracking-tight">
+                                                    <h3 className="text-xl font-semibold text-slate-900 dark:text-white  tracking-tight">
                                                         {t(
                                                             'storeVerifiedSuccessfully',
                                                         )}
-                                                    </h4>
+                                                    </h3>
                                                     <p className="text-slate-500 text-sm mt-2 max-w-sm">
                                                         {t(
                                                             'verificationApprovedMessage',
@@ -2194,7 +2205,7 @@ const StoreSettings = () => {
                                                     )}
                                                 </div>
                                                 <div className="text-center space-y-3">
-                                                    <h4 className="text-2xl font-semibold text-slate-900 dark:text-white  tracking-tight">
+                                                    <h3 className="text-2xl font-semibold text-slate-900 dark:text-white  tracking-tight">
                                                         {justSubmitted
                                                             ? t(
                                                                   'verificationSubmittedTitle',
@@ -2202,7 +2213,7 @@ const StoreSettings = () => {
                                                             : t(
                                                                   'verificationInReview',
                                                               )}
-                                                    </h4>
+                                                    </h3>
                                                     <p className="text-slate-500 text-sm font-medium mt-2 max-w-sm mx-auto text-balance leading-relaxed">
                                                         {justSubmitted
                                                             ? t(
@@ -2255,28 +2266,14 @@ const StoreSettings = () => {
                                             <div className="space-y-10 animate-in fade-in duration-1000">
                                                 {verificationData?.status ===
                                                     StoreVerificationStatus.REJECTED && (
-                                                    <div className="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-2xl p-8 flex flex-col sm:flex-row items-center gap-8 shadow-none shadow-none active:scale-[0.99] transition-transform">
-                                                        <div className="p-5 bg-rose-100 dark:bg-rose-900/40 rounded-2xl text-rose-600 dark:text-rose-400 shadow-none">
-                                                            <AlertTriangle
-                                                                size={36}
-                                                            />
+                                                    <section className="verification-rejection-notice" role="status">
+                                                        <AlertTriangle size={22} aria-hidden="true" />
+                                                        <div>
+                                                            <h3>{t('verificationRejected')}</h3>
+                                                            <p className="verification-rejection-reason">{verificationData.rejectionReason}</p>
+                                                            <p>{t('verificationNeedsUpdate')}</p>
                                                         </div>
-                                                        <div className="flex-1 text-center sm:text-start space-y-2">
-                                                            <h4 className="font-semibold text-rose-900 dark:text-rose-300  tracking-tight text-lg">
-                                                                {t(
-                                                                    'verificationRejected',
-                                                                )}
-                                                            </h4>
-                                                            <div className="workspace-panel bg-white/60 dark:bg-black/20 p-4 rounded-xl border border-rose-100 dark:border-rose-900/30">
-                                                                <p className="text-rose-700 dark:text-rose-400 text-sm font-semibold leading-relaxed">
-                                                                    {verificationData.rejectionReason ||
-                                                                        t(
-                                                                            'rejectionNoReason',
-                                                                        )}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                                    </section>
                                                 )}
 
                                                 <div className="space-y-3 pt-4">
@@ -2287,7 +2284,7 @@ const StoreSettings = () => {
                                                                 className="text-primary"
                                                             />
                                                         </div>
-                                                        <h4 className="font-semibold text-slate-900 dark:text-slate-100   text-sm">
+                                                        <h3 className="font-semibold text-slate-900 dark:text-slate-100   text-sm">
                                                             {verificationData?.status ===
                                                             StoreVerificationStatus.REJECTED
                                                                 ? t(
@@ -2296,7 +2293,7 @@ const StoreSettings = () => {
                                                                 : t(
                                                                       'verificationSubmission',
                                                                   )}
-                                                        </h4>
+                                                        </h3>
                                                     </div>
                                                     <p className="text-slate-500 text-xs font-medium leading-relaxed max-w-2xl ps-10  italic">
                                                         {verificationData?.status ===

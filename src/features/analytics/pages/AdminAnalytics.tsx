@@ -128,7 +128,7 @@ const AdminAnalytics: React.FC = () => {
     return (
         <div className="workspace-page p-6 lg:p-10 space-y-10 animate-in fade-in duration-700">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-200 dark:border-slate-800">
+            <div className="admin-analytics-header">
                 <div className={isRTL ? 'text-right' : 'text-left'}>
                     <h1 className="workspace-page-title text-4xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-3">
                         <BarChart3 size={36} className="text-primary" />
@@ -139,56 +139,23 @@ const AdminAnalytics: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="flex flex-col md:flex-row items-center gap-4">
-                    {/* Date Filters */}
-                    <div className="flex flex-wrap items-center gap-2 w-full min-w-0 md:w-auto bg-slate-50 dark:bg-slate-800/50 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
-                        <div className="flex items-center gap-2 px-3 py-1.5">
-                            <span className="text-[11px] font-semibold text-slate-500 ">
-                                {t('common:from')}
-                            </span>
-                            <Calendar
-                                size={14}
-                                className="text-slate-500 dark:text-slate-500"
-                            />
-                            <input
-                                type="date"
-                                value={startDate}
+                <div className="admin-analytics-controls">
+                    <div className="analytics-date-range">
+                        <label className="analytics-date-field">
+                            <span>{t('common:from')}</span>
+                            <input type="date" value={startDate}
                                 onChange={(e) => setStartDate(e.target.value)}
-                                className="workspace-input bg-transparent border-none focus:ring-0 text-xs font-semibold text-slate-600 dark:text-slate-500 outline-none w-28"
-                                aria-label={String(
-                                    t('common:workspace.startDate'),
-                                )}
-                            />
-                        </div>
-                        <div className="h-4 w-px bg-slate-200 dark:bg-slate-700" />
-                        <div className="flex items-center gap-2 px-3 py-1.5">
-                            <span className="text-[11px] font-semibold text-slate-500 ">
-                                {t('common:to')}
-                            </span>
-                            <Calendar
-                                size={14}
-                                className="text-slate-500 dark:text-slate-500"
-                            />
-                            <input
-                                type="date"
-                                value={endDate}
+                                className="workspace-input" aria-label={t('common:workspace.startDate')} />
+                        </label>
+                        <label className="analytics-date-field">
+                            <span>{t('common:to')}</span>
+                            <input type="date" value={endDate}
                                 onChange={(e) => setEndDate(e.target.value)}
-                                className="workspace-input bg-transparent border-none focus:ring-0 text-xs font-semibold text-slate-600 dark:text-slate-500 outline-none w-28"
-                                aria-label={String(
-                                    t('common:workspace.endDate'),
-                                )}
-                            />
-                        </div>
+                                className="workspace-input" aria-label={t('common:workspace.endDate')} />
+                        </label>
                         {(startDate || endDate) && (
-                            <WorkspaceIconButton
-                                onClick={() => {
-                                    setStartDate('');
-                                    setEndDate('');
-                                }}
-                                className="workspace-icon-button p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-                                action="refresh"
-                            >
-                                <RefreshCw size={14} />
+                            <WorkspaceIconButton onClick={() => { setStartDate(''); setEndDate(''); }} action="refresh">
+                                <RefreshCw size={16} />
                             </WorkspaceIconButton>
                         )}
                     </div>
@@ -249,12 +216,12 @@ const AdminAnalytics: React.FC = () => {
                                     <p className="text-slate-500 dark:text-slate-500 text-xs font-semibold   mb-1">
                                         {t('dashboard:totalSystemProfit')}
                                     </p>
-                                    <h3 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
+                                    <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                         {(
                                             subData.totalSystemProfit || 0
                                         ).toLocaleString()}{' '}
                                         {t('common:systemCurrency')}
-                                    </h3>
+                                    </h2>
                                     <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
                                         {getDateRangeLabel()}
                                     </p>
@@ -278,12 +245,12 @@ const AdminAnalytics: React.FC = () => {
                                             ? t('common:periodRevenue')
                                             : t('dashboard:thisMonthRevenue')}
                                     </p>
-                                    <h3 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
+                                    <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                         {(
                                             subData.thisMonthRevenue || 0
                                         ).toLocaleString()}{' '}
                                         {t('common:systemCurrency')}
-                                    </h3>
+                                    </h2>
                                     {!(subData as any).isFiltered && (
                                         <div
                                             className={clsx(
@@ -330,9 +297,9 @@ const AdminAnalytics: React.FC = () => {
                                     <p className="text-slate-500 dark:text-slate-500 text-xs font-semibold   mb-1">
                                         {t('dashboard:activeSubscriptions')}
                                     </p>
-                                    <h3 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
+                                    <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                         {subData.totalActiveSubscriptions || 0}
-                                    </h3>
+                                    </h2>
                                     <p className="text-[11px] text-emerald-500 mt-1 font-semibold ">
                                         +
                                         {subData.newSubscriptionsThisMonth || 0}{' '}
@@ -362,9 +329,9 @@ const AdminAnalytics: React.FC = () => {
                                                   'dashboard:monthlyTransactions',
                                               )}
                                     </p>
-                                    <h3 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
+                                    <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                         {subData.thisMonthTransactions || 0}
-                                    </h3>
+                                    </h2>
                                     {!(subData as any).isFiltered && (
                                         <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
                                             {t('dashboard:lastMonth')}:{' '}
@@ -388,7 +355,7 @@ const AdminAnalytics: React.FC = () => {
                     <div className="grid grid-cols-1 xl:grid-cols-4 lg:grid-cols-2 gap-8">
                         {/* Revenue Trend Chart */}
                         <div className="workspace-panel xl:col-span-2 lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h3
+                            <h2
                                 className={
                                     'workspace-card-title ' +
                                     (clsx(
@@ -398,7 +365,7 @@ const AdminAnalytics: React.FC = () => {
                                 }
                             >
                                 {t('dashboard:subscriptionRevenueTrend')}
-                            </h3>
+                            </h2>
                             <div className="h-[300px] w-full">
                                 <ResponsiveContainer
                                     initialDimension={{
@@ -516,7 +483,7 @@ const AdminAnalytics: React.FC = () => {
 
                         {/* Plan Distribution */}
                         <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h3
+                            <h2
                                 className={
                                     'workspace-card-title ' +
                                     (clsx(
@@ -526,7 +493,7 @@ const AdminAnalytics: React.FC = () => {
                                 }
                             >
                                 {t('dashboard:planDistribution')}
-                            </h3>
+                            </h2>
                             <div className="flex items-center justify-center h-[180px]">
                                 <ResponsiveContainer
                                     initialDimension={{
@@ -650,7 +617,7 @@ const AdminAnalytics: React.FC = () => {
 
                         {/* Cycle Distribution */}
                         <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h3
+                            <h2
                                 className={
                                     'workspace-card-title ' +
                                     (clsx(
@@ -660,7 +627,7 @@ const AdminAnalytics: React.FC = () => {
                                 }
                             >
                                 {t('dashboard:cycleDistribution')}
-                            </h3>
+                            </h2>
                             <div className="flex items-center justify-center h-[180px]">
                                 <ResponsiveContainer
                                     initialDimension={{
@@ -803,7 +770,7 @@ const AdminAnalytics: React.FC = () => {
                                     size={18}
                                     className="text-primary"
                                 />
-                                <h3
+                                <h2
                                     className={
                                         'workspace-card-title ' +
                                         (clsx(
@@ -813,7 +780,7 @@ const AdminAnalytics: React.FC = () => {
                                     }
                                 >
                                     {t('dashboard:recentBillings')}
-                                </h3>
+                                </h2>
                             </div>
                             <Link
                                 to="/billing-transactions"
@@ -1081,7 +1048,7 @@ const AdminAnalytics: React.FC = () => {
 
                     {/* Growth Chart */}
                     <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                        <h3
+                        <h2
                             className={
                                 'workspace-card-title ' +
                                 (clsx(
@@ -1091,7 +1058,7 @@ const AdminAnalytics: React.FC = () => {
                             }
                         >
                             {t('dashboard:platformGrowthTrend')}
-                        </h3>
+                        </h2>
                         <p
                             className={clsx(
                                 'text-xs text-slate-500 font-medium mb-8',
@@ -1217,7 +1184,7 @@ const AdminAnalytics: React.FC = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                         {/* Store Status Distribution */}
                         <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h3
+                            <h2
                                 className={
                                     'workspace-card-title ' +
                                     (clsx(
@@ -1227,7 +1194,7 @@ const AdminAnalytics: React.FC = () => {
                                 }
                             >
                                 {t('dashboard:storeStatusDistribution')}
-                            </h3>
+                            </h2>
                             <div className="space-y-4">
                                 {(sysData.storeStatusDistribution || []).map(
                                     (item: any) => {
@@ -1289,7 +1256,7 @@ const AdminAnalytics: React.FC = () => {
 
                         {/* User Role Distribution */}
                         <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h3
+                            <h2
                                 className={
                                     'workspace-card-title ' +
                                     (clsx(
@@ -1299,7 +1266,7 @@ const AdminAnalytics: React.FC = () => {
                                 }
                             >
                                 {t('dashboard:userRoleDistribution')}
-                            </h3>
+                            </h2>
                             <div className="space-y-4">
                                 {(sysData.userRoleDistribution || []).map(
                                     (item: any) => {

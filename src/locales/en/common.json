@@ -727,5 +727,10 @@
         "deliveryMap": "Delivery location map",
         "goOnline": "Go Online",
         "goOffline": "Go Offline"
-    }
+    },
+    "statusReason": "Status reason",
+    "name": "Name",
+    "yes": "Yes",
+    "no": "No",
+    "select": "Select"
 }

@@ -131,7 +131,8 @@
     "verificationStatus": {
         "PENDING": "قيد المراجعة",
         "APPROVED": "موثق",
-        "REJECTED": "مرفوض"
+        "REJECTED": "مرفوض",
+        "NOT_SUBMITTED": "لم يتم التقديم"
     },
     "storeVerifiedSuccessfully": "تم توثيق المتجر بنجاح",
     "verificationApprovedMessage": "متجرك الآن موثق وحصل على شارة التوثيق.",
@@ -178,5 +179,14 @@
     "rejectionReasonNote": "ملاحظة: سيتم إرسال هذه الرسالة إلى صاحب المتجر ويجب أن تكون مفيدة له لتصحيح طلبه.",
     "rejectRequest": "رفض الطلب",
     "approveRequest": "قبول الطلب",
-    "reviewVerification": "مراجعة التوثيق"
+    "reviewVerification": "مراجعة التوثيق",
+    "acceptingOrdersLabel": "استقبال الطلبات",
+    "verificationNeedsUpdate": "راجع سبب الرفض، وحدّث بياناتك، ثم أعد إرسال طلب التوثيق.",
+    "verificationNotice": {
+        "APPROVED": "تم توثيق هوية متجرك.",
+        "PENDING": "تم إرسال مستنداتك وهي بانتظار المراجعة.",
+        "NOT_SUBMITTED": "أرسل بيانات السجل التجاري لتوثيق هوية متجرك."
+    },
+    "never": "لا يوجد طلب سابق",
+    "verificationRejectedResubmitDesc": "يرجى مراجعة أسباب الرفض أعلاه وتحديث بياناتك قبل إعادة إرسال طلب التوثيق."
 }

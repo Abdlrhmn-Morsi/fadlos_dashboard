@@ -302,6 +302,8 @@
         "storeUnderReview": "Your store is under review",
         "completeStoreInfo": "Review your store details to make sure everything is ready.",
         "expandSidebar": "Expand sidebar",
-        "collapseSidebar": "Collapse sidebar"
+        "collapseSidebar": "Collapse sidebar",
+        "storeActive": "Your store is active",
+        "storeActiveDescription": "Your store is active on Fadlos. Manage its settings and availability below."
     }
 }

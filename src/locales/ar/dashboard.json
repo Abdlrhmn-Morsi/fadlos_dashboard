@@ -306,6 +306,8 @@
         "storeUnderReview": "متجرك قيد المراجعة",
         "completeStoreInfo": "راجع بيانات متجرك للتأكد من اكتمال كل التفاصيل.",
         "expandSidebar": "توسيع القائمة الجانبية",
-        "collapseSidebar": "طي القائمة الجانبية"
+        "collapseSidebar": "طي القائمة الجانبية",
+        "storeActive": "متجرك نشط",
+        "storeActiveDescription": "متجرك نشط على فضلوس. يمكنك إدارة إعداداته ومواعيد عمله."
     }
 }

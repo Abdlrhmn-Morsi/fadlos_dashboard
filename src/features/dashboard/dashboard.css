@@ -1939,3 +1939,14 @@ a.dashboard-ranked-item:hover strong {
     transition: none !important;
   }
 }
+.dashboard-store-status { border-inline-start: 4px solid var(--notice-color); }
+.dashboard-store-status[data-tone='success'] { --notice-color: #326447; }
+.dashboard-store-status[data-tone='warning'] { --notice-color: #805b11; }
+.dashboard-store-status[data-tone='danger'] { --notice-color: #a72f48; }
+.dashboard-store-status[data-tone='neutral'] { --notice-color: #53627b; }
+.dashboard-store-status > svg { color: var(--notice-color); flex-shrink: 0; }
+.dashboard-store-status > div { min-width: 0; overflow-wrap: anywhere; }
+.dark .dashboard-store-status[data-tone='success'] { --notice-color: #bfdfcb; }
+.dark .dashboard-store-status[data-tone='warning'] { --notice-color: #f3c94d; }
+.dark .dashboard-store-status[data-tone='danger'] { --notice-color: #ffb8c8; }
+.dark .dashboard-store-status[data-tone='neutral'] { --notice-color: #b3c0d5; }

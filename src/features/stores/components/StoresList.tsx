@@ -180,7 +180,7 @@ const StoresList = () => {
 
                 <div className="flex flex-wrap gap-3">
                     <select
-                        className="workspace-select px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-500 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-none"
+                        className="workspace-select store-directory-filter px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-500 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-none"
                         value={filters.cityId}
                         onChange={(e) => {
                             setFilters((prev: any) => ({
@@ -211,7 +211,7 @@ const StoresList = () => {
                     </select>
 
                     <select
-                        className="workspace-select px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-500 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-none"
+                        className="workspace-select store-directory-filter px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-500 outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all shadow-none"
                         value={filters.status}
                         onChange={(e) => {
                             setFilters((prev: any) => ({
@@ -262,9 +262,9 @@ const StoresList = () => {
                             <p className="text-[11px] font-semibold text-slate-500   leading-none mb-1">
                                 {t('activeMerchants')}
                             </p>
-                            <h4 className="text-xl font-semibold text-slate-900 dark:text-white leading-none">
+                            <h2 className="text-xl font-semibold text-slate-900 dark:text-white leading-none">
                                 {statsSummary?.active || 0}
-                            </h4>
+                            </h2>
                         </div>
                     </div>
                 </div>
@@ -278,9 +278,9 @@ const StoresList = () => {
                             <p className="text-[11px] font-semibold text-slate-500   leading-none mb-1">
                                 {t('common:pending')}
                             </p>
-                            <h4 className="text-xl font-semibold text-slate-900 dark:text-white leading-none">
+                            <h2 className="text-xl font-semibold text-slate-900 dark:text-white leading-none">
                                 {statsSummary?.pending || 0}
-                            </h4>
+                            </h2>
                         </div>
                     </div>
                 </div>
@@ -294,9 +294,9 @@ const StoresList = () => {
                             <p className="text-[11px] font-semibold text-slate-500   leading-none mb-1">
                                 {t('common:suspended')}
                             </p>
-                            <h4 className="text-xl font-semibold text-slate-900 dark:text-white leading-none">
+                            <h2 className="text-xl font-semibold text-slate-900 dark:text-white leading-none">
                                 {statsSummary?.suspended || 0}
-                            </h4>
+                            </h2>
                         </div>
                     </div>
                 </div>
@@ -310,9 +310,9 @@ const StoresList = () => {
                             <p className="text-[11px] font-semibold text-slate-500   leading-none mb-1">
                                 {t('common:inactive')}
                             </p>
-                            <h4 className="text-xl font-semibold text-slate-900 dark:text-white leading-none">
+                            <h2 className="text-xl font-semibold text-slate-900 dark:text-white leading-none">
                                 {statsSummary?.inactive || 0}
-                            </h4>
+                            </h2>
                         </div>
                     </div>
                 </div>

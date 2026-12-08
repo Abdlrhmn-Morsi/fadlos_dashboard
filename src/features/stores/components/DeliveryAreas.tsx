@@ -386,10 +386,11 @@ const DeliveryAreas = () => {
                                 <button
                                     type="button"
                                     onClick={() => handleToggleCity(city.id)}
-                                    className="workspace-button w-full flex items-center justify-between p-4 text-start"
-                                    aria-label={String(areasInCity.length)}
+                                    className="workspace-button delivery-area-city-toggle"
+                                    aria-expanded={isExpanded}
+                                    aria-controls={`delivery-city-${city.id}`}
                                 >
-                                    <div className="flex items-center gap-3">
+                                    <div className="delivery-area-city-name">
                                         <MapPin
                                             size={18}
                                             className={clsx(
@@ -403,8 +404,9 @@ const DeliveryAreas = () => {
                                         </span>
                                     </div>
 
-                                    <div className="flex items-center gap-3">
+                                    <div className="delivery-area-city-summary">
                                         <span
+                                            dir="ltr"
                                             className={clsx(
                                                 'text-[11px] font-semibold px-2.5 py-1  ',
                                                 hasAreas
@@ -430,7 +432,7 @@ const DeliveryAreas = () => {
 
                                 {/* Expanded Content */}
                                 {isExpanded && (
-                                    <div className="border-t border-slate-200 dark:border-slate-700">
+                                    <div id={`delivery-city-${city.id}`} className="border-t border-slate-200 dark:border-slate-700">
                                         {/* Actions Bar */}
                                         {canUpdate && (
                                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 bg-slate-50 dark:bg-slate-800/50">
@@ -487,7 +489,7 @@ const DeliveryAreas = () => {
                                                 <div className="flex items-center gap-2">
                                                     <label
                                                         className="workspace-label text-[11px] font-semibold text-slate-500   whitespace-nowrap"
-                                                        htmlFor="field-deliveryareas-1"
+                                                        htmlFor={`delivery-city-price-${city.id}`}
                                                     >
                                                         {t('defaultPrice')}
                                                     </label>
@@ -514,7 +516,7 @@ const DeliveryAreas = () => {
                                                             }
                                                             className="workspace-input w-20 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-xs outline-none focus:border-primary transition-colors ps-6 pe-2"
                                                             min="0"
-                                                            id="field-deliveryareas-1"
+                                                            id={`delivery-city-price-${city.id}`}
                                                             aria-label={String(
                                                                 t(
                                                                     'defaultPrice',
@@ -586,6 +588,8 @@ const DeliveryAreas = () => {
                                                                             isProcessing
                                                                         }
                                                                         className="workspace-button flex-shrink-0"
+                                                                        aria-label={`${isAssigned ? t('common:remove') : t('common:select')} ${getName(place)}`}
+                                                                        aria-pressed={isAssigned}
                                                                         action="actions"
                                                                     >
                                                                         <div
@@ -639,6 +643,7 @@ const DeliveryAreas = () => {
                                                                                 readOnly={
                                                                                     !canUpdate
                                                                                 }
+                                                                                aria-label={`${getName(place)} — ${t('defaultPrice')}`}
                                                                                 defaultValue={
                                                                                     area.price
                                                                                 }

@@ -79,17 +79,14 @@ const Dashboard: React.FC = () => {
                     user?.role === UserRole.EMPLOYEE
                 ) {
                     // Fetch Store Details
-                    const cachedStore = getCache<any>(storeCacheKey);
-                    if (cachedStore) {
-                        setStoreDetails(cachedStore);
-                    } else {
-                        try {
-                            const storeData = await getMyStore();
-                            setStoreDetails(storeData);
-                            setCache(storeCacheKey, storeData);
-                        } catch (e) {
-                            console.warn('Store fetch failed', e);
-                        }
+                    // Status decisions can change in admin between dashboard visits.
+                    try {
+                        const storeData = await getMyStore();
+                        setStoreDetails(storeData);
+                        setCache(storeCacheKey, storeData);
+                    } catch (e) {
+                        console.warn('Store fetch failed', e);
+                        setStoreDetails(null);
                     }
 
                     // Fetch Subscription for Store Owners

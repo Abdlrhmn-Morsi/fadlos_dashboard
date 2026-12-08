@@ -14,7 +14,7 @@ const DeliveryAreasPage = () => {
             className="workspace-page relative min-h-screen bg-slate-50 dark:bg-slate-950 p-6"
             dir={isRTL ? 'rtl' : 'ltr'}
         >
-            <div className="flex flex-col gap-6 mb-10 sm:flex-row sm:items-center">
+            <div className="delivery-areas-heading flex flex-col gap-6 mb-10 sm:flex-row sm:items-center">
                 <div className="p-5 bg-primary/5 dark:bg-primary/10 rounded-2xl border border-primary/10 animate-float shadow-none shadow-none">
                     <Truck size={40} className="text-primary" />
                 </div>

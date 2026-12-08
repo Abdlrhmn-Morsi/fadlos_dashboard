@@ -1,8 +1,17 @@
 import {
+    storeStatusTone,
+    verificationPresentation,
+} from '../../stores/store-status';
+import {
     ArrowUpRight,
     Check,
     ChevronRight,
     Clock3,
+    ShieldAlert,
+    ShieldCheck,
+    ShieldX,
+    CirclePause,
+    FileQuestion,
     Crown,
     Heart,
     Layers,
@@ -35,6 +44,8 @@ interface StoreDashboardProps {
         status?: string;
         statusReason?: string;
         logo?: string;
+        isVerified?: boolean;
+        verification?: { status?: string; rejectionReason?: string };
     } | null;
     subscription: SubscriptionUsage | null;
     hasPermission: (permission: string) => boolean;
@@ -51,6 +62,7 @@ export default function StoreDashboard({
         'dashboard',
         'common',
         'subscriptions',
+        'stores',
     ]);
     const { isRTL } = useLanguage();
     const canViewAnalytics = hasPermission('analytics.view');
@@ -88,6 +100,27 @@ export default function StoreDashboard({
     const completed = steps.filter((step) => step.complete).length;
     const nextStep = steps.find((step) => !step.complete);
     const status = storeDetails?.status?.toUpperCase();
+    const tone = storeStatusTone(status);
+    const StatusIcon =
+        status === 'SUSPENDED'
+            ? ShieldAlert
+            : status === 'INACTIVE'
+              ? CirclePause
+              : status === 'ACTIVE'
+                ? ShieldCheck
+                : Clock3;
+    const verification = verificationPresentation(
+        storeDetails?.verification?.status,
+        storeDetails?.isVerified,
+    );
+    const VerificationIcon =
+        verification.status === 'APPROVED'
+            ? ShieldCheck
+            : verification.status === 'REJECTED'
+              ? ShieldX
+              : verification.status === 'PENDING'
+                ? Clock3
+                : FileQuestion;
     const branch = user.profile?.employee?.branch;
     const statuses = [
         { label: t('status.pending'), keys: ['PENDING'], color: 'amber' },
@@ -184,28 +217,73 @@ export default function StoreDashboard({
                     )
                 }
             />
-            {status && status !== 'ACTIVE' && hasPermission('store.view') && (
-                <div className="dashboard-notice" role="status">
-                    <Clock3 size={20} />
+            {status && hasPermission('store.view') && (
+                <div
+                    className="dashboard-notice dashboard-store-status"
+                    data-tone={tone}
+                    role="status"
+                >
+                    <StatusIcon size={20} aria-hidden="true" />
                     <div>
                         <strong>
                             {t(
-                                status === 'SUSPENDED'
-                                    ? 'workspace.storeSuspended'
-                                    : status === 'INACTIVE'
-                                      ? 'workspace.storeInactive'
-                                      : 'workspace.storeUnderReview',
+                                status === 'ACTIVE'
+                                    ? 'workspace.storeActive'
+                                    : status === 'SUSPENDED'
+                                      ? 'workspace.storeSuspended'
+                                      : status === 'INACTIVE'
+                                        ? 'workspace.storeInactive'
+                                        : 'workspace.storeUnderReview',
                             )}
                         </strong>
                         <p>
-                            {storeDetails?.statusReason ||
-                                t('workspace.completeStoreInfo')}
+                            {status === 'ACTIVE'
+                                ? t('workspace.storeActiveDescription')
+                                : storeDetails?.statusReason ||
+                                  t('workspace.completeStoreInfo')}
                         </p>
                     </div>
                     <Link to="/store-settings" className="dashboard-text-link">
                         {t('viewDetails')}
                         <ChevronRight size={15} className="rtl:rotate-180" />
                     </Link>
+                </div>
+            )}
+            {storeDetails && hasPermission('store.view') && (
+                <div
+                    className="dashboard-notice dashboard-store-status"
+                    data-tone={verification.tone}
+                    role="status"
+                >
+                    <VerificationIcon size={20} aria-hidden="true" />
+                    <div>
+                        <strong>
+                            {t('stores:storeVerification')} ·{' '}
+                            {t(
+                                `stores:verificationStatus.${verification.status}`,
+                            )}
+                        </strong>
+                        <p>
+                            {verification.status === 'REJECTED'
+                                ? storeDetails.verification?.rejectionReason ||
+                                  t('stores:verificationNeedsUpdate')
+                                : t(
+                                      `stores:verificationNotice.${verification.status}`,
+                                  )}
+                        </p>
+                    </div>
+                    {isOwner && (
+                        <Link
+                            to="/store-settings?tab=verification"
+                            className="dashboard-text-link"
+                        >
+                            {t('viewDetails')}
+                            <ChevronRight
+                                size={15}
+                                className="rtl:rotate-180"
+                            />
+                        </Link>
+                    )}
                 </div>
             )}
             {subscription?.isGracePeriod && isOwner && (

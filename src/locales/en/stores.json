@@ -8,7 +8,7 @@
     "operationalStatus": "Operational Status",
     "commercialStats": "Commercial Stats",
     "orders": "Orders",
-    "revenue": "REV",
+    "revenue": "Revenue",
     "products": "Products",
     "categories": "Categories",
     "description": "Description",
@@ -45,7 +45,7 @@
     "descriptionAr": "Description (Arabic)",
     "descriptionEn": "Description (English)",
     "contactSupport": "Contact & Support",
-    "serviceCoverage": "Service Coverage",
+    "serviceCoverage": "Service coverage",
     "selectCitiesFirst": "Select cities first to see available towns",
     "deliveryAreas": "Delivery Areas",
     "manageDeliveryPricing": "Manage your delivery zones and pricing",
@@ -131,7 +131,8 @@
     "verificationStatus": {
         "PENDING": "Pending",
         "APPROVED": "Verified",
-        "REJECTED": "Rejected"
+        "REJECTED": "Rejected",
+        "NOT_SUBMITTED": "Not submitted"
     },
     "storeVerifiedSuccessfully": "Store Verified Successfully",
     "verificationApprovedMessage": "Your store is now verified and has been granted the verified badge.",
@@ -178,5 +179,15 @@
     "rejectionReasonNote": "Note: This message will be sent to the store owner and should be helpful for them to correct their application.",
     "rejectRequest": "Reject Request",
     "approveRequest": "Approve Request",
-    "reviewVerification": "Review Verification"
+    "reviewVerification": "Review Verification",
+    "acceptingOrdersLabel": "Accepting orders",
+    "verificationNeedsUpdate": "Review the reason, update your details and resubmit for verification.",
+    "verificationNotice": {
+        "APPROVED": "Your store identity has been verified.",
+        "PENDING": "Your documents have been submitted and are awaiting review.",
+        "NOT_SUBMITTED": "Submit your commercial register details to verify your store identity."
+    },
+    "rejectionReasonPlaceholder": "Explain what needs to be corrected before the store can be verified.",
+    "never": "Never",
+    "verificationRejectedResubmitDesc": "Please address the reasons above and update your information for re-verification."
 }
