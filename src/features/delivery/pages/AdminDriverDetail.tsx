@@ -837,6 +837,16 @@ const DriverDetail: React.FC = () => {
                         </div>
 
                         <div className="space-y-2 relative z-10">
+                            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 p-3 bg-slate-50/80 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800/50 rounded-lg">
+                                <span className="text-[9px] font-semibold text-slate-500">
+                                    {t('email')}
+                                </span>
+                                <span className="min-w-0 break-all text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                    {driver.profile?.user?.email ? (
+                                        <bdi dir="ltr">{driver.profile.user.email}</bdi>
+                                    ) : t('notSet')}
+                                </span>
+                            </div>
                             <div className="flex items-center justify-between p-3 bg-slate-50/80 dark:bg-slate-800/30 border border-slate-100 dark:border-slate-800/50 rounded-lg">
                                 <span className="text-[9px] font-semibold text-slate-500  ">
                                     {t('fields.phone')}
