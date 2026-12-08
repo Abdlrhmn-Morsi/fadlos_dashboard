@@ -30,6 +30,7 @@ import {
     MessagesSquare,
     Crown,
     BadgeCheck,
+    CircleCheck,
     Ticket,
 } from 'lucide-react';
 import clsx from 'clsx';
@@ -1333,6 +1334,16 @@ const DashboardLayout: React.FC = () => {
                             <div className="dashboard-topbar-store flex items-center gap-3">
                                 {storeIdentity}
                             </div>
+                        )}
+                        {!isAdmin && user?.store?.status?.toUpperCase() === 'ACTIVE' && (
+                            <span
+                                className="dashboard-store-active"
+                                role="img"
+                                aria-label={t('dashboard:workspace.storeActive')}
+                                title={t('dashboard:workspace.storeActive')}
+                            >
+                                <CircleCheck size={18} aria-hidden="true" />
+                            </span>
                         )}
                     </div>
                     <DashboardSearch navigation={navigationRef} />

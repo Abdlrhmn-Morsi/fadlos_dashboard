@@ -263,3 +263,10 @@ offer Revoke verification, and rejected profiles offer Verify. Rejection and
 revocation require a nonblank reason. The dialogs omit Admin Notes. Actions wrap
 to full-width rows on narrow screens, including Arabic, and loading indicators
 stay inline instead of inheriting the page loader's minimum height.
+
+## Successful store states — 8 December 2026
+
+Active stores use a small check-circle indicator beside the store identity in the
+utility bar; the existing verified badge remains on the store avatar. The dashboard
+omits active and approved-verification success banners. Pending, inactive,
+suspended, rejected and not-submitted notices remain visible independently.

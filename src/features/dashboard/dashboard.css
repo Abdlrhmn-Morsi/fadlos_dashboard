@@ -1950,3 +1950,6 @@ a.dashboard-ranked-item:hover strong {
 .dark .dashboard-store-status[data-tone='warning'] { --notice-color: #f3c94d; }
 .dark .dashboard-store-status[data-tone='danger'] { --notice-color: #ffb8c8; }
 .dark .dashboard-store-status[data-tone='neutral'] { --notice-color: #b3c0d5; }
+
+.dashboard-store-active { display: inline-flex; align-items: center; flex-shrink: 0; color: #326447; }
+.dark .dashboard-store-active { color: #bfdfcb; }

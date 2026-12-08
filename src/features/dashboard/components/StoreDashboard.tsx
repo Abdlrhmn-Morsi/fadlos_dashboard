@@ -8,7 +8,6 @@ import {
     ChevronRight,
     Clock3,
     ShieldAlert,
-    ShieldCheck,
     ShieldX,
     CirclePause,
     FileQuestion,
@@ -106,21 +105,17 @@ export default function StoreDashboard({
             ? ShieldAlert
             : status === 'INACTIVE'
               ? CirclePause
-              : status === 'ACTIVE'
-                ? ShieldCheck
-                : Clock3;
+              : Clock3;
     const verification = verificationPresentation(
         storeDetails?.verification?.status,
         storeDetails?.isVerified,
     );
     const VerificationIcon =
-        verification.status === 'APPROVED'
-            ? ShieldCheck
-            : verification.status === 'REJECTED'
-              ? ShieldX
-              : verification.status === 'PENDING'
-                ? Clock3
-                : FileQuestion;
+        verification.status === 'REJECTED'
+            ? ShieldX
+            : verification.status === 'PENDING'
+              ? Clock3
+              : FileQuestion;
     const branch = user.profile?.employee?.branch;
     const statuses = [
         { label: t('status.pending'), keys: ['PENDING'], color: 'amber' },
@@ -217,7 +212,7 @@ export default function StoreDashboard({
                     )
                 }
             />
-            {status && hasPermission('store.view') && (
+            {status && status !== 'ACTIVE' && hasPermission('store.view') && (
                 <div
                     className="dashboard-notice dashboard-store-status"
                     data-tone={tone}
@@ -227,9 +222,7 @@ export default function StoreDashboard({
                     <div>
                         <strong>
                             {t(
-                                status === 'ACTIVE'
-                                    ? 'workspace.storeActive'
-                                    : status === 'SUSPENDED'
+                                status === 'SUSPENDED'
                                       ? 'workspace.storeSuspended'
                                       : status === 'INACTIVE'
                                         ? 'workspace.storeInactive'
@@ -237,10 +230,8 @@ export default function StoreDashboard({
                             )}
                         </strong>
                         <p>
-                            {status === 'ACTIVE'
-                                ? t('workspace.storeActiveDescription')
-                                : storeDetails?.statusReason ||
-                                  t('workspace.completeStoreInfo')}
+                            {storeDetails?.statusReason ||
+                                t('workspace.completeStoreInfo')}
                         </p>
                     </div>
                     <Link to="/store-settings" className="dashboard-text-link">
@@ -249,7 +240,7 @@ export default function StoreDashboard({
                     </Link>
                 </div>
             )}
-            {storeDetails && hasPermission('store.view') && (
+            {storeDetails && verification.status !== 'APPROVED' && hasPermission('store.view') && (
                 <div
                     className="dashboard-notice dashboard-store-status"
                     data-tone={verification.tone}
