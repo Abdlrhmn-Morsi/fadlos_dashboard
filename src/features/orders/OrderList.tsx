@@ -294,84 +294,49 @@ const OrderList = () => {
                 </div>
             )}
 
-            {/* Status Counts Grid */}
-            <div className="space-y-4 mb-8">
-                {/* First Row: 4 cards */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div
+                className="workspace-order-status-filters"
+                role="group"
+                aria-label={t('status')}
+            >
+                <button
+                    type="button"
+                    aria-pressed={statusFilter === ''}
+                    onClick={() => setStatusFilter('')}
+                    className={clsx(
+                        'workspace-panel workspace-order-filter',
+                        statusFilter === '' && 'is-selected',
+                    )}
+                >
+                    <span className="workspace-order-filter-label">{t('total')}</span>
+                    <span className="workspace-order-filter-value">
+                        {Object.values(OrderStatus).reduce((total, s) => total + (Number(statusCounts[s]) || 0), 0)}
+                    </span>
+                </button>
+                {[
+                    OrderStatus.PENDING,
+                    OrderStatus.CONFIRMED,
+                    OrderStatus.PREPARING,
+                    OrderStatus.READY,
+                    OrderStatus.OUT_FOR_DELIVERY,
+                    OrderStatus.DELIVERED,
+                    OrderStatus.CANCELLED,
+                    OrderStatus.RETURNED,
+                ].map((status) => (
                     <button
                         type="button"
-                        aria-pressed={statusFilter === ''}
-                        onClick={() => setStatusFilter('')}
+                        aria-pressed={statusFilter === status}
+                        key={status}
+                        onClick={() => setStatusFilter(status)}
                         className={clsx(
                             'workspace-panel workspace-order-filter',
-                            statusFilter === '' && 'is-selected',
+                            statusFilter === status && 'is-selected',
                         )}
                     >
-                        <span className="workspace-order-filter-label">
-                            {t('total')}
-                        </span>
-                        <span className="workspace-order-filter-value">
-                            {Object.values(OrderStatus).reduce(
-                                (total, s) =>
-                                    total + (Number(statusCounts[s]) || 0),
-                                0,
-                            )}
-                        </span>
+                        <span className="workspace-order-filter-label">{getLocalizedStatus(status)}</span>
+                        <span className="workspace-order-filter-value">{statusCounts[status] || 0}</span>
                     </button>
-
-                    {[
-                        OrderStatus.PENDING,
-                        OrderStatus.CONFIRMED,
-                        OrderStatus.PREPARING,
-                    ].map((status) => (
-                        <button
-                            type="button"
-                            aria-pressed={statusFilter === status}
-                            key={status}
-                            onClick={() => setStatusFilter(status)}
-                            className={clsx(
-                                'workspace-panel workspace-order-filter',
-                                statusFilter === status && 'is-selected',
-                            )}
-                        >
-                            <span className="workspace-order-filter-label">
-                                {getLocalizedStatus(status)}
-                            </span>
-                            <span className="workspace-order-filter-value">
-                                {statusCounts[status] || 0}
-                            </span>
-                        </button>
-                    ))}
-                </div>
-
-                {/* Second Row: 5 cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                    {[
-                        OrderStatus.READY,
-                        OrderStatus.OUT_FOR_DELIVERY,
-                        OrderStatus.DELIVERED,
-                        OrderStatus.CANCELLED,
-                        OrderStatus.RETURNED,
-                    ].map((status) => (
-                        <button
-                            type="button"
-                            aria-pressed={statusFilter === status}
-                            key={status}
-                            onClick={() => setStatusFilter(status)}
-                            className={clsx(
-                                'workspace-panel workspace-order-filter',
-                                statusFilter === status && 'is-selected',
-                            )}
-                        >
-                            <span className="workspace-order-filter-label">
-                                {getLocalizedStatus(status)}
-                            </span>
-                            <span className="workspace-order-filter-value">
-                                {statusCounts[status] || 0}
-                            </span>
-                        </button>
-                    ))}
-                </div>
+                ))}
             </div>
 
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4">
