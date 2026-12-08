@@ -175,5 +175,14 @@
     "assignmentRule": "قاعدة الخدمات اللوجستية",
     "searchOrders": "ابحث عن الطلبات بالاسم أو رقم الهاتف...",
     "rejectAssignedOrder": "رفض إسناد الطلب",
-    "rejectAssignedOrderWarning": "يؤدي الرفض إلى إتاحة الطلب لمندوب آخر. أدخل سبب الرفض."
+    "rejectAssignedOrderWarning": "يؤدي الرفض إلى إتاحة الطلب لمندوب آخر. أدخل سبب الرفض.",
+    "batch": {
+        "orderHint": "حدد الطلبات، ثم اختر السائق.",
+        "driverHint": "اختر سائقاً لإرسال الطلبات المحددة.",
+        "selectOrder": "تحديد الطلب {{number}}",
+        "itemDetails": "أصناف الطلب ({{count}})",
+        "advanceTo": "التالي: {{status}}",
+        "perUnit": "للقطعة",
+        "orderProgress": "مراحل الطلب"
+    }
 }

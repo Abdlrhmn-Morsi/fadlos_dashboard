@@ -290,3 +290,16 @@ retain the existing descending/ascending/reset cycle, and scroll within their
 row on narrow screens. Driver town/place fields use equal columns on desktop
 and stack on mobile; selected chips align to the reading start and chevrons to
 the opposite edge. Both layouts mirror in Arabic and use shared workspace tokens.
+
+## Batch assignment — 8 December 2026
+
+Batch assignment uses two equal-width neutral panels for orders and the driver
+queue. Compact selection controls, filters and one selection summary replace
+the large tinted container and progress meter. Order cards keep customer,
+delivery address and totals visible; item lists expand on demand. A compact
+status track and one permission-gated next-step action replace oversized
+step buttons. Explicit driver dispatch buttons retain confirmation dialogs and
+existing eligibility rules. Panels stack on mobile and mirror in Arabic.
+Visible-order selection preserves selections on other pages or under filters.
+Geography filters use keyboard-operable listboxes anchored to the field width;
+portaled options remain visible outside panel boundaries and mirror in Arabic.

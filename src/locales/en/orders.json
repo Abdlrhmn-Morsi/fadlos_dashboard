@@ -165,6 +165,8 @@
     "filterByPlace": "Filter by Place",
     "unassignedOrders": "Unassigned Orders",
     "selectedOrders": "{{count}} orders selected",
+    "selectedOrders_one": "{{count}} order selected",
+    "selectedOrders_other": "{{count}} orders selected",
     "dispatchToDriver": "Dispatch to {{name}}",
     "noOrdersToDispatch": "No unassigned orders found for the selected filters",
     "batchAssignSuccess": "Successfully assigned {{count}} orders to {{driverName}}",
@@ -175,5 +177,14 @@
     "assignmentRule": "Logistics Rule",
     "searchOrders": "Search orders by customer name or phone...",
     "rejectAssignedOrder": "Decline assignment",
-    "rejectAssignedOrderWarning": "Declining releases this order for another driver. Enter a reason."
+    "rejectAssignedOrderWarning": "Declining releases this order for another driver. Enter a reason.",
+    "batch": {
+        "orderHint": "Select orders, then choose a driver.",
+        "driverHint": "Choose a driver to dispatch the selected orders.",
+        "selectOrder": "Select order {{number}}",
+        "itemDetails": "Items ({{count}})",
+        "advanceTo": "Next: {{status}}",
+        "perUnit": "each",
+        "orderProgress": "Order progress"
+    }
 }
