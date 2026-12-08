@@ -186,5 +186,15 @@
         "advanceTo": "Next: {{status}}",
         "perUnit": "each",
         "orderProgress": "Order progress"
-    }
+    },
+    "screens": {
+        "listHint": "Track orders and keep fulfilment moving.",
+        "filterOrders": "Filter orders",
+        "clearFilters": "Clear filters",
+        "emptyHint": "Try another status or clear the filters to see more orders.",
+        "detailTitle": "Order details",
+        "advanceTo": "Move to {{status}}"
+    },
+    "itemsCount_one": "{{count}} item",
+    "itemsCount_other": "{{count}} items"
 }

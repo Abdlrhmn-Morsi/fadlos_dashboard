@@ -184,5 +184,13 @@
         "advanceTo": "التالي: {{status}}",
         "perUnit": "للقطعة",
         "orderProgress": "مراحل الطلب"
+    },
+    "screens": {
+        "listHint": "تابع الطلبات وأدر مراحل تجهيزها وتوصيلها.",
+        "filterOrders": "تصفية الطلبات",
+        "clearFilters": "مسح الفلاتر",
+        "emptyHint": "جرّب حالة أخرى أو امسح الفلاتر لعرض المزيد من الطلبات.",
+        "detailTitle": "تفاصيل الطلب",
+        "advanceTo": "نقل إلى {{status}}"
     }
 }

@@ -45,6 +45,9 @@ import { UserRole } from '../../types/user-role';
 import clsx from 'clsx';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { toast } from '../../utils/toast';
+import OrderProgress from './components/OrderProgress';
+import OrderStatusBadge from './components/OrderStatusBadge';
+import './order-screens.css';
 
 const OrderDetail = () => {
     const { id } = useParams<{ id: string }>();
@@ -431,17 +434,6 @@ const OrderDetail = () => {
             </div>
         );
 
-    const statuses = [
-        OrderStatus.PENDING,
-        OrderStatus.CONFIRMED,
-        OrderStatus.PREPARING,
-        OrderStatus.READY,
-        OrderStatus.OUT_FOR_DELIVERY,
-        order.status === OrderStatus.RETURNED
-            ? OrderStatus.RETURNED
-            : OrderStatus.DELIVERED,
-    ];
-
     const getStatusColor = (status: string) => {
         switch (status) {
             case OrderStatus.PENDING:
@@ -539,66 +531,62 @@ const OrderDetail = () => {
 
     return (
         <div
-            className="workspace-page min-h-screen bg-slate-50/50 dark:bg-slate-950 p-6 print:bg-white print:p-0"
+            className="workspace-page order-detail-page print:bg-white print:p-0"
             dir={isRTL ? 'rtl' : 'ltr'}
         >
-            <div className="p-6 space-y-6 print:hidden">
-                {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
+            <div className="order-detail-content print:hidden">
+                <header className="order-detail-heading">
+                    <div className="order-detail-identity">
                         <WorkspaceIconButton
-                            onClick={() => navigate('/orders')}
-                            className="workspace-icon-button p-2 hover:bg-white dark:hover:bg-slate-800 rounded-full transition-colors border border-transparent hover:border-slate-200 dark:hover:border-slate-700"
                             action="back"
+                            onClick={() => navigate('/orders')}
                         >
                             <ArrowLeft
-                                size={20}
-                                className={clsx(
-                                    'text-slate-500',
-                                    isRTL && 'rotate-180',
-                                )}
+                                size={18}
+                                className={isRTL ? 'rotate-180' : ''}
+                                aria-hidden="true"
                             />
                         </WorkspaceIconButton>
                         <div>
-                            <div className="flex items-center gap-3">
-                                <h1 className="workspace-page-title text-2xl font-semibold text-slate-900 dark:text-white">
-                                    {t('orders:orderNumber', {
-                                        number:
-                                            order.orderNumber ||
-                                            order.id.substring(0, 8),
-                                    })}
-                                </h1>
-                                <span
-                                    className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusColor(order.status)}`}
-                                >
-                                    {getStatusLabel(order.status)}
-                                </span>
-                            </div>
-                            <p className="text-sm text-slate-500 mt-1 flex items-center gap-2">
-                                <Clock size={14} />
-                                {t('orders:placedOn', {
-                                    date: new Date(
-                                        order.createdAt,
-                                    ).toLocaleString(isRTL ? 'ar-EG' : 'en-US'),
+                            <p className="order-detail-eyebrow">
+                                {t('screens.detailTitle')}
+                            </p>
+                            <h1 className="workspace-page-title">
+                                <bdi>
+                                    {order.orderNumber || order.id.substring(0, 8)}
+                                </bdi>
+                            </h1>
+                            <p className="order-detail-date">
+                                <Clock size={14} aria-hidden="true" />
+                                {t('placedOn', {
+                                    date: new Date(order.createdAt).toLocaleString(
+                                        isRTL ? 'ar-EG' : 'en-US',
+                                    ),
                                 })}
                             </p>
                         </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="order-detail-header-actions">
+                        <OrderStatusBadge status={order.status} />
                         <button
+                            type="button"
+                            className="workspace-button workspace-button-secondary"
                             onClick={() => window.print()}
-                            className="workspace-button px-4 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 font-medium flex items-center gap-2 transition-colors shadow-none"
-                            aria-label={String(t('orders:printInvoice'))}
                         >
-                            <Printer size={16} />
-                            {t('orders:printInvoice')}
+                            <Printer size={16} aria-hidden="true" />
+                            {t('printInvoice')}
                         </button>
                     </div>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                </header>
+                <OrderProgress
+                    status={order.status}
+                    canUpdate={hasPermission(Permissions.ORDERS_UPDATE)}
+                    updating={updating}
+                    onStatus={handleStatusClick}
+                />
+                <div className="order-detail-columns">
                     {/* Main Content */}
-                    <div className="lg:col-span-2 space-y-6">
+                    <div className="order-detail-main">
                         {/* Order Items */}
                         <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 overflow-hidden">
                             <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
@@ -619,7 +607,7 @@ const OrderDetail = () => {
                                 {order.items?.map((item: any) => (
                                     <div
                                         key={item.id}
-                                        className="p-6 flex items-start gap-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors"
+                                        className="order-detail-item p-6 flex items-start gap-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors"
                                     >
                                         <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-lg flex items-center justify-center text-slate-500 font-medium shrink-0 overflow-hidden">
                                             {item.product?.coverImage ? (
@@ -639,7 +627,7 @@ const OrderDetail = () => {
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="flex justify-between items-start mb-1">
-                                                <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white text-lg truncate pe-4">
+                                                <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white text-lg order-item-name pe-4">
                                                     {isRTL
                                                         ? item.product
                                                               ?.nameAr ||
@@ -704,7 +692,7 @@ const OrderDetail = () => {
                             </div>
 
                             {/* Order Summary */}
-                            <div className="p-6 bg-slate-50 dark:bg-slate-900/50 space-y-3 border-t border-slate-200 dark:border-slate-800">
+                            <div className="order-detail-totals p-6 bg-slate-50 dark:bg-slate-900/50 space-y-3 border-t border-slate-200 dark:border-slate-800">
                                 <div className="flex justify-between text-slate-600 dark:text-slate-500">
                                     <span>{t('orders:subtotal')}</span>
                                     <span>
@@ -751,13 +739,13 @@ const OrderDetail = () => {
 
                         {order.notes && (
                             <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+                                <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-3 flex items-center gap-2">
                                     <FileText
                                         className="text-amber-500"
                                         size={20}
                                     />
                                     {t('orders:orderNotes')}
-                                </h3>
+                                </h2>
                                 <div
                                     className={clsx(
                                         'p-4 bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-200 rounded-lg text-sm leading-relaxed border border-amber-100 dark:border-amber-900/30 break-words overflow-wrap-anywhere',
@@ -773,13 +761,13 @@ const OrderDetail = () => {
                         {order.status === OrderStatus.CANCELLED &&
                             order.statusNote && (
                                 <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-rose-200 dark:border-rose-800 p-6">
-                                    <h3 className="workspace-card-title font-semibold text-rose-900 dark:text-rose-200 mb-3 flex items-center gap-2">
+                                    <h2 className="workspace-card-title font-semibold text-rose-900 dark:text-rose-200 mb-3 flex items-center gap-2">
                                         <AlertCircle
                                             className="text-rose-500"
                                             size={20}
                                         />
                                         {t('orders:cancellationReason')}
-                                    </h3>
+                                    </h2>
                                     <div
                                         className={clsx(
                                             'p-4 bg-rose-50 dark:bg-rose-900/20 text-rose-900 dark:text-rose-200 rounded-lg text-sm leading-relaxed border border-rose-100 dark:border-rose-900/30 break-words overflow-wrap-anywhere',
@@ -791,259 +779,20 @@ const OrderDetail = () => {
                                 </div>
                             )}
 
-                        {/* Status History */}
-                        {order.statusHistory &&
-                            order.statusHistory.length > 0 && (
-                                <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                    <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                        <Clock
-                                            className="text-primary"
-                                            size={20}
-                                        />
-                                        {t('orders:statusHistory')}
-                                    </h3>
-                                    <div className="space-y-3">
-                                        {order.statusHistory.map(
-                                            (entry: any, index: number) => (
-                                                <div
-                                                    key={index}
-                                                    className="flex gap-3 pb-3 last:pb-0 border-b last:border-b-0 border-slate-100 dark:border-slate-800"
-                                                >
-                                                    <div className="shrink-0">
-                                                        <div
-                                                            className={`w-8 h-8 rounded-full flex items-center justify-center ${getStatusColor(entry.status)}`}
-                                                        >
-                                                            <CheckCircle
-                                                                size={14}
-                                                            />
-                                                        </div>
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center justify-between gap-2 mb-1">
-                                                            <h4 className="font-semibold text-sm text-slate-900 dark:text-white">
-                                                                {(() => {
-                                                                    try {
-                                                                        if (
-                                                                            entry.notes
-                                                                        ) {
-                                                                            const parsed =
-                                                                                JSON.parse(
-                                                                                    entry.notes,
-                                                                                );
-                                                                            if (
-                                                                                parsed.type ===
-                                                                                'driver_rejected'
-                                                                            )
-                                                                                return t(
-                                                                                    'orders:driverRejected',
-                                                                                );
-                                                                            if (
-                                                                                parsed.type ===
-                                                                                'driver_unassigned'
-                                                                            )
-                                                                                return t(
-                                                                                    'orders:driverUnassigned',
-                                                                                );
-                                                                        }
-                                                                    } catch (e) {}
-                                                                    return getStatusLabel(
-                                                                        entry.status,
-                                                                    );
-                                                                })()}
-                                                            </h4>
-                                                            <span className="text-xs text-slate-500 whitespace-nowrap">
-                                                                {new Date(
-                                                                    entry.timestamp,
-                                                                ).toLocaleString(
-                                                                    isRTL
-                                                                        ? 'ar-EG'
-                                                                        : 'en-US',
-                                                                    {
-                                                                        month: 'short',
-                                                                        day: 'numeric',
-                                                                        hour: '2-digit',
-                                                                        minute: '2-digit',
-                                                                    },
-                                                                )}
-                                                            </span>
-                                                        </div>
-                                                        {entry.notes && (
-                                                            <p className="text-xs text-slate-600 dark:text-slate-500 break-words mt-1 bg-slate-50 dark:bg-slate-800/50 p-2 rounded border border-slate-100 dark:border-slate-700/50">
-                                                                {(() => {
-                                                                    try {
-                                                                        const parsed =
-                                                                            JSON.parse(
-                                                                                entry.notes,
-                                                                            );
-                                                                        return isRTL
-                                                                            ? parsed.ar ||
-                                                                                  parsed.en
-                                                                            : parsed.en ||
-                                                                                  parsed.ar;
-                                                                    } catch (e) {
-                                                                        if (
-                                                                            entry.notes ===
-                                                                            'Order placed - Cash on Delivery'
-                                                                        ) {
-                                                                            return isRTL
-                                                                                ? 'تم تقديم الطلب - الدفع عند الاستلام'
-                                                                                : 'Order placed - Cash on Delivery';
-                                                                        }
-                                                                        return entry.notes;
-                                                                    }
-                                                                })()}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            ),
-                                        )}
-                                    </div>
-                                </div>
-                            )}
                     </div>
 
                     {/* Sidebar */}
-                    <div className="space-y-6">
-                        {/* Status Stepper */}
-                        {order.status !== OrderStatus.CANCELLED && (
-                            <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4">
-                                    {t('orders:orderProgress')}
-                                </h3>
-                                <div className="relative flex flex-col gap-0">
-                                    {statuses.map((status, index) => {
-                                        const isCompleted =
-                                            statuses.indexOf(order.status) >=
-                                            index;
-                                        const isCurrent =
-                                            order.status === status;
-                                        const isFuture =
-                                            statuses.indexOf(order.status) <
-                                            index;
-                                        const isClickable =
-                                            statuses.indexOf(order.status) ===
-                                                index - 1 &&
-                                            hasPermission(
-                                                Permissions.ORDERS_UPDATE,
-                                            ); // Can only click direct next step
-
-                                        return (
-                                            <div
-                                                key={status}
-                                                className="flex gap-4 relative pb-8 last:pb-0"
-                                            >
-                                                {index !==
-                                                    statuses.length - 1 && (
-                                                    <div
-                                                        className={`absolute top-8 bottom-0 w-0.5 ${isCompleted && !isCurrent ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'} start-[15px]`}
-                                                    />
-                                                )}
-
-                                                <button
-                                                    onClick={() =>
-                                                        isClickable
-                                                            ? handleStatusClick(
-                                                                  status,
-                                                              )
-                                                            : null
-                                                    }
-                                                    aria-label={getStatusLabel(
-                                                        status,
-                                                    )}
-                                                    aria-current={
-                                                        isCurrent
-                                                            ? 'step'
-                                                            : undefined
-                                                    }
-                                                    disabled={
-                                                        updating || !isClickable
-                                                    }
-                                                    className={
-                                                        'workspace-button ' +
-                                                        (`
-                                                        relative z-10 w-8 h-8 rounded-full flex items-center justify-center shrink-0 border-2 transition-all
-                                                        ${
-                                                            isCompleted
-                                                                ? 'bg-primary border-primary/20 text-white'
-                                                                : isClickable
-                                                                  ? 'bg-white dark:bg-slate-800 border-primary/20 text-primary hover:bg-primary/5 dark:hover:bg-primary'
-                                                                  : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-600'
-                                                        }
-                                                    ` || '')
-                                                    }
-                                                >
-                                                    {updating &&
-                                                    isClickable &&
-                                                    newStatus === status ? (
-                                                        <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-primary/20"></div>
-                                                    ) : isCompleted ? (
-                                                        <CheckCircle
-                                                            size={14}
-                                                        />
-                                                    ) : (
-                                                        <span className="text-xs font-semibold">
-                                                            {index + 1}
-                                                        </span>
-                                                    )}
-                                                </button>
-
-                                                <div
-                                                    className={clsx(
-                                                        'mt-1 flex-1',
-                                                        isClickable
-                                                            ? 'cursor-pointer'
-                                                            : '',
-                                                    )}
-                                                    onClick={() =>
-                                                        isClickable
-                                                            ? handleStatusClick(
-                                                                  status,
-                                                              )
-                                                            : null
-                                                    }
-                                                >
-                                                    <h4
-                                                        className={`font-semibold text-sm ${isCompleted || isCurrent ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-600'}`}
-                                                    >
-                                                        {getStatusLabel(status)}
-                                                    </h4>
-                                                    <p className="text-xs text-slate-500 mb-1">
-                                                        {t(
-                                                            `orders:statusDesc.${status.toLowerCase()}`,
-                                                        )}
-                                                    </p>
-                                                    <p className="text-[11px] text-slate-500  font-medium">
-                                                        {isCurrent
-                                                            ? t(
-                                                                  'orders:currentStatus',
-                                                              )
-                                                            : isCompleted
-                                                              ? t(
-                                                                    'orders:completed',
-                                                                )
-                                                              : t(
-                                                                    'orders:pending',
-                                                                )}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        )}
-
+                    <aside className="order-detail-sidebar">
                         {/* Branch Details */}
                         {order.branch && (
                             <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                                     <Package
                                         className="text-primary"
                                         size={20}
                                     />
                                     {t('orders:branch')}
-                                </h3>
+                                </h2>
                                 <div className="space-y-3 text-sm">
                                     {(order.branch.town?.enName ||
                                         order.branch.town?.arName) && (
@@ -1104,10 +853,10 @@ const OrderDetail = () => {
 
                         {/* Customer Details */}
                         <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                            <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                            <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                                 <User className="text-primary" size={20} />
                                 {t('orders:customer')}
-                            </h3>
+                            </h2>
                             <div className="space-y-4">
                                 <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
                                     <div className="w-10 h-10 rounded-full bg-primary/5 dark:bg-primary flex items-center justify-center overflow-hidden border border-primary/20 dark:border-primary/20">
@@ -1150,10 +899,10 @@ const OrderDetail = () => {
 
                         {/* Delivery Details */}
                         <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                            <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                            <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                                 <MapPin className="text-primary" size={20} />
                                 {t('orders:deliveryDetails')}
-                            </h3>
+                            </h2>
                             <div className="space-y-4">
                                 {order.deliveryAddress ? (
                                     <>
@@ -1277,13 +1026,13 @@ const OrderDetail = () => {
                             order.paymentMethod === 'cash_on_delivery' &&
                             (order.status === OrderStatus.DELIVERED || order.paymentStatus === 'paid') && (
                                 <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                    <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                    <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                                         <DollarSign
                                             className="text-emerald-500"
                                             size={20}
                                         />
                                         {t('orders:settlementStatus')}
-                                    </h3>
+                                    </h2>
 
                                     {order.isSettled ? (
                                         <div className="space-y-3">
@@ -1343,10 +1092,10 @@ const OrderDetail = () => {
                             (user?.role === UserRole.EMPLOYEE &&
                                 hasPermission('orders.assign_driver'))) && (
                             <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                                     <Truck className="text-primary" size={20} />
                                     {t('logistics', 'Logistics')}
-                                </h3>
+                                </h2>
 
                                 {order.driver ? (
                                     <div className="space-y-4">
@@ -1698,7 +1447,7 @@ const OrderDetail = () => {
                                 <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6 overflow-hidden relative">
                                     <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-16 -mt-16" />
 
-                                    <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2 relative z-10">
+                                    <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2 relative z-10">
                                         <Truck
                                             className="text-primary"
                                             size={20}
@@ -1707,7 +1456,7 @@ const OrderDetail = () => {
                                             'orders:driverActions',
                                             'Delivery Actions',
                                         )}
-                                    </h3>
+                                    </h2>
 
                                     {user.profile?.delivery?.driverType === 'FREELANCER' &&
                                         [OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PREPARING, OrderStatus.READY, OrderStatus.DRIVER_ASSIGNED].includes(order.status) &&
@@ -1832,7 +1581,7 @@ const OrderDetail = () => {
                             (user?.role === UserRole.STORE_OWNER ||
                                 user?.role === UserRole.EMPLOYEE) && (
                                 <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                    <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                                    <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
                                         <ArrowLeft
                                             className={clsx(
                                                 'text-primary',
@@ -1841,7 +1590,7 @@ const OrderDetail = () => {
                                             size={20}
                                         />
                                         {t('orders:resetOrder', 'Reset Order')}
-                                    </h3>
+                                    </h2>
                                     <p className="text-sm text-slate-500 mb-4">
                                         {t(
                                             'orders:resetOrderDescription',
@@ -1872,7 +1621,7 @@ const OrderDetail = () => {
                             order.deliveryId === user.profile?.delivery?.id &&
                             order.status === OrderStatus.OUT_FOR_DELIVERY && order.paymentStatus !== 'paid' && (
                                 <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                    <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                                    <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
                                         <ArrowLeft
                                             className={clsx(
                                                 'text-amber-500',
@@ -1881,7 +1630,7 @@ const OrderDetail = () => {
                                             size={20}
                                         />
                                         {t('orders:returnOrder')}
-                                    </h3>
+                                    </h2>
                                     <p className="text-sm text-slate-500 mb-4">
                                         {t(
                                             'orders:returnOrderWarning',
@@ -1910,7 +1659,7 @@ const OrderDetail = () => {
                                 (user?.role === UserRole.CUSTOMER &&
                                     order.status === OrderStatus.PENDING)) && (
                                 <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-rose-200 dark:border-slate-800 p-6">
-                                    <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                                    <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
                                         <AlertCircle
                                             className="text-rose-500"
                                             size={20}
@@ -1919,7 +1668,7 @@ const OrderDetail = () => {
                                             'orders:cancelOrder',
                                             'Cancel Order',
                                         )}
-                                    </h3>
+                                    </h2>
                                     <p className="text-sm text-slate-500 mb-4">
                                         {t(
                                             'orders:cancelOrderWarning',
@@ -1961,8 +1710,118 @@ const OrderDetail = () => {
                                     </div>
                                 </div>
                             )}
-                    </div>
+                    </aside>
                 </div>
+                        {/* Status History */}
+                        {order.statusHistory &&
+                            order.statusHistory.length > 0 && (
+                                <div className="order-history-panel workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
+                                    <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                        <Clock
+                                            className="text-primary"
+                                            size={20}
+                                        />
+                                        {t('orders:statusHistory')}
+                                    </h2>
+                                    <div className="space-y-3">
+                                        {order.statusHistory.map(
+                                            (entry: any, index: number) => (
+                                                <div
+                                                    key={index}
+                                                    className="flex gap-3 pb-3 last:pb-0 border-b last:border-b-0 border-slate-100 dark:border-slate-800"
+                                                >
+                                                    <div className="shrink-0">
+                                                        <div
+                                                            className={`w-8 h-8 rounded-full flex items-center justify-center ${getStatusColor(entry.status)}`}
+                                                        >
+                                                            <CheckCircle
+                                                                size={14}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex items-center justify-between gap-2 mb-1">
+                                                            <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
+                                                                {(() => {
+                                                                    try {
+                                                                        if (
+                                                                            entry.notes
+                                                                        ) {
+                                                                            const parsed =
+                                                                                JSON.parse(
+                                                                                    entry.notes,
+                                                                                );
+                                                                            if (
+                                                                                parsed.type ===
+                                                                                'driver_rejected'
+                                                                            )
+                                                                                return t(
+                                                                                    'orders:driverRejected',
+                                                                                );
+                                                                            if (
+                                                                                parsed.type ===
+                                                                                'driver_unassigned'
+                                                                            )
+                                                                                return t(
+                                                                                    'orders:driverUnassigned',
+                                                                                );
+                                                                        }
+                                                                    } catch (e) {}
+                                                                    return getStatusLabel(
+                                                                        entry.status,
+                                                                    );
+                                                                })()}
+                                                            </h3>
+                                                            <span className="text-xs text-slate-500 whitespace-nowrap">
+                                                                {new Date(
+                                                                    entry.timestamp,
+                                                                ).toLocaleString(
+                                                                    isRTL
+                                                                        ? 'ar-EG'
+                                                                        : 'en-US',
+                                                                    {
+                                                                        month: 'short',
+                                                                        day: 'numeric',
+                                                                        hour: '2-digit',
+                                                                        minute: '2-digit',
+                                                                    },
+                                                                )}
+                                                            </span>
+                                                        </div>
+                                                        {entry.notes && (
+                                                            <p className="text-xs text-slate-600 dark:text-slate-500 break-words mt-1 bg-slate-50 dark:bg-slate-800/50 p-2 rounded border border-slate-100 dark:border-slate-700/50">
+                                                                {(() => {
+                                                                    try {
+                                                                        const parsed =
+                                                                            JSON.parse(
+                                                                                entry.notes,
+                                                                            );
+                                                                        return isRTL
+                                                                            ? parsed.ar ||
+                                                                                  parsed.en
+                                                                            : parsed.en ||
+                                                                                  parsed.ar;
+                                                                    } catch (e) {
+                                                                        if (
+                                                                            entry.notes ===
+                                                                            'Order placed - Cash on Delivery'
+                                                                        ) {
+                                                                            return isRTL
+                                                                                ? 'تم تقديم الطلب - الدفع عند الاستلام'
+                                                                                : 'Order placed - Cash on Delivery';
+                                                                        }
+                                                                        return entry.notes;
+                                                                    }
+                                                                })()}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            ),
+                                        )}
+                                    </div>
+                                </div>
+                            )}
             </div>
 
             {/* Modals */}

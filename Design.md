@@ -303,3 +303,17 @@ existing eligibility rules. Panels stack on mobile and mirror in Arabic.
 Visible-order selection preserves selections on other pages or under filters.
 Geography filters use keyboard-operable listboxes anchored to the field width;
 portaled options remain visible outside panel boundaries and mirror in Arabic.
+
+## Order list and detail — 8 December 2026
+
+Orders use a compact status filter strip and a labeled filter toolbar below the
+page heading. Native date inputs retain their behavior; branch listboxes follow
+the compact anchored pattern. Wide result areas use a semantic table; narrow
+containers show linked order cards with status, customer, branch, date and total.
+Each order number remains a native route link.
+
+Order details place a compact, noninteractive progress track and one permitted
+next-status action above items and delivery information. Item and logistics
+columns stack on phones, with history following both. Long identifiers, names
+and contact details wrap; monetary totals remain visible. Existing confirmation,
+role restrictions, delivery actions and print invoice content remain in place.

@@ -1,20 +1,6 @@
-import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-    Eye,
-    Search,
-    Filter,
-    Clock,
-    CheckCircle,
-    Package,
-    Truck,
-    AlertTriangle,
-    Calendar,
-    Hash,
-    User,
-    MapPin,
-} from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Search, Hash, Truck, AlertTriangle } from 'lucide-react';
 import ordersApi from './api/orders.api';
 import { branchesApi } from '../branches/api/branches.api';
 import { OrderStatus } from '../../types/order-status';
@@ -28,13 +14,17 @@ import clsx from 'clsx';
 import { Pagination } from '../../components/common/Pagination';
 import { useAuth } from '../../contexts/AuthContext';
 import { UserRole } from '../../types/user-role';
+import { Permissions } from '../../types/permissions';
+
+import OrderFilter from './components/OrderFilter';
+import OrderResults from './components/OrderResults';
+import './order-screens.css';
 
 const OrderList = () => {
-    const navigate = useNavigate();
     const { t } = useTranslation(['orders', 'common', 'dashboard']);
     const { isRTL } = useLanguage();
     const { getCache, setCache } = useCache();
-    const { user } = useAuth();
+    const { user, hasPermission } = useAuth();
     const { usage } = useSubscription();
     const [orders, setOrders] = useState<any[]>([]);
 
@@ -220,31 +210,6 @@ const OrderList = () => {
         }
     };
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case OrderStatus.PENDING:
-                return 'text-yellow-600 bg-yellow-100 dark:bg-yellow-900/30 dark:text-yellow-400';
-            case OrderStatus.CONFIRMED:
-                return 'text-primary bg-primary/10 dark:bg-primary dark:text-primary';
-            case OrderStatus.PREPARING:
-                return 'text-primary bg-primary/10 dark:bg-primary dark:text-primary';
-            case OrderStatus.READY:
-                return 'text-primary bg-primary/10 dark:bg-primary dark:text-primary';
-            case OrderStatus.OUT_FOR_DELIVERY:
-                return 'text-orange-600 bg-orange-100 dark:bg-orange-900/30 dark:text-orange-400';
-            case OrderStatus.DELIVERED:
-                return 'text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400';
-            case OrderStatus.CANCELLED:
-                return 'text-rose-600 bg-rose-100 dark:bg-rose-900/30 dark:text-rose-400';
-            case OrderStatus.RETURNED:
-                return 'text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-500';
-            case OrderStatus.DRIVER_ASSIGNED:
-                return 'text-primary bg-primary/10 dark:bg-primary dark:text-primary'; // Match Ready
-            default:
-                return 'text-slate-600 bg-slate-100 dark:bg-slate-800 dark:text-slate-500';
-        }
-    };
-
     const getLocalizedStatus = (status: string) => {
         if (status === OrderStatus.DRIVER_ASSIGNED) {
             return t('dashboard:status.ready');
@@ -255,424 +220,188 @@ const OrderList = () => {
         });
     };
 
+    const branchOptions = [
+        { value: '', label: t('allBranches') },
+        ...branches.map((branch) => ({
+            value: branch.id,
+            label:
+                [branch.town, branch.place]
+                    .map((place) =>
+                        isRTL
+                            ? place?.arName || place?.enName
+                            : place?.enName || place?.arName,
+                    )
+                    .filter(Boolean)
+                    .join(' · ') ||
+                (isRTL ? branch.addressAr : branch.addressEn) ||
+                branch.id,
+        })),
+    ];
+    const hasFilters = Boolean(
+        statusFilter ||
+        branchFilter ||
+        orderNumberFilter ||
+        customerNameFilter ||
+        dateFilter,
+    );
+    const clearFilters = () => {
+        setStatusFilter('');
+        setBranchFilter('');
+        setOrderNumberFilter('');
+        setCustomerNameFilter('');
+        setDateFilter('');
+    };
     return (
-        <div className="workspace-page p-6">
-            {/* Limit Reached Warning */}
-            {isOrderLimitReached && (
-                <div
-                    dir={isRTL ? 'rtl' : 'ltr'}
-                    className="mb-8 p-4 bg-amber-50 dark:bg-amber-900/20 border-2 border-amber-200 dark:border-amber-800 rounded-2xl flex flex-col md:flex-row items-center justify-between gap-4 shadow-none animate-in fade-in slide-in-from-top-4 duration-500"
-                >
-                    <div
-                        className={clsx(
-                            'flex items-center gap-4 text-center',
-                            isRTL ? 'md:text-right' : 'md:text-left',
-                        )}
+        <div className="workspace-page orders-page" dir={isRTL ? 'rtl' : 'ltr'}>
+            <header className="orders-list-heading">
+                <div>
+                    <h1 className="workspace-page-title">{t('title')}</h1>
+                    <p>{t('screens.listHint')}</p>
+                </div>
+                {hasPermission(Permissions.ORDERS_ASSIGN_DRIVER) && (
+                    <Link
+                        className="workspace-button workspace-button-secondary"
+                        to="/orders/batch-assign"
                     >
-                        <div className="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
-                            <AlertTriangle
-                                className="text-amber-600 dark:text-amber-400"
-                                size={24}
-                            />
-                        </div>
-                        <div>
-                            <h4 className="font-semibold text-amber-900 dark:text-amber-100  tracking-tight text-sm">
-                                {t('common:notAvailableInPlan')}
-                            </h4>
-                            <p className="text-amber-700 dark:text-amber-300 text-xs font-medium">
-                                {t('orders:orderLimitReached')}
-                            </p>
-                        </div>
+                        <Truck size={16} aria-hidden="true" />
+                        {t('batchAssign')}
+                    </Link>
+                )}
+            </header>
+            {isOrderLimitReached && (
+                <div className="orders-plan-warning">
+                    <AlertTriangle size={20} aria-hidden="true" />
+                    <div>
+                        <strong>{t('common:notAvailableInPlan')}</strong>
+                        <p>{t('orderLimitReached')}</p>
                     </div>
-                    <button
-                        onClick={() => navigate('/subscription')}
-                        className="workspace-button px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold   rounded-xl transition-all hover:shadow-none hover:shadow-none active:scale-95"
-                        aria-label={String(t('common:upgradeNow'))}
+                    <Link
+                        to="/subscription"
+                        className="workspace-button workspace-button-secondary"
                     >
                         {t('common:upgradeNow')}
-                    </button>
+                    </Link>
                 </div>
             )}
-
-            <div
-                className="workspace-order-status-filters"
-                role="group"
-                aria-label={t('status')}
+            <section
+                className="workspace-panel orders-tools"
+                aria-label={t('screens.filterOrders')}
             >
-                <button
-                    type="button"
-                    aria-pressed={statusFilter === ''}
-                    onClick={() => setStatusFilter('')}
-                    className={clsx(
-                        'workspace-panel workspace-order-filter',
-                        statusFilter === '' && 'is-selected',
-                    )}
+                <div
+                    className="workspace-order-status-filters"
+                    role="group"
+                    aria-label={t('status')}
                 >
-                    <span className="workspace-order-filter-label">{t('total')}</span>
-                    <span className="workspace-order-filter-value">
-                        {Object.values(OrderStatus).reduce((total, s) => total + (Number(statusCounts[s]) || 0), 0)}
-                    </span>
-                </button>
-                {[
-                    OrderStatus.PENDING,
-                    OrderStatus.CONFIRMED,
-                    OrderStatus.PREPARING,
-                    OrderStatus.READY,
-                    OrderStatus.OUT_FOR_DELIVERY,
-                    OrderStatus.DELIVERED,
-                    OrderStatus.CANCELLED,
-                    OrderStatus.RETURNED,
-                ].map((status) => (
                     <button
                         type="button"
-                        aria-pressed={statusFilter === status}
-                        key={status}
-                        onClick={() => setStatusFilter(status)}
+                        aria-pressed={statusFilter === ''}
+                        onClick={() => setStatusFilter('')}
                         className={clsx(
-                            'workspace-panel workspace-order-filter',
-                            statusFilter === status && 'is-selected',
+                            'workspace-order-filter',
+                            statusFilter === '' && 'is-selected',
                         )}
                     >
-                        <span className="workspace-order-filter-label">{getLocalizedStatus(status)}</span>
-                        <span className="workspace-order-filter-value">{statusCounts[status] || 0}</span>
+                        <span>{t('total')}</span>
+                        <span className="workspace-order-filter-value">
+                            {Object.values(OrderStatus).reduce(
+                                (sum, status) =>
+                                    sum + (Number(statusCounts[status]) || 0),
+                                0,
+                            )}
+                        </span>
                     </button>
-                ))}
-            </div>
-
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4">
-                <h1 className="workspace-page-title text-2xl font-semibold text-slate-800 dark:text-white">
-                    {t('title')}
-                </h1>
-                <div className="flex flex-wrap gap-2 w-full lg:w-auto">
-                    <div className="relative">
-                        <Hash
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                            size={16}
-                        />
-                        <input
-                            type="text"
-                            placeholder={t('orderNumberPlaceholder')}
-                            className={
-                                'workspace-input ' +
-                                (clsx(
-                                    'pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded focus:ring-primary outline-none w-48',
-                                    isRTL && 'text-right',
-                                ) || '')
-                            }
-                            value={orderNumberFilter}
-                            onChange={(e) =>
-                                setOrderNumberFilter(e.target.value)
-                            }
-                            aria-label={t('orderNumberPlaceholder')}
-                        />
-                    </div>
-                    <div className="relative">
-                        <User
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                            size={16}
-                        />
-                        <input
-                            type="text"
-                            placeholder={t('customerNamePlaceholder')}
-                            className={
-                                'workspace-input ' +
-                                (clsx(
-                                    'pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded focus:ring-primary outline-none w-40',
-                                    isRTL && 'text-right',
-                                ) || '')
-                            }
-                            value={customerNameFilter}
-                            onChange={(e) =>
-                                setCustomerNameFilter(e.target.value)
-                            }
-                            aria-label={t('customerNamePlaceholder')}
-                        />
-                    </div>
+                    {[
+                        OrderStatus.PENDING,
+                        OrderStatus.CONFIRMED,
+                        OrderStatus.PREPARING,
+                        OrderStatus.READY,
+                        OrderStatus.OUT_FOR_DELIVERY,
+                        OrderStatus.DELIVERED,
+                        OrderStatus.CANCELLED,
+                        OrderStatus.RETURNED,
+                    ].map((status) => (
+                        <button
+                            type="button"
+                            key={status}
+                            aria-pressed={statusFilter === status}
+                            onClick={() => setStatusFilter(status)}
+                            className={clsx(
+                                'workspace-order-filter',
+                                statusFilter === status && 'is-selected',
+                            )}
+                        >
+                            <span>{getLocalizedStatus(status)}</span>
+                            <span className="workspace-order-filter-value">
+                                {statusCounts[status] || 0}
+                            </span>
+                        </button>
+                    ))}
+                </div>
+                <div className="orders-filter-grid">
+                    <label>
+                        <span>{t('orderNo')}</span>
+                        <div className="orders-search">
+                            <Hash size={16} aria-hidden="true" />
+                            <input
+                                className="workspace-input"
+                                value={orderNumberFilter}
+                                onChange={(event) =>
+                                    setOrderNumberFilter(event.target.value)
+                                }
+                                placeholder={t('orderNumberPlaceholder')}
+                            />
+                        </div>
+                    </label>
+                    <label>
+                        <span>{t('customer')}</span>
+                        <div className="orders-search">
+                            <Search size={16} aria-hidden="true" />
+                            <input
+                                className="workspace-input"
+                                value={customerNameFilter}
+                                onChange={(event) =>
+                                    setCustomerNameFilter(event.target.value)
+                                }
+                                placeholder={t('customerNamePlaceholder')}
+                            />
+                        </div>
+                    </label>
                     {!(
                         user?.role === UserRole.EMPLOYEE &&
                         (user?.profile?.employee?.branchId ||
                             (user?.employeeRole as any)?.branchId)
                     ) && (
-                        <div className="relative">
-                            <MapPin
-                                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                                size={16}
-                            />
-                            <select
-                                className={
-                                    'workspace-select ' +
-                                    (clsx(
-                                        'pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded focus:ring-primary outline-none w-48',
-                                        isRTL && 'text-right',
-                                    ) || '')
-                                }
+                        <div className="orders-filter-field">
+                            <span>{t('branch')}</span>
+                            <OrderFilter
+                                label={t('allBranches')}
                                 value={branchFilter}
-                                onChange={(e) =>
-                                    setBranchFilter(e.target.value)
-                                }
-                                aria-label={String(t('allBranches'))}
-                            >
-                                <option value="">{t('allBranches')}</option>
-                                {Array.isArray(branches) &&
-                                    branches.map((branch) => (
-                                        <option
-                                            key={branch.id}
-                                            value={branch.id}
-                                        >
-                                            {isRTL
-                                                ? [
-                                                      branch.town?.arName ||
-                                                          branch.town?.enName,
-                                                      branch.place?.arName ||
-                                                          branch.place?.enName,
-                                                      branch.addressAr ||
-                                                          branch.addressEn,
-                                                  ]
-                                                      .filter(Boolean)
-                                                      .join(' - ')
-                                                : [
-                                                      branch.town?.enName ||
-                                                          branch.town?.arName,
-                                                      branch.place?.enName ||
-                                                          branch.place?.arName,
-                                                      branch.addressEn ||
-                                                          branch.addressAr,
-                                                  ]
-                                                      .filter(Boolean)
-                                                      .join(' - ')}
-                                        </option>
-                                    ))}
-                            </select>
+                                onChange={setBranchFilter}
+                                options={branchOptions}
+                            />
                         </div>
                     )}
-                    <div className="relative">
+                    <label>
+                        <span>{t('date')}</span>
                         <input
+                            className="workspace-input"
                             type="date"
-                            className={
-                                'workspace-input ' +
-                                (clsx(
-                                    'px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded focus:ring-primary outline-none',
-                                    isRTL && 'text-right',
-                                ) || '')
-                            }
                             value={dateFilter}
-                            onChange={(e) => setDateFilter(e.target.value)}
-                            aria-label={String(t('common:workspace.startDate'))}
+                            onChange={(event) =>
+                                setDateFilter(event.target.value)
+                            }
                         />
-                    </div>
-                    <select
-                        className={
-                            'workspace-select ' +
-                            (clsx(
-                                'px-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded focus:ring-primary outline-none',
-                                isRTL && 'text-right',
-                            ) || '')
-                        }
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        aria-label={String(
-                            t('common:allStatuses', {
-                                defaultValue: 'All Statuses',
-                            }),
-                        )}
-                    >
-                        <option value="">
-                            {t('common:allStatuses', {
-                                defaultValue: 'All Statuses',
-                            })}
-                        </option>
-                        <option value={OrderStatus.PENDING}>
-                            {getLocalizedStatus(OrderStatus.PENDING)}
-                        </option>
-                        <option value={OrderStatus.CONFIRMED}>
-                            {getLocalizedStatus(OrderStatus.CONFIRMED)}
-                        </option>
-                        <option value={OrderStatus.PREPARING}>
-                            {getLocalizedStatus(OrderStatus.PREPARING)}
-                        </option>
-                        <option value={OrderStatus.READY}>
-                            {getLocalizedStatus(OrderStatus.READY)}
-                        </option>
-                        <option value={OrderStatus.OUT_FOR_DELIVERY}>
-                            {getLocalizedStatus(OrderStatus.OUT_FOR_DELIVERY)}
-                        </option>
-                        <option value={OrderStatus.DELIVERED}>
-                            {getLocalizedStatus(OrderStatus.DELIVERED)}
-                        </option>
-                        <option value={OrderStatus.CANCELLED}>
-                            {getLocalizedStatus(OrderStatus.CANCELLED)}
-                        </option>
-                        <option value={OrderStatus.RETURNED}>
-                            {getLocalizedStatus(OrderStatus.RETURNED)}
-                        </option>
-                    </select>
+                    </label>
                 </div>
-            </div>
-
-            <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 overflow-hidden">
-                <WorkspaceTableScroll className="overflow-x-auto">
-                    <table
-                        className={
-                            'workspace-table ' +
-                            (clsx(
-                                'w-full',
-                                isRTL ? 'text-right' : 'text-left',
-                            ) || '')
-                        }
-                    >
-                        <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
-                            <tr>
-                                <th className="px-6 py-4 font-semibold text-slate-600 dark:text-slate-500">
-                                    {t('orderNo')}
-                                </th>
-                                <th className="px-6 py-4 font-semibold text-slate-600 dark:text-slate-500">
-                                    {t('customer')}
-                                </th>
-                                <th className="px-6 py-4 font-semibold text-slate-600 dark:text-slate-500">
-                                    {t('branch')}
-                                </th>
-                                <th className="px-6 py-4 font-semibold text-slate-600 dark:text-slate-500">
-                                    {t('date')}
-                                </th>
-                                <th className="px-6 py-4 font-semibold text-slate-600 dark:text-slate-500">
-                                    {t('total')}
-                                </th>
-                                <th className="px-6 py-4 font-semibold text-slate-600 dark:text-slate-500">
-                                    {t('status')}
-                                </th>
-                                <th
-                                    className={clsx(
-                                        'px-6 py-4 font-semibold text-slate-600 dark:text-slate-500',
-                                        isRTL ? 'text-left' : 'text-right',
-                                    )}
-                                >
-                                    {t('actions')}
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                            {loading ? (
-                                <tr>
-                                    <td
-                                        colSpan={7}
-                                        className="px-6 py-8 text-center text-slate-500"
-                                    >
-                                        {t('common:loading')}
-                                    </td>
-                                </tr>
-                            ) : orders.length === 0 ? (
-                                <tr>
-                                    <td
-                                        colSpan={7}
-                                        className="px-6 py-8 text-center text-slate-500"
-                                    >
-                                        {t('noOrdersFound')}
-                                    </td>
-                                </tr>
-                            ) : (
-                                orders.map((order) => (
-                                    <tr
-                                        key={order.id}
-                                        className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-                                    >
-                                        <td className="px-6 py-4 font-mono text-sm text-slate-500">
-                                            {order.orderNumber ||
-                                                order.id?.slice(0, 8)}
-                                        </td>
-                                        <td className="px-6 py-4 font-medium text-slate-800 dark:text-white">
-                                            {order.client?.name ||
-                                                order.clientInfo?.name ||
-                                                t('common:guest', {
-                                                    defaultValue: 'Guest',
-                                                })}
-                                        </td>
-                                        <td className="px-6 py-4 text-slate-600 dark:text-slate-500 text-sm">
-                                            {order.branch
-                                                ? isRTL
-                                                    ? [
-                                                          order.branch.town
-                                                              ?.arName ||
-                                                              order.branch.town
-                                                                  ?.enName,
-                                                          order.branch.place
-                                                              ?.arName ||
-                                                              order.branch.place
-                                                                  ?.enName,
-                                                          order.branch
-                                                              .addressAr ||
-                                                              order.branch
-                                                                  .addressEn,
-                                                      ]
-                                                          .filter(Boolean)
-                                                          .join(' - ')
-                                                    : [
-                                                          order.branch.town
-                                                              ?.enName ||
-                                                              order.branch.town
-                                                                  ?.arName,
-                                                          order.branch.place
-                                                              ?.enName ||
-                                                              order.branch.place
-                                                                  ?.arName,
-                                                          order.branch
-                                                              .addressEn ||
-                                                              order.branch
-                                                                  .addressAr,
-                                                      ]
-                                                          .filter(Boolean)
-                                                          .join(' - ')
-                                                : '-'}
-                                        </td>
-                                        <td className="px-6 py-4 text-slate-600 dark:text-slate-500">
-                                            {new Date(
-                                                order.createdAt,
-                                            ).toLocaleDateString(
-                                                isRTL ? 'ar-EG' : 'en-US',
-                                            )}
-                                        </td>
-                                        <td className="px-6 py-4 font-semibold text-slate-800 dark:text-white">
-                                            {Number(order.total || 0).toFixed(
-                                                2,
-                                            )}{' '}
-                                            {t('common:currencySymbol')}
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span
-                                                className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(order.status)}`}
-                                            >
-                                                {getLocalizedStatus(
-                                                    order.status,
-                                                )}
-                                            </span>
-                                        </td>
-                                        <td
-                                            className={clsx(
-                                                'px-6 py-4',
-                                                isRTL
-                                                    ? 'text-left'
-                                                    : 'text-right',
-                                            )}
-                                        >
-                                            <button
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/orders/${order.id}`,
-                                                    )
-                                                }
-                                                className="workspace-icon-button p-2 text-primary hover:bg-primary/10 rounded transition-colors"
-                                                title={t('viewDetails')}
-                                            >
-                                                <Eye size={18} />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </WorkspaceTableScroll>
-            </div>
-
+                {hasFilters && (
+                    <div className="orders-filter-footer">
+                        <button type="button" onClick={clearFilters}>
+                            {t('screens.clearFilters')}
+                        </button>
+                    </div>
+                )}
+            </section>
+            <OrderResults orders={orders} loading={loading} />
             <Pagination
                 currentPage={page}
                 totalPages={totalPages}
@@ -682,5 +411,4 @@ const OrderList = () => {
         </div>
     );
 };
-
 export default OrderList;
