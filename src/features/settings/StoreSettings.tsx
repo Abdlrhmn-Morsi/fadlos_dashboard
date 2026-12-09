@@ -639,7 +639,7 @@ const StoreSettings = () => {
                 className="workspace-form flex-1 flex flex-col relative"
             >
                 {/* Header */}
-                <header className="sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800/60 px-6 py-4 h-24 flex items-center shrink-0">
+                <header className="store-settings-header sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800/60 px-6 py-4 h-24 flex items-center shrink-0">
                     <div className="w-full flex items-center justify-between">
                         <div className="flex items-center gap-5">
                             <div className="p-3 bg-primary/5   rounded-xl shadow-none shadow-none shrink-0">
@@ -681,7 +681,7 @@ const StoreSettings = () => {
                     </div>
                 </header>
 
-                <div className="flex-1 flex flex-col lg:flex-row w-full p-6 gap-8">
+                <div className="store-settings-body flex-1 flex flex-col lg:flex-row w-full p-6 gap-8">
                     {/* Sidebar / Tabs */}
                     <aside className="w-full lg:w-80 shrink-0 lg:sticky lg:top-36 self-start">
                         <div className="workspace-panel bg-white dark:bg-slate-900 lg:rounded-2xl border-y lg:border border-slate-200/60 dark:border-slate-800/60 shadow-none shadow-none dark:shadow-none overflow-hidden">
@@ -751,7 +751,7 @@ const StoreSettings = () => {
 
                     {/* Content Area */}
                     <div
-                        className="flex-1 space-y-8 px-4 lg:px-0 pb-12"
+                        className="store-settings-content flex-1 space-y-8 px-4 lg:px-0 pb-12"
                         dir={isRTL ? 'rtl' : 'ltr'}
                     >
                         {activeTab === 'branding' && (

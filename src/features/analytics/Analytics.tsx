@@ -229,8 +229,8 @@ const Analytics: React.FC = () => {
                     </p>
                 </div>
 
-                <div className="flex flex-col items-end gap-3">
-                    <div className="flex items-center gap-2 p-1 bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 w-fit">
+                <div className="analytics-controls flex flex-col items-end gap-3">
+                    <div className="analytics-periods flex items-center gap-2 p-1 bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 w-fit">
                         {[
                             { id: 'today', label: t('today') },
                             { id: '7d', label: t('last_7_days') },
@@ -261,7 +261,7 @@ const Analytics: React.FC = () => {
                     {period === 'custom' && (
                         <div
                             className={clsx(
-                                'flex items-center gap-3 animate-in slide-in-from-top-2 duration-300',
+                                'analytics-custom-range flex items-center gap-3 animate-in slide-in-from-top-2 duration-300',
                                 isRTL && 'flex-row-reverse',
                             )}
                         >
@@ -307,7 +307,7 @@ const Analytics: React.FC = () => {
                     {branches.length > 0 && (
                         <div
                             className={clsx(
-                                'flex items-center gap-2',
+                                'analytics-branch-filter flex items-center gap-2',
                                 isRTL && 'flex-row-reverse',
                             )}
                         >

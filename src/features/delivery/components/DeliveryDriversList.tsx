@@ -592,7 +592,7 @@ const DeliveryDriversList = ({
 
             {/* Tabs & Add Button Container */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-6">
-                <div className="flex bg-slate-100 dark:bg-slate-800/50 p-1 rounded-xl w-fit">
+                <div className="driver-view-options flex bg-slate-100 dark:bg-slate-800/50 p-1 rounded-xl w-fit">
                     <button
                         onClick={() => handleTabChange('active')}
                         className={

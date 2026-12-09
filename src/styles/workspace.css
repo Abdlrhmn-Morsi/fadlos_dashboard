@@ -32,7 +32,7 @@
   font-size: 13px;
   line-height: 1.65;
 }
-.workspace-pages > .workspace-page {
+.workspace-pages > :is(.workspace-page, .workspace-form, .list-page-container) {
   padding: 0;
   max-width: none;
   margin-inline: 0;
@@ -1425,3 +1425,109 @@ button.store-detail-stat:hover { border-color: var(--work-action); }
 .driver-service-select > div { flex: 1; min-width: 0; text-align: start; }
 .driver-service-select > svg { flex-shrink: 0; margin-inline-start: auto; }
 @media (max-width: 700px) { .driver-service-areas-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+/* The shell owns page gutters; forms and settings must not add a second inset. */
+@media (max-width: 767px) {
+  .dashboard-content > main {
+    scrollbar-width: none;
+  }
+  .dashboard-content > main::-webkit-scrollbar {
+    display: none;
+  }
+  .workspace-pages .store-settings-header {
+    position: static;
+    height: auto;
+    padding: 0 0 20px;
+    background: transparent;
+  }
+  .store-settings-header > div {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .store-settings-header > div > div:first-child {
+    min-width: 0;
+    gap: 12px;
+  }
+  .store-settings-header > div > div:last-child,
+  .store-settings-header button[type='submit'] {
+    width: 100%;
+  }
+  .store-settings-body {
+    padding: 20px 0 0;
+    gap: 20px;
+    min-width: 0;
+  }
+  .store-settings-content {
+    min-width: 0;
+    padding-inline: 0;
+  }
+  .store-settings-content .workspace-panel > :is(.p-8, .p-6) {
+    padding: 16px;
+  }
+  .workspace-modal :is(.workspace-input, .workspace-select, .workspace-textarea) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .workspace-directory-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .workspace-directory-filters > * {
+    min-width: 0;
+    width: 100%;
+  }
+  .workspace-directory-filters :is(input, select) {
+    width: 100%;
+    min-width: 0;
+  }
+  .driver-view-options {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .driver-view-options > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 12px;
+  }
+  .analytics-controls {
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+  }
+  .analytics-periods {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 4px;
+  }
+  .analytics-periods > button {
+    min-width: 0;
+    padding-inline: 8px;
+    white-space: normal;
+  }
+  .analytics-custom-range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .analytics-custom-range > span {
+    display: none;
+  }
+  .analytics-custom-range > .relative {
+    min-width: 0;
+  }
+  .analytics-custom-range input {
+    width: 100%;
+    min-width: 0;
+  }
+  .analytics-branch-filter {
+    min-width: 0;
+    width: 100%;
+  }
+  .workspace-pages .analytics-branch-filter select {
+    min-width: 0;
+    width: 100%;
+    flex: 1;
+  }
+}

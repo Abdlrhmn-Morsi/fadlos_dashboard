@@ -327,3 +327,19 @@ and settlement facts share a compact row, followed by paired delivery and
 logistics panels. Each shared row has equal-width, equal-height cards, with
 aligned tops and bottoms. Actions and history follow in reading order. Phone layouts
 stack these sections without retaining a tall, empty parallel column.
+
+
+## Dashboard mobile spacing (9 December 2026)
+
+The dashboard shell owns outer page padding: 16px on each side below 768px,
+24px on tablets, and 32px on desktop. Page-level forms and directory lists
+must not add another outer inset. Keep card padding separate from page gutters.
+On phones, the main scroll area uses the full width without a reserved scrollbar
+track, keeping long and short pages aligned in both Arabic and English; local
+scrolling tables and tab strips retain their own scrolling affordances.
+
+Analytics period filters form three equal columns on phones; custom dates stack
+at full width and branch selects shrink within their row. Store settings use the
+same page gutters, a wrapping header and full-width Save action on phones, with
+16px card-body padding. User/store directory filters and dialog fields fill the
+available phone width. Driver view controls wrap within their own panel.

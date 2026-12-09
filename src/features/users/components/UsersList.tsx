@@ -184,7 +184,7 @@ const UsersList: React.FC = () => {
     };
 
     return (
-        <div className="list-page-container p-6">
+        <div className="workspace-page list-page-container p-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <div className="p-3 bg-primary-light rounded-lg animate-float">
@@ -195,7 +195,7 @@ const UsersList: React.FC = () => {
                     </h1>
                 </div>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="workspace-directory-filters flex flex-wrap gap-3">
                     <form
                         onSubmit={handleSearch}
                         className="workspace-form relative group"
