@@ -83,6 +83,7 @@
         "find_freelancers": "Find Freelancers",
         "marketplace_desc": "Search for available freelancer drivers in your area.",
         "unknown_driver": "Unknown Driver",
+        "pending_username_private": "Username not shared for pending requests.",
         "cancel_hiring": "Cancel Application",
         "invitation_sent": "Invitation sent. The driver must accept it to join.",
         "create_success": "Store driver account created successfully.",

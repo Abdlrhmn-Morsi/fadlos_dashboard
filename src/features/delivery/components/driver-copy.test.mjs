@@ -9,7 +9,7 @@ import { componentHarness, elements } from '../../../test-utils/component-harnes
 for (const language of ['en', 'ar']) {
     const i18n = i18next.createInstance();
     const resources = {};
-    for (const ns of ['common', 'delivery']) resources[ns] = JSON.parse(readFileSync(new URL(`../../../locales/${language}/${ns}.json`, import.meta.url), 'utf8'));
+    for (const ns of ['common', 'delivery', 'dashboard']) resources[ns] = JSON.parse(readFileSync(new URL(`../../../locales/${language}/${ns}.json`, import.meta.url), 'utf8'));
     i18n.init({ lng: language, resources: { [language]: resources }, defaultNS: 'common', initImmediate: false });
     const dependencies = {
         'react-i18next': { useTranslation: () => ({ t: i18n.t.bind(i18n) }) },
@@ -37,6 +37,45 @@ for (const language of ['en', 'ar']) {
         await elements(marketplace.render()).find(element => element.type === 'ConfirmModal' && element.props.isOpen).props.onConfirm();
         assert.equal(marketplace.states[0][0].hiringStatus, 'PENDING');
         assert.equal(messages[0], language === 'ar' ? 'تم إرسال الدعوة. يجب أن يقبلها المندوب للانضمام.' : 'Invitation sent. The driver must accept it to join.');
+    });
+    test(`request rows explain a withheld pending username without inventing an identity (${language})`, () => {
+        const explanation = language === 'ar' ? 'لا تتم مشاركة اسم المستخدم للطلبات المعلقة.' : 'Username not shared for pending requests.';
+        for (const tab of ['sent', 'incoming']) {
+            for (const [status, username] of [['PENDING', undefined], ['PENDING', 'qa_shared'], ['ACCEPTED', undefined], ['ACCEPTED', 'qa_shared']]) {
+                const requests = { requests: [{ id: 'request', status, updatedAt: '2026-12-09T12:00:00Z', delivery: { profile: { user: { name: 'QA Driver', username } }, verificationStatus: 'VERIFIED' } }], page: 1, totalPages: 1 };
+                const empty = { requests: [], page: 1, totalPages: 1 };
+                const page = componentHarness(new URL('../pages/DeliveryDriversPage.tsx', import.meta.url), {
+                    ...dependencies,
+                    '../../../contexts/AuthContext': { useAuth: () => ({ hasPermission: () => true }) },
+                    '../../../hooks/useSubscription': { useSubscription: () => ({ usage: null }) },
+                    'react-router-dom': { useNavigate: () => () => {}, useLocation: () => ({}), useSearchParams: () => [new URLSearchParams({ mainTab: tab }), () => {}] },
+                }, [tab === 'incoming' ? requests : empty, tab === 'sent' ? requests : empty]);
+                const html = renderToStaticMarkup(page.render());
+                assert(!html.includes('@unknown'), 'an absent username must never become an invented handle');
+                assert.equal(html.includes(explanation), status === 'PENDING' && !username, `${tab}/${status} privacy explanation must match actual withholding`);
+                assert.equal(html.includes('@qa_shared'), !!username, 'provided usernames must remain visible');
+            }
+        }
+    });
+    test(`the pending marketplace invitation cancel control is named correctly and still cancels its request (${language})`, async () => {
+        const cancelled = [];
+        const marketplace = componentHarness(new URL('./FreelancerMarketplace.tsx', import.meta.url), {
+            ...dependencies,
+            '../../../components/ConfirmModal': { ConfirmModal: 'ConfirmModal' },
+            '../../../utils/toast': { toast: { success() {}, error() {} } },
+            '../api/delivery-drivers.api': { cancelHiringRequest: async id => cancelled.push(id) },
+        }, [[{ id: 'driver', hiringStatus: 'PENDING', hiringRequestId: 'invitation', profile: { user: { name: 'QA Driver' } } }]]);
+        const label = language === 'ar' ? 'إلغاء الدعوة' : 'Cancel Invitation';
+        const button = elements(marketplace.render()).find(element => element.type === 'button' && element.props.title);
+        assert.equal(button.props.title, label);
+        assert.equal(button.props['aria-label'], label, 'icon-only cancellation needs the invitation-specific accessible name');
+        button.props.onClick();
+        assert.deepEqual(cancelled, [], 'opening confirmation must not cancel immediately');
+        const modal = elements(marketplace.render()).find(element => element.type === 'ConfirmModal' && element.props.isOpen);
+        await modal.props.onConfirm();
+        assert.deepEqual(cancelled, ['invitation']);
+        assert.equal(marketplace.states[0][0].hiringStatus, null);
+        assert.equal(marketplace.states[0][0].hiringRequestId, null);
     });
     test(`successful company-driver creation reports account creation after saving (${language})`, async () => {
         const messages = [], errors = [], destinations = [], created = [];

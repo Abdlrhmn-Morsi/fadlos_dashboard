@@ -672,8 +672,7 @@ const HiringRequestsList = ({
                                 'Unknown';
                             const driverUsername =
                                 req.delivery?.profile?.user?.username ||
-                                req.driver?.username ||
-                                'unknown';
+                                req.driver?.username;
                             const verificationStatus =
                                 req.delivery?.verificationStatus ||
                                 req.driver?.deliveryProfile
@@ -705,9 +704,15 @@ const HiringRequestsList = ({
                                                 <p className="font-semibold text-slate-900 dark:text-white  tracking-tight">
                                                     {driverName}
                                                 </p>
-                                                <p className="text-[11px] text-slate-500 lowercase">
-                                                    @{driverUsername}
-                                                </p>
+                                                {driverUsername ? (
+                                                    <p className="text-[11px] text-slate-500 lowercase">
+                                                        @{driverUsername}
+                                                    </p>
+                                                ) : req.status === 'PENDING' ? (
+                                                    <p className="text-[11px] text-slate-500">
+                                                        {t('delivery:drivers.pending_username_private')}
+                                                    </p>
+                                                ) : null}
 
                                                 <div className="mt-2 flex items-center gap-2">
                                                     {type === 'incoming' &&

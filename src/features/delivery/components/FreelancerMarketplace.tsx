@@ -409,8 +409,9 @@ const FreelancerMarketplace = () => {
                                             disabled={hiringId === profile.id}
                                             className="workspace-button px-4 py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-900/20 dark:hover:bg-rose-900/40 dark:text-rose-400 font-semibold rounded-xl transition-all flex items-center justify-center disabled:opacity-50 active:scale-[0.98]"
                                             title={t(
-                                                'delivery:drivers.cancel_hiring',
+                                                'dashboard:cancelInvitation',
                                             )}
+                                            aria-label={t('dashboard:cancelInvitation')}
                                         >
                                             {hiringId === profile.id ? (
                                                 <div className="w-5 h-5 border-2 border-rose-600/30 border-t-rose-600 rounded-full animate-spin" />
