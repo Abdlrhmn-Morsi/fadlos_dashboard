@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useEffect, useState } from 'react';
 import { useRecoilState } from 'recoil';
 import { fetchDashboardStats } from './api/dashboard.api';
@@ -131,24 +132,7 @@ const Dashboard: React.FC = () => {
     ]);
 
     if (loading || !user)
-        return (
-            <div
-                className="dashboard-page dashboard-loading"
-                role="status"
-                aria-label={t('workspace.loading')}
-                aria-busy="true"
-            >
-                <span className="sr-only">{t('workspace.loading')}</span>
-                <div className="dashboard-loading-title" />
-                <div className="dashboard-loading-intro" />
-                <div className="dashboard-metrics">
-                    {Array.from({ length: 4 }, (_, index) => (
-                        <div className="dashboard-loading-metric" key={index} />
-                    ))}
-                </div>
-                <div className="dashboard-loading-chart" />
-            </div>
-        );
+        return <LoadingSkeleton className="dashboard-page" />;
 
     if (error)
         return (

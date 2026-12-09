@@ -1,3 +1,5 @@
+import { detailPath } from '../../utils/detail-links';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -13,11 +15,11 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
 import { Permissions } from '../../types/permissions';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import './product-detail.css';
 
 interface ProductDetails {
+    slug?: string;
     id: string;
     name: string;
     nameAr?: string;
@@ -74,7 +76,11 @@ export default function ProductDetail() {
         productsApi
             .getProduct(id!)
             .then((data) => {
-                if (current) setProduct(data as ProductDetails);
+                if (current) {
+                    setProduct(data as ProductDetails);
+                    const canonical = detailPath('products', data);
+                    if (id && canonical !== `/products/${encodeURIComponent(id)}`) navigate(canonical, { replace: true });
+                }
             })
             .catch(() => {
                 if (current) {
@@ -88,9 +94,9 @@ export default function ProductDetail() {
         return () => {
             current = false;
         };
-    }, [id, attempt]);
+    }, [id, attempt, navigate]);
 
-    if (loading) return <LoadingSpinner />;
+    if (loading) return <LoadingSkeleton />;
 
     if (!product)
         return (

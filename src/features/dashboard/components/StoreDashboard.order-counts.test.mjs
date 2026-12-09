@@ -16,6 +16,8 @@ const roleModule = {};
 vm.runInNewContext(compile('../../../types/user-role.ts'), { exports: roleModule });
 const storeStatusModule = {};
 vm.runInNewContext(compile('../../stores/store-status.ts'), { exports: storeStatusModule });
+const detailLinksModule = {};
+vm.runInNewContext(compile('../../../utils/detail-links.ts'), { exports: detailLinksModule });
 const empty = () => null;
 const dashboard = {};
 vm.runInNewContext(compile('./StoreDashboard.tsx'), {
@@ -25,6 +27,7 @@ vm.runInNewContext(compile('./StoreDashboard.tsx'), {
         if (name === 'react-router-dom') return { Link: ({ to, children, ...props }) => React.createElement('a', { href: to, ...props }, children) };
         if (name === 'react-i18next') return { useTranslation: () => ({ t: (key) => key, i18n: { language: 'en' } }) };
         if (name.endsWith('/LanguageContext')) return { useLanguage: () => ({ isRTL: false }) };
+        if (name.endsWith('/detail-links')) return detailLinksModule;
         if (name.endsWith('/user-role')) return roleModule;
         if (name.endsWith('/store-status')) return storeStatusModule;
         if (name === './DashboardUI') return { DashboardHeading: empty, Metric: empty, PanelHeading: empty };

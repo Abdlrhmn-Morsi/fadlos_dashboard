@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import React, { useEffect, useState, useCallback } from 'react';
@@ -103,14 +104,7 @@ const BillingHistory: React.FC = () => {
     };
 
     if (loading && history.length === 0) {
-        return (
-            <div className="p-8 flex justify-center items-center flex-col gap-4">
-                <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-                <p className="text-slate-500 font-medium animate-pulse">
-                    {t('common:loading')}
-                </p>
-            </div>
-        );
+        return <LoadingSkeleton variant="section" />;
     }
 
     return (

@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useMemo } from 'react';
 import { useNotification } from '../context/NotificationContext';
 import { Check, Bell, BellOff, ArrowRight, ArrowLeft } from 'lucide-react';
@@ -81,11 +82,7 @@ export const NotificationPage = () => {
             </div>
 
             <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-gray-200 dark:border-slate-800 overflow-hidden">
-                {isLoading && displayNotifications.length === 0 ? (
-                    <div className="p-12 text-center text-slate-500 dark:text-slate-500">
-                        {t('loadingNotifications')}
-                    </div>
-                ) : displayNotifications.length === 0 ? (
+                {isLoading && displayNotifications.length === 0 ? <LoadingSkeleton variant="section" /> : displayNotifications.length === 0 ? (
                     <div className="p-12 text-center text-slate-500 dark:text-slate-500 flex flex-col items-center">
                         <BellOff className="w-12 h-12 text-slate-500 dark:text-slate-600 mb-4" />
                         <h3 className="workspace-card-title text-lg font-medium text-gray-900 dark:text-white">

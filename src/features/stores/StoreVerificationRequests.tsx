@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import VerificationDocumentPreview from './components/VerificationDocumentPreview';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../components/ui/WorkspaceDialog';
@@ -239,14 +240,7 @@ const StoreVerificationRequests = () => {
 
             {/* Table */}
             <div className="workspace-panel bg-white dark:bg-slate-900 border sm:border border-slate-200/60 dark:border-slate-800/60 sm:rounded-2xl shadow-none shadow-none dark:shadow-none overflow-hidden transition-all duration-500">
-                {loading ? (
-                    <div className="flex flex-col items-center justify-center py-32 gap-6">
-                        <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-                        <div className="text-slate-500 font-semibold   text-[11px] animate-pulse">
-                            {t('common:syncing')}
-                        </div>
-                    </div>
-                ) : (
+                {loading ? <LoadingSkeleton variant="section" /> : (
                     <WorkspaceTableScroll className="overflow-x-auto custom-scrollbar">
                         <table className="workspace-table w-full border-separate border-spacing-0">
                             <thead>

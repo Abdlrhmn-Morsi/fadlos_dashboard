@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import React, { useEffect, useState } from 'react';
@@ -43,7 +44,6 @@ import {
     fetchSystemAnalytics,
 } from '../api/analytics.api';
 import clsx from 'clsx';
-import LoadingSpinner from '../../../components/common/LoadingSpinner';
 
 const PLAN_COLORS: Record<string, string> = {
     free: '#65738a',
@@ -118,7 +118,7 @@ const AdminAnalytics: React.FC = () => {
         return t('dashboard:allTime');
     };
 
-    if (loading) return <LoadingSpinner />;
+    if (loading) return <LoadingSkeleton />;
 
     const totalPlanCount = (subData?.planDistribution || []).reduce(
         (sum: number, p: any) => sum + p.count,

@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -247,11 +248,7 @@ export const BranchesList: React.FC = () => {
     };
 
     if (loading)
-        return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary/20"></div>
-            </div>
-        );
+        return <LoadingSkeleton />;
 
     return (
         <div className="workspace-page p-6 bg-gray-50/50 dark:bg-gray-900/50 min-h-screen">

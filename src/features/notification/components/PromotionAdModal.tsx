@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -160,9 +161,7 @@ export const PromotionAdModal: React.FC<PromotionAdModalProps> = ({
                             >
                                 {t('promotions.usage')}
                             </p>
-                            {fetchingCredits ? (
-                                <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
-                            ) : (
+                            {fetchingCredits ? <LoadingSkeleton variant="inline" /> : (
                                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
                                     {t('promotions.count', {
                                         used: credits?.used ?? 0,

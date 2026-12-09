@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -11,7 +12,6 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import clsx from 'clsx';
 import api from '../../services/api';
 import { toast } from 'react-hot-toast';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useAuth } from '../../contexts/AuthContext';
 import { AdminPermissions } from '../../types/admin-permissions';
 
@@ -164,7 +164,7 @@ const AppUpdateSettings: React.FC = () => {
     };
 
     if (!config && loading) {
-        return <LoadingSpinner />;
+        return <LoadingSkeleton />;
     }
 
     if (!canManageAppUpdates) {

@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
@@ -386,14 +387,7 @@ const SubscriptionCodes: React.FC = () => {
 
             {/* Table */}
             <div className="table-container">
-                {loading ? (
-                    <div className="flex items-center justify-center py-20">
-                        <Loader2
-                            className="animate-spin text-teal-500"
-                            size={32}
-                        />
-                    </div>
-                ) : codes.length === 0 ? (
+                {loading ? <LoadingSkeleton variant="section" /> : codes.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-20 text-center px-4">
                         <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
                             <Ticket size={28} className="text-slate-500" />
@@ -928,14 +922,7 @@ const SubscriptionCodes: React.FC = () => {
                     width="512px"
                 >
                     <div className="p-6">
-                        {usagesLoading ? (
-                            <div className="flex items-center justify-center py-10">
-                                <Loader2
-                                    className="animate-spin text-teal-500"
-                                    size={24}
-                                />
-                            </div>
-                        ) : usages.length === 0 ? (
+                        {usagesLoading ? <LoadingSkeleton variant="section" /> : usages.length === 0 ? (
                             <p className="text-sm text-slate-500 dark:text-slate-500 text-center py-8">
                                 {t('codes.usagesEmpty')}
                             </p>

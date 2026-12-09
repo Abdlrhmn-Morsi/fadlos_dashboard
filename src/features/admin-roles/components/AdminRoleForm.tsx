@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconLink from '../../../components/ui/WorkspaceIconLink';
 import React, { useState, useEffect } from 'react';
 import clsx from 'clsx';
@@ -9,7 +10,6 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 import { useCache } from '../../../contexts/CacheContext';
 import { AdminRolesApiService } from '../api/admin-roles.api';
 import { AdminPermissionGroup } from '../../../types/admin-permissions';
-import LoadingSpinner from '../../../components/common/LoadingSpinner';
 
 const AdminRoleForm = () => {
     const { t } = useTranslation(['common']);
@@ -123,7 +123,7 @@ const AdminRoleForm = () => {
     };
 
     if (loading) {
-        return <LoadingSpinner />;
+        return <LoadingSkeleton />;
     }
 
     return (

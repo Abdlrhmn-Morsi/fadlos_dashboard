@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import React, { useEffect } from 'react';
@@ -239,14 +240,7 @@ const BusinessCategoriesList = () => {
             </div>
 
             <div className="table-container">
-                {loading ? (
-                    <div className="flex flex-col items-center justify-center py-32 gap-6">
-                        <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-lg animate-spin" />
-                        <div className="text-slate-500 font-semibold   text-xs">
-                            {t('loading')}
-                        </div>
-                    </div>
-                ) : (
+                {loading ? <LoadingSkeleton variant="section" /> : (
                     <WorkspaceTableScroll className="overflow-x-auto custom-scrollbar">
                         <table
                             className={

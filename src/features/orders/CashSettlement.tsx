@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -114,12 +115,7 @@ const CashSettlement = () => {
     };
 
     if (loading) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-[400px]">
-                <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />
-                <p className="text-slate-500">{t('common:loading')}</p>
-            </div>
-        );
+        return <LoadingSkeleton />;
     }
 
     return (
@@ -575,14 +571,7 @@ const CashSettlement = () => {
                             </div>
 
                             <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                                {loadingOrders ? (
-                                    <div className="flex flex-col items-center justify-center h-full py-12">
-                                        <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />
-                                        <p className="text-slate-500">
-                                            {t('common:loading')}
-                                        </p>
-                                    </div>
-                                ) : (
+                                {loadingOrders ? <LoadingSkeleton variant="section" /> : (
                                     <div className="space-y-3">
                                         {driverOrders.map((order) => (
                                             <div

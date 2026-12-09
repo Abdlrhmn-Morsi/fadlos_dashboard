@@ -1,3 +1,4 @@
+import { detailPath } from '../../../utils/detail-links';
 import {
     storeStatusTone,
     verificationPresentation,
@@ -602,7 +603,7 @@ export default function StoreDashboard({
                                         </div>
                                         {hasPermission('products.view') && (
                                             <Link
-                                                to={`/products/${product.id}`}
+                                                to={detailPath('products', product)}
                                                 aria-label={t(
                                                     'workspace.viewProduct',
                                                     {

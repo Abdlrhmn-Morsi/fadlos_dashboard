@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import WorkspaceIconLink from '../../../components/ui/WorkspaceIconLink';
 import React, { useState, useEffect } from 'react';
@@ -24,7 +25,6 @@ import { RolesService } from '../../roles/api/roles.api';
 import { Role } from '../../roles/models/role.model';
 import { branchesApi } from '../../branches/api/branches.api';
 import { Branch } from '../../../types/branch';
-import LoadingSpinner from '../../../components/common/LoadingSpinner';
 
 const EmployeeForm = () => {
     const { t } = useTranslation(['common']);
@@ -153,7 +153,7 @@ const EmployeeForm = () => {
     };
 
     if (loading) {
-        return <LoadingSpinner />;
+        return <LoadingSkeleton />;
     }
 
     return (

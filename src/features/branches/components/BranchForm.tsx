@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import React from 'react';
 import { useForm } from 'react-hook-form';
@@ -281,7 +282,7 @@ export const BranchForm: React.FC<BranchFormProps> = ({
                                     isRTL ? 'left-0' : 'right-0',
                                 )}
                             >
-                                <Loader2 className="h-4 w-4 text-primary animate-spin" />
+                                <LoadingSkeleton variant="inline" />
                             </div>
                         )}
                     </div>
@@ -345,7 +346,7 @@ export const BranchForm: React.FC<BranchFormProps> = ({
                                     isRTL ? 'left-0' : 'right-0',
                                 )}
                             >
-                                <Loader2 className="h-4 w-4 text-primary animate-spin" />
+                                <LoadingSkeleton variant="inline" />
                             </div>
                         )}
                     </div>
@@ -448,7 +449,7 @@ export const BranchForm: React.FC<BranchFormProps> = ({
                                     isRTL ? 'left-0' : 'right-0',
                                 )}
                             >
-                                <Loader2 className="h-4 w-4 text-primary animate-spin" />
+                                <LoadingSkeleton variant="inline" />
                             </div>
                         )}
                     </div>

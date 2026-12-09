@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -151,11 +152,7 @@ const PlansManagement: React.FC = () => {
     };
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="w-8 h-8 border-4 border-primary/20 border-t-transparent rounded-full animate-spin"></div>
-            </div>
-        );
+        return <LoadingSkeleton />;
     }
 
     return (

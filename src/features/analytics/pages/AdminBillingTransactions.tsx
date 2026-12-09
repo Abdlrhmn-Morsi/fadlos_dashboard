@@ -1,3 +1,4 @@
+import { LoadingTableRows } from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import React, { useEffect, useState, useCallback } from 'react';
@@ -20,7 +21,6 @@ import {
 import { useTheme } from '../../../contexts/ThemeContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { fetchAllSubscriptions } from '../api/analytics.api';
-import LoadingSpinner from '../../../components/common/LoadingSpinner';
 import clsx from 'clsx';
 
 // Simple debounce function to avoid lodash dependency
@@ -187,7 +187,7 @@ const AdminBillingTransactions: React.FC<AdminBillingTransactionsProps> = ({
                         >
                             <RefreshCw
                                 size={20}
-                                className={loading ? 'animate-spin' : ''}
+                                aria-busy={loading}
                             />
                         </WorkspaceIconButton>
                         {/* Potential CSV export button */}
@@ -419,15 +419,7 @@ const AdminBillingTransactions: React.FC<AdminBillingTransactionsProps> = ({
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? (
-                                Array.from({ length: 5 }).map((_, i) => (
-                                    <tr key={i} className="animate-pulse">
-                                        <td colSpan={6} className="px-6 py-8">
-                                            <div className="h-4 bg-slate-100 dark:bg-slate-800 rounded-full w-full"></div>
-                                        </td>
-                                    </tr>
-                                ))
-                            ) : (data?.length ?? 0) > 0 ? (
+                            {loading ? <LoadingTableRows columns={compact ? 5 : 6} /> : (data?.length ?? 0) > 0 ? (
                                 data.map((item) => (
                                     <tr
                                         key={item.id}

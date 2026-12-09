@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -29,7 +30,6 @@ import {
 } from '../../towns/api/towns.api';
 import { toast } from '../../../utils/toast';
 import StatusModal from '../../../components/common/StatusModal';
-import LoadingSpinner from '../../../components/common/LoadingSpinner';
 import { useAuth } from '../../../contexts/AuthContext';
 import { Permissions } from '../../../types/permissions';
 
@@ -269,7 +269,7 @@ const DeliveryAreas = () => {
         }
     };
 
-    if (loading) return <LoadingSpinner fullHeight={false} />;
+    if (loading) return <LoadingSkeleton variant="section" />;
 
     const filteredCities = cities.filter((city) => {
         if (!searchQuery) return true;
@@ -535,17 +535,7 @@ const DeliveryAreas = () => {
                                         {/* Places Grid */}
                                         <div className="p-4">
                                             {isCityProcessing ||
-                                            isLoadingPlaces ? (
-                                                <div className="flex items-center justify-center gap-2 py-8 text-slate-500">
-                                                    <Loader2
-                                                        size={20}
-                                                        className="animate-spin"
-                                                    />
-                                                    <span className="text-xs font-semibold  ">
-                                                        {t('common:loading')}
-                                                    </span>
-                                                </div>
-                                            ) : places.length === 0 ? (
+                                            isLoadingPlaces ? <LoadingSkeleton variant="section" /> : places.length === 0 ? (
                                                 <p className="text-xs text-slate-500 italic py-4 text-center">
                                                     {t('noPlacesFound')}
                                                 </p>

@@ -1,3 +1,4 @@
+import { LoadingTableRows } from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, Edit, Trash2, Shield } from 'lucide-react';
@@ -185,25 +186,7 @@ const AdminRolesList = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? (
-                                [...Array(5)].map((_, i) => (
-                                    <tr key={i} className="animate-pulse">
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-48"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-20"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-16"></div>
-                                        </td>
-                                        <td className="px-6 py-4"></td>
-                                    </tr>
-                                ))
-                            ) : filteredRoles.length === 0 ? (
+                            {loading ? <LoadingTableRows columns={5} /> : filteredRoles.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={5}

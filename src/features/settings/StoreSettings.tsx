@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -51,7 +52,6 @@ import toolsApi from '../../services/tools.api';
 import { useAuth } from '../../contexts/AuthContext';
 import { Permissions } from '../../types/permissions';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { UserRole } from '../../types/user-role';
 import { useSubscription } from '../../hooks/useSubscription';
 import { PlanFeature } from '../../types/plan-feature';
@@ -539,7 +539,7 @@ const StoreSettings = () => {
     };
 
     if (loading) {
-        return <LoadingSpinner />;
+        return <LoadingSkeleton />;
     }
 
     if (!canViewStore) {
@@ -1092,17 +1092,7 @@ const StoreSettings = () => {
                                                 </p>
                                             </div>
 
-                                            {loadingCategories ? (
-                                                <div className="flex flex-col items-center justify-center py-12 gap-4">
-                                                    <div className="relative w-12 h-12">
-                                                        <div className="absolute inset-0 border-4 border-primary/20 rounded-full"></div>
-                                                        <div className="absolute inset-0 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-                                                    </div>
-                                                    <span className="text-xs font-semibold text-slate-500   animate-pulse">
-                                                        {t('common:loading')}
-                                                    </span>
-                                                </div>
-                                            ) : availableCategories.length >
+                                            {loadingCategories ? <LoadingSkeleton variant="section" /> : availableCategories.length >
                                               0 ? (
                                                 <div className="flex flex-wrap gap-3 animate-fadeIn">
                                                     {availableCategories.map(

@@ -1,3 +1,4 @@
+import { detailPath } from '../../../utils/detail-links';
 import {
     ArrowUpRight,
     CheckCheck,
@@ -224,7 +225,7 @@ export default function AdminDashboard({ stats }: { stats: DashboardStats }) {
                                         <Link
                                             to={
                                                 canViewStores
-                                                    ? `/stores/${store.id}`
+                                                    ? detailPath('stores', store)
                                                     : '/stores/verification'
                                             }
                                             key={store.id}
@@ -335,7 +336,7 @@ export default function AdminDashboard({ stats }: { stats: DashboardStats }) {
                                     .slice(0, 5)
                                     .map((store, index) => (
                                         <Link
-                                            to={`/stores/${store.id}`}
+                                            to={detailPath('stores', store)}
                                             key={store.id}
                                             className="dashboard-ranked-item"
                                         >

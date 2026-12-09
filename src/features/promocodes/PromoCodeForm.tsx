@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -400,11 +401,7 @@ const PromoCodeForm = () => {
     };
 
     if (loading)
-        return (
-            <div className="flex h-[50vh] items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            </div>
-        );
+        return <LoadingSkeleton />;
 
     return (
         <div className="workspace-page p-6" dir={isRTL ? 'rtl' : 'ltr'}>
@@ -1204,11 +1201,7 @@ const PromoCodeForm = () => {
                     </div>
 
                     <div className="max-h-[60vh] overflow-y-auto space-y-2 pr-1">
-                        {modalData.loading ? (
-                            <div className="flex justify-center py-8">
-                                <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                            </div>
-                        ) : modalData.filteredItems.length > 0 ? (
+                        {modalData.loading ? <LoadingSkeleton variant="section" /> : modalData.filteredItems.length > 0 ? (
                             modalData.filteredItems.map((item: any) => {
                                 const paramKey =
                                     modalData.type === 'products'

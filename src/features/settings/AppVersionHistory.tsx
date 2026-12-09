@@ -1,3 +1,4 @@
+import { LoadingTableRows } from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import React, { useEffect, useState } from 'react';
@@ -136,18 +137,7 @@ const AppVersionHistory: React.FC = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? (
-                                <tr>
-                                    <td
-                                        colSpan={9}
-                                        className="p-8 text-center text-slate-500"
-                                    >
-                                        {t('loadingHistory', {
-                                            defaultValue: 'Loading history...',
-                                        })}
-                                    </td>
-                                </tr>
-                            ) : history.length === 0 ? (
+                            {loading ? <LoadingTableRows columns={9} /> : history.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={9}

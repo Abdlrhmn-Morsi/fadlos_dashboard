@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MapPin, Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -66,11 +67,7 @@ export default function OrderResults({
     );
     return (
         <div className="workspace-panel order-list-results" aria-busy={loading}>
-            {loading ? (
-                <div className="orders-empty" role="status">
-                    {t('common:loading')}
-                </div>
-            ) : !orders.length ? (
+            {loading ? <LoadingSkeleton variant="section" /> : !orders.length ? (
                 <div className="orders-empty" role="status">
                     <Package size={28} aria-hidden="true" />
                     <h2>{t('noOrdersFound')}</h2>

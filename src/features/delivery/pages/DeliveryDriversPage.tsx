@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
 import React, { useState, useEffect } from 'react';
@@ -616,11 +617,7 @@ const HiringRequestsList = ({
     const { isRTL } = useLanguage();
 
     if (loading)
-        return (
-            <div className="py-12 text-center text-slate-500">
-                {t('loading')}...
-            </div>
-        );
+        return <LoadingSkeleton variant="section" />;
 
     if (requests.length === 0)
         return (

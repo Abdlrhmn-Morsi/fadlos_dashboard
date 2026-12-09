@@ -1,3 +1,5 @@
+import { detailPath } from '../../utils/detail-links';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -18,7 +20,6 @@ import {
 import { getStoreById } from './api/stores.api';
 import AdminBillingTransactions from '../analytics/pages/AdminBillingTransactions';
 import { useLanguage } from '../../contexts/LanguageContext';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
 
 const DetailPanel = ({
     title,
@@ -56,23 +57,29 @@ const StoreDetail: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
+        let current = true;
         const fetchStoreDetail = async () => {
             if (!id) return;
             setLoading(true);
             try {
                 const data = await getStoreById(id);
+                if (!current) return;
                 setStore(data);
+                const canonical = detailPath('stores', data);
+                if (canonical !== `/stores/${encodeURIComponent(id)}`) navigate(canonical, { replace: true });
                 setError(null);
             } catch (err: any) {
+                if (!current) return;
                 console.error('Failed to fetch store details:', err);
                 setError(t('common:failedToLoad'));
             } finally {
-                setLoading(false);
+                if (current) setLoading(false);
             }
         };
 
         fetchStoreDetail();
-    }, [id, t]);
+        return () => { current = false; };
+    }, [id, t, navigate]);
 
     const getStatusBadge = (status: string) => {
         const baseClass =
@@ -122,7 +129,7 @@ const StoreDetail: React.FC = () => {
         }
     };
 
-    if (loading) return <LoadingSpinner />;
+    if (loading) return <LoadingSkeleton />;
 
     if (error || !store) {
         return (

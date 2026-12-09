@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect, useCallback } from 'react';
@@ -14,7 +15,6 @@ import {
     ChevronRight,
     RotateCcw,
     Megaphone,
-    Loader2,
     CheckCircle2,
     AlertCircle,
     Trash2,
@@ -356,14 +356,7 @@ const PromotionHistoryPage: React.FC = () => {
 
             {/* Main Content */}
             <div className="workspace-panel bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-none overflow-hidden">
-                {isLoading ? (
-                    <div className="py-20 flex flex-col items-center justify-center gap-4">
-                        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                        <p className="text-slate-500 font-medium">
-                            {t('common:loading')}
-                        </p>
-                    </div>
-                ) : logs.length === 0 ? (
+                {isLoading ? <LoadingSkeleton variant="section" /> : logs.length === 0 ? (
                     <div className="py-20 flex flex-col items-center justify-center text-center px-6">
                         <div className="w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-4">
                             <Clock className="w-8 h-8 text-slate-500" />

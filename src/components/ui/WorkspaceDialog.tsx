@@ -62,7 +62,7 @@ export default function WorkspaceDialog({
                         className={`workspace-modal-panel ${className}`}
                         style={{ maxWidth: width }}
                     >
-                        <header className="workspace-modal-header">
+                        <div className="workspace-modal-header">
                             {leading}
                             <div className="workspace-modal-heading">
                                 <DialogTitle as="h2">{title}</DialogTitle>
@@ -77,12 +77,12 @@ export default function WorkspaceDialog({
                             >
                                 <X size={19} />
                             </button>
-                        </header>
+                        </div>
                         <div className="workspace-modal-body">{children}</div>
                         {footer && (
-                            <footer className="workspace-modal-footer">
+                            <div className="workspace-modal-footer">
                                 {footer}
-                            </footer>
+                            </div>
                         )}
                     </DialogPanel>
                 </div>

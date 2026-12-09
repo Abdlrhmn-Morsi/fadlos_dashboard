@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
 import { canSubmitDriverVerification, getDriverVerificationActions } from '../driver-verification';
 import React, { useEffect, useState } from 'react';
@@ -428,7 +429,7 @@ const DriverDetail: React.FC = () => {
         }
     };
 
-    if (loading) return <LoadingSpinner fullHeight={false} />;
+    if (loading) return <LoadingSkeleton />;
 
     if (error || !driver) {
         return (

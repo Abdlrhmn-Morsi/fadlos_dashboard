@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconLink from '../../../components/ui/WorkspaceIconLink';
 import React, { useState, useEffect } from 'react';
 import clsx from 'clsx';
@@ -10,7 +11,6 @@ import { useCache } from '../../../contexts/CacheContext';
 import { useAppConfig } from '../../../contexts/AppConfigContext';
 import { RolesService } from '../api/roles.api';
 import { PermissionGroup } from '../../../types/permissions';
-import LoadingSpinner from '../../../components/common/LoadingSpinner';
 
 const RoleForm = () => {
     const { t } = useTranslation(['common']);
@@ -134,7 +134,7 @@ const RoleForm = () => {
     };
 
     if (loading) {
-        return <LoadingSpinner />;
+        return <LoadingSkeleton />;
     }
 
     return (

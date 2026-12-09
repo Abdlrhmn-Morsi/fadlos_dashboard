@@ -1,3 +1,5 @@
+import { detailPath } from '../../utils/detail-links';
+import { LoadingTableRows } from '../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import React, { useState, useEffect } from 'react';
 import {
@@ -16,7 +18,7 @@ import {
 } from 'lucide-react';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import clsx from 'clsx';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import productsApi from './api/products.api';
 import categoriesApi from '../categories/api/categories.api';
 import { ConfirmModal } from '../../components/ConfirmModal';
@@ -359,34 +361,7 @@ const GlobalProductList = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? (
-                                [...Array(5)].map((_, i) => (
-                                    <tr key={i} className="animate-pulse">
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-24"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-16"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-20"></div>
-                                        </td>
-                                        <td className="px-6 py-4"></td>
-                                    </tr>
-                                ))
-                            ) : products.length === 0 ? (
+                            {loading ? <LoadingTableRows columns={8} /> : products.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={8}
@@ -442,20 +417,13 @@ const GlobalProductList = () => {
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-sm">
-                                            <div
-                                                onClick={() =>
-                                                    navigate(
-                                                        `/stores/${product.store?.id}`,
-                                                    )
-                                                }
-                                                className="flex items-center gap-2 text-primary dark:text-primary hover:underline cursor-pointer font-medium"
-                                            >
+                                            <Link to={detailPath('stores', product.store)} className="flex items-center gap-2 text-primary dark:text-primary hover:underline font-medium">
                                                 <Store size={14} />
                                                 {isRTL
                                                     ? product.store?.nameAr ||
                                                       product.store?.name
                                                     : product.store?.name}
-                                            </div>
+                                            </Link>
                                         </td>
                                         <td className="px-6 py-4 text-sm font-semibold">
                                             {Number(product.price).toFixed(2)}{' '}
@@ -508,7 +476,7 @@ const GlobalProductList = () => {
                                                             <button
                                                                 onClick={() =>
                                                                     navigate(
-                                                                        `/products/${product.id}`,
+                                                                        detailPath('products', product),
                                                                     )
                                                                 }
                                                                 className={

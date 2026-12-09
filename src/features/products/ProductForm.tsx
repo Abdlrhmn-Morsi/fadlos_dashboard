@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect } from 'react';
 import { toast } from '../../utils/toast';
@@ -659,11 +660,7 @@ const ProductForm = () => {
     };
 
     if (loading)
-        return (
-            <div className="flex h-[50vh] items-center justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            </div>
-        );
+        return <LoadingSkeleton />;
 
     return (
         <div className="workspace-page p-6" dir={isRTL ? 'rtl' : 'ltr'}>
@@ -1856,7 +1853,7 @@ const ProductForm = () => {
                                             })}
                                         {searchingProducts && (
                                             <div className="col-span-full py-8 flex flex-col items-center justify-center gap-2 text-slate-500">
-                                                <Loader2 className="w-6 h-6 animate-spin" />
+                                                <LoadingSkeleton variant="inline" />
                                                 <span className="text-xs">
                                                     {t('loadingProducts')}
                                                 </span>
@@ -2083,7 +2080,7 @@ const ProductForm = () => {
                                         })}
                                     {searchingAddons && (
                                         <div className="col-span-full py-8 flex flex-col items-center justify-center gap-2 text-slate-500">
-                                            <Loader2 className="w-6 h-6 animate-spin" />
+                                            <LoadingSkeleton variant="inline" />
                                             <span className="text-xs">
                                                 {t('common:loading')}
                                             </span>

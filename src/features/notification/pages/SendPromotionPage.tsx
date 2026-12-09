@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -577,9 +578,7 @@ const SendPromotionPage: React.FC = () => {
                             >
                                 {t('promotions.usage')}
                             </p>
-                            {fetchingCredits ? (
-                                <Loader2 className="w-4 h-4 animate-spin text-slate-500" />
-                            ) : (
+                            {fetchingCredits ? <LoadingSkeleton variant="inline" /> : (
                                 <p className="text-sm font-semibold text-slate-900 dark:text-white">
                                     {t('promotions.count', {
                                         used: credits?.used ?? 0,
@@ -930,10 +929,7 @@ const SendPromotionPage: React.FC = () => {
                                     })}
                                     {loadingFollowers && (
                                         <div className="p-4 flex justify-center">
-                                            <Loader2
-                                                size={20}
-                                                className="text-primary animate-spin"
-                                            />
+                                            <LoadingSkeleton variant="row" />
                                         </div>
                                     )}
                                     {!hasMoreFollowers &&

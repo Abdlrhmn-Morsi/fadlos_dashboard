@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
 import React, { useEffect, useState } from 'react';
 import { ConfirmModal } from '../../../components/ConfirmModal';
@@ -440,7 +441,7 @@ const DriverDetail: React.FC = () => {
         }
     };
 
-    if (loading) return <LoadingSpinner fullHeight={false} />;
+    if (loading) return <LoadingSkeleton />;
 
     if (error || !driver) {
         return (

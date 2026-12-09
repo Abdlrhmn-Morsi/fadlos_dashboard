@@ -1,3 +1,5 @@
+import { detailPath } from '../../utils/detail-links';
+import { LoadingTableRows } from '../../components/common/LoadingSkeleton';
 import './product-detail.css';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import React, { useState, useEffect } from 'react';
@@ -503,38 +505,7 @@ const ProductList = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? (
-                                [...Array(5)].map((_, i) => (
-                                    <tr key={i} className="animate-pulse">
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-12 h-12 bg-slate-200 dark:bg-slate-700 rounded-lg"></div>
-                                                <div className="space-y-2">
-                                                    <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32"></div>
-                                                    <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-20"></div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-16"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-16"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-20"></div>
-                                        </td>
-                                        <td className="px-6 py-4"></td>
-                                        <td className="px-6 py-4"></td>
-                                    </tr>
-                                ))
-                            ) : products.length === 0 ? (
+                            {loading ? <LoadingTableRows columns={8} /> : products.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={9}
@@ -575,7 +546,7 @@ const ProductList = () => {
                                             if (window.getSelection()?.toString()) {
                                                 return;
                                             }
-                                            navigate(`/products/${product.id}`);
+                                            navigate(detailPath('products', product));
                                         }}
                                     >
                                         <td className="px-6 py-4">
@@ -630,7 +601,7 @@ const ProductList = () => {
                                                     <div className="flex flex-col">
                                                         <h3 className="workspace-card-title">
                                                             <Link
-                                                                to={`/products/${product.id}`}
+                                                                to={detailPath('products', product)}
                                                                 className="product-list-link font-semibold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary transition-colors"
                                                             >
                                                                 {isRTL
@@ -838,7 +809,7 @@ const ProductList = () => {
                                                                 <button
                                                                     onClick={() =>
                                                                         navigate(
-                                                                            `/products/${product.id}`,
+                                                                            detailPath('products', product),
                                                                         )
                                                                     }
                                                                     className={

@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Truck, ShieldCheck, Mail, Phone, Search } from 'lucide-react';
@@ -298,8 +299,9 @@ const DriverVerificationPage = () => {
                 </div>
             </div>
 
+            {loading && <LoadingSkeleton variant="section" />}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {drivers.map((profile) => (
+                {!loading && drivers.map((profile) => (
                     <div
                         key={profile.id}
                         onClick={() =>

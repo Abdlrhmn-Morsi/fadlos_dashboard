@@ -1,3 +1,5 @@
+import { detailPath } from '../../utils/detail-links';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -27,7 +29,6 @@ import clsx from 'clsx';
 import { Pagination } from '../../components/common/Pagination';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { toast } from '../../utils/toast';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
 
 const ReviewList = () => {
     const { t } = useTranslation(['reviews', 'common']);
@@ -335,11 +336,7 @@ const ReviewList = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {loading ? (
-                    <div className="col-span-full py-20">
-                        <LoadingSpinner fullHeight={false} />
-                    </div>
-                ) : reviews.length === 0 ? (
+                {loading ? <LoadingSkeleton variant="section" className="col-span-full" /> : reviews.length === 0 ? (
                     <div className="col-span-full text-center py-20 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800">
                         <MessageSquare
                             size={48}
@@ -493,7 +490,7 @@ const ReviewList = () => {
                                             <button
                                                 onClick={() =>
                                                     navigate(
-                                                        `/products/${review.product.id}`,
+                                                        detailPath('products', review.product),
                                                     )
                                                 }
                                                 className="workspace-button flex items-center gap-2 p-1.5 pr-3 bg-slate-50 dark:bg-slate-800/80 rounded-lg border border-slate-100 dark:border-slate-700/50 group/tag hover:border-primary/40 hover:bg-primary/5 transition-all"

@@ -1,3 +1,5 @@
+import { detailPath } from '../../utils/detail-links';
+import { LoadingTableRows } from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import React, { useState, useEffect } from 'react';
@@ -240,25 +242,7 @@ const GlobalCategoryList = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? (
-                                [...Array(5)].map((_, i) => (
-                                    <tr key={i} className="animate-pulse">
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-24"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12"></div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-20"></div>
-                                        </td>
-                                        <td className="px-6 py-4"></td>
-                                    </tr>
-                                ))
-                            ) : categories.length === 0 ? (
+                            {loading ? <LoadingTableRows columns={5} /> : categories.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={5}
@@ -298,7 +282,7 @@ const GlobalCategoryList = () => {
                                             <div
                                                 onClick={() =>
                                                     navigate(
-                                                        `/stores/${category.store?.id}`,
+                                                        detailPath('stores', category.store),
                                                     )
                                                 }
                                                 className="flex items-center gap-2 text-primary dark:text-primary hover:underline cursor-pointer font-medium text-sm"

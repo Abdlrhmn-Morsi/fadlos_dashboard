@@ -1,7 +1,7 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useState, useEffect } from 'react';
 import {
     User,
-    Loader2,
     Users,
     ArrowUpRight,
     Clock,
@@ -223,17 +223,7 @@ const FollowerList = () => {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                    {loading ? (
-                        <div className="col-span-full flex flex-col items-center justify-center py-20 gap-4">
-                            <Loader2
-                                size={32}
-                                className="text-primary animate-spin"
-                            />
-                            <span className="text-xs font-semibold text-slate-500   font-mono">
-                                {t('common:loading')}
-                            </span>
-                        </div>
-                    ) : followers.length === 0 ? (
+                    {loading ? <LoadingSkeleton variant="section" className="col-span-full" /> : followers.length === 0 ? (
                         <div className="col-span-full py-24 text-center bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border-2 border-dashed border-slate-200 dark:border-slate-800">
                             <div className="w-20 h-20 bg-white dark:bg-slate-800 rounded-3xl shadow-none shadow-none dark:shadow-none inline-flex items-center justify-center mb-6">
                                 <Users size={32} className="text-slate-200" />

@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import React, { useEffect } from 'react';
 import { useRecoilState } from 'recoil';
@@ -282,14 +283,7 @@ const UsersList: React.FC = () => {
             </div>
 
             <div className="table-container">
-                {loading ? (
-                    <div className="flex flex-col items-center justify-center py-32 gap-6">
-                        <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-lg animate-spin" />
-                        <div className="text-slate-500 font-semibold   text-xs">
-                            {t('common:loading')}...
-                        </div>
-                    </div>
-                ) : (
+                {loading ? <LoadingSkeleton variant="section" /> : (
                     <WorkspaceTableScroll className="overflow-x-auto custom-scrollbar">
                         <table className="workspace-table w-full border-collapse">
                             <thead>

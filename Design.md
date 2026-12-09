@@ -106,8 +106,8 @@ The same system covers products, categories and add-ons; orders and clients; sto
 - **Forms:** visible labels, accessible field names, 8px control corners, neutral surfaces, cobalt focus rings, readable placeholders, clear required fields, and grouped actions separated by a thin rule. Native selects, date, file, checkbox and radio controls retain their behavior. Toggle buttons expose switch state. Individual permission controls expose checked states and support Space/Enter; group buttons expose pressed or mixed states. Plan fields have IDs unique to their plan.
 - **Cards and details:** white or dark surface, 12px corners, one quiet border, consistent heading hierarchy, and semantic status chips. Responsive identity panels keep long store/client names inside the viewport. Empty states offer the relevant permitted next step.
 - **Actions and icons:** primary actions use action blue and white text; secondary actions use neutral surfaces and borders. Destructive and success actions keep accessible semantic colors. `WorkspaceIconButton` and `WorkspaceIconLink` provide localized names and matching focus targets. Color is supplementary to status text.
-- **Dialogs and drawers:** `WorkspaceDialog` supplies title, close control, backdrop, scrollable body, optional footer, focus management, and pending state. Forms, confirmations, review flows, subscription-code dialogs and client history share it. The end drawer mirrors in RTL. On phones, content fits the viewport and the body scrolls within the panel.
-- **Feedback:** loading indicators include accessible status text. Empty/loading/error states share the same surfaces. Long tables scroll locally; page headers and action groups wrap on phones. Dark theme uses lighter text and semantic colors against navy surfaces.
+- **Dialogs and drawers:** `WorkspaceDialog` supplies title, close control, backdrop, scrollable body, optional footer, focus management, and pending state. Forms, confirmations, review flows, subscription-code dialogs and client history share it. Confirmation messages and their footer actions are centered; form labels remain start-aligned. Dialog headings and action groups do not introduce page landmarks. The end drawer mirrors in RTL. On phones, content fits the viewport and the body scrolls within the panel.
+- **Feedback:** all fetched page, section, table and lookup content uses `LoadingSkeleton` / `LoadingTableRows`, with one localized status and decorative shimmer hidden from assistive technology. Shimmer uses shared neutral tokens, mirrors in RTL and stops under reduced motion. Saving/uploading buttons retain compact action progress. Empty/loading/error states share the same surfaces. Long tables scroll locally; page headers and action groups wrap on phones. Dark theme uses lighter text and semantic colors against navy surfaces.
 
 `src/styles/workspace.css` owns `--work-*` surface, text, border, action, secondary, mint, and danger tokens plus shared component states. Feature classes identify panels, page/section headings, fields, labels, tables, and form actions. Avoid per-page ornamental gradients, arbitrary accent palettes, heavy shadows, tiny uppercase text, and duplicated custom overlay implementations.
 
@@ -192,7 +192,7 @@ Mobile opening and closing both slide the persistent sidebar over 280ms using `c
 | Admin overview                                  | `src/features/dashboard/components/AdminDashboard.tsx`                                                                   |
 | All operational page tokens and components      | `src/styles/workspace.css`                                                                                               |
 | Shared modal, drawer, icon and table primitives | `src/components/ui/WorkspaceDialog.tsx`, `WorkspaceIconButton.tsx`, `WorkspaceIconLink.tsx`, `WorkspaceTableScroll.tsx`  |
-| Pagination and loading feedback                 | `src/components/common/Pagination.tsx`, `LoadingSpinner.tsx`                                                             |
+| Pagination and loading feedback                 | `src/components/common/Pagination.tsx`, `LoadingSkeleton.tsx`                                                             |
 | Design tokens, component styling, breakpoints   | `src/features/dashboard/dashboard.css`                                                                                   |
 | Notification controls                           | `src/features/notification/components/NotificationBadge.tsx`, `NotificationList.tsx`                                     |
 | Shared auth layout and controls                 | `src/features/auth/AuthLayout.tsx`, `AuthUI.tsx`, `auth.css`                                                             |
@@ -352,3 +352,10 @@ the initial HTML. Only the saved dashboard language choice (`language`, Arabic
 or English) overrides this default. Browser language and the old automatic
 detector cache do not select the dashboard language. The language switch and
 persistence of an explicit English choice remain available in both portals.
+
+
+## Mobile branding and detail URLs
+
+The phone top bar shows the Fadlos brand beside the menu button. At 380px and below the mark stays visible while the wordmark is hidden to preserve access to every header control; larger phones show both. The store-active indicator is hidden on mobile to avoid competing with the brand.
+
+Store and product detail links prefer URL-encoded slugs and fall back to IDs when missing or reserved by a static route. Existing ID bookmarks resolve and replace the URL with the current slug. Entities without slugs retain IDs. Mutation requests always use the resolved record ID. Store directory row backgrounds open details, while native name links support keyboard and modified clicks and action controls remain independent.

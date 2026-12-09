@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -39,7 +40,6 @@ import {
 import { branchesApi } from '../branches/api/branches.api';
 import { Branch } from '../../types/branch';
 import clsx from 'clsx';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
 import { useCache } from '../../contexts/CacheContext';
 
 interface StatCardProps {
@@ -212,7 +212,7 @@ const Analytics: React.FC = () => {
     const textColor = isDark ? '#53627b' : '#65738a';
 
     if (loading && !orderStats) {
-        return <LoadingSpinner />;
+        return <LoadingSkeleton />;
     }
 
     return (

@@ -1,3 +1,5 @@
+import { detailPath } from '../../utils/detail-links';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -31,7 +33,6 @@ import clsx from 'clsx';
 import { Pagination } from '../../components/common/Pagination';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { toast } from '../../utils/toast';
-import LoadingSpinner from '../../components/common/LoadingSpinner';
 import StatusModal from '../../components/common/StatusModal';
 
 const ReportedReviewList = () => {
@@ -428,11 +429,7 @@ const ReportedReviewList = () => {
                 </button>
             </div>
 
-            {loading ? (
-                <div className="py-20 flex justify-center">
-                    <LoadingSpinner fullHeight={false} />
-                </div>
-            ) : activeTab === 'reported' && reviews.length === 0 ? (
+            {loading ? <LoadingSkeleton variant="section" /> : activeTab === 'reported' && reviews.length === 0 ? (
                 <div className="workspace-panel text-center py-20 bg-white dark:bg-slate-900/50 rounded-lg border-2 border-dashed border-slate-200 dark:border-slate-800 shadow-none animate-in fade-in duration-700 stagger-2">
                     <ShieldAlert
                         size={48}
@@ -535,7 +532,7 @@ const ReportedReviewList = () => {
                                                     className="flex items-center gap-2 px-3 py-1 bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-lg shadow-none cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700 transition-all group/store"
                                                     onClick={() =>
                                                         navigate(
-                                                            `/stores/${review.store.id}`,
+                                                            detailPath('stores', review.store),
                                                         )
                                                     }
                                                 >
@@ -560,7 +557,7 @@ const ReportedReviewList = () => {
                                             className="mb-4 flex items-center gap-2 px-3 py-1 bg-primary/5 rounded-lg border border-primary/10 w-fit group/tag cursor-pointer active:scale-95 transition-all"
                                             onClick={() =>
                                                 navigate(
-                                                    `/products/${review.product.id}`,
+                                                    detailPath('products', review.product),
                                                 )
                                             }
                                         >

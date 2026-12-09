@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -12,7 +13,6 @@ import {
     Crown,
     Zap,
     Shield,
-    Loader2,
     ArrowUpRight,
     Infinity,
     CheckCircle2,
@@ -87,16 +87,7 @@ const UsagePage: React.FC = () => {
     }, []);
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center min-h-[60vh]">
-                <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
-                    <p className="text-sm text-slate-500 font-medium">
-                        {t('common:loading')}
-                    </p>
-                </div>
-            </div>
-        );
+        return <LoadingSkeleton />;
     }
 
     if (!data) return null;

@@ -1,3 +1,4 @@
+import LoadingSkeleton, { LoadingTableRows } from '../../components/common/LoadingSkeleton';
 import ClientToolbar from './ClientToolbar';
 import WorkspaceDialog from '../../components/ui/WorkspaceDialog';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
@@ -12,7 +13,6 @@ import {
     ArrowUpDown,
     ChevronRight,
     X,
-    Loader2,
     Clock,
     Package,
     ArrowLeft,
@@ -439,24 +439,7 @@ const ClientList = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? (
-                                <tr>
-                                    <td
-                                        colSpan={7}
-                                        className="px-6 py-12 text-center"
-                                    >
-                                        <div className="flex flex-col items-center gap-2">
-                                            <Loader2
-                                                size={32}
-                                                className="text-primary animate-spin"
-                                            />
-                                            <span className="text-sm text-slate-500 font-semibold  ">
-                                                {t('syncingClients')}
-                                            </span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ) : clients.length === 0 ? (
+                            {loading ? <LoadingTableRows columns={7} /> : clients.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={7}
@@ -636,17 +619,7 @@ const ClientList = () => {
                 <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
                     {viewMode === 'list' ? (
                         // --- LIST VIEW ---
-                        loadingOrders ? (
-                            <div className="flex flex-col items-center justify-center h-full gap-3">
-                                <Loader2
-                                    size={32}
-                                    className="text-primary animate-spin"
-                                />
-                                <p className="text-xs font-semibold text-slate-500  ">
-                                    {t('retrievingPurchases')}
-                                </p>
-                            </div>
-                        ) : clientOrders.length === 0 ? (
+                        loadingOrders ? <LoadingSkeleton variant="section" /> : clientOrders.length === 0 ? (
                             <div className="text-center py-20">
                                 <ShoppingBag
                                     size={48}
@@ -771,17 +744,7 @@ const ClientList = () => {
                             ))
                         )
                     ) : // --- DETAIL VIEW ---
-                    loadingOrderDetail ? (
-                        <div className="flex flex-col items-center justify-center h-full gap-3">
-                            <Loader2
-                                size={32}
-                                className="text-primary animate-spin"
-                            />
-                            <p className="text-xs font-semibold text-slate-500  ">
-                                {t('common:loading')}
-                            </p>
-                        </div>
-                    ) : (
+                    loadingOrderDetail ? <LoadingSkeleton variant="section" /> : (
                         selectedOrder && (
                             <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
                                 {/* Simplified Detail UI */}

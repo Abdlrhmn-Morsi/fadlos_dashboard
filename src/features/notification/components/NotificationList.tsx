@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import { useCallback, useRef, useEffect } from 'react';
 import { useNotification } from '../context/NotificationContext';
 import {
@@ -12,7 +13,6 @@ import clsx from 'clsx';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import LoadingSpinner from '../../../components/common/LoadingSpinner';
 
 // Icons mapping based on type
 const getIcon = (type: string) => {
@@ -115,11 +115,7 @@ export const NotificationList = () => {
             </div>
 
             <div className="max-h-96 overflow-y-auto">
-                {isLoading && displayNotifications.length === 0 ? (
-                    <div className="p-4">
-                        <LoadingSpinner fullHeight={false} size="sm" />
-                    </div>
-                ) : displayNotifications.length === 0 ? (
+                {isLoading && displayNotifications.length === 0 ? <LoadingSkeleton variant="section" /> : displayNotifications.length === 0 ? (
                     <div className="p-8 text-center text-slate-500 dark:text-slate-500 text-sm flex flex-col items-center">
                         <BellOff size={28} strokeWidth={1.4} />
                         <span className="mt-2 text-slate-500 dark:text-slate-500">

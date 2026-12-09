@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -283,11 +284,7 @@ const FreelancerMarketplace = () => {
                 </div>
             </div>
 
-            {loading ? (
-                <div className="flex justify-center py-24">
-                    <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-                </div>
-            ) : (freelancers || []).length > 0 ? (
+            {loading ? <LoadingSkeleton variant="section" /> : (freelancers || []).length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                     {(freelancers || []).map((profile: any) => (
                         <div

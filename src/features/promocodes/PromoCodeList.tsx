@@ -1,3 +1,4 @@
+import { LoadingTableRows } from '../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -12,7 +13,6 @@ import {
     DollarSign,
     Power,
     PowerOff,
-    Loader2,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -242,21 +242,7 @@ const PromoCodeList = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? (
-                                <tr>
-                                    <td colSpan={6} className="px-6 py-12">
-                                        <div className="flex flex-col items-center justify-center gap-2">
-                                            <Loader2
-                                                className="animate-spin text-primary"
-                                                size={32}
-                                            />
-                                            <span className="text-sm text-slate-500">
-                                                {t('retrievingCampaigns')}
-                                            </span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ) : promoCodes.length === 0 ? (
+                            {loading ? <LoadingTableRows columns={6} /> : promoCodes.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={6}

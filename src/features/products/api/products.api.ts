@@ -24,7 +24,7 @@ export const productsApi = {
      * Fetch a single product by ID
      */
     getProduct: async (id: string) => {
-        return apiService.get(`/products/${id}`);
+        return apiService.get(`/products/${encodeURIComponent(id)}`);
     },
     /**
      * Create a new product

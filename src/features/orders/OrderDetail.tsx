@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect } from 'react';
@@ -421,11 +422,7 @@ const OrderDetail = () => {
     };
 
     if (loading)
-        return (
-            <div className="flex h-screen items-center justify-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary/20"></div>
-            </div>
-        );
+        return <LoadingSkeleton />;
 
     if (!order)
         return (

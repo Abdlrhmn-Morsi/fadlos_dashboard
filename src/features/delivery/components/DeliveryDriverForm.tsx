@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconLink from '../../../components/ui/WorkspaceIconLink';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect } from 'react';
@@ -416,11 +417,7 @@ const DeliveryDriverForm = () => {
     );
 
     if (loading) {
-        return (
-            <div className="p-6 flex justify-center">
-                <div className="w-8 h-8 border-4 border-primary/20 border-t-transparent rounded-full animate-spin"></div>
-            </div>
-        );
+        return <LoadingSkeleton />;
     }
 
     return (

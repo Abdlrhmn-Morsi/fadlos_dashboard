@@ -1,9 +1,11 @@
+import { detailPath, shouldOpenDetailRow } from '../../../utils/detail-links';
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import React, { useEffect, useState } from 'react';
 import { useRecoilState } from 'recoil';
 import StoreStatusModal from './StoreStatusModal';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
     Store,
     Search,
@@ -319,14 +321,7 @@ const StoresList = () => {
             </div>
 
             <div className="table-container">
-                {loading ? (
-                    <div className="flex flex-col items-center justify-center py-32 gap-6">
-                        <div className="w-12 h-12 border-4 border-primary/20 border-t-primary rounded-lg animate-spin" />
-                        <div className="text-slate-500 font-semibold   text-xs">
-                            {t('syncing')}
-                        </div>
-                    </div>
-                ) : (
+                {loading ? <LoadingSkeleton variant="section" /> : (
                     <WorkspaceTableScroll className="overflow-x-auto custom-scrollbar">
                         <table className="workspace-table w-full border-collapse">
                             <thead>
@@ -356,7 +351,10 @@ const StoresList = () => {
                                     stores.map((store: any) => (
                                         <tr
                                             key={store.id}
-                                            className="table-row group"
+                                            className="table-row group cursor-pointer"
+                                            onClick={(event) => {
+                                                if (shouldOpenDetailRow(event)) navigate(detailPath('stores', store));
+                                            }}
                                         >
                                             <td className="table-cell">
                                                 <div className="flex items-center gap-4">
@@ -379,14 +377,7 @@ const StoresList = () => {
                                                                 .toUpperCase()}
                                                         </div>
                                                     )}
-                                                    <div
-                                                        className="cursor-pointer"
-                                                        onClick={() =>
-                                                            navigate(
-                                                                `/stores/${store.id}`,
-                                                            )
-                                                        }
-                                                    >
+                                                    <Link to={detailPath('stores', store)} className="store-detail-link">
                                                         <div className="flex items-center gap-1.5 group">
                                                             <div className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 group-hover:text-primary transition-colors hover:underline">
                                                                 {isRTL
@@ -414,7 +405,7 @@ const StoresList = () => {
                                                                       .businessType
                                                                       ?.en_name}
                                                         </div>
-                                                    </div>
+                                                    </Link>
                                                 </div>
                                             </td>
                                             <td className="table-cell">
@@ -463,7 +454,7 @@ const StoresList = () => {
                                                     <button
                                                         onClick={() =>
                                                             navigate(
-                                                                `/stores/${store.id}`,
+                                                                detailPath('stores', store),
                                                             )
                                                         }
                                                         className="workspace-icon-button p-3 text-slate-500 hover:text-primary hover:bg-primary/5 dark:hover:bg-primary rounded-lg transition-all active:scale-90"

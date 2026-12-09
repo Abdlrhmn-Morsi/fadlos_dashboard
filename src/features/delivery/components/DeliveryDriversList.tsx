@@ -1,3 +1,4 @@
+import { LoadingTableRows } from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
 import {
@@ -721,21 +722,7 @@ const DeliveryDriversList = ({
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {loading ? (
-                                <tr>
-                                    <td
-                                        colSpan={6}
-                                        className="px-6 py-12 text-center"
-                                    >
-                                        <div className="flex flex-col items-center gap-3">
-                                            <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-                                            <span className="text-slate-500 text-sm">
-                                                {t('loading')}...
-                                            </span>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ) : drivers.length > 0 ? (
+                            {loading ? <LoadingTableRows columns={7} /> : drivers.length > 0 ? (
                                 drivers.map((driver) => (
                                     <tr
                                         key={driver.id}

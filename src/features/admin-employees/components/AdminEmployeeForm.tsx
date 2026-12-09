@@ -1,3 +1,4 @@
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import WorkspaceIconLink from '../../../components/ui/WorkspaceIconLink';
 import React, { useState, useEffect } from 'react';
@@ -21,7 +22,6 @@ import clsx from 'clsx';
 import { AdminEmployeesApiService } from '../api/admin-employees.api';
 import { AdminRolesApiService } from '../../admin-roles/api/admin-roles.api';
 import { AdminRole } from '../../admin-roles/models/admin-role.model';
-import LoadingSpinner from '../../../components/common/LoadingSpinner';
 
 const AdminEmployeeForm = () => {
     const { t } = useTranslation(['common']);
@@ -132,7 +132,7 @@ const AdminEmployeeForm = () => {
     };
 
     if (loading) {
-        return <LoadingSpinner />;
+        return <LoadingSkeleton />;
     }
 
     return (

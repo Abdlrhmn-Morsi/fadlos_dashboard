@@ -1579,44 +1579,12 @@ a.dashboard-ranked-item:hover strong {
     height: 30px;
   }
 }
-.dashboard-loading {
-  padding-top: 42px;
-}
-.dashboard-loading-title,
-.dashboard-loading-intro,
-.dashboard-loading-metric,
-.dashboard-loading-chart {
-  background: var(--dash-line);
-  animation: dashboard-loading-pulse 1.8s ease-in-out infinite;
-}
-.dashboard-loading-title {
-  width: 45%;
-  height: 32px;
-  margin-bottom: 16px;
-}
-.dashboard-loading-intro {
-  width: 65%;
-  height: 14px;
-  margin-bottom: 36px;
-}
-.dashboard-loading-metric {
-  height: 154px;
-}
-.dashboard-loading-chart {
-  height: 360px;
-  margin-top: 24px;
-}
 .dashboard-load-error {
   min-height: 360px;
 }
 .dashboard-load-error h1 {
   font-size: 20px;
   font-weight: 600;
-}
-@keyframes dashboard-loading-pulse {
-  50% {
-    opacity: 0.45;
-  }
 }
 .dashboard-sidebar-brand.is-collapsed {
   height: 100px;
@@ -1707,12 +1675,6 @@ a.dashboard-ranked-item:hover strong {
 }
 .dark .text-primary {
   color: #a6bbff;
-}
-.dashboard-loading-title,
-.dashboard-loading-intro,
-.dashboard-loading-metric,
-.dashboard-loading-chart {
-  border-radius: 10px;
 }
 /* The logo and labels stay mounted as the navigation changes width. */
 .dashboard-sidebar {
