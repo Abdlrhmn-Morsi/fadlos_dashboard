@@ -13,6 +13,8 @@ export function componentHarness(url, dependencies = {}, initialStates = []) {
     const effects = [];
     let stateIndex = 0;
     let effectIndex = 0;
+    let refIndex = 0;
+    const refs = [];
     let pending = [];
     const fakeReact = {
         ...React,
@@ -30,13 +32,17 @@ export function componentHarness(url, dependencies = {}, initialStates = []) {
         },
         useCallback: fn => fn,
         useMemo: fn => fn(),
-        useRef: current => ({ current }),
+        useRef(current) {
+            const index = refIndex++;
+            if (!(index in refs)) refs[index] = { current };
+            return refs[index];
+        },
     };
     const exports = {};
     vm.runInNewContext(ts.transpileModule(readFileSync(url, 'utf8'), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
     }).outputText, {
-        exports, console, setTimeout, clearTimeout, URLSearchParams,
+        exports, console, setTimeout, clearTimeout, URLSearchParams, FormData,
         require(id) {
             if (id === 'react') return { ...fakeReact, default: fakeReact };
             if (id === 'clsx') return { default: require(id) };
@@ -47,8 +53,9 @@ export function componentHarness(url, dependencies = {}, initialStates = []) {
     });
     return {
         states,
-        render() { stateIndex = 0; effectIndex = 0; pending = []; return exports.default(); },
+        render(props) { stateIndex = 0; effectIndex = 0; refIndex = 0; pending = []; return exports.default(props); },
         async effects() { pending.forEach(effect => effect()); await new Promise(resolve => setImmediate(resolve)); },
+        unmount() { effects.forEach(effect => effect?.cleanup?.()); },
     };
 }
 

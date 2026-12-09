@@ -28,6 +28,7 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
         sort: 0,
         isActive: true,
     });
+    const translationRequest = React.useRef(0);
 
     useEffect(() => {
         if (category) {
@@ -38,16 +39,20 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
                 isActive: category.isActive ?? true,
             });
         }
+        return () => { translationRequest.current++; };
     }, [category]);
 
     const handleTranslate = async (arabicName: string) => {
         if (!arabicName || formData.name) return;
+        const request = ++translationRequest.current;
         try {
             const res: any = await toolsApi.translate(arabicName, 'ar', 'en');
             const translated =
                 typeof res === 'string' ? res : res.translatedText;
-            if (translated) {
-                setFormData((prev) => ({ ...prev, name: translated }));
+            if (translated && request === translationRequest.current) {
+                setFormData((prev) => prev.name || prev.nameAr !== arabicName
+                    ? prev
+                    : { ...prev, name: translated });
                 toast.success(t('categoryTranslated'));
             }
         } catch (error) {
@@ -117,12 +122,13 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
                             className="workspace-input w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary/20 outline-none transition-all placeholder:text-slate-500"
                             placeholder={t('placeholderNameAr')}
                             value={formData.nameAr}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                                translationRequest.current++;
                                 setFormData({
                                     ...formData,
                                     nameAr: e.target.value,
-                                })
-                            }
+                                });
+                            }}
                             onBlur={(e) => handleTranslate(e.target.value)}
                             aria-label={String(t('categoryNameAr'))}
                         />
@@ -145,12 +151,13 @@ const CategoryFormModal: React.FC<CategoryFormModalProps> = ({
                             className="workspace-input w-full px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary/20 outline-none transition-all placeholder:text-slate-500"
                             placeholder={t('placeholderNameEn')}
                             value={formData.name}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                                translationRequest.current++;
                                 setFormData({
                                     ...formData,
                                     name: e.target.value,
-                                })
-                            }
+                                });
+                            }}
                             aria-label={String(t('categoryNameEn'))}
                         />
                     </div>

@@ -185,6 +185,22 @@ const ProductForm = () => {
     const [existingImages, setExistingImages] = useState<string[]>([]);
     const [imagesToDelete, setImagesToDelete] = useState<string[]>([]);
     const [newImages, setNewImages] = useState<File[]>([]);
+    const translationRequests = React.useRef<Record<string, number>>({});
+    const translationSession = React.useRef(0);
+    const variantRevision = React.useRef(0);
+
+    const cancelTranslation = (key: string) => {
+        translationRequests.current[key] = (translationRequests.current[key] || 0) + 1;
+        return translationRequests.current[key];
+    };
+
+    const changeTranslatedField = (
+        field: 'name' | 'nameAr' | 'description' | 'descriptionAr',
+        value: string,
+    ) => {
+        cancelTranslation(field === 'nameAr' ? 'name' : field === 'descriptionAr' ? 'description' : field);
+        setFormData(prev => ({ ...prev, [field]: value }));
+    };
 
     useEffect(() => {
         fetchCategories();
@@ -194,6 +210,7 @@ const ProductForm = () => {
         if (isEditMode) {
             fetchProduct();
         }
+        return () => { translationSession.current++; };
     }, [id]);
 
     const fetchSubscriptionUsage = async () => {
@@ -317,14 +334,18 @@ const ProductForm = () => {
         field: 'name' | 'description',
         value: string,
     ) => {
-        if (!value) return;
+        if (!value || formData[field]) return;
+        const request = cancelTranslation(field);
+        const session = translationSession.current;
+        const source = field === 'name' ? 'nameAr' : 'descriptionAr';
         try {
             const res: any = await toolsApi.translate(value, 'ar', 'en');
             const translated =
                 typeof res === 'string' ? res : res.translatedText;
 
-            if (translated && !formData[field]) {
+            if (translated && request === translationRequests.current[field] && session === translationSession.current) {
                 setFormData((prev) => {
+                    if (prev[field] || prev[source] !== value) return prev;
                     const newData = { ...prev, [field]: translated };
                     if (field === 'name' && !prev.sku) {
                         newData.sku = generateSKU(translated);
@@ -339,16 +360,39 @@ const ProductForm = () => {
     };
 
     const handleVariantTranslate = async (
-        text: string,
-        callback: (translated: string) => void,
+        variantIndex: number,
+        valueIndex?: number,
     ) => {
-        if (!text) return;
+        const variant = formData.variants[variantIndex];
+        const value = valueIndex === undefined ? undefined : variant?.values[valueIndex];
+        const text = valueIndex === undefined ? variant?.nameAr : value?.valueAr;
+        const target = valueIndex === undefined ? variant?.name : value?.value;
+        if (!text || target) return;
+        const key = valueIndex === undefined ? `variant:${variantIndex}` : `variant:${variantIndex}:value:${valueIndex}`;
+        const request = cancelTranslation(key);
+        const session = translationSession.current;
+        const revision = variantRevision.current;
         try {
             const res: any = await toolsApi.translate(text, 'ar', 'en');
             const translated =
                 typeof res === 'string' ? res : res.translatedText;
-            if (translated) {
-                callback(translated);
+            if (translated && request === translationRequests.current[key] && session === translationSession.current && revision === variantRevision.current) {
+                setFormData(prev => {
+                    const current = prev.variants[variantIndex];
+                    if (!current) return prev;
+                    const variants = [...prev.variants];
+                    if (valueIndex === undefined) {
+                        if (current.name || current.nameAr !== text) return prev;
+                        variants[variantIndex] = { ...current, name: translated };
+                    } else {
+                        const currentValue = current.values[valueIndex];
+                        if (!currentValue || currentValue.value || currentValue.valueAr !== text) return prev;
+                        const values = [...current.values];
+                        values[valueIndex] = { ...currentValue, value: translated };
+                        variants[variantIndex] = { ...current, values };
+                    }
+                    return { ...prev, variants };
+                });
             }
         } catch (error) {
             console.error('Variant translation error', error);
@@ -390,6 +434,7 @@ const ProductForm = () => {
     };
 
     const removeVariant = (index: number) => {
+        variantRevision.current++;
         setFormData((prev) => ({
             ...prev,
             variants: prev.variants.filter((_, i) => i !== index),
@@ -397,6 +442,7 @@ const ProductForm = () => {
     };
 
     const updateVariant = (index: number, field: keyof Variant, value: any) => {
+        if (field === 'name' || field === 'nameAr') cancelTranslation(`variant:${index}`);
         const newVariants = [...formData.variants];
         newVariants[index] = {
             ...newVariants[index],
@@ -420,6 +466,7 @@ const ProductForm = () => {
     };
 
     const removeVariantValue = (variantIndex: number, valueIndex: number) => {
+        variantRevision.current++;
         const newVariants = [...formData.variants];
         newVariants[variantIndex].values = newVariants[
             variantIndex
@@ -433,6 +480,7 @@ const ProductForm = () => {
         field: keyof VariantValue,
         value: any,
     ) => {
+        if (field === 'value' || field === 'valueAr') cancelTranslation(`variant:${variantIndex}:value:${valueIndex}`);
         const newVariants = [...formData.variants];
         newVariants[variantIndex].values[valueIndex] = {
             ...newVariants[variantIndex].values[valueIndex],
@@ -745,10 +793,7 @@ const ProductForm = () => {
                                         placeholder={t('placeholderNameAr')}
                                         value={formData.nameAr}
                                         onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                nameAr: e.target.value,
-                                            })
+                                            changeTranslatedField('nameAr', e.target.value)
                                         }
                                         onBlur={() =>
                                             handleTranslate(
@@ -775,10 +820,7 @@ const ProductForm = () => {
                                             required
                                             value={formData.name}
                                             onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    name: e.target.value,
-                                                })
+                                                changeTranslatedField('name', e.target.value)
                                             }
                                             onBlur={() => {
                                                 if (
@@ -810,11 +852,7 @@ const ProductForm = () => {
                                             placeholder={t('placeholderDescAr')}
                                             value={formData.descriptionAr}
                                             onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    descriptionAr:
-                                                        e.target.value,
-                                                })
+                                                changeTranslatedField('descriptionAr', e.target.value)
                                             }
                                             onBlur={() =>
                                                 handleTranslate(
@@ -836,10 +874,7 @@ const ProductForm = () => {
                                             placeholder={t('placeholderDescEn')}
                                             value={formData.description}
                                             onChange={(e) =>
-                                                setFormData({
-                                                    ...formData,
-                                                    description: e.target.value,
-                                                })
+                                                changeTranslatedField('description', e.target.value)
                                             }
                                             dir="ltr"
                                             maxLength={255}
@@ -901,13 +936,7 @@ const ProductForm = () => {
                                                             }
                                                             onBlur={() =>
                                                                 handleVariantTranslate(
-                                                                    variant.nameAr,
-                                                                    (trans) =>
-                                                                        updateVariant(
-                                                                            vIdx,
-                                                                            'name',
-                                                                            trans,
-                                                                        ),
+                                                                    vIdx,
                                                                 )
                                                             }
                                                             className="workspace-input w-full px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary/20 outline-none transition-all"
@@ -1193,16 +1222,8 @@ const ProductForm = () => {
                                                                         }
                                                                         onBlur={() =>
                                                                             handleVariantTranslate(
-                                                                                val.valueAr,
-                                                                                (
-                                                                                    trans,
-                                                                                ) =>
-                                                                                    updateVariantValue(
-                                                                                        vIdx,
-                                                                                        valIdx,
-                                                                                        'value',
-                                                                                        trans,
-                                                                                    ),
+                                                                                vIdx,
+                                                                                valIdx,
                                                                             )
                                                                         }
                                                                         className="workspace-input w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg"
