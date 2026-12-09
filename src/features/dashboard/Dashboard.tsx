@@ -47,8 +47,10 @@ const Dashboard: React.FC = () => {
                 const dashboardScope = {
                     userId: user.id,
                     role: user.role,
-                    storeId: user.store?.id,
-                    branchId: user.profile?.employee?.branchId || user.profile?.employee?.branch?.id,
+                    storeId: user.store?.id || user.storeId,
+                    branchId: user.role === UserRole.EMPLOYEE
+                        ? user.employeeRole?.branchId || user.branchId || user.profile?.employee?.branchId
+                        : undefined,
                 };
                 const storeCacheKey = 'store-details';
 

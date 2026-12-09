@@ -14,11 +14,14 @@ interface User {
     profileImage?: string;
     phone?: string;
     store?: any;
+    storeId?: string;
+    branchId?: string;
     isActive?: boolean;
     isEmailVerified?: boolean;
     employeeRole?: {
         id: string;
         name: string;
+        branchId?: string;
         permissions: string[];
     };
     adminPermissions?: string[];
