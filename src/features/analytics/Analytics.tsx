@@ -154,14 +154,17 @@ const Analytics: React.FC = () => {
     }, [getCache, setCache]);
 
     useEffect(() => {
+        let active = true;
         const loadStats = async () => {
             // Only fetch if not custom OR if both dates are set for custom
             if (period === 'custom' && (!startDate || !endDate)) return;
 
+            const rangeStart = period === 'custom' ? startDate : undefined;
+            const rangeEnd = period === 'custom' ? endDate : undefined;
             const cacheParams = {
                 period,
-                startDate,
-                endDate,
+                startDate: rangeStart,
+                endDate: rangeEnd,
                 branchId: selectedBranchId,
             };
             const cacheKey = 'analytics-stats';
@@ -180,15 +183,16 @@ const Analytics: React.FC = () => {
             try {
                 const branchFilter = selectedBranchId || undefined;
                 const [orders, merchant, customers] = await Promise.all([
-                    fetchOrderStats(period, startDate, endDate, branchFilter),
-                    fetchProductMerchantStats(startDate, endDate, branchFilter),
+                    fetchOrderStats(period, rangeStart, rangeEnd, branchFilter),
+                    fetchProductMerchantStats(rangeStart, rangeEnd, branchFilter),
                     fetchCustomerAnalytics(
                         period === 'all' ? '30d' : period,
-                        startDate,
-                        endDate,
+                        rangeStart,
+                        rangeEnd,
                         branchFilter,
                     ),
                 ]);
+                if (!active) return;
                 setOrderStats(orders);
                 setMerchantStats(merchant);
                 setCustomerStats(customers);
@@ -202,10 +206,11 @@ const Analytics: React.FC = () => {
             } catch (err) {
                 console.error('Failed to load analytics:', err);
             } finally {
-                setLoading(false);
+                if (active) setLoading(false);
             }
         };
         loadStats();
+        return () => { active = false; };
     }, [period, startDate, endDate, selectedBranchId, getCache, setCache]);
 
     const gridColor = isDark ? '#1b263d' : '#eef2ef';
@@ -241,7 +246,13 @@ const Analytics: React.FC = () => {
                         ].map((p) => (
                             <button
                                 key={p.id}
-                                onClick={() => setPeriod(p.id)}
+                                onClick={() => {
+                                    setPeriod(p.id);
+                                    if (p.id !== 'custom') {
+                                        setStartDate('');
+                                        setEndDate('');
+                                    }
+                                }}
                                 className={
                                     'workspace-button ' +
                                     (clsx(
