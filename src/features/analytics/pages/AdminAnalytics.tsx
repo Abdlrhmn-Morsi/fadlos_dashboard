@@ -44,6 +44,7 @@ import {
     fetchSystemAnalytics,
 } from '../api/analytics.api';
 import clsx from 'clsx';
+import { formatCalendarDate, formatCalendarMonth } from '../../../utils/calendar-labels';
 
 const PLAN_COLORS: Record<string, string> = {
     free: '#65738a',
@@ -91,21 +92,8 @@ const AdminAnalytics: React.FC = () => {
     const gridColor = isDark ? '#1b263d' : '#eef2ef';
     const textColor = isDark ? '#53627b' : '#65738a';
 
-    const formatDate = (dateStr: string) => {
-        if (!dateStr) return '';
-        try {
-            return new Date(dateStr).toLocaleDateString(
-                isRTL ? 'ar-EG' : 'en-US',
-                {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                },
-            );
-        } catch (e) {
-            return dateStr;
-        }
-    };
+    const locale = isRTL ? 'ar-EG' : 'en-US';
+    const formatDate = (dateStr: string) => formatCalendarDate(dateStr, locale);
 
     const getDateRangeLabel = () => {
         if (!startDate && !endDate) return t('dashboard:allTime');
@@ -241,9 +229,7 @@ const AdminAnalytics: React.FC = () => {
                                     )}
                                 >
                                     <p className="text-slate-500 dark:text-slate-500 text-xs font-semibold   mb-1">
-                                        {(subData as any).isFiltered
-                                            ? t('common:periodRevenue')
-                                            : t('dashboard:thisMonthRevenue')}
+                                        {t('dashboard:thisMonthRevenue')}
                                     </p>
                                     <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                         {(
@@ -251,34 +237,30 @@ const AdminAnalytics: React.FC = () => {
                                         ).toLocaleString()}{' '}
                                         {t('common:systemCurrency')}
                                     </h2>
-                                    {!(subData as any).isFiltered && (
-                                        <div
-                                            className={clsx(
-                                                'flex items-center gap-1 mt-2 text-[11px] font-semibold ',
-                                                (subData.revenueGrowth || 0) >=
-                                                    0
-                                                    ? 'text-emerald-600'
-                                                    : 'text-rose-600',
-                                                isRTL && 'flex-row-reverse',
-                                            )}
-                                        >
-                                            {(subData.revenueGrowth || 0) >=
-                                            0 ? (
-                                                <ArrowUpRight size={12} />
-                                            ) : (
-                                                <ArrowDownRight size={12} />
-                                            )}
-                                            {Math.abs(
-                                                subData.revenueGrowth || 0,
-                                            ).toFixed(1)}
-                                            % {t('dashboard:vsLastMonth')}
-                                        </div>
-                                    )}
-                                    {(subData as any).isFiltered && (
-                                        <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
-                                            {getDateRangeLabel()}
-                                        </p>
-                                    )}
+                                    <div
+                                        className={clsx(
+                                            'flex items-center gap-1 mt-2 text-[11px] font-semibold ',
+                                            (subData.revenueGrowth || 0) >=
+                                                0
+                                                ? 'text-emerald-600'
+                                                : 'text-rose-600',
+                                            isRTL && 'flex-row-reverse',
+                                        )}
+                                    >
+                                        {(subData.revenueGrowth || 0) >=
+                                        0 ? (
+                                            <ArrowUpRight size={12} />
+                                        ) : (
+                                            <ArrowDownRight size={12} />
+                                        )}
+                                        {Math.abs(
+                                            subData.revenueGrowth || 0,
+                                        ).toFixed(1)}
+                                        % {t('dashboard:vsLastMonth')}
+                                    </div>
+                                    <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
+                                        {t('dashboard:currentCairoMonthScope')}
+                                    </p>
                                 </div>
                                 <div className="w-12 h-12 rounded bg-primary/5 dark:bg-primary text-primary dark:text-primary flex items-center justify-center shadow-none">
                                     <TrendingUp size={24} />
@@ -323,26 +305,18 @@ const AdminAnalytics: React.FC = () => {
                                     )}
                                 >
                                     <p className="text-slate-500 dark:text-slate-500 text-xs font-semibold   mb-1">
-                                        {(subData as any).isFiltered
-                                            ? t('common:periodTransactions')
-                                            : t(
-                                                  'dashboard:monthlyTransactions',
-                                              )}
+                                        {t('dashboard:monthlyTransactions')}
                                     </p>
                                     <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                         {subData.thisMonthTransactions || 0}
                                     </h2>
-                                    {!(subData as any).isFiltered && (
-                                        <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
-                                            {t('dashboard:lastMonth')}:{' '}
-                                            {subData.lastMonthTransactions || 0}
-                                        </p>
-                                    )}
-                                    {(subData as any).isFiltered && (
-                                        <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
-                                            {getDateRangeLabel()}
-                                        </p>
-                                    )}
+                                    <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
+                                        {t('dashboard:lastMonth')}:{' '}
+                                        {subData.lastMonthTransactions || 0}
+                                    </p>
+                                    <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
+                                        {t('dashboard:currentCairoMonthScope')}
+                                    </p>
                                 </div>
                                 <div className="w-12 h-12 rounded bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-none">
                                     <Zap size={24} />
@@ -359,13 +333,16 @@ const AdminAnalytics: React.FC = () => {
                                 className={
                                     'workspace-card-title ' +
                                     (clsx(
-                                        'text-lg font-semibold  tracking-tight text-slate-900 dark:text-slate-100 mb-8',
+                                        'text-lg font-semibold  tracking-tight text-slate-900 dark:text-slate-100 mb-2',
                                         isRTL && 'text-right',
                                     ) || '')
                                 }
                             >
                                 {t('dashboard:subscriptionRevenueTrend')}
                             </h2>
+                            <p className="text-xs text-slate-500 font-medium mb-8">
+                                {t('dashboard:fixedSixCairoMonthsScope')}
+                            </p>
                             <div className="h-[300px] w-full">
                                 <ResponsiveContainer
                                     initialDimension={{
@@ -414,13 +391,7 @@ const AdminAnalytics: React.FC = () => {
                                             }}
                                             dy={10}
                                             reversed={isRTL}
-                                            tickFormatter={(val) => {
-                                                const d = new Date(val + '-01');
-                                                return d.toLocaleDateString(
-                                                    isRTL ? 'ar-EG' : 'en-US',
-                                                    { month: 'short' },
-                                                );
-                                            }}
+                                            tickFormatter={(val) => formatCalendarMonth(val, locale)}
                                         />
                                         <YAxis
                                             axisLine={false}
@@ -1065,7 +1036,7 @@ const AdminAnalytics: React.FC = () => {
                                 isRTL && 'text-right',
                             )}
                         >
-                            {t('dashboard:last6Months')}
+                            {t('dashboard:fixedSixCairoMonthsScope')}
                         </p>
                         <div className="h-[350px] w-full">
                             <ResponsiveContainer
@@ -1090,13 +1061,7 @@ const AdminAnalytics: React.FC = () => {
                                         }}
                                         dy={10}
                                         reversed={isRTL}
-                                        tickFormatter={(val) => {
-                                            const d = new Date(val + '-01');
-                                            return d.toLocaleDateString(
-                                                isRTL ? 'ar-EG' : 'en-US',
-                                                { month: 'short' },
-                                            );
-                                        }}
+                                        tickFormatter={(val) => formatCalendarMonth(val, locale)}
                                     />
                                     <YAxis
                                         axisLine={false}

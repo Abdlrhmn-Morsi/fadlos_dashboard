@@ -173,7 +173,7 @@ export default function AdminDashboard({ stats }: { stats: DashboardStats }) {
                             title={t('totalStores')}
                             value={number(stats.totalStores)}
                             icon={Store}
-                            detail={t('workspace.storesThisMonth', {
+                            detail={t('workspace.storesLast30Days', {
                                 count: stats.newStoresCount || 0,
                             })}
                         />
