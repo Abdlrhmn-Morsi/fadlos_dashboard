@@ -43,6 +43,7 @@ export default function StatusModal({
             isOpen={isOpen}
             onClose={onClose}
             title={title}
+            className="workspace-dialog-feedback"
             width="440px"
             busy={isLoading}
             footer={

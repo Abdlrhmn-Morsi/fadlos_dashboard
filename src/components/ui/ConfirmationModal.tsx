@@ -40,6 +40,7 @@ export default function ConfirmationModal({
             onClose={onCancel}
             title={title}
             busy={isLoading}
+            className="workspace-dialog-feedback"
             width="440px"
             footer={
                 <>

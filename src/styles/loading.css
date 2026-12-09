@@ -1,0 +1,35 @@
+.workspace-skeleton { min-width: 0; width: 100%; color: var(--work-muted); }
+.skeleton-content { min-width: 0; }
+.skeleton-heading { display: grid; gap: 12px; margin-block-end: 24px; }
+.skeleton-block { display: block; position: relative; overflow: hidden; background: var(--work-line); border-radius: 8px; }
+.skeleton-block::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--work-surface) 70%, transparent), transparent); transform: translateX(-100%); animation: workspace-shimmer 1.8s ease-in-out infinite; }
+[dir='rtl'] .skeleton-block::after { animation-direction: reverse; }
+.skeleton-title { height: 28px; width: min(60%, 280px); }
+.skeleton-subtitle { height: 12px; width: min(85%, 440px); }
+.skeleton-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-block-end: 24px; }
+.skeleton-card { height: 112px; }
+.skeleton-rows { border: 1px solid var(--work-line); border-radius: 12px; background: var(--work-surface); overflow: hidden; }
+.skeleton-row { display: flex; align-items: center; gap: 16px; padding: 20px; min-width: 0; }
+.skeleton-row + .skeleton-row { border-block-start: 1px solid var(--work-line); }
+.skeleton-avatar { width: 40px; height: 40px; flex-shrink: 0; }
+.skeleton-copy { display: grid; gap: 10px; flex: 1; min-width: 0; }
+.skeleton-line { height: 12px; width: 80%; }
+.skeleton-line.is-short { width: 50%; height: 10px; }
+.skeleton-value { width: 60px; height: 16px; }
+.workspace-skeleton.is-section { padding: 20px; }
+.workspace-skeleton.is-row .skeleton-rows { border: 0; border-radius: 0; }
+.workspace-skeleton.is-inline { display: inline-flex; width: 64px; vertical-align: middle; }
+.skeleton-inline { height: 14px; width: 100%; }
+.workspace-table td.skeleton-table-cell, .skeleton-table-cell { padding: 0; }
+.dashboard-boot { min-height: 100dvh; padding: 24px; background: var(--work-bg); }
+.dashboard-boot > .fadlos-brand { margin-block-end: 32px; }
+@keyframes workspace-shimmer { to { transform: translateX(100%); } }
+@media (max-width: 767px) {
+  .skeleton-summary { gap: 12px; }
+  .skeleton-card { height: 88px; }
+  .skeleton-row { gap: 12px; padding: 16px; }
+  .workspace-skeleton.is-section { padding: 16px; }
+  .skeleton-value { width: 32px; }
+  .dashboard-boot { padding: 20px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .skeleton-block::after { animation: none; transform: none; } }

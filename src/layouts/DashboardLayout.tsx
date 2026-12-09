@@ -1316,7 +1316,7 @@ const DashboardLayout: React.FC = () => {
                 )}
             >
                 <header className="dashboard-topbar flex items-center justify-between shrink-0 relative z-30 print:hidden">
-                    <div className="flex items-center gap-4">
+                    <div className="dashboard-topbar-identity flex items-center gap-4">
                         <button
                             className="lg:hidden p-2 -mx-2 text-slate-500 hover:text-primary transition-colors"
                             aria-label={t('dashboard:workspace.openMenu')}
@@ -1330,6 +1330,7 @@ const DashboardLayout: React.FC = () => {
                                 className={isRTL ? 'rotate-180' : ''}
                             />
                         </button>
+                        <Link to="/" className="dashboard-mobile-brand"><BrandLogo /></Link>
                         {!isAdmin && user?.store && hasPermission(Permissions.STORE_VIEW) ? (
                             <Link
                                 to="/store-settings"

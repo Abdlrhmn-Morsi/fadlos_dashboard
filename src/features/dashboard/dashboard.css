@@ -1953,3 +1953,22 @@ a.dashboard-ranked-item:hover strong {
 
 .dashboard-store-active { display: inline-flex; align-items: center; flex-shrink: 0; color: #326447; }
 .dark .dashboard-store-active { color: #bfdfcb; }
+
+.dashboard-mobile-brand { display: none; }
+@media (max-width: 1023px) {
+  .dashboard-mobile-brand { display: inline-flex; align-items: center; min-height: 40px; }
+  .dashboard-mobile-brand .fadlos-brand { gap: 6px; }
+  .dashboard-mobile-brand .fadlos-brand-mark { width: 26px; height: 26px; }
+  .dashboard-mobile-brand .fadlos-brand-name { font-size: 20px; }
+  .dashboard-topbar-identity { gap: 8px; min-width: 0; }
+  .dashboard-topbar-identity .dashboard-store-active { display: none; }
+}
+@media (max-width: 767px) {
+  .dashboard-topbar { gap: 6px; }
+  .dashboard-topbar-tools { gap: 0; }
+  .dashboard-topbar-tools > button { min-width: 34px; padding-inline: 4px; }
+  .dashboard-topbar-tools > button[aria-label]::before { display: none; }
+  .dashboard-topbar-identity > button { margin: 0; padding: 6px; }
+  .dashboard-search-trigger { padding: 6px; }
+}
+@media (max-width: 380px) { .dashboard-mobile-brand .fadlos-brand-name { display: none; } }

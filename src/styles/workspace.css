@@ -404,6 +404,7 @@
   flex-shrink: 0;
 }
 .workspace-dialog-message {
+  text-align: center;
   color: var(--work-muted);
   margin-bottom: 20px;
   font-size: 13px;
@@ -1531,3 +1532,5 @@ button.store-detail-stat:hover { border-color: var(--work-action); }
     flex: 1;
   }
 }
+
+.workspace-dialog-feedback .workspace-modal-footer { justify-content: center; }

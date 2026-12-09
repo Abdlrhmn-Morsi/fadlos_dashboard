@@ -3,6 +3,7 @@
 @import "./styles/brand.css";
 @import "./features/dashboard/dashboard.css";
 @import "./styles/workspace.css";
+@import "./styles/loading.css";
 @import "./styles/motion.css";
 
 @theme {
