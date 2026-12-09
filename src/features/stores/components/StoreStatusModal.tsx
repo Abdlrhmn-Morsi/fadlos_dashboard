@@ -41,13 +41,13 @@ const StoreStatusModal: React.FC<StoreStatusModalProps> = ({
         setLoading(true);
         try {
             await updateStoreStatus(store.id, formData);
-            toast.success('Store status updated successfully');
+            toast.success(t('common:statusUpdated'));
             onSuccess();
             onClose();
         } catch (error: any) {
             console.error('Failed to update store status:', error);
             const msg =
-                error.response?.data?.message || 'Failed to update status';
+                error.response?.data?.message || t('common:errorUpdatingStatus');
             toast.error(Array.isArray(msg) ? msg[0] : msg);
         } finally {
             setLoading(false);
