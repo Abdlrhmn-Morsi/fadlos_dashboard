@@ -73,7 +73,7 @@ test('passes matching command twins and maps plan to planning', () => {
   const result = run(root);
 
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /✓  plan \(planning in toml dirs\)/);
+  assert.match(result.stdout, /✓ {2}plan \(planning in toml dirs\)/);
   assert.match(result.stdout, /1 commands checked — 0 error\(s\) — PASSED/);
 });
 

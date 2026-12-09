@@ -72,7 +72,7 @@ function validateEval(ev) {
 }
 
 function task(ev) {
-  const { expectations, expected_output, ...rest } = ev;
+  const { expectations: _expectations, expected_output: _expected_output, ...rest } = ev;
   return { ...rest, kind: ev.kind || 'execution', files: ev.files || [] };
 }
 

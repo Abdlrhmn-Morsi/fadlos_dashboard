@@ -135,5 +135,49 @@
     "skills/test-driven-development/references/shared/testing-patterns.md": "8607fda9150f639eae3097d322399e08c5978cce56fe3a3c6291553cb89edf88",
     "skills/using-agent-skills/SKILL.md": "64480af1093a735cc8844ffe6157295a7920c4d5e4160b7c1967098a4545c5f3",
     "skills/using-agent-skills/references/shared/definition-of-done.md": "d1c75d2ae65d2c7a9cd01f93fa8de63e00e75f2fe5d08be224d576157054dcee"
+  },
+  "local_patches": {
+    "document": "LOCAL_PATCHES.md",
+    "base_source": "https://github.com/addyosmani/agent-skills",
+    "base_commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+    "records": [
+      {
+        "path": "eslint.config.js",
+        "operation": "modified",
+        "base_sha256": "aa67a5bfe64042b37be7dc6b4045fc1bd1de5772e831d7b6a2834b4a6301f734",
+        "local_sha256": "0704b1aa397c3bfa4ae2f96d74543dc7f2adc237252fc2c35f0164f79780ca39",
+        "reason": "Apply the existing rules to .agents/scripts/**/*.js as actual Node/CommonJS tooling while keeping application files browser/ESM."
+      },
+      {
+        "path": ".agents/package.json",
+        "operation": "added",
+        "upstream_sha256": null,
+        "local_sha256": "a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826",
+        "reason": "Establish the local CommonJS package boundary required by the vendored require-based scripts and tests under the root package's type: module."
+      },
+      {
+        "path": ".agents/scripts/lib/behavioral-record.js",
+        "operation": "modified",
+        "upstream_manifest_key": "scripts/lib/behavioral-record.js",
+        "upstream_sha256": "a9a1572008bad6e020e1553b18506245a9b0d276e88a5509ceee805e26603a4d",
+        "local_sha256": "19a283be40e33f8ffcb9d565645278872dca33e83865c835965debc387412c40",
+        "reason": "Alias intentionally omitted destructured fields to underscore-prefixed names accepted by the existing varsIgnorePattern; runtime behavior is unchanged."
+      },
+      {
+        "path": ".agents/scripts/validate-commands-test.js",
+        "operation": "modified",
+        "upstream_manifest_key": "scripts/validate-commands-test.js",
+        "upstream_sha256": "4d999e9906f6d1ad0373fb7f76c4bb9d2a5bfb5baeb63daeaac011b16e2fdc0f",
+        "local_sha256": "9d61a3c6a98dcdf9899f862c302a68a704166d37587ffe5ca594288e7d5ac379",
+        "reason": "Express the required two literal spaces in the assertion regex as {2}; the tested output and behavior are unchanged."
+      },
+      {
+        "path": ".agents/LOCAL_PATCHES.md",
+        "operation": "added",
+        "upstream_sha256": null,
+        "local_sha256": "0164d323c8f2de0f864d65273d6d8d0597e5bb07607e95d07957b987b31ea597",
+        "reason": "Document the transparent local overlay, preserved upstream provenance, exact hashes, and verification process."
+      }
+    ]
   }
 }

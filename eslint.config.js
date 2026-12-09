@@ -27,6 +27,16 @@ export default defineConfig([
     },
   },
   {
+    files: ['.agents/scripts/**/*.js'],
+    languageOptions: {
+      globals: {
+        ...Object.fromEntries(Object.keys(globals.browser).map((name) => [name, 'off'])),
+        ...globals.node,
+      },
+      sourceType: 'commonjs',
+    },
+  },
+  {
     files: ['fix_api.js', 'update_locales.js'],
     languageOptions: { globals: globals.node },
   },
