@@ -84,6 +84,7 @@
         "marketplace_desc": "Search for available freelancer drivers in your area.",
         "unknown_driver": "Unknown Driver",
         "cancel_hiring": "Cancel Application",
+        "invitation_sent": "Invitation sent. The driver must accept it to join.",
         "hire_success": "Freelancer hired successfully",
         "history": {
             "title": "History",

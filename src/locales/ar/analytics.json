@@ -1,4 +1,5 @@
 {
+  "businessTimezone": "المنطقة الزمنية للنشاط",
   "analytics": "التحليلات",
   "performanceSummary": "ملخص ورؤى أداء المتجر",
   "revenueTrend": "اتجاه الإيرادات",
@@ -34,6 +35,6 @@
   "this_month": "هذا الشهر",
   "all_time": "كل الأوقات",
   "custom": "نطاق مخصص",
-  "topProducts": "المنتجات الأعلى تقييماً",
+  "topProducts": "المنتجات الأكثر مبيعاً",
   "revenue": "الإيرادات"
 }

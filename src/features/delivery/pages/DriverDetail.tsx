@@ -1530,7 +1530,7 @@ const DriverDetail: React.FC = () => {
                                         fullHeight={false}
                                     />
                                 ) : (
-                                    t('common.confirm')
+                                    t('common:confirm')
                                 )}
                             </button>
                         </div>

@@ -232,6 +232,11 @@ const Analytics: React.FC = () => {
                     <p className="text-slate-500 dark:text-slate-500 mt-2 font-medium">
                         {t('performanceSummary')}
                     </p>
+                    {orderStats?.timezone && (
+                        <p className="text-xs text-slate-500 mt-1">
+                            {t('businessTimezone')}: <bdi dir="ltr">{orderStats.timezone}</bdi>
+                        </p>
+                    )}
                 </div>
 
                 <div className="analytics-controls flex flex-col items-end gap-3">
@@ -575,6 +580,7 @@ const Analytics: React.FC = () => {
                                 )}
                             >
                                 {t('orderDistribution')}
+                                {orderStats?.timezone && <> · <bdi dir="ltr">{orderStats.timezone}</bdi></>}
                             </p>
                         </div>
                     </div>

@@ -184,6 +184,7 @@
         "delivery": "Driver"
     },
     "storeStatuses": {
+        "inactive": "Inactive",
         "active": "Active",
         "pending": "Pending",
         "suspended": "Suspended",

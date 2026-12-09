@@ -1,4 +1,5 @@
 {
+  "businessTimezone": "Business timezone",
   "analytics": "Analytics",
   "performanceSummary": "Store performance summary and insights",
   "revenueTrend": "Revenue Trend",
@@ -34,6 +35,6 @@
   "this_month": "This Month",
   "all_time": "All Time",
   "custom": "Custom Range",
-  "topProducts": "Top Rated Products",
+  "topProducts": "Best-selling products",
   "revenue": "Revenue"
 }

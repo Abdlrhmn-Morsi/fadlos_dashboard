@@ -375,3 +375,18 @@ Free uses mint with a leaf mark, Pro uses cobalt with a lightning mark, and Prem
 The merchant subscription page begins with a compact current-plan summary and billing-cycle radios. Equal pricing cards show the monthly equivalent and explicit annual charge when yearly billing is selected. Resource limits and included tools share one semantic comparison table below, rather than repeating long feature lists inside every card. The table scrolls locally on phones; hidden accessibility labels are contained by its positioned scroll region. Existing checkout, cancellation, redemption and eligibility policies remain authoritative. Period-end copy describes the current period without implying that code-funded access auto-renews.
 
 Plan management uses three tier-colored native radio selectors and one editor. All draft data stays in the page state when changing the selected tier. Pricing, features and resource limits are separate fieldsets; provider bindings remain available in a disclosure. Resource fields use two columns on phones and three in wider containers. Features stack on phones. Numeric fields and their currency/infinity suffixes share a left-to-right wrapper, including within Arabic layouts. Updates retain the existing confirmation and partial-update API contract.
+
+
+## Order-cycle feedback and analytics — 9 December 2026
+
+Assignment-only dispatchers can enter batch assignment while preparation and cash
+collection retain their separate permission checks. Successful driver lifecycle,
+order, settlement and client-sync actions invalidate their dependent read models;
+navigation must show updated roles and totals without a full browser reload.
+Dashboard caches include the current user, store and branch scope.
+
+Analytics presets ignore custom dates. The business timezone appears with its
+identifier isolated left-to-right in both locales, including beside peak hours.
+Quantity rankings say Best-selling products. Empty system distributions have a
+localized status message and never derive a percentage from a substituted total.
+Invitation feedback says the invitation was sent and acceptance is still required.

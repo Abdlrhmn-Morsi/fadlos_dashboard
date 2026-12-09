@@ -538,7 +538,7 @@ const DeliveryDriverForm = () => {
                                                 size={20}
                                                 className="mb-1"
                                             />
-                                            {t('common.click_to_upload')}
+                                            {t('common:click_to_upload')}
                                             <input
                                                 type="file"
                                                 className="workspace-file hidden"
@@ -550,7 +550,7 @@ const DeliveryDriverForm = () => {
                                                     )
                                                 }
                                                 aria-label={String(
-                                                    t('common.click_to_upload'),
+                                                    t('common:click_to_upload'),
                                                 )}
                                             />
                                         </label>

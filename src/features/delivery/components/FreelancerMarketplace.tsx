@@ -176,7 +176,7 @@ const FreelancerMarketplace = () => {
         setIsHireModalOpen(false);
         try {
             const response = await hireFreelancer(hireId);
-            toast.success(t('delivery:drivers.hire_success'));
+            toast.success(t('delivery:drivers.invitation_sent'));
             invalidateOrderCycleCaches(invalidateCache);
 
             // Extract the request ID from the response (relation is returned from backend)

@@ -1196,13 +1196,15 @@ const AdminAnalytics: React.FC = () => {
                                 {t('dashboard:storeStatusDistribution')}
                             </h2>
                             <div className="space-y-4">
-                                {(sysData.storeStatusDistribution || []).map(
+                                {!(Number(sysData.totals?.stores) > 0) || !sysData.storeStatusDistribution?.length ? (
+                                    <p role="status" className="text-sm text-slate-500">{t('common:noData')}</p>
+                                ) : (sysData.storeStatusDistribution || []).map(
                                     (item: any) => {
                                         const totalStores =
-                                            sysData.totals?.stores || 1;
-                                        const pct = (
-                                            (item.count / totalStores) *
-                                            100
+                                            Number(sysData.totals.stores);
+                                        const pct = Math.min(
+                                            100,
+                                            Math.max(0, (Number(item.count) || 0) / totalStores * 100),
                                         ).toFixed(0);
                                         const statusColors: Record<
                                             string,
@@ -1228,6 +1230,7 @@ const AdminAnalytics: React.FC = () => {
                                                     <span className="text-slate-500">
                                                         {t(
                                                             `dashboard:storeStatuses.${item.status}`,
+                                                            { defaultValue: t('common:unknown') },
                                                         )}
                                                     </span>
                                                     <span className="text-slate-900 dark:text-slate-100">
@@ -1268,13 +1271,15 @@ const AdminAnalytics: React.FC = () => {
                                 {t('dashboard:userRoleDistribution')}
                             </h2>
                             <div className="space-y-4">
-                                {(sysData.userRoleDistribution || []).map(
+                                {!(Number(sysData.totals?.users) > 0) || !sysData.userRoleDistribution?.length ? (
+                                    <p role="status" className="text-sm text-slate-500">{t('common:noData')}</p>
+                                ) : (sysData.userRoleDistribution || []).map(
                                     (item: any) => {
                                         const totalUsers =
-                                            sysData.totals?.users || 1;
-                                        const pct = (
-                                            (item.count / totalUsers) *
-                                            100
+                                            Number(sysData.totals.users);
+                                        const pct = Math.min(
+                                            100,
+                                            Math.max(0, (Number(item.count) || 0) / totalUsers * 100),
                                         ).toFixed(0);
                                         const roleColors: Record<
                                             string,
@@ -1302,6 +1307,7 @@ const AdminAnalytics: React.FC = () => {
                                                     <span className="text-slate-500">
                                                         {t(
                                                             `dashboard:roles.${item.role}`,
+                                                            { defaultValue: t('common:unknown') },
                                                         )}
                                                     </span>
                                                     <span className="text-slate-900 dark:text-slate-100">

@@ -184,6 +184,7 @@
         "delivery": "سائق"
     },
     "storeStatuses": {
+        "inactive": "غير نشط",
         "active": "نشط",
         "pending": "قيد الانتظار",
         "suspended": "موقوف",

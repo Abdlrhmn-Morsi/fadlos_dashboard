@@ -1,4 +1,5 @@
 {
+    "unknown": "Unknown",
     "common": {
         "hiringStatus": "Hiring Status",
         "driverVerification": "Driver Verification",
