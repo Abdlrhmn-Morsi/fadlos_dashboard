@@ -583,6 +583,9 @@ const OrderDetail = () => {
                     canUpdate={hasPermission(Permissions.ORDERS_UPDATE)}
                     updating={updating}
                     onStatus={handleStatusClick}
+                    hasAssignedDriver={!!order.deliveryId}
+                    canAssign={hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)}
+                    onAssign={() => navigate(`/orders/batch-assign?orderId=${id}`)}
                 />
                 <div className="order-detail-columns">
                     {/* Main Content */}

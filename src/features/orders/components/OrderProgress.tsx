@@ -7,15 +7,21 @@ export default function OrderProgress({
     canUpdate,
     updating,
     onStatus,
+    hasAssignedDriver = false,
+    canAssign = false,
+    onAssign,
 }: {
     status: string;
     canUpdate: boolean;
     updating: boolean;
     onStatus: (status: string) => void;
+    hasAssignedDriver?: boolean;
+    canAssign?: boolean;
+    onAssign?: () => void;
 }) {
     const { t } = useTranslation(['orders', 'dashboard', 'common']);
     const { isRTL } = useLanguage();
-    const progress = orderProgress(status);
+    const progress = orderProgress(status, hasAssignedDriver);
     return (
         <section
             className="workspace-panel order-progress-panel"
@@ -51,6 +57,21 @@ export default function OrderProgress({
                     defaultValue: t(`dashboard:status.${status}`),
                 })}
             </p>
+            {status === 'ready' && !hasAssignedDriver && (
+                <>
+                    <p>{t('screens.assignDriverBeforeDispatch')}</p>
+                    {canAssign && onAssign && (
+                        <button
+                            className="workspace-button workspace-button-primary"
+                            type="button"
+                            disabled={updating}
+                            onClick={onAssign}
+                        >
+                            {t('assignDriver')}
+                        </button>
+                    )}
+                </>
+            )}
             {canUpdate && progress.next && (
                 <button
                     className="workspace-button workspace-button-primary"

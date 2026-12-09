@@ -138,10 +138,18 @@ export default function StoreDashboard({
         { label: t('status.returned'), keys: ['RETURNED'], color: 'rose' },
     ].map((item) => ({
         ...item,
-        value: item.keys.reduce(
-            (sum, key) => sum + (stats.statusCounts?.[key] || 0),
-            0,
-        ),
+        // The API uses lowercase enum values. The uppercase settled alias is
+        // a subset of delivered orders, not an additional delivery status.
+        value: item.keys.includes('DELIVERED')
+            ? Math.max(...item.keys.map((key) => Number(
+                  stats.statusCounts?.[key.toLowerCase()] ?? stats.statusCounts?.[key] ?? 0,
+              )))
+            : item.keys.reduce(
+                  (sum, key) => sum + Number(
+                      stats.statusCounts?.[key.toLowerCase()] ?? stats.statusCounts?.[key] ?? 0,
+                  ),
+                  0,
+              ),
     }));
     const statusTotal = statuses.reduce((sum, item) => sum + item.value, 0);
     const secondaryMetrics = [

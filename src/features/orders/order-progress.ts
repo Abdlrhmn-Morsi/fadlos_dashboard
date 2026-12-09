@@ -1,5 +1,5 @@
 import { OrderStatus } from '../../types/order-status';
-export function orderProgress(status: string) {
+export function orderProgress(status: string, hasAssignedDriver = false) {
     const stages = [
         OrderStatus.PENDING,
         OrderStatus.CONFIRMED,
@@ -18,6 +18,10 @@ export function orderProgress(status: string) {
                 ? stages.indexOf(OrderStatus.READY)
                 : index,
         next:
-            index >= 0 && index < stages.length - 1 ? stages[index + 1] : null,
+            status === OrderStatus.READY && !hasAssignedDriver
+                ? null
+                : index >= 0 && index < stages.length - 1
+                  ? stages[index + 1]
+                  : null,
     };
 }

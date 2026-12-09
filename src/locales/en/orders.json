@@ -188,6 +188,7 @@
         "orderProgress": "Order progress"
     },
     "screens": {
+    "assignDriverBeforeDispatch": "Assign a driver before starting delivery.",
         "listHint": "Track orders and keep fulfilment moving.",
         "filterOrders": "Filter orders",
         "clearFilters": "Clear filters",

@@ -186,6 +186,7 @@
         "orderProgress": "مراحل الطلب"
     },
     "screens": {
+    "assignDriverBeforeDispatch": "عيّن سائقًا قبل بدء التوصيل.",
         "listHint": "تابع الطلبات وأدر مراحل تجهيزها وتوصيلها.",
         "filterOrders": "تصفية الطلبات",
         "clearFilters": "مسح الفلاتر",
