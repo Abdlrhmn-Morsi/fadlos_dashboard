@@ -786,122 +786,191 @@ const OrderDetail = () => {
 
                     {/* Sidebar */}
                     <aside className="order-detail-sidebar">
-                        {/* Branch Details */}
-                        {order.branch && (
-                            <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                    <Package
-                                        className="text-primary"
-                                        size={20}
-                                    />
-                                    {t('orders:branch')}
-                                </h2>
-                                <div className="space-y-3 text-sm">
-                                    {(order.branch.town?.enName ||
-                                        order.branch.town?.arName) && (
-                                        <div className="flex items-start gap-3 text-slate-600 dark:text-slate-500">
-                                            <Globe
-                                                size={16}
-                                                className="text-slate-500 mt-0.5"
-                                            />
-                                            <p className="font-medium text-slate-900 dark:text-white">
-                                                {isRTL
-                                                    ? order.branch.town
-                                                          ?.arName ||
-                                                      order.branch.town?.enName
-                                                    : order.branch.town
-                                                          ?.enName ||
-                                                      order.branch.town?.arName}
-                                            </p>
-                                        </div>
-                                    )}
-                                    {(order.branch.place?.enName ||
-                                        order.branch.place?.arName) && (
-                                        <div className="flex items-start gap-3 text-slate-600 dark:text-slate-500">
-                                            <MapPin
-                                                size={16}
-                                                className="text-slate-500 mt-0.5"
-                                            />
-                                            <p>
-                                                {isRTL
-                                                    ? order.branch.place
-                                                          ?.arName ||
-                                                      order.branch.place?.enName
-                                                    : order.branch.place
-                                                          ?.enName ||
-                                                      order.branch.place
-                                                          ?.arName}
-                                            </p>
-                                        </div>
-                                    )}
-                                    {(order.branch.addressEn ||
-                                        order.branch.addressAr) && (
-                                        <div className="flex items-start gap-3 text-slate-600 dark:text-slate-500">
-                                            <MapPin
-                                                size={16}
-                                                className="text-slate-500 mt-0.5"
-                                            />
-                                            <p>
-                                                {isRTL
-                                                    ? order.branch.addressAr ||
-                                                      order.branch.addressEn
-                                                    : order.branch.addressEn ||
-                                                      order.branch.addressAr}
-                                            </p>
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Customer Details */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                            <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                <User className="text-primary" size={20} />
-                                {t('orders:customer')}
-                            </h2>
-                            <div className="space-y-4">
-                                <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-                                    <div className="w-10 h-10 rounded-full bg-primary/5 dark:bg-primary flex items-center justify-center overflow-hidden border border-primary/20 dark:border-primary/20">
-                                        {order.clientInfo?.profileImage ||
-                                        order.client?.profileImage ? (
-                                            <ImageWithFallback
-                                                src={
-                                                    order.clientInfo
-                                                        ?.profileImage ||
-                                                    order.client?.profileImage!
-                                                }
-                                                alt={
-                                                    order.clientInfo?.name ||
-                                                    order.client?.name ||
-                                                    ''
-                                                }
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <span className="text-primary dark:text-primary font-semibold">
-                                                {(order.clientInfo?.name ||
-                                                    order.client?.name ||
-                                                    'G')[0].toUpperCase()}
-                                            </span>
+                        <div className="order-detail-facts">
+                            {/* Branch Details */}
+                            {order.branch && (
+                                <div className="order-branch-panel workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
+                                    <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                        <Package
+                                            className="text-primary"
+                                            size={20}
+                                        />
+                                        {t('orders:branch')}
+                                    </h2>
+                                    <div className="space-y-3 text-sm">
+                                        {(order.branch.town?.enName ||
+                                            order.branch.town?.arName) && (
+                                            <div className="flex items-start gap-3 text-slate-600 dark:text-slate-500">
+                                                <Globe
+                                                    size={16}
+                                                    className="text-slate-500 mt-0.5"
+                                                />
+                                                <p className="font-medium text-slate-900 dark:text-white">
+                                                    {isRTL
+                                                        ? order.branch.town
+                                                              ?.arName ||
+                                                          order.branch.town?.enName
+                                                        : order.branch.town
+                                                              ?.enName ||
+                                                          order.branch.town?.arName}
+                                                </p>
+                                            </div>
+                                        )}
+                                        {(order.branch.place?.enName ||
+                                            order.branch.place?.arName) && (
+                                            <div className="flex items-start gap-3 text-slate-600 dark:text-slate-500">
+                                                <MapPin
+                                                    size={16}
+                                                    className="text-slate-500 mt-0.5"
+                                                />
+                                                <p>
+                                                    {isRTL
+                                                        ? order.branch.place
+                                                              ?.arName ||
+                                                          order.branch.place?.enName
+                                                        : order.branch.place
+                                                              ?.enName ||
+                                                          order.branch.place
+                                                              ?.arName}
+                                                </p>
+                                            </div>
+                                        )}
+                                        {(order.branch.addressEn ||
+                                            order.branch.addressAr) && (
+                                            <div className="flex items-start gap-3 text-slate-600 dark:text-slate-500">
+                                                <MapPin
+                                                    size={16}
+                                                    className="text-slate-500 mt-0.5"
+                                                />
+                                                <p>
+                                                    {isRTL
+                                                        ? order.branch.addressAr ||
+                                                          order.branch.addressEn
+                                                        : order.branch.addressEn ||
+                                                          order.branch.addressAr}
+                                                </p>
+                                            </div>
                                         )}
                                     </div>
-                                    <div className="flex flex-col">
-                                        <p className="font-semibold text-slate-900 dark:text-white leading-tight">
-                                            {order.clientInfo?.name ||
-                                                order.client?.name ||
-                                                t('orders:guest')}
-                                        </p>
-                                        <p className="text-xs text-slate-500">
-                                            {t('orders:customer')}
-                                        </p>
+                                </div>
+                            )}
+
+                            {/* Customer Details */}
+                            <div className="order-customer-panel workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
+                                <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                    <User className="text-primary" size={20} />
+                                    {t('orders:customer')}
+                                </h2>
+                                <div className="space-y-4">
+                                    <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                                        <div className="w-10 h-10 rounded-full bg-primary/5 dark:bg-primary flex items-center justify-center overflow-hidden border border-primary/20 dark:border-primary/20">
+                                            {order.clientInfo?.profileImage ||
+                                            order.client?.profileImage ? (
+                                                <ImageWithFallback
+                                                    src={
+                                                        order.clientInfo
+                                                            ?.profileImage ||
+                                                        order.client?.profileImage!
+                                                    }
+                                                    alt={
+                                                        order.clientInfo?.name ||
+                                                        order.client?.name ||
+                                                        ''
+                                                    }
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            ) : (
+                                                <span className="text-primary dark:text-primary font-semibold">
+                                                    {(order.clientInfo?.name ||
+                                                        order.client?.name ||
+                                                        'G')[0].toUpperCase()}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <p className="font-semibold text-slate-900 dark:text-white leading-tight">
+                                                {order.clientInfo?.name ||
+                                                    order.client?.name ||
+                                                    t('orders:guest')}
+                                            </p>
+                                            <p className="text-xs text-slate-500">
+                                                {t('orders:customer')}
+                                            </p>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
+                            {/* Settlement Info Section */}
+                            {(user?.role === UserRole.STORE_OWNER || user?.role === UserRole.EMPLOYEE) &&
+                                hasPermission(Permissions.CASH_SETTLEMENT_READ) &&
+                                order.paymentMethod === 'cash_on_delivery' &&
+                                (order.status === OrderStatus.DELIVERED || order.paymentStatus === 'paid') && (
+                                    <div className="order-settlement-panel workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
+                                        <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                            <DollarSign
+                                                className="text-emerald-500"
+                                                size={20}
+                                            />
+                                            {t('orders:settlementStatus')}
+                                        </h2>
+
+                                        {order.isSettled ? (
+                                            <div className="space-y-3">
+                                                <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-2 rounded-lg font-semibold">
+                                                    <CheckCircle size={18} />
+                                                    <span>
+                                                        {t('orders:isSettled')}
+                                                    </span>
+                                                </div>
+                                                {order.settlement && (
+                                                    <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg space-y-1">
+                                                        <p className="text-[11px] font-semibold text-slate-500  ">
+                                                            {t(
+                                                                'orders:settlementReference',
+                                                            )}
+                                                        </p>
+                                                        <p className="font-mono text-sm font-semibold text-slate-700 dark:text-slate-500">
+                                                            {
+                                                                order.settlement
+                                                                    .settlementNumber
+                                                            }
+                                                        </p>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-4">
+                                                <div className="flex items-center gap-2 text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 rounded-lg font-semibold">
+                                                    <AlertCircle size={18} />
+                                                    <span>
+                                                        {t('orders:notSettled')}
+                                                    </span>
+                                                </div>
+                                                <p className="text-xs text-slate-500">
+                                                    {t('settlePrompt')}
+                                                </p>
+                                                <button
+                                                    onClick={handleSettleOrder}
+                                                    disabled={
+                                                        updating || !order.deliveryId || !hasPermission(Permissions.CASH_SETTLEMENT_MANAGE)
+                                                    }
+                                                    className="workspace-button w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 shadow-none shadow-none dark:shadow-none"
+                                                    aria-label={String(
+                                                        t('settleNow'),
+                                                    )}
+                                                >
+                                                    <CheckCircle size={18} />
+                                                    {t('settleNow')}
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+
+                        </div>
                         {/* Delivery Details */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
+                        <div className="order-delivery-panel workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
                             <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                                 <MapPin className="text-primary" size={20} />
                                 {t('orders:deliveryDetails')}
@@ -1023,78 +1092,11 @@ const OrderDetail = () => {
                             </div>
                         </div>
 
-                        {/* Settlement Info Section */}
-                        {(user?.role === UserRole.STORE_OWNER || user?.role === UserRole.EMPLOYEE) &&
-                            hasPermission(Permissions.CASH_SETTLEMENT_READ) &&
-                            order.paymentMethod === 'cash_on_delivery' &&
-                            (order.status === OrderStatus.DELIVERED || order.paymentStatus === 'paid') && (
-                                <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
-                                    <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                                        <DollarSign
-                                            className="text-emerald-500"
-                                            size={20}
-                                        />
-                                        {t('orders:settlementStatus')}
-                                    </h2>
-
-                                    {order.isSettled ? (
-                                        <div className="space-y-3">
-                                            <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-2 rounded-lg font-semibold">
-                                                <CheckCircle size={18} />
-                                                <span>
-                                                    {t('orders:isSettled')}
-                                                </span>
-                                            </div>
-                                            {order.settlement && (
-                                                <div className="p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg space-y-1">
-                                                    <p className="text-[11px] font-semibold text-slate-500  ">
-                                                        {t(
-                                                            'orders:settlementReference',
-                                                        )}
-                                                    </p>
-                                                    <p className="font-mono text-sm font-semibold text-slate-700 dark:text-slate-500">
-                                                        {
-                                                            order.settlement
-                                                                .settlementNumber
-                                                        }
-                                                    </p>
-                                                </div>
-                                            )}
-                                        </div>
-                                    ) : (
-                                        <div className="space-y-4">
-                                            <div className="flex items-center gap-2 text-amber-600 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 rounded-lg font-semibold">
-                                                <AlertCircle size={18} />
-                                                <span>
-                                                    {t('orders:notSettled')}
-                                                </span>
-                                            </div>
-                                            <p className="text-xs text-slate-500">
-                                                {t('settlePrompt')}
-                                            </p>
-                                            <button
-                                                onClick={handleSettleOrder}
-                                                disabled={
-                                                    updating || !order.deliveryId || !hasPermission(Permissions.CASH_SETTLEMENT_MANAGE)
-                                                }
-                                                className="workspace-button w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 shadow-none shadow-none dark:shadow-none"
-                                                aria-label={String(
-                                                    t('settleNow'),
-                                                )}
-                                            >
-                                                <CheckCircle size={18} />
-                                                {t('settleNow')}
-                                            </button>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
                         {/* Logistics Section */}
                         {(user?.role === UserRole.STORE_OWNER ||
                             (user?.role === UserRole.EMPLOYEE &&
                                 hasPermission('orders.assign_driver'))) && (
-                            <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
+                            <div className="order-logistics-panel workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
                                 <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                                     <Truck className="text-primary" size={20} />
                                     {t('logistics', 'Logistics')}
