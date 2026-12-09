@@ -25,6 +25,7 @@
   "newDescription": "First-time customers in period",
   "totalClients": "Total Clients",
   "geoPerformance": "Geo-Performance",
+  "geoOrderDistribution": "Orders by town and delivery area",
   "topTowns": "Top Performing Towns",
   "topPlaces": "Top Performing Areas",
   "previousPeriod": "vs Previous Period",

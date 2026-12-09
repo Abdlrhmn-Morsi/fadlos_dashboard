@@ -976,7 +976,7 @@ const Analytics: React.FC = () => {
                                     isRTL && 'text-right',
                                 )}
                             >
-                                {t('orderDistribution')}
+                                {t('geoOrderDistribution')}
                             </p>
                         </div>
                         <div className="w-12 h-12 rounded-full bg-primary/5 flex items-center justify-center">
@@ -1049,7 +1049,7 @@ const Analytics: React.FC = () => {
                                     orderStats.geoPerformance.topTowns
                                         .length === 0) && (
                                     <div className="py-8 text-center text-slate-500 text-xs italic">
-                                        {t('noData')}
+                                        {t('common:noData')}
                                     </div>
                                 )}
                             </div>
@@ -1116,7 +1116,7 @@ const Analytics: React.FC = () => {
                                     orderStats.geoPerformance.topPlaces
                                         .length === 0) && (
                                     <div className="py-8 text-center text-slate-500 text-xs italic">
-                                        {t('noData')}
+                                        {t('common:noData')}
                                     </div>
                                 )}
                             </div>

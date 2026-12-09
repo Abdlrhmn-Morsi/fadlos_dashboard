@@ -25,6 +25,7 @@
   "newDescription": "عملاء للمرة الأولى في الفترة",
   "totalClients": "إجمالي العملاء",
   "geoPerformance": "الأداء الجغرافي",
+  "geoOrderDistribution": "الطلبات حسب المدينة ومنطقة التوصيل",
   "topTowns": "أفضل المدن أداءً",
   "topPlaces": "أفضل المناطق أداءً",
   "previousPeriod": "مقارنة بالفترة السابقة",
