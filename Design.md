@@ -359,3 +359,10 @@ persistence of an explicit English choice remain available in both portals.
 The phone top bar shows the Fadlos brand beside the menu button. At 380px and below the mark stays visible while the wordmark is hidden to preserve access to every header control; larger phones show both. The store-active indicator is hidden on mobile to avoid competing with the brand.
 
 Store and product detail links prefer URL-encoded slugs and fall back to IDs when missing or reserved by a static route. Existing ID bookmarks resolve and replace the URL with the current slug. Entities without slugs retain IDs. Mutation requests always use the resolved record ID. Store directory row backgrounds open details, while native name links support keyboard and modified clicks and action controls remain independent.
+
+
+## Refresh and billing feedback
+
+During session verification, `DashboardLoadingLayout` preserves the desktop sidebar and utility-bar geometry with the existing navy brand and neutral shimmer. Only decorative navigation placeholders appear until the session is verified; protected links and page data remain behind the existing guard. Phones retain the branded top bar and equal page gutters. The main content exposes one localized loading status.
+
+Billing entries funded by subscription codes show a localized Free amount and “Activated with a subscription code” beneath the date. The internal code UUID embedded in the transaction reference is not a customer-facing promo code and is not rendered there. This label wraps within the date cell in both languages.

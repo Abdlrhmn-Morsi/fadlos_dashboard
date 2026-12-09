@@ -1,5 +1,4 @@
-import BrandLogo from './components/common/BrandLogo';
-import LoadingSkeleton from './components/common/LoadingSkeleton';
+import DashboardLoadingLayout from './layouts/DashboardLoadingLayout';
 import React from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import DashboardLayout from './layouts/DashboardLayout';
@@ -85,7 +84,7 @@ const ProtectedRoute = () => {
   const { isAuthenticated, isLoading, user } = useAuth();
 
   if (isLoading) {
-    return <div className="dashboard-boot"><BrandLogo /><LoadingSkeleton /></div>;
+    return <DashboardLoadingLayout />;
   }
 
   if (!isAuthenticated || !portalAllowsRole(getPortal(), user?.role)) {

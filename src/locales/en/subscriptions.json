@@ -315,7 +315,7 @@
         "status_completed": "Completed",
         "status_failed": "Failed",
         "status_refunded": "Refunded",
-        "promoCode": "Promo Code",
+        "promoCode": "Activated with a subscription code",
         "amountFree": "FREE"
     },
     "codes": {

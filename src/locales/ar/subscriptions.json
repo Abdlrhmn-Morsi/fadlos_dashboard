@@ -314,7 +314,9 @@
         "noHistory": "لم يتم العثور على سجل فوترة.",
         "status_completed": "مكتمل",
         "status_failed": "فاشل",
-        "status_refunded": "تم الاسترداد"
+        "status_refunded": "تم الاسترداد",
+        "promoCode": "تم التفعيل بكود اشتراك",
+        "amountFree": "مجاني"
     },
     "codes": {
         "title": "أكواد الاشتراك",

@@ -511,16 +511,10 @@ const AdminBillingTransactions: React.FC<AdminBillingTransactionsProps> = ({
                                             {item.paddleTransactionId?.startsWith(
                                                 'code:',
                                             ) && (
-                                                <div className="text-[11px] text-emerald-500 font-semibold mt-0.5">
+                                                <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold mt-0.5 whitespace-normal">
                                                     {t(
                                                         'subscriptions:billingHistory.promoCode',
                                                     )}
-                                                    :{' '}
-                                                    {
-                                                        item.paddleTransactionId.split(
-                                                            ':',
-                                                        )[1]
-                                                    }
                                                 </div>
                                             )}
                                         </td>
