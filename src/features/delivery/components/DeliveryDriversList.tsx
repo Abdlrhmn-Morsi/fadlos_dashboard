@@ -24,7 +24,7 @@ import {
 import { ConfirmModal } from '../../../components/ConfirmModal';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     getStoreDrivers,
     updateDriverStatus,
@@ -62,6 +62,7 @@ const DeliveryDriversList = ({
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
+    const driversRequest = useRef(0);
     const [searchParams, setSearchParams] = useSearchParams();
 
     const tabParam = searchParams.get('tab');
@@ -119,14 +120,16 @@ const DeliveryDriversList = ({
     });
 
     useEffect(() => {
+        if (searchTerm === debouncedSearch) return;
         const timer = setTimeout(() => {
             setDebouncedSearch(searchTerm);
             setPage(1);
         }, 500);
         return () => clearTimeout(timer);
-    }, [searchTerm]);
+    }, [searchTerm, debouncedSearch, location.search]);
 
     const fetchDrivers = async () => {
+        const request = ++driversRequest.current;
         const params = {
             search: debouncedSearch,
             page,
@@ -151,6 +154,7 @@ const DeliveryDriversList = ({
         setLoading(true);
         try {
             const response = await getStoreDrivers(params);
+            if (request !== driversRequest.current) return;
             if (response) {
                 const driversList =
                     response.data && Array.isArray(response.data)
@@ -181,12 +185,13 @@ const DeliveryDriversList = ({
         } catch (error) {
             console.error('Error fetching drivers:', error);
         } finally {
-            setLoading(false);
+            if (request === driversRequest.current) setLoading(false);
         }
     };
 
     useEffect(() => {
         fetchDrivers();
+        return () => { driversRequest.current++; };
     }, [debouncedSearch, page, view]);
 
     const handleStatusToggle = async (
