@@ -152,3 +152,19 @@ test('delivery area route requires its own read permission instead of general se
     assert.equal(allowed.props.permission, Permissions.DELIVERY_AREAS_VIEW);
     assert.notEqual(allowed.type(allowed.props).type, 'Navigate');
 });
+
+test('assignment-only dispatchers can open assignment without gaining order updates or settlement', () => {
+    const routes = routesFor(roles.EMPLOYEE, [], [Permissions.ORDERS_VIEW, Permissions.ORDERS_ASSIGN_DRIVER]);
+    const assignment = routes.find(route => route.props.path === 'orders/batch-assign').props.element;
+    assert.notEqual(assignment.type(assignment.props).type, 'Navigate');
+    const settlement = routes.find(route => route.props.path === 'orders/settlement').props.element;
+    assert.equal(settlement.type(settlement.props).type, 'Navigate');
+});
+
+test('view-only and status-update-only staff cannot open driver assignment', () => {
+    for (const permissions of [[Permissions.ORDERS_VIEW], [Permissions.ORDERS_UPDATE]]) {
+        const assignment = routesFor(roles.EMPLOYEE, [], permissions)
+            .find(route => route.props.path === 'orders/batch-assign').props.element;
+        assert.equal(assignment.type(assignment.props).type, 'Navigate');
+    }
+});

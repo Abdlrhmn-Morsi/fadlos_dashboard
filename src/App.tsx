@@ -155,7 +155,7 @@ const AppContent = () => {
             <Route path="categories" element={<PermissionGate permission={Permissions.CATEGORIES_VIEW} adminPermission={AdminPermissions.GLOBAL_CATEGORIES_VIEW}><CategoryList /></PermissionGate>} />
 
             <Route path="orders" element={<PermissionGate permission={Permissions.ORDERS_VIEW}><OrderList /></PermissionGate>} />
-            <Route path="orders/batch-assign" element={<PermissionGate permission={Permissions.ORDERS_UPDATE}><BatchAssign /></PermissionGate>} />
+            <Route path="orders/batch-assign" element={<PermissionGate permission={Permissions.ORDERS_ASSIGN_DRIVER}><BatchAssign /></PermissionGate>} />
             <Route path="orders/settlement" element={<PermissionGate permission={Permissions.CASH_SETTLEMENT_READ}><CashSettlement /></PermissionGate>} />
             <Route path="orders/:id" element={
               (user?.role === UserRole.DELIVERY || hasPermission(Permissions.ORDERS_VIEW) || hasPermission(Permissions.CLIENTS_VIEW))
