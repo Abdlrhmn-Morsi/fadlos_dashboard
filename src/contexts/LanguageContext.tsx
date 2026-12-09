@@ -12,22 +12,9 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
     const { i18n } = useTranslation();
 
-    // Initialize language from localStorage or default to 'ar'
-    const getInitialLanguage = () => {
-        const savedLang = localStorage.getItem('language');
-        return savedLang || i18n.language || 'ar';
-    };
-
-    const [language, setLanguage] = useState(getInitialLanguage);
+    // i18n resolves the saved preference once, before React mounts.
+    const [language, setLanguage] = useState(() => i18n.language === 'en' ? 'en' : 'ar');
     const isRTL = language === 'ar';
-
-    // Set initial language in i18n
-    useEffect(() => {
-        const initialLang = getInitialLanguage();
-        if (i18n.language !== initialLang) {
-            i18n.changeLanguage(initialLang);
-        }
-    }, []);
 
     useEffect(() => {
         document.documentElement.lang = language;

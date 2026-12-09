@@ -1,6 +1,5 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import LanguageDetector from 'i18next-browser-languagedetector';
 
 import commonEN from './locales/en/common.json';
 import commonAR from './locales/ar/common.json';
@@ -95,22 +94,22 @@ const resources = {
     },
 };
 
+// Only an explicit dashboard preference can override the Arabic default.
+const initialLanguage = localStorage.getItem('language') === 'en' ? 'en' : 'ar';
+
+document.documentElement.lang = initialLanguage;
+document.documentElement.dir = initialLanguage === 'ar' ? 'rtl' : 'ltr';
+
 i18n
-    .use(LanguageDetector)
     .use(initReactI18next)
     .init({
         resources,
-        lng: 'ar',
+        lng: initialLanguage,
+        supportedLngs: ['ar', 'en'],
         fallbackLng: 'ar',
         defaultNS: 'common',
         interpolation: {
             escapeValue: false,
-        },
-        detection: {
-            order: ['localStorage', 'navigator'],
-            caches: ['localStorage'],
-            lookupLocalStorage: 'i18nextLng',
-            // If nothing is found, it will fallback to fallbackLng ('ar')
         },
     });
 

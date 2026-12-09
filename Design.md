@@ -343,3 +343,12 @@ at full width and branch selects shrink within their row. Store settings use the
 same page gutters, a wrapping header and full-width Save action on phones, with
 16px card-body padding. User/store directory filters and dialog fields fill the
 available phone width. Driver view controls wrap within their own panel.
+
+
+## Default dashboard language (9 December 2026)
+
+New dashboard sessions start in Arabic with RTL document direction, including
+the initial HTML. Only the saved dashboard language choice (`language`, Arabic
+or English) overrides this default. Browser language and the old automatic
+detector cache do not select the dashboard language. The language switch and
+persistence of an explicit English choice remain available in both portals.
