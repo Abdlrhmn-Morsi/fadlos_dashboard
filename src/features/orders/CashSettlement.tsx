@@ -693,8 +693,9 @@ const CashSettlement = () => {
                                                                 }}
                                                                 className="workspace-icon-button p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 transition-colors"
                                                                 title={t(
-                                                                    'common:viewDetails',
+                                                                    'orders:viewDetails',
                                                                 )}
+                                                                aria-label={t('orders:viewDetails')}
                                                             >
                                                                 <Eye
                                                                     size={16}
