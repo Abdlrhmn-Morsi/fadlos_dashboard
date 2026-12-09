@@ -1,6 +1,6 @@
 # Fadlos dashboard design
 
-Updated: 5 December 2026
+Updated: 9 December 2026
 
 ## Purpose and audience
 
@@ -366,3 +366,12 @@ Store and product detail links prefer URL-encoded slugs and fall back to IDs whe
 During session verification, `DashboardLoadingLayout` preserves the desktop sidebar and utility-bar geometry with the existing navy brand and neutral shimmer. Only decorative navigation placeholders appear until the session is verified; protected links and page data remain behind the existing guard. Phones retain the branded top bar and equal page gutters. The main content exposes one localized loading status.
 
 Billing entries funded by subscription codes show a localized Free amount and “Activated with a subscription code” beneath the date. The internal code UUID embedded in the transaction reference is not a customer-facing promo code and is not rendered there. This label wraps within the date cell in both languages.
+
+
+## Subscription tier identity and plan editing
+
+Free uses mint with a leaf mark, Pro uses cobalt with a lightning mark, and Premium uses gold with a crown. These identities apply consistently to merchant offers, comparison headers, admin plan selectors and the active editor. Tier names and current-plan/selected states remain explicit; color is supplementary. Use quiet tier-tinted offer and selector cards, a tier-colored top edge, and neutral comparison/editor surfaces. Premium action buttons use gold with navy text.
+
+The merchant subscription page begins with a compact current-plan summary and billing-cycle radios. Equal pricing cards show the monthly equivalent and explicit annual charge when yearly billing is selected. Resource limits and included tools share one semantic comparison table below, rather than repeating long feature lists inside every card. The table scrolls locally on phones; hidden accessibility labels are contained by its positioned scroll region. Existing checkout, cancellation, redemption and eligibility policies remain authoritative. Period-end copy describes the current period without implying that code-funded access auto-renews.
+
+Plan management uses three tier-colored native radio selectors and one editor. All draft data stays in the page state when changing the selected tier. Pricing, features and resource limits are separate fieldsets; provider bindings remain available in a disclosure. Resource fields use two columns on phones and three in wider containers. Features stack on phones. Numeric fields and their currency/infinity suffixes share a left-to-right wrapper, including within Arabic layouts. Updates retain the existing confirmation and partial-update API contract.
