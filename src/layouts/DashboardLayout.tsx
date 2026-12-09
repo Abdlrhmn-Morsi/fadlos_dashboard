@@ -78,6 +78,15 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
         if (end) return location.pathname === to;
         if (to === '/' && location.pathname !== '/') return false;
 
+        if (to === '/orders') {
+            const separateOrderPages = ['/orders/batch-assign', '/orders/settlement'];
+            const isOrderRoute = location.pathname === to || location.pathname.startsWith(to + '/');
+            const isSeparatePage = separateOrderPages.some(path =>
+                location.pathname === path || location.pathname.startsWith(path + '/'),
+            );
+            return isOrderRoute && !isSeparatePage;
+        }
+
         // special cases for stores and drivers overlapping with their /verification paths
         if (to === '/stores') {
             return (
@@ -909,7 +918,6 @@ const DashboardLayout: React.FC = () => {
                                             icon={ReceiptText}
                                             label={t('orders')}
                                             collapsed={collapsed}
-                                            end={true}
                                         />
                                     )}
                                     {hasPermission(

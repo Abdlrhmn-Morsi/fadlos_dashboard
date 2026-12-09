@@ -317,3 +317,13 @@ next-status action above items and delivery information. Item and logistics
 columns stack on phones, with history following both. Long identifiers, names
 and contact details wrap; monetary totals remain visible. Existing confirmation,
 role restrictions, delivery actions and print invoice content remain in place.
+
+## Order detail balance — 9 December 2026
+
+The Orders sidebar entry remains active on order detail routes, while batch
+assignment and settlement retain their own active entries. Item totals form a
+compact summary row. Notes follow the full-width items panel; branch, customer
+and settlement facts share a compact row, followed by paired delivery and
+logistics panels. Each shared row has equal-width, equal-height cards, with
+aligned tops and bottoms. Actions and history follow in reading order. Phone layouts
+stack these sections without retaining a tall, empty parallel column.

@@ -17,14 +17,14 @@ const { AdminPermissions } = load('../types/admin-permissions.ts');
 const { PlanFeature } = load('../types/plan-feature.ts');
 
 /** Render the actual layout permission branches without browser effects or HTTP. */
-function linksFor(role, grants) {
+function linksFor(role, grants, pathname = '/', activeOnly = false) {
     const createElement = (type, props, ...children) => ({ type, props: { ...props, children } });
     const layout = load('./DashboardLayout.tsx', {
         react: {
             default: { createElement }, useEffect: () => {}, useRef: (current) => ({ current }),
             useState: (initial) => [typeof initial === 'function' ? initial() : initial, () => {}],
         },
-        'react-router-dom': { useLocation: () => ({ pathname: '/' }), useNavigate: () => () => {}, Link: 'Link', Outlet: 'Outlet' },
+        'react-router-dom': { useLocation: () => ({ pathname }), useNavigate: () => () => {}, Link: 'Link', Outlet: 'Outlet' },
         'react-i18next': { useTranslation: () => ({ t: (key) => key }) },
         'lucide-react': new Proxy({}, { get: (_target, property) => String(property) }),
         clsx: { default: (...values) => values.filter(Boolean).join(' ') },
@@ -43,7 +43,14 @@ function linksFor(role, grants) {
         if (!element || typeof element !== 'object') return [];
         return [element, ...flatten(element.props?.children ?? [])];
     }
-    return new Set(flatten(layout.default()).map((element) => element.props?.to).filter(Boolean));
+    const elements = flatten(layout.default());
+    if (activeOnly) {
+        return new Set(elements
+            .filter(element => typeof element.type === 'function' && element.type.name === 'SidebarItem')
+            .filter(element => element.type(element.props).props['aria-current'] === 'page')
+            .map(element => element.props.to));
+    }
+    return new Set(elements.map((element) => element.props?.to).filter(Boolean));
 }
 
 test('read-only staff retain product/category navigation without an unauthorized Addons link', () => {
@@ -73,4 +80,20 @@ test('delivery-area readers see their link without acquiring branches or general
     const links = linksFor(UserRole.EMPLOYEE, [Permissions.DELIVERY_AREAS_VIEW]);
     assert.equal(links.has('/delivery-areas'), true);
     assert.equal(links.has('/branches'), false);
+});
+
+
+test('Orders stays active on its list and detail routes', () => {
+    for (const path of ['/orders', '/orders/order-123']) {
+        assert.equal(linksFor(UserRole.STORE_OWNER, [], path, true).has('/orders'), true, path);
+    }
+});
+
+test('batch assignment and settlement activate only their own sidebar entries', () => {
+    for (const path of ['/orders/batch-assign', '/orders/batch-assign/history', '/orders/settlement', '/orders/settlement/example']) {
+        const active = linksFor(UserRole.STORE_OWNER, [], path, true);
+        assert.equal(active.has('/orders'), false, path);
+        assert.equal(active.has(path.startsWith('/orders/batch-assign') ? '/orders/batch-assign' : '/orders/settlement'), true, path);
+    }
+    assert.equal(linksFor(UserRole.STORE_OWNER, [], '/orders-archive', true).has('/orders'), false);
 });
