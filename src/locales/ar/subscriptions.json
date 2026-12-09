@@ -119,7 +119,7 @@
         "resourceLimits": "حدود الموارد",
         "updateBundle": "تحديث الباقة",
         "updateConfirmationTitle": "تحديث الخطة",
-        "updateConfirmationDescription": "هل أنت متأكد أنك تريد تحديث الميزات والحدود لخطة {{name}}؟",
+        "updateConfirmationDescription": "هل تريد حفظ تغييرات الأسعار والميزات والحدود لباقة {{name}}؟",
         "confirmUpdate": "نعم، تحديث",
         "cancelUpdate": "إلغاء",
         "loadError": "فشل في تحميل الخطط",
@@ -160,7 +160,11 @@
         "paddlePriceIdMonthly": "معرّف السعر الشهري في Paddle",
         "paddlePriceIdYearly": "معرّف السعر السنوي في Paddle",
         "priceBindingHelp": "يجب أن تتطابق الأسعار والعملة مع الأسعار المحددة في Paddle. تحتفظ الاشتراكات الحالية بارتباطاتها بالأسعار السابقة.",
-        "invalidPrice": "أدخل أسعارًا صحيحة ورمز عملة من ثلاثة أحرف."
+        "invalidPrice": "أدخل أسعارًا صحيحة ورمز عملة من ثلاثة أحرف.",
+        "selectPlan": "اختر الباقة التي تريد تعديلها",
+        "editorDescription": "اضبط الأسعار والميزات المتاحة وحدود الموارد.",
+        "pricingAndBilling": "الأسعار والفوترة",
+        "paymentConfiguration": "إعدادات مزوّد الدفع"
     },
     "promotions": {
         "title": "إرسال إشعارات ترويجية",
@@ -445,5 +449,14 @@
         "invalid": "افتح رابط الدفع كاملاً من بريدك الإلكتروني أو بوابة الأعمال.",
         "unavailable": "تعذّر تحميل نافذة الدفع. حدّث الصفحة للمحاولة مرة أخرى.",
         "return": "العودة إلى بوابة الأعمال"
-    }
+    },
+    "comparison": {
+        "title": "قارن مزايا الباقات",
+        "description": "تعرّف على الحدود والأدوات المتاحة في كل باقة.",
+        "benefit": "الموارد والميزات",
+        "included": "متاح",
+        "notIncluded": "غير متاح",
+        "billingCycle": "دورة الفوترة"
+    },
+    "periodEndsOn": "تنتهي الفترة الحالية في {{date}}"
 }

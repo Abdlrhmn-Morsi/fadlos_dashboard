@@ -119,7 +119,7 @@
         "resourceLimits": "Resource Limits",
         "updateBundle": "Update Bundle",
         "updateConfirmationTitle": "Update Plan",
-        "updateConfirmationDescription": "Are you sure you want to update the features and limits for the {{name}} plan?",
+        "updateConfirmationDescription": "Save pricing, feature and limit changes for the {{name}} plan?",
         "confirmUpdate": "Yes, Update",
         "cancelUpdate": "Cancel",
         "loadError": "Failed to load plans",
@@ -160,7 +160,11 @@
         "paddlePriceIdMonthly": "Paddle monthly price ID",
         "paddlePriceIdYearly": "Paddle yearly price ID",
         "priceBindingHelp": "Prices and currency must match the selected Paddle prices. Existing subscriptions keep their historical price bindings.",
-        "invalidPrice": "Enter valid prices and a three-letter currency code."
+        "invalidPrice": "Enter valid prices and a three-letter currency code.",
+        "selectPlan": "Choose a plan to edit",
+        "editorDescription": "Configure pricing, included features and resource limits.",
+        "pricingAndBilling": "Pricing & billing",
+        "paymentConfiguration": "Payment provider settings"
     },
     "promotions": {
         "title": "Send promotional notifications",
@@ -447,5 +451,14 @@
         "invalid": "Open the complete payment link from your email or business portal.",
         "unavailable": "The payment form could not load. Refresh this page to try again.",
         "return": "Return to the business portal"
-    }
+    },
+    "comparison": {
+        "title": "Compare plan benefits",
+        "description": "See the limits and tools included in each plan.",
+        "benefit": "Resources & features",
+        "included": "Included",
+        "notIncluded": "Not included",
+        "billingCycle": "Billing cycle"
+    },
+    "periodEndsOn": "Current period ends {{date}}"
 }
