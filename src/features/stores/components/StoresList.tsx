@@ -30,11 +30,13 @@ import {
 import { useLanguage } from '../../../contexts/LanguageContext';
 import clsx from 'clsx';
 import { Pagination } from '../../../components/common/Pagination';
+import { useCache } from '../../../contexts/CacheContext';
 
 const StoresList = () => {
     const { t } = useTranslation(['stores', 'common']);
     const navigate = useNavigate();
     const { isRTL } = useLanguage();
+    const { invalidateCache } = useCache();
     const [stores, setStores] = useRecoilState(storesState);
     const [loading, setLoading] = useRecoilState(storesLoadingState);
     const [filters, setFilters] = useRecoilState(storesFiltersState);
@@ -166,6 +168,11 @@ const StoresList = () => {
     const handleOpenStatusModal = (store: any) => {
         setSelectedStore(store);
         setIsStatusModalOpen(true);
+    };
+
+    const handleStatusUpdated = async () => {
+        invalidateCache('dashboard-stats');
+        await Promise.all([fetchStores(), fetchStatsSummary()]);
     };
 
     return (
@@ -516,7 +523,7 @@ const StoresList = () => {
                 isOpen={isStatusModalOpen}
                 store={selectedStore}
                 onClose={() => setIsStatusModalOpen(false)}
-                onSuccess={fetchStores}
+                onSuccess={handleStatusUpdated}
             />
         </div>
     );
