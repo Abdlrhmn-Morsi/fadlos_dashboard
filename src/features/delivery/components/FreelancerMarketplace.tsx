@@ -22,6 +22,7 @@ import clsx from 'clsx';
 import { getCities } from '../../cities/api/cities.api';
 import { getPlacesByTown } from '../../towns/api/towns.api';
 import { useCache } from '../../../contexts/CacheContext';
+import { invalidateOrderCycleCaches } from '../../../contexts/operational-cache';
 import { useDebounce } from '../../../hooks';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
@@ -135,7 +136,7 @@ const FreelancerMarketplace = () => {
             toast.success(t('delivery:drivers.drivers.cancel_hiring_success'));
 
             // Invalidate My Drivers cache
-            invalidateCache('delivery_drivers');
+            invalidateOrderCycleCaches(invalidateCache);
 
             // Update status locally
             setFreelancers((prev) =>
@@ -176,7 +177,7 @@ const FreelancerMarketplace = () => {
         try {
             const response = await hireFreelancer(hireId);
             toast.success(t('delivery:drivers.hire_success'));
-            invalidateCache('delivery_drivers');
+            invalidateOrderCycleCaches(invalidateCache);
 
             // Extract the request ID from the response (relation is returned from backend)
             const requestId =

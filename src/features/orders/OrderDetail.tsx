@@ -41,6 +41,7 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCache } from '../../contexts/CacheContext';
+import { invalidateOrderCycleCaches } from '../../contexts/operational-cache';
 import { Permissions } from '../../types/permissions';
 import { UserRole } from '../../types/user-role';
 import clsx from 'clsx';
@@ -113,6 +114,7 @@ const OrderDetail = () => {
         try {
             setUpdating(true);
             const response = await ordersApi.unassignDriver(id!);
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
             setConfirmUnassignModal(false);
             fetchOrder();
             const msgKey = response?.data?.message || response?.message;
@@ -150,6 +152,7 @@ const OrderDetail = () => {
                 deliveryPin,
                 proofImage || undefined,
             );
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
             setConfirmDeliveryModal(false);
             setDeliveryPin('');
             setProofImage(null);
@@ -176,6 +179,7 @@ const OrderDetail = () => {
         try {
             setUpdating(true);
             await ordersApi.startDriverOrder(id!);
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
             invalidateCache(`order-${id}`);
             await fetchOrder();
             toast.success(t('orders:orderUpdated'));
@@ -191,6 +195,7 @@ const OrderDetail = () => {
         try {
             setUpdating(true);
             await ordersApi.rejectDriverOrder(id!, reason);
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
             setRejectDriverModal(false);
             invalidateCache(`order-${id}`);
             invalidateCache('orders');
@@ -253,7 +258,7 @@ const OrderDetail = () => {
             }
 
             // Invalidate dashboard cache to refresh stats
-            invalidateCache('dashboard-stats');
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
 
             // Fetch fresh order data to get the new status history
             fetchOrder();
@@ -309,7 +314,7 @@ const OrderDetail = () => {
             }
 
             // Invalidate dashboard cache to refresh stats
-            invalidateCache('dashboard-stats');
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
 
             // Update local state and reload to show cancelled status
             window.location.reload();
@@ -337,7 +342,7 @@ const OrderDetail = () => {
             );
 
             // Invalidate dashboard cache to refresh stats
-            invalidateCache('dashboard-stats');
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
 
             // Update local state and reload to show returned status
             window.location.reload();
@@ -366,7 +371,7 @@ const OrderDetail = () => {
                 true,
             );
 
-            invalidateCache('dashboard-stats');
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
             window.location.reload();
         } catch (error) {
             console.error('Failed to return order', error);
@@ -394,7 +399,7 @@ const OrderDetail = () => {
                 true,
             );
 
-            invalidateCache('dashboard-stats');
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
             window.location.reload();
         } catch (error) {
             console.error('Failed to reset order', error);
@@ -409,6 +414,7 @@ const OrderDetail = () => {
         try {
             setUpdating(true);
             await settlementsApi.createSettlement(order.deliveryId, [id!]);
+            invalidateOrderCycleCaches(invalidateCache, [id!]);
             toast.success(
                 t('orders:collectionSuccess', 'Order settled successfully'),
             );

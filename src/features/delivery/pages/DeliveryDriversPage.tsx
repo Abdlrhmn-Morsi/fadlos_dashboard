@@ -17,6 +17,8 @@ import {
     getPendingCounts,
 } from '../api/delivery-drivers.api';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useCache } from '../../../contexts/CacheContext';
+import { invalidateOrderCycleCaches } from '../../../contexts/operational-cache';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { Permissions } from '../../../types/permissions';
 import { getMySubscriptionUsage } from '../../subscriptions/api/subscriptions.api';
@@ -29,6 +31,7 @@ const DeliveryDriversPage = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { hasPermission } = useAuth();
+    const { invalidateCache } = useCache();
     const { usage } = useSubscription();
     const [searchParams, setSearchParams] = useSearchParams();
 
@@ -180,6 +183,7 @@ const DeliveryDriversPage = () => {
         setLoading(true);
         try {
             await cancelHiringRequest(cancellingRequestId);
+            invalidateOrderCycleCaches(invalidateCache);
             toast.success(
                 t(
                     'delivery:drivers.drivers.cancel_hiring_success',
@@ -223,6 +227,7 @@ const DeliveryDriversPage = () => {
                     rejectionReason,
                 );
             }
+            invalidateOrderCycleCaches(invalidateCache);
             toast.success(
                 t('common:rejectedSuccessfully', 'Rejected successfully'),
             );
@@ -248,6 +253,7 @@ const DeliveryDriversPage = () => {
             } else {
                 await respondToHiringRequest(acceptingRequestId, 'ACCEPTED');
             }
+            invalidateOrderCycleCaches(invalidateCache);
             toast.success(
                 t('common:acceptedSuccessfully', 'Accepted successfully'),
             );

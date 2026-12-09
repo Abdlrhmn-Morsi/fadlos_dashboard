@@ -24,6 +24,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useCache } from '../../contexts/CacheContext';
+import { invalidateOrderCycleCaches } from '../../contexts/operational-cache';
 import { useAuth } from '../../contexts/AuthContext';
 import { Permissions } from '../../types/permissions';
 import { UserRole } from '../../types/user-role';
@@ -41,7 +42,7 @@ const ClientList = () => {
     const { isRTL } = useLanguage();
     const navigate = useNavigate();
     const { id } = useParams();
-    const { getCache, setCache } = useCache();
+    const { getCache, setCache, invalidateCache } = useCache();
     const { hasPermission, user } = useAuth();
     const [clients, setClients] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -343,8 +344,9 @@ const ClientList = () => {
                     try {
                         setSyncing(true);
                         await clientsApi.syncClientStats();
+                        invalidateOrderCycleCaches(invalidateCache);
                         toast.success(t('statsSynced'));
-                        fetchClients();
+                        await fetchClients();
                     } catch {
                         toast.error(t('common:errorFetchingData'));
                     } finally {

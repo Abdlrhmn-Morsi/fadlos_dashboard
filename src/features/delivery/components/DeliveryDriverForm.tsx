@@ -41,6 +41,7 @@ import clsx from 'clsx';
 import { VehicleType } from '../../../types/vehicle-type';
 import { ConfirmModal } from '../../../components/ConfirmModal';
 import { useCache } from '../../../contexts/CacheContext';
+import { invalidateOrderCycleCaches } from '../../../contexts/operational-cache';
 
 const DeliveryDriverForm = () => {
     const { t } = useTranslation(['common', 'delivery']);
@@ -319,7 +320,7 @@ const DeliveryDriverForm = () => {
             }
 
             // Invalidate drivers cache
-            invalidateCache('delivery_drivers');
+            invalidateOrderCycleCaches(invalidateCache);
 
             navigate(backUrl);
         } catch (error: any) {

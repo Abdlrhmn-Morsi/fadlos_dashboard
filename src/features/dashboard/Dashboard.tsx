@@ -43,17 +43,23 @@ const Dashboard: React.FC = () => {
             if (!user) return;
             setLoading(true);
             try {
-                const dashboardCacheKey = `dashboard-stats-v4-${user.role}`;
+                const dashboardCacheKey = 'dashboard-stats';
+                const dashboardScope = {
+                    userId: user.id,
+                    role: user.role,
+                    storeId: user.store?.id,
+                    branchId: user.profile?.employee?.branchId || user.profile?.employee?.branch?.id,
+                };
                 const storeCacheKey = 'store-details';
 
                 // Fetch Dashboard Stats (Unified API handles role-based logic)
-                const cachedStats = getCache<any>(dashboardCacheKey);
+                const cachedStats = getCache<any>(dashboardCacheKey, dashboardScope);
                 let dashboardData;
                 if (cachedStats) {
                     dashboardData = cachedStats;
                 } else {
                     dashboardData = await fetchDashboardStats(user);
-                    setCache(dashboardCacheKey, dashboardData);
+                    setCache(dashboardCacheKey, dashboardData, dashboardScope);
                 }
                 setStats(dashboardData);
 

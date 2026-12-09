@@ -36,6 +36,7 @@ import { Pagination } from '../../../components/common/Pagination';
 import { toast } from '../../../utils/toast';
 import clsx from 'clsx';
 import { useCache } from '../../../contexts/CacheContext';
+import { invalidateOrderCycleCaches } from '../../../contexts/operational-cache';
 import { useAuth } from '../../../contexts/AuthContext';
 import { UserRole } from '../../../types/user-role';
 import { Permissions } from '../../../types/permissions';
@@ -336,7 +337,7 @@ const DeliveryDriversList = ({
             // Invalidate the cache entirely for this key because removal affects multiple pages/counts
             // and CacheContext doesn't have a simple "removeItem" with pattern matching yet (only update).
             // Actually, I can use invalidateCache.
-            invalidateCache(CACHE_KEY);
+            invalidateOrderCycleCaches(invalidateCache);
 
             setDrivers((prevDrivers) =>
                 prevDrivers.filter((d) => d.id !== deleteModal.driverId),
@@ -393,7 +394,7 @@ const DeliveryDriversList = ({
                     ? t('delivery:drivers.resignation_accepted')
                     : t('delivery:drivers.resignation_rejected'),
             );
-            invalidateCache(CACHE_KEY);
+            invalidateOrderCycleCaches(invalidateCache);
             fetchDrivers();
         } catch (error: any) {
             toast.error(

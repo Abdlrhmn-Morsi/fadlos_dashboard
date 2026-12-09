@@ -40,6 +40,8 @@ import {
 } from '../api/delivery-drivers.api';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useCache } from '../../../contexts/CacheContext';
+import { invalidateOrderCycleCaches } from '../../../contexts/operational-cache';
 import { UserRole } from '../../../types/user-role';
 import { Permissions } from '../../../types/permissions';
 import { toast } from '../../../utils/toast';
@@ -129,6 +131,7 @@ const DriverDetail: React.FC = () => {
     const { t } = useTranslation(['common', 'delivery']);
     const { isRTL } = useLanguage();
     const { user: authUser, hasPermission } = useAuth();
+    const { invalidateCache } = useCache();
     const [driver, setDriver] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [toggling, setToggling] = useState(false);
@@ -158,6 +161,7 @@ const DriverDetail: React.FC = () => {
         setToggling(true);
         try {
             await adminToggleDriverAvailability(id);
+            invalidateOrderCycleCaches(invalidateCache);
             const response: any = await getDriverById(id);
             setDriver(response.data || response);
             toast.success(t('statusUpdated', 'Status updated successfully'));
@@ -174,6 +178,7 @@ const DriverDetail: React.FC = () => {
         setToggling(true);
         try {
             await adminToggleDriverBusy(id);
+            invalidateOrderCycleCaches(invalidateCache);
             const response: any = await getDriverById(id);
             setDriver(response.data || response);
             toast.success(t('statusUpdated', 'Status updated successfully'));
@@ -231,6 +236,7 @@ const DriverDetail: React.FC = () => {
             );
             setVerificationModal({ ...verificationModal, isOpen: false });
 
+            invalidateOrderCycleCaches(invalidateCache);
             // Refresh driver data
             const response: any = await getDriverById(id);
             setDriver(response.data || response);
@@ -274,6 +280,7 @@ const DriverDetail: React.FC = () => {
                 );
             } else if (actionModal.type === 'APPROVE_RESIGNATION') {
                 await respondToResignation(id, true);
+            invalidateOrderCycleCaches(invalidateCache);
                 toast.success(
                     t(
                         'delivery:drivers.resignation.approved',
@@ -296,6 +303,7 @@ const DriverDetail: React.FC = () => {
                 );
             }
 
+            invalidateOrderCycleCaches(invalidateCache);
             // Refresh driver data
             const response: any = await getDriverById(id);
             setDriver(response.data || response);
@@ -320,6 +328,7 @@ const DriverDetail: React.FC = () => {
         setCancelling(true);
         try {
             await cancelHiringRequest(driver.storeDriverRequestId);
+            invalidateOrderCycleCaches(invalidateCache);
             toast.success(
                 t(
                     'delivery:drivers.drivers.cancel_hiring_success',

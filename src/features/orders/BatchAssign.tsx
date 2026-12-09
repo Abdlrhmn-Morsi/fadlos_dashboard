@@ -22,12 +22,15 @@ import BatchPagination from './components/BatchPagination';
 import BatchFilter from './components/BatchFilter';
 import { parseBatchAddress, toggleVisibleOrders } from './batch-assignment';
 import type { BatchOrder, BatchDriver, BatchMeta } from './batch-assignment';
+import { useCache } from '../../contexts/CacheContext';
+import { invalidateOrderCycleCaches } from '../../contexts/operational-cache';
 import './batch-assignment.css';
 
 const BatchAssign: React.FC = () => {
     const { t } = useTranslation(['orders', 'common', 'dashboard']);
     const { isRTL } = useLanguage();
     const { hasPermission, user } = useAuth();
+    const { invalidateCache } = useCache();
     const [searchParams] = useSearchParams();
     const initialOrderId = searchParams.get('orderId');
 
@@ -189,6 +192,7 @@ const BatchAssign: React.FC = () => {
         setUpdatingOrderIds((prev) => [...prev, orderId]);
         try {
             await ordersApi.updateOrderStatus(orderId, status);
+            invalidateOrderCycleCaches(invalidateCache, [orderId]);
             setOrders((prev) =>
                 prev.map((o) => (o.id === orderId ? { ...o, status } : o)),
             );
@@ -234,6 +238,7 @@ const BatchAssign: React.FC = () => {
         setDispatching(true);
         try {
             await ordersApi.batchAssignDriver(selectedOrderIds, driverId);
+            invalidateOrderCycleCaches(invalidateCache, selectedOrderIds);
 
             toast.success(
                 t('orders:batchAssignSuccess', {

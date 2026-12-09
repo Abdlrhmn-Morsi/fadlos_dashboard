@@ -18,12 +18,15 @@ import { toast } from '../../utils/toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { Permissions } from '../../types/permissions';
 import Modal from '../../components/common/Modal';
+import { useCache } from '../../contexts/CacheContext';
+import { invalidateOrderCycleCaches } from '../../contexts/operational-cache';
 
 const CashSettlement = () => {
     const navigate = useNavigate();
     const { t } = useTranslation(['orders', 'common', 'products']);
     const { isRTL } = useLanguage();
     const { hasPermission } = useAuth();
+    const { invalidateCache } = useCache();
     const [pendingCollections, setPendingCollections] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [settling, setSettling] = useState<string | null>(null);
@@ -97,6 +100,7 @@ const CashSettlement = () => {
                 selectedOrderIds,
             );
 
+            invalidateOrderCycleCaches(invalidateCache, selectedOrderIds);
             toast.success(t('collectionSuccess'));
 
             // Reset state
