@@ -316,7 +316,7 @@ const DeliveryDriverForm = () => {
                 toast.success(t('common:update_success'));
             } else {
                 await createStoreDriver(data);
-                toast.success(t('delivery:drivers.hire_success'));
+                toast.success(t('delivery:drivers.create_success'));
             }
 
             // Invalidate drivers cache
