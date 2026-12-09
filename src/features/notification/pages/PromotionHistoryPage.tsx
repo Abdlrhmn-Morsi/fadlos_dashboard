@@ -1,3 +1,4 @@
+import { formatClock } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
@@ -156,10 +157,7 @@ const PromotionHistoryPage: React.FC = () => {
                 month: 'short',
                 day: 'numeric',
             }).format(date),
-            time: new Intl.DateTimeFormat(isRTL ? 'ar-EG' : 'en-US', {
-                hour: '2-digit',
-                minute: '2-digit',
-            }).format(date),
+            time: formatClock(date, isRTL ? 'ar-EG' : 'en-US'),
         };
     };
 

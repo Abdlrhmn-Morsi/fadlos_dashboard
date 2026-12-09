@@ -1,3 +1,4 @@
+import { formatClock } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useMemo } from 'react';
 import { useNotification } from '../context/NotificationContext';
@@ -149,12 +150,7 @@ export const NotificationPage = () => {
                                             {new Date(
                                                 notification.createdAt,
                                             ).toLocaleDateString()}{' '}
-                                            {new Date(
-                                                notification.createdAt,
-                                            ).toLocaleTimeString([], {
-                                                hour: '2-digit',
-                                                minute: '2-digit',
-                                            })}
+                                            {formatClock(notification.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                                         </span>
                                     </div>
                                     <p className="text-sm text-gray-600 dark:text-slate-500 mt-1">

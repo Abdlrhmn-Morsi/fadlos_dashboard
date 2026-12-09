@@ -1,3 +1,4 @@
+import { formatTimestamp } from '../../utils/time-format';
 import LoadingSkeleton, { LoadingTableRows } from '../../components/common/LoadingSkeleton';
 import ClientToolbar from './ClientToolbar';
 import WorkspaceDialog from '../../components/ui/WorkspaceDialog';
@@ -777,9 +778,7 @@ const ClientList = () => {
                                             {t('placedOn')}
                                         </p>
                                         <p className="text-sm font-semibold text-slate-900 dark:text-white  tracking-tight">
-                                            {new Date(
-                                                selectedOrder.createdAt,
-                                            ).toLocaleString()}
+                                            {formatTimestamp(selectedOrder.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                                         </p>
                                     </div>
                                 </div>

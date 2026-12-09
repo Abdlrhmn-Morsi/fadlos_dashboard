@@ -50,6 +50,7 @@ import { toast } from '../../utils/toast';
 import OrderProgress from './components/OrderProgress';
 import OrderStatusBadge from './components/OrderStatusBadge';
 import './order-screens.css';
+import { formatTimestamp } from '../../utils/time-format';
 
 const OrderDetail = () => {
     const { id } = useParams<{ id: string }>();
@@ -562,7 +563,8 @@ const OrderDetail = () => {
                             <p className="order-detail-date">
                                 <Clock size={14} aria-hidden="true" />
                                 {t('placedOn', {
-                                    date: new Date(order.createdAt).toLocaleString(
+                                    date: formatTimestamp(
+                                        order.createdAt,
                                         isRTL ? 'ar-EG' : 'en-US',
                                     ),
                                 })}
@@ -1781,9 +1783,8 @@ const OrderDetail = () => {
                                                                 })()}
                                                             </h3>
                                                             <span className="text-xs text-slate-500 whitespace-nowrap">
-                                                                {new Date(
+                                                                {formatTimestamp(
                                                                     entry.timestamp,
-                                                                ).toLocaleString(
                                                                     isRTL
                                                                         ? 'ar-EG'
                                                                         : 'en-US',
@@ -1908,15 +1909,17 @@ const OrderDetail = () => {
                             })}
                         </p>
                         <p className="text-sm text-slate-600 mt-1">
-                            {new Date(
+                            {formatTimestamp(
                                 order?.createdAt || new Date(),
-                            ).toLocaleString(isRTL ? 'ar-EG' : 'en-US', {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                            })}
+                                isRTL ? 'ar-EG' : 'en-US',
+                                {
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                },
+                            )}
                         </p>
                     </div>
                     <div className="text-right">

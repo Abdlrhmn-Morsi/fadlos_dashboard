@@ -1,3 +1,4 @@
+import { formatTimestamp } from '../../utils/time-format';
 import { LoadingTableRows } from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
@@ -155,9 +156,7 @@ const AppVersionHistory: React.FC = () => {
                                         className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                                     >
                                         <td className="p-4 text-sm text-slate-600 dark:text-slate-500 whitespace-nowrap">
-                                            {new Date(
-                                                item.createdAt,
-                                            ).toLocaleString()}
+                                            {formatTimestamp(item.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                                         </td>
                                         <td className="p-4">
                                             <span

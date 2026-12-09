@@ -1,3 +1,4 @@
+import { formatClock } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import React, { useEffect, useState } from 'react';
@@ -202,12 +203,7 @@ const DriverDashboard = () => {
                                     </div>
                                     <div className="flex items-center gap-1 text-xs text-slate-500">
                                         <Clock size={12} />
-                                        {new Date(
-                                            order.createdAt,
-                                        ).toLocaleTimeString([], {
-                                            hour: '2-digit',
-                                            minute: '2-digit',
-                                        })}
+                                        {formatClock(order.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                                     </div>
                                 </div>
 

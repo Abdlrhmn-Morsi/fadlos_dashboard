@@ -1,3 +1,4 @@
+import { formatTimestamp } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import SubscriptionPlanCard from './SubscriptionPlanCard';
 import PlanComparison from './PlanComparison';
@@ -437,17 +438,10 @@ const SubscriptionSettings = () => {
                         </h4>
                         <p className="text-sm text-red-600 dark:text-red-400 mt-1">
                             {t('subscriptions:subscriptionCancelledDesc', {
-                                date: new Date(
+                                date: formatTimestamp(
                                     usage.currentPeriodEnd,
-                                ).toLocaleDateString(
                                     isRTL ? 'ar-EG' : 'en-US',
-                                    {
-                                        day: 'numeric',
-                                        month: 'short',
-                                        year: 'numeric',
-                                        hour: 'numeric',
-                                        minute: 'numeric',
-                                    },
+                                    { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: 'numeric' },
                                 ),
                             })}
                         </p>

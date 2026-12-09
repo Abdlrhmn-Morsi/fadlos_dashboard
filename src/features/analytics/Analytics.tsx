@@ -41,6 +41,7 @@ import { branchesApi } from '../branches/api/branches.api';
 import { Branch } from '../../types/branch';
 import clsx from 'clsx';
 import { useCache } from '../../contexts/CacheContext';
+import { formatHourBucket } from '../../utils/time-format';
 
 interface StatCardProps {
     title: string;
@@ -604,15 +605,7 @@ const Analytics: React.FC = () => {
                                     tickLine={false}
                                     tick={{ fill: textColor, fontSize: 9 }}
                                     dy={10}
-                                    tickFormatter={(h) => {
-                                        const hour = parseInt(h, 10);
-                                        const isPm = hour >= 12;
-                                        const displayHour = hour % 12 || 12;
-                                        const suffix = isPm
-                                            ? t('common:pm')
-                                            : t('common:am');
-                                        return `${displayHour} ${suffix}`;
-                                    }}
+                                    tickFormatter={(hour) => formatHourBucket(hour, isRTL ? 'ar-EG' : 'en-US')}
                                     reversed={isRTL}
                                 />
                                 <YAxis
@@ -623,6 +616,7 @@ const Analytics: React.FC = () => {
                                 />
                                 <Tooltip
                                     cursor={{ fill: gridColor }}
+                                    labelFormatter={(hour) => formatHourBucket(hour, isRTL ? 'ar-EG' : 'en-US')}
                                     contentStyle={{
                                         backgroundColor: isDark
                                             ? '#1b263d'

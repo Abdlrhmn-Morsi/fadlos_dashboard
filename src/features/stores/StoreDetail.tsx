@@ -1,3 +1,4 @@
+import { formatClockTime } from '../../utils/time-format';
 import { detailPath } from '../../utils/detail-links';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
@@ -343,8 +344,8 @@ const StoreDetail: React.FC = () => {
                                     t('open24Hours')
                                 ) : (
                                     <bdi>
-                                        {store.openingTime || '00:00'} –{' '}
-                                        {store.closingTime || '00:00'}
+                                        {formatClockTime(store.openingTime || '00:00', isRTL ? 'ar-EG' : 'en-US')} –{' '}
+                                        {formatClockTime(store.closingTime || '00:00', isRTL ? 'ar-EG' : 'en-US')}
                                     </bdi>
                                 )}
                             </DetailRow>

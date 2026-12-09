@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const Stub = ({ children }) => React.createElement('div', null, children);
 
 /** Executes real component handlers/effects while isolating HTTP and React scheduling. */
-export function componentHarness(url, dependencies = {}, initialStates = []) {
+export function componentHarness(url, dependencies = {}, initialStates = [], exportName = 'default') {
     const states = [...initialStates];
     const effects = [];
     let stateIndex = 0;
@@ -53,7 +53,7 @@ export function componentHarness(url, dependencies = {}, initialStates = []) {
     });
     return {
         states,
-        render(props) { stateIndex = 0; effectIndex = 0; refIndex = 0; pending = []; return exports.default(props); },
+        render(props) { stateIndex = 0; effectIndex = 0; refIndex = 0; pending = []; return exports[exportName](props); },
         async effects() { pending.forEach(effect => effect()); await new Promise(resolve => setImmediate(resolve)); },
         unmount() { effects.forEach(effect => effect?.cleanup?.()); },
     };

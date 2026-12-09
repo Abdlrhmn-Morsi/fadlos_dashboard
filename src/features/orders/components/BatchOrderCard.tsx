@@ -1,3 +1,4 @@
+import { formatClock } from '../../../utils/time-format';
 import {
     Check,
     ChevronRight,
@@ -88,10 +89,7 @@ export default function BatchOrderCard({
                 <span className="batch-order-customer">
                     <strong>{name}</strong>
                     <time dateTime={order.createdAt}>
-                        {new Date(order.createdAt).toLocaleTimeString(
-                            isRTL ? 'ar-EG' : 'en-US',
-                            { hour: '2-digit', minute: '2-digit' },
-                        )}
+                        {formatClock(order.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                     </time>
                 </span>
                 {(address?.phone || address?.email) && (

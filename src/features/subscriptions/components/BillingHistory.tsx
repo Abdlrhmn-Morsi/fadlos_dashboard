@@ -1,3 +1,4 @@
+import { formatClock } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
@@ -192,16 +193,7 @@ const BillingHistory: React.FC = () => {
                                                 )}
                                             </div>
                                             <div className="text-[11px] text-slate-500 font-medium">
-                                                {new Intl.DateTimeFormat(
-                                                    isRTL ? 'ar-EG' : 'en-US',
-                                                    {
-                                                        hour: '2-digit',
-                                                        minute: '2-digit',
-                                                        hour12: true,
-                                                    },
-                                                ).format(
-                                                    new Date(item.createdAt),
-                                                )}
+                                                {formatClock(item.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                                             </div>
                                         </td>
                                         <td className="px-6 py-4">

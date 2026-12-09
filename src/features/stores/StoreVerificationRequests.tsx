@@ -1,3 +1,4 @@
+import { formatClock, formatTimestamp } from '../../utils/time-format';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import VerificationDocumentPreview from './components/VerificationDocumentPreview';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
@@ -326,12 +327,7 @@ const StoreVerificationRequests = () => {
                                                     ).toLocaleDateString()}
                                                 </div>
                                                 <div className="text-[9px] font-medium text-slate-500   mt-1">
-                                                    {new Date(
-                                                        request.createdAt,
-                                                    ).toLocaleTimeString([], {
-                                                        hour: '2-digit',
-                                                        minute: '2-digit',
-                                                    })}
+                                                    {formatClock(request.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-5 text-end">
@@ -434,9 +430,7 @@ const StoreVerificationRequests = () => {
                                         {t('submittedAt', 'Submitted At')}
                                     </label>
                                     <div className="text-sm font-semibold text-slate-700 dark:text-slate-500">
-                                        {new Date(
-                                            selectedRequest.createdAt,
-                                        ).toLocaleString()}
+                                        {formatTimestamp(selectedRequest.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                                     </div>
                                 </div>
 
