@@ -1,4 +1,7 @@
 {
+    "noMinimumOrder": "No minimum order",
+    "loadFailed": "Could not load promo codes.",
+
     "title": "Promo Codes",
     "subtitle": "Manage your discount campaigns and promotional offers",
     "createCampaign": "Create Campaign",

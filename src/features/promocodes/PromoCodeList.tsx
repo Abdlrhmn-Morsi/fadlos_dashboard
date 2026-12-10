@@ -1,37 +1,24 @@
-import { LoadingTableRows } from '../../components/common/LoadingSkeleton';
-import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-    Plus,
-    Edit,
-    Trash2,
-    Tag,
-    Calendar,
-    Search,
-    Percent,
-    DollarSign,
-    Power,
-    PowerOff,
-} from 'lucide-react';
+import { Plus, Search, Tag } from 'lucide-react';
+import PromoCampaignCard, { type PromoCampaign } from './PromoCampaignCard';
+import './promocodes.css';
 import { useTranslation } from 'react-i18next';
-import { useLanguage } from '../../contexts/LanguageContext';
 import promoCodesApi from './api/promocodes.api';
 import { toast } from '../../utils/toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { useCache } from '../../contexts/CacheContext';
 import { Permissions } from '../../types/permissions';
-import clsx from 'clsx';
 import { Pagination } from '../../components/common/Pagination';
 import StatusModal from '../../components/common/StatusModal';
 
 const PromoCodeList = () => {
     const { t } = useTranslation(['promocodes', 'common']);
-    const { isRTL, language } = useLanguage();
     const { hasPermission } = useAuth();
     const { getCache, setCache, invalidateCache } = useCache();
     const navigate = useNavigate();
-    const [promoCodes, setPromoCodes] = useState<any[]>([]);
+    const [promoCodes, setPromoCodes] = useState<PromoCampaign[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -89,7 +76,7 @@ const PromoCodeList = () => {
             setCache('promocodes', { data: promoData, meta }, params);
         } catch (error) {
             console.error('Failed to fetch promo codes', error);
-            toast.error('Failed to load promo codes');
+            toast.error(t('loadFailed'));
         } finally {
             setLoading(false);
         }
@@ -155,342 +142,43 @@ const PromoCodeList = () => {
         }
     };
 
-    const getStatusColor = (isActive: boolean, expiresAt: string) => {
-        const isExpired = expiresAt && new Date(expiresAt) < new Date();
-        if (isExpired)
-            return 'text-rose-600 bg-rose-50 border-rose-100 dark:bg-rose-900/20 dark:border-rose-900/30';
-        if (isActive)
-            return 'text-emerald-600 bg-emerald-50 border-emerald-100 dark:bg-emerald-900/20 dark:border-emerald-900/30';
-        return 'text-slate-500 bg-slate-50 border-slate-100 dark:bg-slate-800/50 dark:border-slate-800';
-    };
-
     return (
-        <div className="workspace-page p-6">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div className="workspace-page promo-page">
+            <div className="promo-page-header">
                 <div>
-                    <h1 className="workspace-page-title text-2xl font-semibold text-slate-900 dark:text-white">
-                        {t('title')}
-                    </h1>
-                    <p className="text-sm text-slate-500 dark:text-slate-500">
-                        {t('subtitle')}
-                    </p>
+                    <h1 className="workspace-page-title">{t('title')}</h1>
+                    <p>{t('subtitle')}</p>
                 </div>
                 {hasPermission(Permissions.PROMO_CODES_CREATE) && (
-                    <Link
-                        to="/promocodes/new"
-                        className="workspace-button flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-lg hover:bg-primary transition-all shadow-none shadow-none dark:shadow-none font-semibold text-sm"
-                        aria-label={String(t('createCampaign'))}
-                    >
-                        <Plus size={18} />
-                        <span>{t('createCampaign')}</span>
+                    <Link to="/promocodes/new" className="workspace-button workspace-button-primary">
+                        <Plus size={18} aria-hidden="true" />{t('createCampaign')}
                     </Link>
                 )}
             </div>
-
-            {/* Content Control */}
-            <div className="mb-6 flex flex-col md:flex-row gap-4 items-center justify-between">
-                <div className="relative w-full md:w-96">
-                    <Search
-                        className={clsx(
-                            'absolute top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none',
-                            isRTL ? 'right-3' : 'left-3',
-                        )}
-                        size={18}
-                    />
-                    <input
-                        type="text"
-                        placeholder={t('searchPlaceholder')}
-                        className={
-                            'workspace-input ' +
-                            (clsx(
-                                'w-full py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary/20 outline-none transition-all',
-                                isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4',
-                            ) || '')
-                        }
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        aria-label={t('searchPlaceholder')}
-                    />
+            <div className="workspace-panel promo-toolbar">
+                <div className="promo-search">
+                    <Search size={18} aria-hidden="true" />
+                    <input type="search" className="workspace-input" value={searchTerm}
+                        placeholder={t('searchPlaceholder')} aria-label={t('searchPlaceholder')}
+                        onChange={e => setSearchTerm(e.target.value)} />
                 </div>
+                {!loading && <p className="promo-results" role="status">{t('showingResults', { count: totalItems })}</p>}
             </div>
-
-            {/* List Table */}
-            <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-none overflow-hidden">
-                <WorkspaceTableScroll className="overflow-x-auto">
-                    <table className="workspace-table w-full text-start border-collapse">
-                        <thead>
-                            <tr className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-500   text-start">
-                                    {t('campaign')}
-                                </th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-500   text-start">
-                                    {t('discount')}
-                                </th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-500   text-start">
-                                    {t('validityPeriod')}
-                                </th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-500   text-start">
-                                    {t('performance')}
-                                </th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-500   text-start">
-                                    {t('status')}
-                                </th>
-                                <th className="px-6 py-4 text-xs font-semibold text-slate-500   text-end">
-                                    {t('actions')}
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? <LoadingTableRows columns={6} /> : promoCodes.length === 0 ? (
-                                <tr>
-                                    <td
-                                        colSpan={6}
-                                        className="px-6 py-12 text-center"
-                                    >
-                                        <div className="max-w-xs mx-auto space-y-2">
-                                            <div className="w-12 h-12 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                                                <Tag
-                                                    className="text-slate-500"
-                                                    size={24}
-                                                />
-                                            </div>
-                                            <p className="text-slate-900 dark:text-white font-semibold">
-                                                {t('noPromoCodesFound')}
-                                            </p>
-                                            <p className="text-sm text-slate-500">
-                                                {t('launchNewCampaign')}
-                                            </p>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ) : (
-                                promoCodes.map((promo) => (
-                                    <tr
-                                        key={promo.id}
-                                        className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-all"
-                                    >
-                                        <td className="px-6 py-5">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 bg-primary/5 dark:bg-primary rounded-lg flex items-center justify-center text-primary">
-                                                    <Tag size={20} />
-                                                </div>
-                                                <div>
-                                                    <div className="flex items-center gap-2">
-                                                        <span className="block font-semibold font-mono text-slate-900 dark:text-white ">
-                                                            {promo.code}
-                                                        </span>
-                                                        {promo.isAutoApply && (
-                                                            <span className="bg-primary/10 text-primary text-[11px] px-1.5 py-0.5 rounded font-semibold ">
-                                                                {t('autoApply')}
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex items-center gap-2 mt-0.5">
-                                                        <span className="text-[11px] text-slate-500 block  font-semibold truncate max-w-[150px]">
-                                                            {language === 'ar'
-                                                                ? promo.descriptionAr ||
-                                                                  promo.description
-                                                                : promo.descriptionEn ||
-                                                                  promo.description}
-                                                        </span>
-                                                        {promo.ruleType &&
-                                                            promo.ruleType !==
-                                                                'none' && (
-                                                                <span className="text-[9px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-1 rounded border border-slate-200 dark:border-slate-700">
-                                                                    {t(
-                                                                        promo.ruleType.replace(
-                                                                            /_([a-z])/g,
-                                                                            (
-                                                                                _: any,
-                                                                                c: string,
-                                                                            ) =>
-                                                                                c.toUpperCase(),
-                                                                        ),
-                                                                    )}
-                                                                </span>
-                                                            )}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-5">
-                                            <div className="flex items-center gap-1.5">
-                                                {promo.type === 'percentage' ? (
-                                                    <Percent
-                                                        size={14}
-                                                        className="text-emerald-500"
-                                                    />
-                                                ) : (
-                                                    <DollarSign
-                                                        size={14}
-                                                        className="text-emerald-500"
-                                                    />
-                                                )}
-                                                <span className="font-semibold text-slate-700 dark:text-slate-200">
-                                                    {promo.type === 'percentage'
-                                                        ? `${promo.value}%`
-                                                        : `${Number(promo.value).toFixed(2)} ${t('common:currencySymbol')}`}
-                                                </span>
-                                            </div>
-                                            <span className="text-[11px] text-slate-500 block">
-                                                {t('minOrder')}:{' '}
-                                                {Number(
-                                                    promo.minOrderAmount || 0,
-                                                )}{' '}
-                                                {t('common:currencySymbol')}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-5">
-                                            <div className="space-y-1">
-                                                <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-500 font-medium">
-                                                    <Calendar size={12} />
-                                                    <span>
-                                                        {promo.startsAt
-                                                            ? new Date(
-                                                                  promo.startsAt,
-                                                              ).toLocaleDateString()
-                                                            : t('immediate')}
-                                                    </span>
-                                                    <span className="text-slate-500 mx-1">
-                                                        {isRTL ? '←' : '→'}
-                                                    </span>
-                                                    <span>
-                                                        {promo.expiresAt
-                                                            ? new Date(
-                                                                  promo.expiresAt,
-                                                              ).toLocaleDateString()
-                                                            : t('never')}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-5">
-                                            <div className="w-32">
-                                                <div className="flex justify-between items-end mb-1">
-                                                    <span className="text-[11px] font-semibold text-slate-500 ">
-                                                        {t('usage')}
-                                                    </span>
-                                                    <span className="text-xs font-semibold text-slate-700 dark:text-slate-500">
-                                                        {promo.currentUses} /{' '}
-                                                        {promo.maxUses || '∞'}
-                                                    </span>
-                                                </div>
-                                                <div className="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                                                    <div
-                                                        className="h-full bg-primary transition-all"
-                                                        style={{
-                                                            width: `${Math.min((promo.currentUses / (promo.maxUses || 100)) * 100, 100)}%`,
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-5">
-                                            <span
-                                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold   border ${getStatusColor(promo.isActive, promo.expiresAt)}`}
-                                            >
-                                                <span
-                                                    className={`w-1.5 h-1.5 rounded-full ${promo.isActive ? 'bg-current' : 'bg-slate-400'}`}
-                                                />
-                                                {new Date(promo.expiresAt) <
-                                                new Date()
-                                                    ? t('expired')
-                                                    : promo.isActive
-                                                      ? t('active')
-                                                      : t('inactive')}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-5">
-                                            <div className="flex items-center justify-end gap-1">
-                                                {hasPermission(
-                                                    Permissions.PROMO_CODES_UPDATE,
-                                                ) && (
-                                                    <>
-                                                        <button
-                                                            onClick={() =>
-                                                                toggleStatus(
-                                                                    promo.id,
-                                                                    promo.isActive,
-                                                                )
-                                                            }
-                                                            className={
-                                                                'workspace-button ' +
-                                                                (`p-2 rounded-lg transition-colors ${promo.isActive ? 'text-slate-500 hover:text-rose-500 hover:bg-rose-50' : 'text-slate-500 hover:text-emerald-500 hover:bg-emerald-50'}` ||
-                                                                    '')
-                                                            }
-                                                            title={
-                                                                promo.isActive
-                                                                    ? t(
-                                                                          'deactivate',
-                                                                      )
-                                                                    : t(
-                                                                          'activate',
-                                                                      )
-                                                            }
-                                                        >
-                                                            {promo.isActive ? (
-                                                                <PowerOff
-                                                                    size={18}
-                                                                />
-                                                            ) : (
-                                                                <Power
-                                                                    size={18}
-                                                                />
-                                                            )}
-                                                        </button>
-                                                        <button
-                                                            onClick={() =>
-                                                                navigate(
-                                                                    `/promocodes/edit/${promo.id}`,
-                                                                )
-                                                            }
-                                                            className="workspace-icon-button p-2 text-slate-500 hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
-                                                            title={t('edit')}
-                                                        >
-                                                            <Edit size={18} />
-                                                        </button>
-                                                    </>
-                                                )}
-                                                {hasPermission(
-                                                    Permissions.PROMO_CODES_DELETE,
-                                                ) && (
-                                                    <button
-                                                        onClick={() =>
-                                                            confirmDelete(
-                                                                promo.id,
-                                                            )
-                                                        }
-                                                        className="workspace-icon-button p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                                                        title={t('delete')}
-                                                    >
-                                                        <Trash2 size={18} />
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </WorkspaceTableScroll>
-
-                {/* Pagination */}
-                <div className="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                        <p className="text-sm text-slate-500">
-                            {t('showingResults', { count: totalItems })}
-                        </p>
-                        <Pagination
-                            currentPage={page}
-                            totalPages={totalPages}
-                            onPageChange={(p) => setPage(p)}
-                            isLoading={loading}
-                        />
-                    </div>
+            {loading ? <LoadingSkeleton variant="section" rows={3} /> : promoCodes.length === 0 ? (
+                <div className="workspace-panel promo-empty">
+                    <Tag size={32} aria-hidden="true" />
+                    <h2>{t('noPromoCodesFound')}</h2>
+                    <p>{t('launchNewCampaign')}</p>
                 </div>
-            </div>
+            ) : <div className="promo-campaigns">
+                {promoCodes.map(promo => <PromoCampaignCard key={promo.id} promo={promo}
+                    canUpdate={hasPermission(Permissions.PROMO_CODES_UPDATE)}
+                    canDelete={hasPermission(Permissions.PROMO_CODES_DELETE)}
+                    onEdit={() => navigate(`/promocodes/edit/${promo.id}`)}
+                    onToggle={() => toggleStatus(promo.id, promo.isActive)}
+                    onDelete={() => confirmDelete(promo.id)} />)}
+            </div>}
+            <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} isLoading={loading} />
 
             <StatusModal
                 isOpen={isDeleteModalOpen}

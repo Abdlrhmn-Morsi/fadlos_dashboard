@@ -390,3 +390,13 @@ identifier isolated left-to-right in both locales, including beside peak hours.
 Quantity rankings say Best-selling products. Empty system distributions have a
 localized status message and never derive a percentage from a substituted total.
 Invitation feedback says the invitation was sent and acceptance is still required.
+
+
+## Campaign browsing and add-on images — 10 December 2026
+
+Promo codes use campaign cards with a quiet cobalt discount strip, one readable code, localized eligibility labels, explicit start/end dates, and actual usage. Currency is secondary to the amount. A semantic definition list and native labeled progress indicator explain usage; unlimited campaigns omit percentage progress. Text actions respect existing permissions. Cards stack on phones with equal 16px page gutters and no table scrolling. Search, pagination, shared shimmer and existing confirmation behavior remain available. Light/dark and Arabic/English share the same hierarchy.
+
+Add-on images use a labeled native file picker that remains available when a preview is shown, allowing direct replacement. The localized remove action is visible on touch screens and reachable by keyboard. The selected file previews immediately; saving persists the image. Explicit removal is sent to the API.
+
+
+Customer feedback uses a separate heading and a compact toolbar for store/product filters and search. Selected filters expose their pressed state. Neutral review cards group customer identity, localized date, an accessible rating, comment, product link and existing moderation controls. Search has a clear-results action; empty store, product and search states explain their scope. Loading uses the shared shimmer, and failed requests show a retry message instead of an empty list.
