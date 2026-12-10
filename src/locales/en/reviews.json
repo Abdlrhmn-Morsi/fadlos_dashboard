@@ -1,4 +1,5 @@
 {
+    "loadFailed": "Could not load reviews. Try again.",
     "title": "Customer Feedback",
     "subtitle": "Review the latest sentiments from your community",
     "storeOverall": "Store Overall",
@@ -6,7 +7,7 @@
     "loadingImpressions": "Reading Impressions...",
     "noFeedbackYet": "No feedback received yet",
     "anonymousUser": "Authorized Member",
-    "noComment": "Sellers have not yet provided a written testimonial for this experience.",
+    "noComment": "Rating only — no written comment.",
     "searchPlaceholder": "Search reviews...",
     "customer": "Customer",
     "rating": "Rating",
@@ -71,5 +72,16 @@
     "bannedCustomersTab": "Banned Customers",
     "noBannedCustomers": "No banned customers found",
     "bannerAdmin": "Banned By",
-    "bannedDate": "Banned Date"
+    "bannedDate": "Banned Date",
+    "reviewType": "Review type",
+    "showingReviews": "{{count}} reviews",
+    "showingReviews_one": "{{count}} review",
+    "showingReviews_other": "{{count}} reviews",
+    "emptyStoreTitle": "No store reviews yet",
+    "emptyProductTitle": "No product reviews yet",
+    "emptyDescription": "Customer ratings and comments will appear here once submitted.",
+    "noMatchingReviews": "No reviews match your search",
+    "tryAnotherSearch": "Try a different word or clear your search.",
+    "clearSearch": "Clear search",
+    "ratingOutOfFive": "{{rating}} out of 5"
 }

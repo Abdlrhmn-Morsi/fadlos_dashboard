@@ -1,3 +1,4 @@
+import './reviews.css';
 import { detailPath } from '../../utils/detail-links';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useState, useEffect } from 'react';
@@ -38,7 +39,8 @@ const ReviewList = () => {
     const { getCache, setCache, updateCacheItem, invalidateCache } = useCache();
     const [reviews, setReviews] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [type, setType] = useState('STORE'); // STORE or PRODUCT
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [type, setType] = useState<'store' | 'product'>('store');
 
     // Pagination State
     const [page, setPage] = useState(1);
@@ -77,6 +79,7 @@ const ReviewList = () => {
     const fetchReviews = async () => {
         try {
             setLoading(true);
+            setLoadFailed(false);
             const params: any = {
                 type,
                 page,
@@ -127,8 +130,10 @@ const ReviewList = () => {
             }
         } catch (error) {
             console.error('Failed to fetch reviews', error);
+            setLoadFailed(true);
             setReviews([]);
             setTotalPages(1);
+            setTotalItems(0);
         } finally {
             setLoading(false);
         }
@@ -245,10 +250,12 @@ const ReviewList = () => {
 
     const renderStars = (rating: number) => {
         return (
-            <div className="flex gap-1">
+            <div className="review-rating" role="img" aria-label={t('ratingOutOfFive', { rating })}>
+                <strong dir="ltr" aria-hidden="true">{rating}<span> / 5</span></strong>
                 {[...Array(5)].map((_, i) => (
                     <Star
                         key={i}
+                        aria-hidden="true"
                         size={14}
                         className={clsx(
                             'transition-all duration-300',
@@ -263,95 +270,47 @@ const ReviewList = () => {
     };
 
     return (
-        <div className="workspace-page p-6 space-y-8">
-            {/* Header section with high-contrast tab switcher */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="flex-1">
-                    <div className="flex items-center gap-3">
-                        <h1 className="workspace-page-title text-2xl font-semibold text-slate-900 dark:text-white  tracking-tight">
-                            {t('title')}
-                        </h1>
-                        {!loading && totalItems > 0 && (
-                            <span className="px-2.5 py-0.5 bg-primary/10 text-primary text-[11px] font-semibold rounded-full border border-primary/20 animate-in zoom-in-50">
-                                {totalItems}
-                            </span>
-                        )}
-                    </div>
-                    <p className="text-slate-500 font-medium text-xs mt-0.5">
-                        {t('subtitle')}
-                    </p>
+        <div className="workspace-page reviews-page">
+            <header className="reviews-header">
+                <h1 className="workspace-page-title">{t('title')}</h1>
+                <p>{t('subtitle')}</p>
+            </header>
+            <div className="workspace-panel reviews-toolbar">
+                <div className="reviews-types" role="group" aria-label={t('reviewType')}>
+                    <button type="button" className="workspace-button" onClick={() => setType('store')}
+                        aria-label={t('storeOverall')} aria-pressed={type === 'store'}>
+                        <MessageSquare size={17} aria-hidden="true" />{t('storeOverall')}
+                    </button>
+                    <button type="button" className="workspace-button" onClick={() => setType('product')}
+                        aria-label={t('specificProducts')} aria-pressed={type === 'product'}>
+                        <Package size={17} aria-hidden="true" />{t('specificProducts')}
+                    </button>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-4">
-                    <div className="relative group/search min-w-[280px]">
-                        <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-                            <Search
-                                size={16}
-                                className="text-slate-500 group-focus-within/search:text-primary transition-colors"
-                            />
-                        </div>
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder={t('searchPlaceholder')}
-                            className="workspace-input w-full pl-11 pr-4 py-2.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm font-semibold placeholder:text-slate-500 focus:outline-none focus:ring-4 focus:ring-primary/5 focus:border-primary/30 transition-all"
-                            aria-label={t('searchPlaceholder')}
-                        />
-                    </div>
-
-                    <div className="inline-flex bg-slate-100 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200/50 dark:border-slate-800">
-                        <button
-                            onClick={() => setType('STORE')}
-                            className={
-                                'workspace-button ' +
-                                (clsx(
-                                    'px-6 py-2.5 rounded-xl text-xs font-semibold   transition-all duration-300',
-                                    type === 'STORE'
-                                        ? 'bg-white dark:bg-slate-700 text-primary shadow-none shadow-none active:scale-95'
-                                        : 'text-slate-500 hover:text-slate-600 dark:hover:text-slate-200',
-                                ) || '')
-                            }
-                            aria-label={String(t('storeOverall'))}
-                        >
-                            {t('storeOverall')}
-                        </button>
-                        <button
-                            onClick={() => setType('PRODUCT')}
-                            className={
-                                'workspace-button ' +
-                                (clsx(
-                                    'px-6 py-2.5 rounded-xl text-xs font-semibold   transition-all duration-300',
-                                    type === 'PRODUCT'
-                                        ? 'bg-white dark:bg-slate-700 text-primary shadow-none shadow-none active:scale-95'
-                                        : 'text-slate-500 hover:text-slate-600 dark:hover:text-slate-200',
-                                ) || '')
-                            }
-                            aria-label={String(t('specificProducts'))}
-                        >
-                            {t('specificProducts')}
-                        </button>
-                    </div>
+                <div className="reviews-search">
+                    <Search size={18} aria-hidden="true" />
+                    <input type="search" className="workspace-input" value={search}
+                        onChange={e => setSearch(e.target.value)} placeholder={t('searchPlaceholder')}
+                        aria-label={t('searchPlaceholder')} />
                 </div>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {loading ? <LoadingSkeleton variant="section" className="col-span-full" /> : reviews.length === 0 ? (
-                    <div className="col-span-full text-center py-20 bg-slate-50 dark:bg-slate-900/50 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800">
-                        <MessageSquare
-                            size={48}
-                            className="mx-auto text-slate-200 mb-4"
-                        />
-                        <p className="font-semibold text-slate-500   text-sm">
-                            {t('noFeedbackYet')}
-                        </p>
+            {!loading && !loadFailed && <p className="reviews-result" role="status">{t('showingReviews', { count: totalItems })}</p>}
+            <div className="reviews-grid">
+                {loading ? <LoadingSkeleton variant="section" className="col-span-full" /> : loadFailed ? (
+                    <div role="alert" className="workspace-panel col-span-full p-6 space-y-4">
+                        <p>{t('loadFailed')}</p>
+                        <button type="button" className="workspace-button" onClick={fetchReviews}>{t('common:retry')}</button>
+                    </div>
+                ) : reviews.length === 0 ? (
+                    <div className="workspace-panel reviews-empty">
+                        <MessageSquare size={32} aria-hidden="true" />
+                        <h2>{t(debouncedSearch ? 'noMatchingReviews' : type === 'store' ? 'emptyStoreTitle' : 'emptyProductTitle')}</h2>
+                        <p>{t(debouncedSearch ? 'tryAnotherSearch' : 'emptyDescription')}</p>
+                        {debouncedSearch && <button type="button" className="workspace-button" onClick={() => setSearch('')}>{t('clearSearch')}</button>}
                     </div>
                 ) : (
                     reviews.map((review) => (
-                        <div
-                            key={review.id}
-                            className="workspace-panel group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden hover:shadow-none hover:shadow-none transition-all duration-300 relative flex flex-col"
-                        >
+                        <article key={review.id} className="workspace-panel review-card">
+
                             {/* Reported Status Badge */}
                             {/* Reported Status Badge - Removed from top to avoid overlap */}
 
@@ -361,9 +320,9 @@ const ReviewList = () => {
                                         <div className="p-2 bg-rose-500/10 rounded-lg text-rose-500">
                                             <Flag size={18} />
                                         </div>
-                                        <h4 className="font-semibold text-lg text-slate-900 dark:text-white  tracking-tight">
+                                        <h2 className="font-semibold text-lg text-slate-900 dark:text-white  tracking-tight">
                                             {t('reportingReview')}
-                                        </h4>
+                                        </h2>
                                     </div>
                                     <p className="text-slate-500 text-xs mb-4 font-medium leading-relaxed">
                                         {t('reportInstruction')}
@@ -419,7 +378,7 @@ const ReviewList = () => {
                                     </div>
                                 </div>
                             ) : (
-                                <div className="p-4 flex flex-col flex-1">
+                                <div className="review-card-body">
                                     <div
                                         className={clsx(
                                             'flex flex-col mb-4',
@@ -449,11 +408,11 @@ const ReviewList = () => {
                                                 )}
                                             </div>
                                             <div className="flex-1">
-                                                <h3 className="workspace-card-title text-[13px] font-semibold text-slate-900 dark:text-white  tracking-tight leading-none mb-1">
+                                                <h2 className="workspace-card-title text-[13px] font-semibold text-slate-900 dark:text-white  tracking-tight leading-none mb-1">
                                                     {review.customer?.name ||
                                                         t('common:anonymous')}
-                                                </h3>
-                                                <div className="flex items-center gap-2 text-[8px] font-semibold text-slate-500  ">
+                                                </h2>
+                                                <div className="review-date">
                                                     <Calendar
                                                         size={9}
                                                         className="text-slate-500"
@@ -462,7 +421,7 @@ const ReviewList = () => {
                                                         {new Date(
                                                             review.createdAt,
                                                         ).toLocaleDateString(
-                                                            undefined,
+                                                            language,
                                                             {
                                                                 month: 'short',
                                                                 day: 'numeric',
@@ -509,11 +468,9 @@ const ReviewList = () => {
                                         </div>
                                     )}
 
-                                    <div className="relative mb-4">
-                                        <p className="text-slate-600 dark:text-slate-500 font-medium text-[13px] italic leading-relaxed">
-                                            "{review.comment || t('noComment')}"
-                                        </p>
-                                    </div>
+                                    <blockquote className="review-comment">
+                                        <p>{review.comment || t('noComment')}</p>
+                                    </blockquote>
 
                                     {/* Moderator Notes Display */}
                                     {review.moderatorNotes && (
@@ -554,7 +511,7 @@ const ReviewList = () => {
 
                                     <footer
                                         className={clsx(
-                                            'flex flex-wrap items-center gap-4 pt-4 border-t border-slate-100 dark:border-slate-800 mt-auto',
+                                            'review-card-footer flex flex-wrap items-center gap-4 pt-4 border-t border-slate-100 dark:border-slate-800 mt-auto',
                                             isRTL
                                                 ? 'justify-end'
                                                 : 'justify-end',
@@ -695,7 +652,7 @@ const ReviewList = () => {
                                     </footer>
                                 </div>
                             )}
-                        </div>
+                        </article>
                     ))
                 )}
             </div>

@@ -1,4 +1,5 @@
 {
+    "loadFailed": "تعذّر تحميل التقييمات. حاول مرة أخرى.",
     "title": "آراء العملاء",
     "subtitle": "راجع أحدث الانطباعات من مجتمعك",
     "storeOverall": "المتجر بشكل عام",
@@ -6,7 +7,7 @@
     "loadingImpressions": "جاري قراءة الانطباعات...",
     "noFeedbackYet": "لم يتم استلام أي تعليقات بعد",
     "anonymousUser": "عضو معتمد",
-    "noComment": "لم يقدم البائعون شهادة مكتوبة لهذه التجربة بعد.",
+    "noComment": "تقييم بالنجوم فقط، بدون تعليق مكتوب.",
     "searchPlaceholder": "البحث في التقييمات...",
     "customer": "العميل",
     "rating": "التقييم",
@@ -71,5 +72,14 @@
     "bannedCustomersTab": "العملاء المحظورون",
     "noBannedCustomers": "لا يوجد عملاء محظورين",
     "bannerAdmin": "تم الحظر بواسطة",
-    "bannedDate": "تاريخ الحظر"
+    "bannedDate": "تاريخ الحظر",
+    "reviewType": "نوع التقييم",
+    "showingReviews": "عدد التقييمات: {{count}}",
+    "emptyStoreTitle": "لا توجد تقييمات للمتجر بعد",
+    "emptyProductTitle": "لا توجد تقييمات للمنتجات بعد",
+    "emptyDescription": "ستظهر تقييمات العملاء وتعليقاتهم هنا بعد إرسالها.",
+    "noMatchingReviews": "لا توجد تقييمات تطابق بحثك",
+    "tryAnotherSearch": "جرّب كلمة أخرى أو امسح البحث.",
+    "clearSearch": "مسح البحث",
+    "ratingOutOfFive": "{{rating}} من 5"
 }
