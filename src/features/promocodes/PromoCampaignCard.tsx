@@ -48,6 +48,7 @@ export default function PromoCampaignCard({
     const date = (value?: string) =>
         value
             ? new Date(value).toLocaleDateString(language, {
+                  numberingSystem: 'latn',
                   day: "numeric",
                   month: "short",
                   year: "numeric",

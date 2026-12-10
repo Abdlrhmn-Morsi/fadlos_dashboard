@@ -324,7 +324,7 @@ const StoreVerificationRequests = () => {
                                                 <div className="text-xs font-semibold text-slate-500 dark:text-slate-500">
                                                     {new Date(
                                                         request.createdAt,
-                                                    ).toLocaleDateString()}
+                                                    ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                 </div>
                                                 <div className="text-[9px] font-medium text-slate-500   mt-1">
                                                     {formatClock(request.createdAt, isRTL ? 'ar-EG' : 'en-US')}

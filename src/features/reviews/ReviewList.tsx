@@ -423,6 +423,7 @@ const ReviewList = () => {
                                                         ).toLocaleDateString(
                                                             language,
                                                             {
+                                                                numberingSystem: 'latn',
                                                                 month: 'short',
                                                                 day: 'numeric',
                                                                 year: 'numeric',

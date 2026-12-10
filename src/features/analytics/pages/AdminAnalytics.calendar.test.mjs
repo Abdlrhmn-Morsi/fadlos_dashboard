@@ -39,7 +39,7 @@ for (const language of ['en', 'ar']) {
         const axis = elements(view).find(element => element.props?.dataKey === 'month' && typeof element.props.tickFormatter === 'function');
         assert(axis, 'production monthly chart axis must be exercised');
         for (const key of ['2026-12', '2027-01']) {
-            const expected = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }).format(new Date(`${key}-01T00:00:00Z`));
+            const expected = new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', month: 'short', timeZone: 'UTC' }).format(new Date(`${key}-01T00:00:00Z`));
             assert.equal(axis.props.tickFormatter(key), expected, key);
         }
     });
@@ -47,7 +47,7 @@ for (const language of ['en', 'ar']) {
         const { view } = analytics(language);
         const html = renderToStaticMarkup(view);
         for (const key of ['2027-01-01', '2027-01-31']) {
-            const expected = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));
+            const expected = new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));
             assert(html.includes(expected), `selected date ${key} must not move to the previous browser-local day`);
         }
     });

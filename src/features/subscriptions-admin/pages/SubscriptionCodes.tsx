@@ -210,6 +210,7 @@ const SubscriptionCodes: React.FC = () => {
     const formatDate = (d: string | null) => {
         if (!d) return '—';
         return new Date(d).toLocaleDateString(isRTL ? 'ar-SA' : 'en-US', {
+            numberingSystem: 'latn',
             year: 'numeric',
             month: 'short',
             day: 'numeric',

@@ -500,7 +500,7 @@ const ClientList = () => {
                                                     <span>
                                                         {new Date(
                                                             item.createdAt,
-                                                        ).toLocaleDateString()}
+                                                        ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                     </span>
                                                 </div>
                                             </td>
@@ -665,7 +665,7 @@ const ClientList = () => {
                                                 <span>
                                                     {new Date(
                                                         order.createdAt,
-                                                    ).toLocaleDateString()}
+                                                    ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                 </span>
                                             </div>
                                         </div>

@@ -68,7 +68,7 @@ export default function StoreDashboard({
     const canViewAnalytics = hasPermission('analytics.view');
     const canViewOrders = hasPermission('orders.view');
     const isOwner = user.role === UserRole.STORE_OWNER;
-    const number = (value = 0) => value.toLocaleString(i18n.language);
+    const number = (value = 0) => value.toLocaleString(i18n.language, { numberingSystem: 'latn' });
     const money = (value = 0) => (
         <>
             {number(value)} <small>{t('common:currencySymbol')}</small>
@@ -666,6 +666,7 @@ export default function StoreDashboard({
                                       date: new Date(
                                           subscription.currentPeriodEnd,
                                       ).toLocaleDateString(i18n.language, {
+                                          numberingSystem: 'latn',
                                           month: 'short',
                                           day: 'numeric',
                                           year: 'numeric',

@@ -174,7 +174,7 @@ export const NotificationList = () => {
                                             <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">
                                                 {new Date(
                                                     notification.createdAt,
-                                                ).toLocaleDateString()}{' '}
+                                                ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}{' '}
                                                 {formatClock(notification.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                                             </p>
                                         </div>

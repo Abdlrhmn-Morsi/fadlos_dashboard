@@ -149,7 +149,7 @@ export const NotificationPage = () => {
                                         <span className="text-xs text-slate-500 dark:text-slate-500 whitespace-nowrap ml-2">
                                             {new Date(
                                                 notification.createdAt,
-                                            ).toLocaleDateString()}{' '}
+                                            ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}{' '}
                                             {formatClock(notification.createdAt, isRTL ? 'ar-EG' : 'en-US')}
                                         </span>
                                     </div>

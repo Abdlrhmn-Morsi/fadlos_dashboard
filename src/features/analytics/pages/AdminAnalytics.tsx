@@ -207,7 +207,7 @@ const AdminAnalytics: React.FC = () => {
                                     <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                         {(
                                             subData.totalSystemProfit || 0
-                                        ).toLocaleString()}{' '}
+                                        ).toLocaleString(undefined, { numberingSystem: 'latn' })}{' '}
                                         {t('common:systemCurrency')}
                                     </h2>
                                     <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
@@ -234,7 +234,7 @@ const AdminAnalytics: React.FC = () => {
                                     <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                         {(
                                             subData.thisMonthRevenue || 0
-                                        ).toLocaleString()}{' '}
+                                        ).toLocaleString(undefined, { numberingSystem: 'latn' })}{' '}
                                         {t('common:systemCurrency')}
                                     </h2>
                                     <div
@@ -434,7 +434,7 @@ const AdminAnalytics: React.FC = () => {
                                                     : '#1b263d',
                                             }}
                                             formatter={(value: any) => [
-                                                `${Number(value || 0).toLocaleString()} ${t('common:systemCurrency')}`,
+                                                `${Number(value || 0).toLocaleString(undefined, { numberingSystem: 'latn' })} ${t('common:systemCurrency')}`,
                                                 t('dashboard:revenue'),
                                             ]}
                                         />
@@ -907,7 +907,7 @@ const AdminAnalytics: React.FC = () => {
                                                 >
                                                     {(
                                                         b.amount || 0
-                                                    ).toLocaleString()}{' '}
+                                                    ).toLocaleString(undefined, { numberingSystem: 'latn' })}{' '}
                                                     {t('common:systemCurrency')}
                                                 </td>
                                                 <td
@@ -925,6 +925,7 @@ const AdminAnalytics: React.FC = () => {
                                                             ? 'ar-EG'
                                                             : 'en-US',
                                                         {
+                                                            numberingSystem: 'latn',
                                                             month: 'short',
                                                             day: 'numeric',
                                                             year: 'numeric',
@@ -1005,7 +1006,7 @@ const AdminAnalytics: React.FC = () => {
                                     <item.icon size={18} />
                                 </div>
                                 <h4 className="text-2xl font-semibold text-slate-900 dark:text-white">
-                                    {item.value.toLocaleString()}
+                                    {item.value.toLocaleString(undefined, { numberingSystem: 'latn' })}
                                 </h4>
                                 <p className="text-[9px] font-semibold text-slate-500   mt-1">
                                     {item.label}

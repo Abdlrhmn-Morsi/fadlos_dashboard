@@ -184,6 +184,7 @@ const BillingHistory: React.FC = () => {
                                                 {new Intl.DateTimeFormat(
                                                     isRTL ? 'ar-EG' : 'en-US',
                                                     {
+                                                        numberingSystem: 'latn',
                                                         month: 'short',
                                                         day: '2-digit',
                                                         year: 'numeric',
@@ -227,6 +228,7 @@ const BillingHistory: React.FC = () => {
                                                                 ? 'ar-EG'
                                                                 : 'en-US',
                                                             {
+                                                                numberingSystem: 'latn',
                                                                 month: 'short',
                                                                 day: '2-digit',
                                                             },
@@ -243,6 +245,7 @@ const BillingHistory: React.FC = () => {
                                                                 ? 'ar-EG'
                                                                 : 'en-US',
                                                             {
+                                                                numberingSystem: 'latn',
                                                                 month: 'short',
                                                                 day: '2-digit',
                                                                 year: 'numeric',

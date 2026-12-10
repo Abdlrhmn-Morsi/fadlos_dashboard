@@ -500,6 +500,7 @@ const AdminBillingTransactions: React.FC<AdminBillingTransactionsProps> = ({
                                                 {new Intl.DateTimeFormat(
                                                     isRTL ? 'ar' : 'en',
                                                     {
+                                                        numberingSystem: 'latn',
                                                         month: 'short',
                                                         day: '2-digit',
                                                         year: 'numeric',

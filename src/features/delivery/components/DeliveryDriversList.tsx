@@ -954,7 +954,7 @@ const DeliveryDriversList = ({
                                                         <span className="text-[11px] text-slate-500">
                                                             {new Date(
                                                                 driver.resignationDate,
-                                                            ).toLocaleDateString()}
+                                                            ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                         </span>
                                                     )}
                                                     {view === 'history' &&

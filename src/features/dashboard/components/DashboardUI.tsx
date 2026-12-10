@@ -56,6 +56,7 @@ export function DashboardHeading({
                 <span className="dashboard-date">
                     <CalendarDays size={15} />
                     {now.toLocaleDateString(i18n.language, {
+                        numberingSystem: 'latn',
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',

@@ -153,6 +153,7 @@ const PromotionHistoryPage: React.FC = () => {
         const date = new Date(dateString);
         return {
             date: new Intl.DateTimeFormat(isRTL ? 'ar-EG' : 'en-US', {
+                numberingSystem: 'latn',
                 year: 'numeric',
                 month: 'short',
                 day: 'numeric',

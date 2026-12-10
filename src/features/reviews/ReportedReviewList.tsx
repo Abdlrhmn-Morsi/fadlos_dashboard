@@ -513,7 +513,7 @@ const ReportedReviewList = () => {
                                                         <span>
                                                             {new Date(
                                                                 review.createdAt,
-                                                            ).toLocaleDateString()}
+                                                            ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                         </span>
                                                     </div>
                                                     <div className="h-1 w-1 rounded-full bg-slate-200 dark:bg-slate-700" />
@@ -606,7 +606,7 @@ const ReportedReviewList = () => {
                                                 <span className="ml-auto text-[11px] font-semibold text-slate-500 dark:text-slate-500   leading-none">
                                                     {new Date(
                                                         review.reportedAt,
-                                                    ).toLocaleDateString()}
+                                                    ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                 </span>
                                             )}
                                         </div>
@@ -776,7 +776,7 @@ const ReportedReviewList = () => {
                                                         :{' '}
                                                         {new Date(
                                                             ban.createdAt,
-                                                        ).toLocaleDateString()}
+                                                        ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                     </span>
                                                 </div>
                                             </div>

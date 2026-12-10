@@ -48,7 +48,7 @@ export default function RevenueChart({ data }: { data: ChartDataItem[] }) {
                 }
             />
             <div className="dashboard-chart-total">
-                {total.toLocaleString(i18n.language)}{' '}
+                {total.toLocaleString(i18n.language, { numberingSystem: 'latn' })}{' '}
                 <span>{t('common:currencySymbol')}</span>
                 <small>{t('workspace.selectedPeriod')}</small>
             </div>
@@ -57,7 +57,7 @@ export default function RevenueChart({ data }: { data: ChartDataItem[] }) {
                     className="dashboard-chart"
                     role="img"
                     aria-label={t('workspace.revenueChartLabel', {
-                        total: total.toLocaleString(i18n.language),
+                        total: total.toLocaleString(i18n.language, { numberingSystem: 'latn' }),
                         days: period,
                     })}
                 >
@@ -111,6 +111,7 @@ export default function RevenueChart({ data }: { data: ChartDataItem[] }) {
                                     return Number.isNaN(d.getTime())
                                         ? label
                                         : d.toLocaleDateString(i18n.language, {
+                                              numberingSystem: 'latn',
                                               month: 'short',
                                               day: 'numeric',
                                           });
@@ -127,6 +128,7 @@ export default function RevenueChart({ data }: { data: ChartDataItem[] }) {
                                 }}
                                 tickFormatter={(value) =>
                                     Intl.NumberFormat(i18n.language, {
+                                        numberingSystem: 'latn',
                                         notation: 'compact',
                                     }).format(value)
                                 }
@@ -139,7 +141,7 @@ export default function RevenueChart({ data }: { data: ChartDataItem[] }) {
                                     borderRadius: 0,
                                 }}
                                 formatter={(value) => [
-                                    `${Number(value).toLocaleString(i18n.language)} ${t('common:currencySymbol')}`,
+                                    `${Number(value).toLocaleString(i18n.language, { numberingSystem: 'latn' })} ${t('common:currencySymbol')}`,
                                     t('revenue'),
                                 ]}
                             />

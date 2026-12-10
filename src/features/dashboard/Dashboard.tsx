@@ -73,7 +73,7 @@ const Dashboard: React.FC = () => {
                         const d = new Date();
                         d.setDate(d.getDate() - i);
                         skeletonData.push({
-                            label: d.toLocaleDateString('sv-SE'),
+                            label: d.toLocaleDateString('sv-SE', { numberingSystem: 'latn' }),
                             revenue: 0,
                         });
                     }

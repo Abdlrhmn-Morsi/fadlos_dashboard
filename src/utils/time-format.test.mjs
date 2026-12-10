@@ -37,7 +37,7 @@ for (const language of ['en', 'ar']) {
         for (const hour of [0, 12, 15]) {
             const date = new Date(Date.UTC(2026, 11, 9, hour - 2, 0));
             const result = f.formatClock(date.toISOString(), locale, { timeZone: 'Africa/Cairo' });
-            assert.equal(result, new Intl.DateTimeFormat(locale, { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: true }).format(date));
+            assert.equal(result, new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: true }).format(date));
             assert.match(result, language === 'ar' ? /[صم]/ : /AM|PM/);
         }
         assert.match(f.formatClock('2026-12-09T15:00:00Z', 'en-GB', { timeZone: 'UTC' }), /3:00\s*pm/i, 'a locale whose default is 24-hour must still use 12-hour time');
@@ -59,7 +59,7 @@ for (const language of ['en', 'ar']) {
         const axis = elements(chart).find(element => element.props?.dataKey === 'hour');
         const tooltip = elements(chart).find(element => element.props?.cursor && element.props?.formatter);
         assert.equal(typeof tooltip.props.labelFormatter, 'function', 'tooltip must not expose raw 24-hour bucket numbers');
-        const expected = language === 'ar' ? ['١٢ ص', '١٢ م', '٣ م'] : ['12 AM', '12 PM', '3 PM'];
+        const expected = language === 'ar' ? ['12 ص', '12 م', '3 م'] : ['12 AM', '12 PM', '3 PM'];
         hourly.forEach((bucket, index) => {
             assert.equal(axis.props.tickFormatter(bucket.hour), expected[index]);
             assert.equal(tooltip.props.labelFormatter(bucket.hour), expected[index]);
@@ -73,10 +73,10 @@ for (const language of ['en', 'ar']) {
         const view = page.render();
         const clocks = elements(view).filter(element => element.type === 'span' && element.props.className === 'text-xs text-slate-500 whitespace-nowrap');
         assert.equal(clocks.length, 3);
-        timestamps.forEach((value, index) => assert.equal(clocks[index].props.children, new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(value))));
+        timestamps.forEach((value, index) => assert.equal(clocks[index].props.children, new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(value))));
         const html = renderToStaticMarkup(view);
-        assert(html.includes(new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date(timestamps[2]))));
-        assert(html.includes(new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(timestamps[2]))));
+        assert(html.includes(new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date(timestamps[2]))));
+        assert(html.includes(new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(timestamps[2]))));
     });
     test(`notification time follows the dashboard language and 12-hour preference (${language})`, () => {
         const timestamp = new Date(2026, 11, 9, 15, 0).toISOString();
@@ -88,6 +88,6 @@ for (const language of ['en', 'ar']) {
             '../context/NotificationContext': { useNotification: () => ({ notifications: [{ id: 'n', title: 'QA', message: 'QA', createdAt: timestamp }], loading: false, markAsRead() {}, fetchNotifications() {} }) },
         }, [], 'NotificationPage');
         const html = renderToStaticMarkup(page.render());
-        assert(html.includes(new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(timestamp))));
+        assert(html.includes(new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(timestamp))));
     });
 }

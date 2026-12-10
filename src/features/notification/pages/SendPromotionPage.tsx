@@ -920,7 +920,7 @@ const SendPromotionPage: React.FC = () => {
                                                             <Clock size={10} />
                                                             {new Date(
                                                                 follower.followedAt,
-                                                            ).toLocaleDateString()}
+                                                            ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                         </p>
                                                     )}
                                                 </div>

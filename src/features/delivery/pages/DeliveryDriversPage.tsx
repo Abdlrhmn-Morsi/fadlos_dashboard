@@ -863,7 +863,7 @@ const HiringRequestsList = ({
                                     <td className="px-6 py-4 text-slate-500 text-start">
                                         {new Date(
                                             req.updatedAt,
-                                        ).toLocaleDateString()}
+                                        ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                     </td>
                                     <td className="px-6 py-4 text-start"></td>
                                 </tr>

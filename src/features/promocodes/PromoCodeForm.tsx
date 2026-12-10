@@ -1291,6 +1291,7 @@ const PromoCodeForm = () => {
                                                                     ? 'ar-EG'
                                                                     : 'en-US',
                                                                 {
+                                                                    numberingSystem: 'latn',
                                                                     style: 'currency',
                                                                     currency:
                                                                         'EGP',
@@ -1315,7 +1316,7 @@ const PromoCodeForm = () => {
                                                                 ).toLocaleDateString(
                                                                     isRTL
                                                                         ? 'ar-EG'
-                                                                        : 'en-US',
+                                                                        : 'en-US', { numberingSystem: 'latn' }
                                                                 )}
                                                             </span>
                                                         )}

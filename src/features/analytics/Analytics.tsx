@@ -375,7 +375,7 @@ const Analytics: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <StatCard
                     title={t('revenue')}
-                    value={`${(orderStats?.totalRevenue || 0).toLocaleString()} ${t('common:storeCurrency')}`}
+                    value={`${(orderStats?.totalRevenue || 0).toLocaleString(undefined, { numberingSystem: 'latn' })} ${t('common:storeCurrency')}`}
                     growth={orderStats?.comparison?.revenueGrowth}
                     subValue={t('previousPeriod')}
                     icon={DollarSign}
@@ -383,13 +383,13 @@ const Analytics: React.FC = () => {
                 />
                 <StatCard
                     title={t('orders:confirmedRevenue')}
-                    value={`${(orderStats?.confirmedRevenue || 0).toLocaleString()} ${t('common:storeCurrency')}`}
+                    value={`${(orderStats?.confirmedRevenue || 0).toLocaleString(undefined, { numberingSystem: 'latn' })} ${t('common:storeCurrency')}`}
                     icon={DollarSign}
                     color="emerald"
                 />
                 <StatCard
                     title={t('orders:pendingRevenue')}
-                    value={`${(orderStats?.pendingRevenue || 0).toLocaleString()} ${t('common:storeCurrency')}`}
+                    value={`${(orderStats?.pendingRevenue || 0).toLocaleString(undefined, { numberingSystem: 'latn' })} ${t('common:storeCurrency')}`}
                     icon={Clock}
                     color="amber"
                 />
@@ -520,7 +520,7 @@ const Analytics: React.FC = () => {
                                         color: isDark ? '#eef2ef' : '#111a2b',
                                     }}
                                     formatter={(value: any) => [
-                                        `${Number(value || 0).toLocaleString()} ${t('common:storeCurrency')}`,
+                                        `${Number(value || 0).toLocaleString(undefined, { numberingSystem: 'latn' })} ${t('common:storeCurrency')}`,
                                         t('revenue'),
                                     ]}
                                     labelFormatter={(label) => {
@@ -534,6 +534,7 @@ const Analytics: React.FC = () => {
                                             return date.toLocaleDateString(
                                                 isRTL ? 'ar-EG' : 'en-US',
                                                 {
+                                                    numberingSystem: 'latn',
                                                     weekday: 'long',
                                                     year: 'numeric',
                                                     month: 'long',
@@ -713,7 +714,7 @@ const Analytics: React.FC = () => {
                                             isRTL && 'text-left',
                                         )}
                                     >
-                                        {Number(product.price).toLocaleString()}{' '}
+                                        {Number(product.price).toLocaleString(undefined, { numberingSystem: 'latn' })}{' '}
                                         {t('common:storeCurrency')}
                                     </div>
                                 </div>

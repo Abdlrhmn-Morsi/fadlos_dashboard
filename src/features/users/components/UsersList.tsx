@@ -403,6 +403,7 @@ const UsersList: React.FC = () => {
                                                 ).toLocaleDateString(
                                                     isRTL ? 'ar-EG' : 'en-US',
                                                     {
+                                                        numberingSystem: 'latn',
                                                         month: 'short',
                                                         day: 'numeric',
                                                         year: 'numeric',

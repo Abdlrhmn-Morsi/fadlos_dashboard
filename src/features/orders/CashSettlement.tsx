@@ -679,7 +679,7 @@ const CashSettlement = () => {
                                                                 <div className="text-[11px] text-slate-500 font-semibold ">
                                                                     {new Date(
                                                                         order.createdAt,
-                                                                    ).toLocaleDateString()}
+                                                                    ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                                 </div>
                                                             </div>
                                                             <button

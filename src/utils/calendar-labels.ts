@@ -10,7 +10,7 @@ function calendarLabel(value: string, locale: string, monthOnly: boolean): strin
         options.day = 'numeric';
         options.year = 'numeric';
     }
-    return new Intl.DateTimeFormat(locale, options).format(date);
+    return new Intl.DateTimeFormat(locale, { ...options, numberingSystem: 'latn' }).format(date);
 }
 
 export function formatCalendarDate(value: string, locale: string): string {

@@ -263,7 +263,7 @@
     "adminRole": "دور المسؤول",
     "selectRolePlaceholder": "اختر دورًا",
     "password": "كلمة المرور",
-    "passwordPlaceholder": "أدخل كلمة المرور (۶ أحرف على الأقل)",
+    "passwordPlaceholder": "أدخل كلمة المرور (6 أحرف على الأقل)",
     "leaveBlankToKeepCurrent": "اتركه فارغًا للاحتفاظ بكلمة المرور الحالية",
     "allowLogin": "السماح بتسجيل الدخول",
     "allowLoginDesc": "عند التعطيل، لن يتمكن هذا الموظف من تسجيل الدخول إلى النظام",

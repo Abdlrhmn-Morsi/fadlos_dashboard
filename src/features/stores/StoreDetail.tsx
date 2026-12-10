@@ -164,6 +164,7 @@ const StoreDetail: React.FC = () => {
     const date = (value: string) =>
         value
             ? new Date(value).toLocaleDateString(isRTL ? 'ar-EG' : 'en-US', {
+                  numberingSystem: 'latn',
                   year: 'numeric',
                   month: 'short',
                   day: 'numeric',
@@ -180,7 +181,7 @@ const StoreDetail: React.FC = () => {
     const stats = [
         {
             title: t('revenue'),
-            value: `${Number(store.totalRevenue || 0).toLocaleString()} ${t('common:currencySymbol')}`,
+            value: `${Number(store.totalRevenue || 0).toLocaleString(undefined, { numberingSystem: 'latn' })} ${t('common:currencySymbol')}`,
             icon: DollarSign,
         },
         {
@@ -355,6 +356,7 @@ const StoreDetail: React.FC = () => {
                                         const day = new Intl.DateTimeFormat(
                                             isRTL ? 'ar-EG' : 'en-US',
                                             {
+                                                numberingSystem: 'latn',
                                                 weekday: 'short',
                                                 timeZone: 'UTC',
                                             },

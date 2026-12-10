@@ -618,6 +618,7 @@ const DriverDetail: React.FC = () => {
                                             ).toLocaleDateString(
                                                 isRTL ? 'ar-EG' : 'en-US',
                                                 {
+                                                    numberingSystem: 'latn',
                                                     year: 'numeric',
                                                     month: 'short',
                                                 },

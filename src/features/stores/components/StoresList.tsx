@@ -452,7 +452,7 @@ const StoresList = () => {
                                                     $
                                                     {(
                                                         store.totalRevenue || 0
-                                                    ).toLocaleString()}{' '}
+                                                    ).toLocaleString(undefined, { numberingSystem: 'latn' })}{' '}
                                                     {t('revenue')}
                                                 </div>
                                             </td>

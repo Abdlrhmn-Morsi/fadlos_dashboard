@@ -55,7 +55,7 @@ export default function OrderResults({
     const date = (order: OrderSummary) =>
         new Date(order.createdAt).toLocaleDateString(
             isRTL ? 'ar-EG' : 'en-US',
-            { month: 'short', day: 'numeric', year: 'numeric' },
+            { numberingSystem: 'latn', month: 'short', day: 'numeric', year: 'numeric' },
         );
     const money = (order: OrderSummary) => (
         <>

@@ -332,6 +332,7 @@ const SubscriptionSettings = () => {
                             date: new Date(
                                 usage.currentPeriodEnd,
                             ).toLocaleDateString(isRTL ? 'ar-EG' : 'en-US', {
+                                numberingSystem: 'latn',
                                 day: 'numeric',
                                 month: 'short',
                                 year: 'numeric',

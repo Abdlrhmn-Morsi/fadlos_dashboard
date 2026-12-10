@@ -29,7 +29,7 @@ export default function AdminDashboard({ stats }: { stats: DashboardStats }) {
     const canAnalyze = hasAdminPermission(AdminPermissions.ANALYTICS_VIEW);
     const canViewStores = hasAdminPermission(AdminPermissions.STORES_VIEW);
     const canViewBilling = user?.role === UserRole.SUPER_ADMIN || canAnalyze;
-    const number = (value = 0) => value.toLocaleString(i18n.language);
+    const number = (value = 0) => value.toLocaleString(i18n.language, { numberingSystem: 'latn' });
     const tasks = [
         {
             label: t('pendingStores'),
@@ -463,6 +463,7 @@ export default function AdminDashboard({ stats }: { stats: DashboardStats }) {
                                                     ).toLocaleDateString(
                                                         i18n.language,
                                                         {
+                                                            numberingSystem: 'latn',
                                                             month: 'short',
                                                             day: 'numeric',
                                                             year: 'numeric',

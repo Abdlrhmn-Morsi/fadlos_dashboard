@@ -400,3 +400,8 @@ Add-on images use a labeled native file picker that remains available when a pre
 
 
 Customer feedback uses a separate heading and a compact toolbar for store/product filters and search. Selected filters expose their pressed state. Neutral review cards group customer identity, localized date, an accessible rating, comment, product link and existing moderation controls. Search has a clear-results action; empty store, product and search states explain their scope. Loading uses the shared shimmer, and failed requests show a retry message instead of an empty list.
+
+
+## English digits in every dashboard language — 10 December 2026
+
+All application-generated numbers use English digits (`0–9`) in both Arabic and English. Set `numberingSystem: 'latn'` explicitly on every number and date/time formatter, including chart ticks/tooltips, counters, financial values, billing dates, notifications and printed invoices. Retain localized Arabic month names, AM/PM words, text, RTL layout, calendars, timezones and the existing 12-hour display preference. Static translation copy uses English digits too. Stored values, date keys, and support for entering Arabic/Persian verification digits stay unchanged.
