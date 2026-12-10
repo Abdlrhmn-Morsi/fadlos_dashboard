@@ -1,15 +1,13 @@
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
     ArrowLeft,
     Save,
     Loader2,
     Package,
-    Upload,
     X,
-    Image as ImageIcon,
 } from 'lucide-react';
 import clsx from 'clsx';
 import addonsApi from '../api/addons.api';
@@ -20,7 +18,7 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 import { useCache } from '../../../contexts/CacheContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { Permissions } from '../../../types/permissions';
-import { CreateAddonDto, Addon } from '../models/addon.model';
+import { CreateAddonDto } from '../models/addon.model';
 
 const AddonForm = () => {
     const { id } = useParams<{ id: string }>();
@@ -51,6 +49,7 @@ const AddonForm = () => {
 
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const imageInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         if (!canView && !(id ? canUpdate : canCreate)) {
@@ -121,6 +120,7 @@ const AddonForm = () => {
     const removeImage = () => {
         setImageFile(null);
         setImagePreview(null);
+        if (imageInputRef.current) imageInputRef.current.value = '';
         setFormData((prev) => ({ ...prev, image: '' }));
     };
 
@@ -147,14 +147,14 @@ const AddonForm = () => {
 
             if (imageFile) {
                 submitData.append('image', imageFile);
-            } else if (formData.image) {
-                submitData.append('image', formData.image);
+            } else {
+                submitData.append('image', formData.image || '');
             }
 
             if (id) {
-                await addonsApi.updateAddon(id, submitData as any);
+                await addonsApi.updateAddon(id, submitData);
             } else {
-                await addonsApi.createAddon(submitData as any);
+                await addonsApi.createAddon(submitData);
             }
             toast.success(t('saveSuccess'));
             invalidateCache('addons');
@@ -436,48 +436,37 @@ const AddonForm = () => {
                                     <div className="relative group w-32 h-32 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
                                         <img
                                             src={imagePreview}
-                                            alt="Preview"
+                                            alt={t('imagePreview')}
                                             className="w-full h-full object-cover"
                                         />
                                         {!isReadOnly && (
                                             <WorkspaceIconButton
                                                 type="button"
                                                 onClick={removeImage}
-                                                className="workspace-icon-button absolute top-2 right-2 p-1 bg-rose-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-none"
+                                                aria-label={t('removeImage')}
+                                                className="workspace-icon-button absolute top-2 right-2 p-1 bg-rose-500 text-white rounded-full shadow-none"
                                                 action="close"
                                             >
                                                 <X size={16} />
                                             </WorkspaceIconButton>
                                         )}
                                     </div>
-                                ) : (
-                                    <label
-                                        className={
-                                            'workspace-label ' +
-                                            (clsx(
-                                                'w-32 h-32 flex flex-col items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl transition-all group',
-                                                !isReadOnly
-                                                    ? 'cursor-pointer hover:border-primary/20 hover:bg-slate-50 dark:hover:bg-slate-800'
-                                                    : 'cursor-not-allowed ',
-                                            ) || '')
-                                        }
-                                    >
-                                        <Upload className="w-8 h-8 text-slate-500 group-hover:text-primary mb-2" />
-                                        <span className="text-xs font-medium text-slate-500 group-hover:text-primary">
+                                ) : null}
+                                {!isReadOnly && (
+                                    <div className="min-w-0 flex-1 space-y-2">
+                                        <label htmlFor="addon-image" className="workspace-label">
                                             {t('common:upload')}
-                                        </span>
-                                        {!isReadOnly && (
-                                            <input
-                                                type="file"
-                                                className="workspace-file hidden"
-                                                accept="image/*"
-                                                onChange={handleImageChange}
-                                                aria-label={String(
-                                                    t('common:upload'),
-                                                )}
-                                            />
-                                        )}
-                                    </label>
+                                        </label>
+                                        <input
+                                            id="addon-image"
+                                            ref={imageInputRef}
+                                            type="file"
+                                            className="workspace-file block w-full max-w-full"
+                                            accept="image/*"
+                                            onChange={handleImageChange}
+                                        />
+                                        <p className="text-sm text-slate-500">{t('imageSaveHint')}</p>
+                                    </div>
                                 )}
                             </div>
                         </div>

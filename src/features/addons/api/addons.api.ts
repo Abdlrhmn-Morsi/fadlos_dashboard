@@ -19,14 +19,14 @@ export const addonsApi = {
     /**
      * Create a new addon
      */
-    createAddon: async (data: CreateAddonDto) => {
+    createAddon: async (data: CreateAddonDto | FormData) => {
         return apiService.post('/addons', data);
     },
 
     /**
      * Update an existing addon
      */
-    updateAddon: async (id: string, data: UpdateAddonDto) => {
+    updateAddon: async (id: string, data: UpdateAddonDto | FormData) => {
         return apiService.patch(`/addons/${id}`, data);
     },
 
