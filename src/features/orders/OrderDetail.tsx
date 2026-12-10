@@ -80,6 +80,12 @@ const OrderDetail = () => {
     const [deliveryPin, setDeliveryPin] = useState('');
     const [proofImage, setProofImage] = useState<File | null>(null);
 
+    const canReturnOrder =
+        order?.status === OrderStatus.OUT_FOR_DELIVERY &&
+        order.paymentStatus !== 'paid' &&
+        !order.isSettled &&
+        !order.settlementId;
+
     useEffect(() => {
         fetchOrder();
     }, [id]);
@@ -325,6 +331,7 @@ const OrderDetail = () => {
     };
 
     const handleReturnOrder = async (reason: string) => {
+        if (!canReturnOrder) return;
         try {
             setUpdating(true);
             await ordersApi.returnOrder(id!, reason);
@@ -356,6 +363,7 @@ const OrderDetail = () => {
     };
 
     const handleStoreReturnOrder = async (reason: string) => {
+        if (!canReturnOrder) return;
         try {
             setUpdating(true);
             await ordersApi.storeReturnOrder(id!, reason);
@@ -1629,7 +1637,7 @@ const OrderDetail = () => {
                         {/* Return Order Section (Delivery Driver) */}
                         {user?.role === UserRole.DELIVERY &&
                             order.deliveryId === user.profile?.delivery?.id &&
-                            order.status === OrderStatus.OUT_FOR_DELIVERY && order.paymentStatus !== 'paid' && (
+                            canReturnOrder && (
                                 <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-slate-200 dark:border-slate-800 p-6">
                                     <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-white mb-2 flex items-center gap-2">
                                         <ArrowLeft
@@ -1696,7 +1704,7 @@ const OrderDetail = () => {
                                             {t('orders:cancelOrder')}
                                         </button>
 
-                                        {(user?.role === UserRole.STORE_OWNER ||
+                                        {canReturnOrder && (user?.role === UserRole.STORE_OWNER ||
                                             user?.role ===
                                                 UserRole.EMPLOYEE) && (
                                             <button
@@ -1869,7 +1877,7 @@ const OrderDetail = () => {
             />
 
             <InputModal
-                isOpen={returnModal}
+                isOpen={returnModal && canReturnOrder}
                 title={t('orders:returnOrder')}
                 message={t('orders:returnOrderWarning')}
                 placeholder={t('orders:returnReasonPlaceholder')}
@@ -1880,7 +1888,7 @@ const OrderDetail = () => {
             />
 
             <InputModal
-                isOpen={storeReturnModal}
+                isOpen={storeReturnModal && canReturnOrder}
                 title={t('orders:returnOrder')}
                 message={t('orders:returnOrderWarning')}
                 placeholder={t('returnReasonPlaceholder')}
