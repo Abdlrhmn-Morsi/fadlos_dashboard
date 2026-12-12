@@ -449,10 +449,10 @@ const StoresList = () => {
                                                     {t('orders')}
                                                 </div>
                                                 <div className="text-xs font-semibold text-slate-500 mt-0.5">
-                                                    $
-                                                    {(
+                                                    {Number(
                                                         store.totalRevenue || 0
                                                     ).toLocaleString(undefined, { numberingSystem: 'latn' })}{' '}
+                                                    {t('common:currencySymbol')}{' '}
                                                     {t('revenue')}
                                                 </div>
                                             </td>
