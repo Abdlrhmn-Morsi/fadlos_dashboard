@@ -1,3 +1,4 @@
+import type { PasswordUpdate } from '../../settings/password-settings';
 import apiService from '../../../services/api.service';
 
 export const getUsers = async (params: any) => {
@@ -34,7 +35,7 @@ export const updateProfile = async (data: any) => {
     }
 };
 
-export const updatePassword = async (data: any) => {
+export const updatePassword = async (data: PasswordUpdate) => {
     try {
         return await apiService.patch('/users/password', data);
     } catch (error) {

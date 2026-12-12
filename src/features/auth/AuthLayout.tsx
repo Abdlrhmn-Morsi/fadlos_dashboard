@@ -93,7 +93,7 @@ export default function AuthLayout({
                     </span>
                 </div>
             </aside>
-            <section className="auth-stage">
+            <div className="auth-stage">
                 <header className="auth-toolbar">
                     <Link
                         to="/login"
@@ -123,7 +123,7 @@ export default function AuthLayout({
                     <span className="auth-footer-dot">·</span>
                     <span>Fadlos</span>
                 </footer>
-            </section>
+            </div>
         </div>
     );
 }

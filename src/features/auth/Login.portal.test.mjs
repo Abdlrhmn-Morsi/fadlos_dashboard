@@ -14,6 +14,8 @@ async function submit(response, portal = 'business') {
         'react-router-dom': { useNavigate: () => (...args) => navigations.push(args), Link: 'Link' },
         'lucide-react': {},
         'react-i18next': { useTranslation: () => ({ t: key => key }) },
+        './GoogleIdentityButton': {default:'GoogleIdentityButton'},
+        './useBusinessGoogle': {useBusinessGoogle:()=>({loading:false,signIn(){}})},
         './api/auth.api': { default: { login: async () => response } },
         '../notification/context/NotificationContext': { useNotification: () => ({ loginOneSignal: () => {} }) },
         '../../contexts/AuthContext': { useAuth: () => ({ login: async user => logins.push(user) }) },

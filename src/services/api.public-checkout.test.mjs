@@ -45,3 +45,12 @@ test('an existing checkout session can still refresh and retry successfully', as
     assert.equal(c.refreshes(), 1);
     assert.equal(c.retries(), 1);
 });
+
+
+test('rejected Google proofs do not refresh anonymous sessions or redirect registration',async()=>{
+    for(const url of ['/auth/google/business','/auth/register/google/store-owner']) {
+        const c=client('/register'),original=c.location.href;
+        await assert.rejects(c.failure({config:{url},response:{status:401}}));
+        assert.equal(c.refreshes(),0);assert.equal(c.retries(),0);assert.equal(c.location.href,original);
+    }
+});

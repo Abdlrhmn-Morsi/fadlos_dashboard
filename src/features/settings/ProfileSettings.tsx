@@ -1,3 +1,5 @@
+import authApi from '../auth/api/auth.api';
+import GoogleIdentityButton from '../auth/GoogleIdentityButton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +22,8 @@ import { toast } from '../../utils/toast';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useAuth } from '../../contexts/AuthContext';
 import clsx from 'clsx';
+import GooglePasswordConfirmation from './components/GooglePasswordConfirmation';
+import { passwordUpdatePayload } from './password-settings';
 
 const ProfileSettings = () => {
     const { t } = useTranslation(['dashboard', 'common']);
@@ -37,6 +41,30 @@ const ProfileSettings = () => {
 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { user, refreshProfile } = useAuth();
+    const addingPassword =
+        user?.role === 'store_owner' &&
+        user.hasPassword === false &&
+        user.googleConnected === true;
+    const passwordReady = user?.hasPassword === true || addingPassword;
+    const [googleIdToken, setGoogleIdToken] = useState<string>();
+    const [passwordError, setPasswordError] = useState('');
+    const [savedAction, setSavedAction] = useState<'password' | 'google'>();
+    const signInAgain = useRef<HTMLAnchorElement>(null);
+    useEffect(() => {
+        if (savedAction) signInAgain.current?.focus();
+    }, [savedAction]);
+    useEffect(() => {
+        setGoogleIdToken(undefined);
+    }, [user?.id]);
+    const passwordBusy = useRef(false);
+    useEffect(() => {
+        if (!googleIdToken) return;
+        const timeout = window.setTimeout(
+            () => setGoogleIdToken(undefined),
+            240_000,
+        );
+        return () => window.clearTimeout(timeout);
+    }, [googleIdToken]);
     const [isResetModalOpen, setIsResetModalOpen] = useState(false);
     const [imagePreview, setImagePreview] = useState<string | null>(
         user?.profileImage || null,
@@ -122,27 +150,60 @@ const ProfileSettings = () => {
 
     const handlePasswordSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (passwordBusy.current || savedAction || !passwordReady) return;
+        setPasswordError('');
         if (passwordData.newPassword !== passwordData.confirmPassword) {
             toast.error(t('common:passwordsDontMatch'));
             return;
         }
+        if (addingPassword && !googleIdToken) {
+            setPasswordError(t('common:confirmGoogleForPassword'));
+            return;
+        }
+        passwordBusy.current = true;
         setSavingPassword(true);
         try {
-            await updatePassword({
-                currentPassword: passwordData.currentPassword,
-                newPassword: passwordData.newPassword,
-            });
-            toast.success(t('common:success'));
+            await updatePassword(
+                passwordUpdatePayload(
+                    !addingPassword,
+                    passwordData.currentPassword,
+                    passwordData.newPassword,
+                    googleIdToken,
+                ),
+            );
+            setGoogleIdToken(undefined);
+            setSavedAction('password');
             setPasswordData({
                 currentPassword: '',
                 newPassword: '',
                 confirmPassword: '',
             });
         } catch (error: any) {
-            console.error('Failed to update password:', error);
+            setGoogleIdToken(undefined);
             const message = error.response?.data?.message;
-            toast.error(message || t('common:errorUpdatingData'));
+            setPasswordError(
+                typeof message === 'string'
+                    ? message
+                    : t('common:errorUpdatingData'),
+            );
         } finally {
+            passwordBusy.current = false;
+            setSavingPassword(false);
+        }
+    };
+
+    const connectGoogle = async (idToken: string) => {
+        if (passwordBusy.current) return;
+        passwordBusy.current = true;
+        setSavingPassword(true);
+        setPasswordError('');
+        try {
+            await authApi.linkGoogle(idToken);
+            setSavedAction('google');
+        } catch (error: unknown) {
+            setPasswordError(t('common:googleLinkFailed'));
+        } finally {
+            passwordBusy.current = false;
             setSavingPassword(false);
         }
     };
@@ -164,7 +225,11 @@ const ProfileSettings = () => {
                     <h1 className="workspace-page-title text-4xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
                         {activeTab === 'profile'
                             ? t('common:accountSettings')
-                            : t('common:updatePassword')}
+                            : t(
+                                  addingPassword
+                                      ? 'common:addPassword'
+                                      : 'common:updatePassword',
+                              )}
                     </h1>
                     <p className="text-slate-500 font-medium">
                         {activeTab === 'profile'
@@ -179,9 +244,9 @@ const ProfileSettings = () => {
                 <section className="workspace-panel max-w-4xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-none overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
                         <User size={20} className="text-primary" />
-                        <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-slate-100   text-sm">
+                        <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-slate-100   text-sm">
                             {t('common:personalInformation')}
-                        </h3>
+                        </h2>
                     </div>
 
                     <form
@@ -230,7 +295,7 @@ const ProfileSettings = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
                                 <label
-                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    className="workspace-label text-xs font-semibold text-slate-600 dark:text-slate-300   flex items-center gap-2"
                                     htmlFor="field-profilesettings-1"
                                 >
                                     <User size={14} /> {t('common:fullName')}
@@ -249,7 +314,7 @@ const ProfileSettings = () => {
 
                             <div className="space-y-2">
                                 <label
-                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    className="workspace-label text-xs font-semibold text-slate-600 dark:text-slate-300   flex items-center gap-2"
                                     htmlFor="field-profilesettings-2"
                                 >
                                     <User size={14} /> {t('common:username')}
@@ -268,7 +333,7 @@ const ProfileSettings = () => {
 
                             <div className="space-y-2">
                                 <label
-                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    className="workspace-label text-xs font-semibold text-slate-600 dark:text-slate-300   flex items-center gap-2"
                                     htmlFor="field-profilesettings-3"
                                 >
                                     <Mail size={14} /> {t('common:email')}
@@ -285,7 +350,7 @@ const ProfileSettings = () => {
 
                             <div className="space-y-2">
                                 <label
-                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
+                                    className="workspace-label text-xs font-semibold text-slate-600 dark:text-slate-300   flex items-center gap-2"
                                     htmlFor="field-profilesettings-4"
                                 >
                                     <Phone size={14} /> {t('common:phone')}
@@ -329,171 +394,283 @@ const ProfileSettings = () => {
                 <section className="workspace-panel max-w-4xl mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-none overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100">
                     <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center gap-3">
                         <Lock size={20} className="text-primary" />
-                        <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-slate-100   text-sm">
-                            {t('common:updatePassword')}
-                        </h3>
+                        <h2 className="workspace-card-title font-semibold text-slate-900 dark:text-slate-100   text-sm">
+                            {t(
+                                addingPassword
+                                    ? 'common:addPassword'
+                                    : 'common:updatePassword',
+                            )}
+                        </h2>
                     </div>
 
                     <form
                         onSubmit={handlePasswordSubmit}
                         className="workspace-form p-8 space-y-6"
                     >
-                        <div className="space-y-2">
-                            <label
-                                className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
-                                htmlFor="field-profilesettings-5"
-                            >
-                                <Lock size={14} /> {t('common:oldPassword')}
-                            </label>
-                            <div className="relative">
-                                <input
-                                    type={
-                                        showPasswords.old ? 'text' : 'password'
-                                    }
-                                    name="currentPassword"
-                                    value={passwordData.currentPassword}
-                                    onChange={handlePasswordChange}
-                                    className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 pe-12"
-                                    id="field-profilesettings-5"
-                                    aria-label={String(t('common:oldPassword'))}
-                                />
-                                <WorkspaceIconButton
-                                    type="button"
-                                    onClick={() =>
-                                        togglePasswordVisibility('old')
-                                    }
-                                    className="workspace-button absolute top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors end-4"
-                                    action="togglePassword"
-                                >
-                                    {showPasswords.old ? (
-                                        <EyeOff size={18} />
-                                    ) : (
-                                        <Eye size={18} />
+                        {passwordError && <p role="alert">{passwordError}</p>}
+                        {savedAction ? (
+                            <div role="status" className="space-y-4">
+                                <p>
+                                    {t(
+                                        savedAction === 'google'
+                                            ? 'common:googleLinkedSignInAgain'
+                                            : 'common:passwordSavedSignInAgain',
                                     )}
-                                </WorkspaceIconButton>
+                                </p>
+                                <a
+                                    className="workspace-button inline-flex px-5 py-3"
+                                    ref={signInAgain}
+                                    href="/login"
+                                >
+                                    {t('common:signInAgain')}
+                                </a>
                             </div>
-                            <div
-                                className={clsx(
-                                    'flex pt-1',
-                                    isRTL ? 'justify-start' : 'justify-end',
-                                )}
-                            >
-                                <button
-                                    type="button"
-                                    onClick={() => setIsResetModalOpen(true)}
-                                    className="workspace-button text-xs font-semibold text-primary hover:text-primary-dark transition-colors underline decoration-2 decoration-primary/20 underline-offset-4"
-                                    aria-label={String(
-                                        t('common:forgotPasswordBtn'),
+                        ) : (
+                            <>
+                                {user?.role === 'store_owner' &&
+                                    user.hasPassword === true &&
+                                    user.googleConnected === false && (
+                                        <div className="space-y-3">
+                                            <p>
+                                                {t(
+                                                    'common:connectGoogleDescription',
+                                                )}
+                                            </p>
+                                            <GoogleIdentityButton
+                                                onCredential={connectGoogle}
+                                                disabled={savingPassword}
+                                            />
+                                        </div>
                                     )}
-                                >
-                                    {t('common:forgotPasswordBtn')}
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-2">
-                                <label
-                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
-                                    htmlFor="field-profilesettings-6"
-                                >
-                                    <Lock size={14} /> {t('common:newPassword')}
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        type={
-                                            showPasswords.new
-                                                ? 'text'
-                                                : 'password'
-                                        }
-                                        name="newPassword"
-                                        value={passwordData.newPassword}
-                                        onChange={handlePasswordChange}
-                                        required
-                                        className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 pe-12"
-                                        id="field-profilesettings-6"
-                                        aria-label={String(
-                                            t('common:newPassword'),
+                                {addingPassword && (
+                                    <>
+                                        <p>
+                                            {t(
+                                                'common:optionalPasswordDescription',
+                                            )}
+                                        </p>
+                                        <GooglePasswordConfirmation
+                                            onConfirm={setGoogleIdToken}
+                                            disabled={savingPassword}
+                                        />
+                                        {googleIdToken && (
+                                            <p role="status">
+                                                {t('common:googleConfirmed')}
+                                            </p>
                                         )}
-                                    />
-                                    <WorkspaceIconButton
-                                        type="button"
-                                        onClick={() =>
-                                            togglePasswordVisibility('new')
-                                        }
-                                        className="workspace-button absolute top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors end-4"
-                                        action="togglePassword"
-                                    >
-                                        {showPasswords.new ? (
-                                            <EyeOff size={18} />
-                                        ) : (
-                                            <Eye size={18} />
-                                        )}
-                                    </WorkspaceIconButton>
-                                </div>
-                            </div>
-
-                            <div className="space-y-2">
-                                <label
-                                    className="workspace-label text-xs font-semibold text-slate-500   flex items-center gap-2"
-                                    htmlFor="field-profilesettings-7"
-                                >
-                                    <Lock size={14} />{' '}
-                                    {t('common:confirmPassword')}
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        type={
-                                            showPasswords.confirm
-                                                ? 'text'
-                                                : 'password'
-                                        }
-                                        name="confirmPassword"
-                                        value={passwordData.confirmPassword}
-                                        onChange={handlePasswordChange}
-                                        required
-                                        className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 pe-12"
-                                        id="field-profilesettings-7"
-                                        aria-label={String(
-                                            t('common:confirmPassword'),
-                                        )}
-                                    />
-                                    <WorkspaceIconButton
-                                        type="button"
-                                        onClick={() =>
-                                            togglePasswordVisibility('confirm')
-                                        }
-                                        className="workspace-button absolute top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors end-4"
-                                        action="togglePassword"
-                                    >
-                                        {showPasswords.confirm ? (
-                                            <EyeOff size={18} />
-                                        ) : (
-                                            <Eye size={18} />
-                                        )}
-                                    </WorkspaceIconButton>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex justify-end pt-4">
-                            <button
-                                type="submit"
-                                disabled={savingPassword}
-                                className="workspace-button flex items-center gap-3 px-8 py-4 bg-slate-900 dark:bg-primary text-white font-semibold   text-xs rounded-lg shadow-none  transition-all disabled:opacity-50"
-                                aria-label={String(t('common:updatePassword'))}
-                            >
-                                {savingPassword ? (
-                                    <Loader2
-                                        size={16}
-                                        className="animate-spin"
-                                    />
-                                ) : (
-                                    <Save size={16} />
+                                    </>
                                 )}
-                                {t('common:updatePassword')}
-                            </button>
-                        </div>
+                                {!passwordReady && (
+                                    <p role="status">
+                                        {t('common:passwordStatusUnavailable')}
+                                    </p>
+                                )}
+                                {!addingPassword && (
+                                    <div className="space-y-2">
+                                        <label
+                                            className="workspace-label text-xs font-semibold text-slate-600 dark:text-slate-300   flex items-center gap-2"
+                                            htmlFor="field-profilesettings-5"
+                                        >
+                                            <Lock size={14} />{' '}
+                                            {t('common:oldPassword')}
+                                        </label>
+                                        <div className="relative">
+                                            <input
+                                                type={
+                                                    showPasswords.old
+                                                        ? 'text'
+                                                        : 'password'
+                                                }
+                                                name="currentPassword"
+                                                autoComplete="current-password"
+                                                required
+                                                disabled={savingPassword}
+                                                value={
+                                                    passwordData.currentPassword
+                                                }
+                                                onChange={handlePasswordChange}
+                                                className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 pe-12"
+                                                id="field-profilesettings-5"
+                                                aria-label={String(
+                                                    t('common:oldPassword'),
+                                                )}
+                                            />
+                                            <WorkspaceIconButton
+                                                type="button"
+                                                onClick={() =>
+                                                    togglePasswordVisibility(
+                                                        'old',
+                                                    )
+                                                }
+                                                className="workspace-button absolute top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors end-4"
+                                                action="togglePassword"
+                                            >
+                                                {showPasswords.old ? (
+                                                    <EyeOff size={18} />
+                                                ) : (
+                                                    <Eye size={18} />
+                                                )}
+                                            </WorkspaceIconButton>
+                                        </div>
+                                        <div
+                                            className={clsx(
+                                                'flex pt-1',
+                                                isRTL
+                                                    ? 'justify-start'
+                                                    : 'justify-end',
+                                            )}
+                                        >
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setIsResetModalOpen(true)
+                                                }
+                                                className="workspace-button text-xs font-semibold text-primary hover:text-primary-dark transition-colors underline decoration-2 decoration-primary/20 underline-offset-4"
+                                                aria-label={String(
+                                                    t(
+                                                        'common:forgotPasswordBtn',
+                                                    ),
+                                                )}
+                                            >
+                                                {t('common:forgotPasswordBtn')}
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                        <label
+                                            className="workspace-label text-xs font-semibold text-slate-600 dark:text-slate-300   flex items-center gap-2"
+                                            htmlFor="field-profilesettings-6"
+                                        >
+                                            <Lock size={14} />{' '}
+                                            {t('common:newPassword')}
+                                        </label>
+                                        <div className="relative">
+                                            <input
+                                                type={
+                                                    showPasswords.new
+                                                        ? 'text'
+                                                        : 'password'
+                                                }
+                                                name="newPassword"
+                                                autoComplete="new-password"
+                                                minLength={8}
+                                                disabled={savingPassword}
+                                                value={passwordData.newPassword}
+                                                onChange={handlePasswordChange}
+                                                required
+                                                className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 pe-12"
+                                                id="field-profilesettings-6"
+                                                aria-label={String(
+                                                    t('common:newPassword'),
+                                                )}
+                                            />
+                                            <WorkspaceIconButton
+                                                type="button"
+                                                onClick={() =>
+                                                    togglePasswordVisibility(
+                                                        'new',
+                                                    )
+                                                }
+                                                className="workspace-button absolute top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors end-4"
+                                                action="togglePassword"
+                                            >
+                                                {showPasswords.new ? (
+                                                    <EyeOff size={18} />
+                                                ) : (
+                                                    <Eye size={18} />
+                                                )}
+                                            </WorkspaceIconButton>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label
+                                            className="workspace-label text-xs font-semibold text-slate-600 dark:text-slate-300   flex items-center gap-2"
+                                            htmlFor="field-profilesettings-7"
+                                        >
+                                            <Lock size={14} />{' '}
+                                            {t('common:confirmPassword')}
+                                        </label>
+                                        <div className="relative">
+                                            <input
+                                                type={
+                                                    showPasswords.confirm
+                                                        ? 'text'
+                                                        : 'password'
+                                                }
+                                                name="confirmPassword"
+                                                autoComplete="new-password"
+                                                minLength={8}
+                                                disabled={savingPassword}
+                                                value={
+                                                    passwordData.confirmPassword
+                                                }
+                                                onChange={handlePasswordChange}
+                                                required
+                                                className="workspace-input w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 pe-12"
+                                                id="field-profilesettings-7"
+                                                aria-label={String(
+                                                    t('common:confirmPassword'),
+                                                )}
+                                            />
+                                            <WorkspaceIconButton
+                                                type="button"
+                                                onClick={() =>
+                                                    togglePasswordVisibility(
+                                                        'confirm',
+                                                    )
+                                                }
+                                                className="workspace-button absolute top-1/2 -translate-y-1/2 text-slate-500 hover:text-primary transition-colors end-4"
+                                                action="togglePassword"
+                                            >
+                                                {showPasswords.confirm ? (
+                                                    <EyeOff size={18} />
+                                                ) : (
+                                                    <Eye size={18} />
+                                                )}
+                                            </WorkspaceIconButton>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex justify-end pt-4">
+                                    <button
+                                        type="submit"
+                                        disabled={
+                                            savingPassword ||
+                                            !passwordReady ||
+                                            (addingPassword && !googleIdToken)
+                                        }
+                                        aria-busy={savingPassword}
+                                        className="workspace-button flex items-center gap-3 px-8 py-4 bg-slate-900 dark:bg-primary text-white font-semibold   text-xs rounded-lg shadow-none  transition-all disabled:opacity-50"
+                                        aria-label={String(
+                                            t(
+                                                addingPassword
+                                                    ? 'common:addPassword'
+                                                    : 'common:updatePassword',
+                                            ),
+                                        )}
+                                    >
+                                        {savingPassword ? (
+                                            <Loader2
+                                                size={16}
+                                                className="animate-spin"
+                                            />
+                                        ) : (
+                                            <Save size={16} />
+                                        )}
+                                        {t(
+                                            addingPassword
+                                                ? 'common:addPassword'
+                                                : 'common:updatePassword',
+                                        )}
+                                    </button>
+                                </div>
+                            </>
+                        )}
                     </form>
                 </section>
             )}

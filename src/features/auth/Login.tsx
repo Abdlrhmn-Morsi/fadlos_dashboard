@@ -1,3 +1,5 @@
+import GoogleIdentityButton from './GoogleIdentityButton';
+import { useBusinessGoogle } from './useBusinessGoogle';
 import { useState, type FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { LockKeyhole, UserRound } from 'lucide-react';
@@ -8,7 +10,11 @@ import { useAuth } from '../../contexts/AuthContext';
 import AuthLayout from './AuthLayout';
 import { AuthField, AuthMessage, AuthSubmit } from './AuthUI';
 import { authError } from './auth.utils';
-import { getPortal, portalAllowsRegistration, portalAllowsRole } from '../../portal';
+import {
+    getPortal,
+    portalAllowsRegistration,
+    portalAllowsRole,
+} from '../../portal';
 
 export default function Login() {
     const { t } = useTranslation('auth');
@@ -19,9 +25,11 @@ export default function Login() {
     const { loginOneSignal } = useNotification();
     const { login } = useAuth();
     const portal = getPortal();
+    const google = useBusinessGoogle();
     const isAdmin = portal === 'admin';
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
+        if (loading || google.loading) return;
         setLoading(true);
         setError(null);
         try {
@@ -29,7 +37,9 @@ export default function Login() {
             if (!portalAllowsRole(portal, response.user?.role)) {
                 setError(t('invalidCredentials'));
             } else if (response.requiresVerification) {
-                navigate('/verify-email', { state: { token: response.verificationToken } });
+                navigate('/verify-email', {
+                    state: { token: response.verificationToken },
+                });
             } else if (response.user) {
                 await login(response.user);
                 if (response.user.id) void loginOneSignal(response.user.id);
@@ -44,10 +54,22 @@ export default function Login() {
     return (
         <AuthLayout
             title={t(isAdmin ? 'admin.signInTitle' : 'modern.welcomeBack')}
-            description={t(isAdmin ? 'admin.signInIntro' : 'modern.signInIntro')}
+            description={t(
+                isAdmin ? 'admin.signInIntro' : 'modern.signInIntro',
+            )}
         >
-            {portal === 'unconfigured' && <AuthMessage>{t('portalNotConfigured')}</AuthMessage>}
+            {portal === 'unconfigured' && (
+                <AuthMessage>{t('portalNotConfigured')}</AuthMessage>
+            )}
             {error && <AuthMessage>{error}</AuthMessage>}
+            {google.error && <AuthMessage>{google.error}</AuthMessage>}
+            {portal === 'business' && (
+                <GoogleIdentityButton
+                    onCredential={google.signIn}
+                    disabled={loading || google.loading}
+                />
+            )}
+
             <form className="auth-form" onSubmit={handleSubmit}>
                 <AuthField
                     id="identifier"
@@ -88,12 +110,16 @@ export default function Login() {
                         </Link>
                     }
                 />
-                <AuthSubmit loading={loading}>{t('signIn')}</AuthSubmit>
+                <AuthSubmit loading={loading || google.loading}>
+                    {t('signIn')}
+                </AuthSubmit>
             </form>
-            {portalAllowsRegistration(portal) && <p className="auth-switch">
-                {t('noAccount')}{' '}
-                <Link to="/register">{t('modern.createYourStore')}</Link>
-            </p>}
+            {portalAllowsRegistration(portal) && (
+                <p className="auth-switch">
+                    {t('noAccount')}{' '}
+                    <Link to="/register">{t('modern.createYourStore')}</Link>
+                </p>
+            )}
         </AuthLayout>
     );
 }

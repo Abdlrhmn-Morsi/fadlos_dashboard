@@ -46,6 +46,8 @@ api.interceptors.response.use(
     async (error) => {
         const originalRequest = error.config;
 
+        if(error.response?.status === 401 && ['/auth/google/business','/auth/register/google/store-owner'].includes(originalRequest?.url)) return Promise.reject(error);
+
         // Handle 401 Unauthorized
         if (error.response && error.response.status === 401 && !originalRequest._retry) {
             // We ignore 401s from the refresh endpoint itself to prevent infinite loops

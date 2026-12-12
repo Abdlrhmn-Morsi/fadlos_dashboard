@@ -1,3 +1,4 @@
+import {clearGoogleRegistration} from '../features/auth/google-registration';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api from '../services/api';
 import { UserRole } from '../types/user-role';
@@ -5,7 +6,7 @@ import { useCache } from './CacheContext';
 import { Permissions } from '../types/permissions';
 import { getPortal, portalAllowsRole } from '../portal';
 
-interface User {
+export interface User {
     id: string;
     username: string;
     email: string;
@@ -18,6 +19,8 @@ interface User {
     branchId?: string;
     isActive?: boolean;
     isEmailVerified?: boolean;
+    hasPassword?: boolean;
+    googleConnected?: boolean;
     employeeRole?: {
         id: string;
         name: string;
@@ -128,12 +131,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, [refreshProfile]);
 
     const login = async (userData: User) => {
+        clearGoogleRegistration();
         clearAllCache();
         setUser(userData);
         await refreshProfile();
     };
 
     const logout = async () => {
+        clearGoogleRegistration();
         try {
             await api.post('/auth/logout');
         } catch (error) {

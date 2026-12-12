@@ -1,3 +1,13 @@
+import { useRef } from 'react';
+import { getPortal } from '../../portal';
+import GoogleIdentityButton from './GoogleIdentityButton';
+import { useBusinessGoogle } from './useBusinessGoogle';
+import {
+    pendingGoogleRegistration,
+    clearGoogleRegistration,
+    googleStorePayload,
+    type GoogleRegistration,
+} from './google-registration';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Info } from 'lucide-react';
@@ -13,17 +23,35 @@ export default function Register() {
     const { t } = useTranslation('auth');
     const navigate = useNavigate();
     const { clearAllCache } = useCache();
+    const [googleDraft, setGoogleDraft] = useState<
+        GoogleRegistration | undefined
+    >(pendingGoogleRegistration);
+    const busy = useRef(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [formData, setFormData] = useState({
-        name: '',
+        name: googleDraft?.googleProfile.name || '',
         username: '',
-        email: '',
+        email: googleDraft?.googleProfile.email || '',
         password: '',
         phone: '',
         storeNameAr: '',
         storeName: '',
     });
+    const google = useBusinessGoogle((draft) => {
+        setGoogleDraft(draft);
+        setFormData((previous) => ({
+            ...previous,
+            name: draft.googleProfile.name,
+            email: draft.googleProfile.email,
+            password: '',
+        }));
+    });
+    const cancelGoogle = () => {
+        clearGoogleRegistration();
+        setGoogleDraft(undefined);
+        setFormData((previous) => ({ ...previous, password: '' }));
+    };
     const update = (key: keyof typeof formData, value: string) =>
         setFormData((previous) => ({ ...previous, [key]: value }));
     const handleTranslate = async (value: string) => {
@@ -46,11 +74,26 @@ export default function Register() {
     };
     const handleSubmit = async (event: FormEvent) => {
         event.preventDefault();
+        if (busy.current || google.loading) return;
+        busy.current = true;
         setLoading(true);
         setError(null);
         try {
-            const response = await authApi.registerStoreOwner(formData);
+            const response = googleDraft
+                ? await authApi.registerGoogleStoreOwner(
+                      googleStorePayload(
+                          formData,
+                          googleDraft.registrationToken,
+                      ),
+                  )
+                : await authApi.registerStoreOwner(formData);
             clearAllCache();
+            if (googleDraft) {
+                clearGoogleRegistration();
+                setGoogleDraft(undefined);
+                await google.complete(response);
+                return;
+            }
             navigate(
                 response.requiresVerification ? '/verify-email' : '/login',
                 response.requiresVerification
@@ -60,6 +103,7 @@ export default function Register() {
         } catch (error: unknown) {
             setError(authError(error, t('modern.registrationError')));
         } finally {
+            busy.current = false;
             setLoading(false);
         }
     };
@@ -70,6 +114,27 @@ export default function Register() {
             description={t('modern.registerIntro')}
         >
             {error && <AuthMessage>{error}</AuthMessage>}
+            {google.error && <AuthMessage>{google.error}</AuthMessage>}
+            {getPortal() === 'business' && !googleDraft && (
+                <GoogleIdentityButton
+                    onCredential={google.signIn}
+                    disabled={loading || google.loading}
+                />
+            )}
+            {googleDraft && (
+                <div className="space-y-3">
+                    <p>{t('googleRegisterDetails')}</p>
+                    <button
+                        type="button"
+                        className="auth-text-link"
+                        onClick={cancelGoogle}
+                        disabled={loading}
+                    >
+                        {t('useEmailInstead')}
+                    </button>
+                </div>
+            )}
+
             <form className="auth-form" onSubmit={handleSubmit}>
                 <fieldset className="auth-form-section">
                     <legend>
@@ -129,29 +194,32 @@ export default function Register() {
                                 autoComplete="email"
                                 dir="ltr"
                                 value={formData.email}
+                                readOnly={Boolean(googleDraft)}
                                 onChange={(event) =>
                                     update('email', event.target.value)
                                 }
                                 required
                             />
                         </div>
-                        <div className="span-all">
-                            <AuthField
-                                id="password"
-                                name="password"
-                                type="password"
-                                label={t('password')}
-                                placeholder={t('passwordPlaceholder')}
-                                autoComplete="new-password"
-                                minLength={8}
-                                hint={t('modern.passwordHint')}
-                                value={formData.password}
-                                onChange={(event) =>
-                                    update('password', event.target.value)
-                                }
-                                required
-                            />
-                        </div>
+                        {!googleDraft && (
+                            <div className="span-all">
+                                <AuthField
+                                    id="password"
+                                    name="password"
+                                    type="password"
+                                    label={t('password')}
+                                    placeholder={t('passwordPlaceholder')}
+                                    autoComplete="new-password"
+                                    minLength={8}
+                                    hint={t('modern.passwordHint')}
+                                    value={formData.password}
+                                    onChange={(event) =>
+                                        update('password', event.target.value)
+                                    }
+                                    required
+                                />
+                            </div>
+                        )}
                     </div>
                 </fieldset>
                 <fieldset className="auth-form-section">
@@ -193,7 +261,7 @@ export default function Register() {
                         <p>{t('configLaterDesc')}</p>
                     </div>
                 </fieldset>
-                <AuthSubmit loading={loading}>
+                <AuthSubmit loading={loading || google.loading}>
                     {t('modern.createYourStore')}
                 </AuthSubmit>
             </form>

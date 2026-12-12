@@ -733,5 +733,17 @@
     "name": "Name",
     "yes": "Yes",
     "no": "No",
-    "select": "Select"
+    "select": "Select",
+    "addPassword": "Add password",
+    "optionalPasswordDescription": "A password is optional. After adding one, you can sign in with Google or your email and password.",
+    "confirmGoogleForPassword": "Confirm your Google account before adding a password.",
+    "googleConfirmationUnavailable": "Google confirmation is unavailable. Please try again later.",
+    "googleConfirmed": "Google account confirmed. You can now save your password.",
+    "passwordStatusUnavailable": "Password settings are unavailable. Refresh this page to try again.",
+    "passwordSavedSignInAgain": "Password saved. Sign in again with Google or your email and password.",
+    "signInAgain": "Sign in again",
+    "connectGoogleDescription": "Connect Google to sign in without entering your Fadlos password. You will sign in again after connecting.",
+    "googleLinkFailed": "Could not connect Google. Use the Google account with the same email as this account.",
+    "googleLinkedSignInAgain": "Google connected. Sign in again with Google or your email and password.",
+    "continueWithGoogle": "Continue with Google"
 }

@@ -405,3 +405,29 @@ Customer feedback uses a separate heading and a compact toolbar for store/produc
 ## English digits in every dashboard language — 10 December 2026
 
 All application-generated numbers use English digits (`0–9`) in both Arabic and English. Set `numberingSystem: 'latn'` explicitly on every number and date/time formatter, including chart ticks/tooltips, counters, financial values, billing dates, notifications and printed invoices. Retain localized Arabic month names, AM/PM words, text, RTL layout, calendars, timezones and the existing 12-hour display preference. Static translation copy uses English digits too. Stored values, date keys, and support for entering Arabic/Persian verification digits stay unchanged.
+
+
+## Optional password settings
+
+Security settings show Add password for a verified Google-only account and
+Change password when a password exists. First-password forms omit Current
+password, explain that Google remains connected, use the official Google
+confirmation button, and require a fresh Google proof before saving. Password
+and confirmation fields use new-password autofill and the eight-character
+backend minimum. Unavailable account status fails closed. On success clear
+all sensitive values and show an accessible confirmation with a Sign in again
+action because existing sessions have been revoked. Preserve Arabic/English,
+keyboard navigation, mobile layout, and the shared workspace controls.
+
+
+## Google business entry
+
+Only the business portal shows the official Google Identity Services button on
+both Sign in and Register. Returning owners enter their existing store. New
+owners continue into the same business-details form with Google name/email
+prefilled, email read-only, and no password field. The short-lived registration
+credential stays in memory; it never enters URLs, history state or local storage.
+Use email registration instead clears the Google draft. Existing email owners
+connect Google explicitly from Security after authenticating their local account.
+Google proves identity only; backend roles and store memberships determine access.
+The administrator portal retains its existing administrator-only login.

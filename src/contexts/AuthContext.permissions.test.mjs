@@ -23,7 +23,7 @@ const { UserRole } = transpiled('../types/user-role.ts');
 const { Permissions } = transpiled('../types/permissions.ts');
 
 /** Execute the actual AuthProvider permission closures; React lifecycle and HTTP stay isolated. */
-function authFor(user) {
+function authFor(user, googleRegistration = { clearGoogleRegistration() {} }) {
     let stateIndex = 0;
     const createElement = (type, props, ...children) => ({ type, props: { ...props, children } });
     const forbiddenRequest = () => { throw new Error('Permission checks must not send HTTP requests'); };
@@ -36,6 +36,7 @@ function authFor(user) {
             useCallback: (callback) => callback,
             useEffect: () => {},
         },
+        '../features/auth/google-registration': googleRegistration,
         '../services/api': { default: { get: forbiddenRequest, post: forbiddenRequest } },
         '../types/user-role': { UserRole },
         '../types/permissions': { Permissions },
@@ -94,4 +95,13 @@ test('store owners and super admins retain their existing scoped permission beha
         assert.equal(auth.hasPermission(Permissions.CATEGORIES_VIEW), true);
         assert.equal(auth.hasPermission(Permissions.CASH_SETTLEMENT_MANAGE), true);
     }
+});
+
+
+test('sign-out clears pending Google registration credentials even if logout fails', async () => {
+    const registration = transpiled('../features/auth/google-registration.ts');
+    registration.rememberGoogleRegistration({registrationToken:'dummy-ticket',googleProfile:{name:'QA Owner',email:'owner@example.test'}});
+    const auth = authFor(employee(), registration);
+    await auth.logout();
+    assert.equal(registration.pendingGoogleRegistration(), undefined);
 });
