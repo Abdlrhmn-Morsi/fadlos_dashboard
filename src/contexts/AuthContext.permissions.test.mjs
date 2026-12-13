@@ -37,6 +37,7 @@ function authFor(user, googleRegistration = { clearGoogleRegistration() {} }) {
             useEffect: () => {},
         },
         '../features/auth/google-registration': googleRegistration,
+        '../features/notification/push/dashboard-push': { stopDashboardPush: async () => {} },
         '../services/api': { default: { get: forbiddenRequest, post: forbiddenRequest } },
         '../types/user-role': { UserRole },
         '../types/permissions': { Permissions },

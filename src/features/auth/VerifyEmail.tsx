@@ -4,7 +4,6 @@ import { RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import authApi from './api/auth.api';
 import { useAuth } from '../../contexts/AuthContext';
-import { useNotification } from '../notification/context/NotificationContext';
 import AuthLayout from './AuthLayout';
 import { AuthMessage, AuthSubmit } from './AuthUI';
 import { authError } from './auth.utils';
@@ -16,7 +15,6 @@ export default function VerifyEmail() {
     const location = useLocation();
     const token: string | undefined = location.state?.token;
     const { login } = useAuth();
-    const { loginOneSignal } = useNotification();
     const [code, setCode] = useState('');
     const [loading, setLoading] = useState(false);
     const [resending, setResending] = useState(false);
@@ -45,7 +43,6 @@ export default function VerifyEmail() {
             const response = await authApi.verifyEmail(token, code);
             if (response.user) {
                 await login(response.user);
-                void loginOneSignal(response.user.id);
                 navigate('/', { replace: true });
             } else setError(t('verificationFailed'));
         } catch (error: unknown) {

@@ -12,7 +12,8 @@ API, business and admin); it does not require a second server or database.
 | Backend | api.fadlos.com | See backend secret configuration |
 
 Both dashboard builds need VITE_API_BASE_URL=https://api.fadlos.com/api/v1.
-Only public Paddle client tokens and OneSignal app IDs belong in VITE variables.
+Only public Paddle client tokens and Firebase client/VAPID configuration belong
+in VITE variables. Never put service-account or APNs private keys in the browser.
 Rebuild after changing public variables. Keep Paddle in sandbox until the live
 billing configuration is explicitly approved.
 

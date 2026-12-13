@@ -38,6 +38,9 @@ export const NotificationList = () => {
         markAsRead,
         fetchNotifications,
         activeFilters,
+        browserPushState,
+        enableBrowserPush,
+        disableBrowserPush,
     } = useNotification();
     const navigate = useNavigate();
     const { t } = useTranslation(['common', 'dashboard']);
@@ -115,11 +118,25 @@ export const NotificationList = () => {
                 </button>
             </div>
 
+            {browserPushState !== 'unavailable' && (
+                <div className="p-4 border-b border-gray-100 dark:border-slate-800">
+                    <p role="status" className="workspace-help-text mb-2">
+                        {t(`dashboard:browserPush.${browserPushState}`)}
+                    </p>
+                    {browserPushState !== 'blocked' && (
+                        <button type="button" className="workspace-button min-h-11 w-full" disabled={browserPushState === 'pending'}
+                            onClick={() => void (browserPushState === 'enabled' ? disableBrowserPush() : enableBrowserPush())}>
+                            {t(browserPushState === 'enabled' ? 'dashboard:browserPush.disable' : 'dashboard:browserPush.enable')}
+                        </button>
+                    )}
+                </div>
+            )}
+
             <div className="max-h-96 overflow-y-auto">
                 {isLoading && displayNotifications.length === 0 ? <LoadingSkeleton variant="section" /> : displayNotifications.length === 0 ? (
-                    <div className="p-8 text-center text-slate-500 dark:text-slate-500 text-sm flex flex-col items-center">
+                    <div className="p-8 text-center text-slate-600 dark:text-slate-300 text-sm flex flex-col items-center">
                         <BellOff size={28} strokeWidth={1.4} />
-                        <span className="mt-2 text-slate-500 dark:text-slate-500">
+                        <span className="mt-2 text-slate-600 dark:text-slate-300">
                             {t('noNotifications')}
                         </span>
                     </div>
@@ -166,12 +183,12 @@ export const NotificationList = () => {
                                                     ? notification.titleAr
                                                     : notification.title}
                                             </p>
-                                            <p className="text-sm text-slate-500 dark:text-slate-500 line-clamp-2">
+                                            <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2">
                                                 {isRTL && notification.messageAr
                                                     ? notification.messageAr
                                                     : notification.message}
                                             </p>
-                                            <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">
+                                            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                                                 {new Date(
                                                     notification.createdAt,
                                                 ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}{' '}
@@ -189,7 +206,7 @@ export const NotificationList = () => {
                         ))}
                         <li className="p-2 text-center">
                             <button
-                                className="workspace-button text-xs text-slate-500 dark:text-slate-500 hover:text-gray-700 dark:hover:text-slate-200"
+                                className="workspace-button text-xs text-slate-600 dark:text-slate-300 hover:text-gray-700 dark:hover:text-slate-200"
                                 onClick={() =>
                                     fetchNotifications(
                                         Math.ceil(notifications.length / 10) +

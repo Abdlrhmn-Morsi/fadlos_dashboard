@@ -5,7 +5,6 @@ import { useNavigate, Link } from 'react-router-dom';
 import { LockKeyhole, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import authApi from './api/auth.api';
-import { useNotification } from '../notification/context/NotificationContext';
 import { useAuth } from '../../contexts/AuthContext';
 import AuthLayout from './AuthLayout';
 import { AuthField, AuthMessage, AuthSubmit } from './AuthUI';
@@ -22,7 +21,6 @@ export default function Login() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [formData, setFormData] = useState({ identifier: '', password: '' });
-    const { loginOneSignal } = useNotification();
     const { login } = useAuth();
     const portal = getPortal();
     const google = useBusinessGoogle();
@@ -42,7 +40,6 @@ export default function Login() {
                 });
             } else if (response.user) {
                 await login(response.user);
-                if (response.user.id) void loginOneSignal(response.user.id);
                 navigate('/', { replace: true });
             } else setError(t('modern.signInError'));
         } catch (error: unknown) {

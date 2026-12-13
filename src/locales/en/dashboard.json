@@ -310,5 +310,14 @@
         "collapseSidebar": "Collapse sidebar",
         "storeActive": "Your store is active",
         "storeActiveDescription": "Your store is active on Fadlos. Manage its settings and availability below."
-    }
+    },
+  "browserPush": {
+  "disabled": "Get alerts while the dashboard is closed.",
+  "enabled": "Browser notifications are on.",
+  "blocked": "Notifications are blocked. Allow them in your browser’s site settings to enable alerts.",
+  "pending": "Enabling browser notifications…",
+  "failed": "Notifications could not be enabled. Please try again.",
+  "enable": "Enable browser notifications",
+  "disable": "Turn off browser notifications"
+}
 }

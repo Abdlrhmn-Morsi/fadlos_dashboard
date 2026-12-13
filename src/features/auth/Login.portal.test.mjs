@@ -17,7 +17,6 @@ async function submit(response, portal = 'business') {
         './GoogleIdentityButton': {default:'GoogleIdentityButton'},
         './useBusinessGoogle': {useBusinessGoogle:()=>({loading:false,signIn(){}})},
         './api/auth.api': { default: { login: async () => response } },
-        '../notification/context/NotificationContext': { useNotification: () => ({ loginOneSignal: () => {} }) },
         '../../contexts/AuthContext': { useAuth: () => ({ login: async user => logins.push(user) }) },
         './AuthLayout': { default: 'AuthLayout' },
         './AuthUI': { AuthField: 'AuthField', AuthMessage: 'AuthMessage', AuthSubmit: 'AuthSubmit' },

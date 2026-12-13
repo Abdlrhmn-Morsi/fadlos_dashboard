@@ -34,9 +34,6 @@ function googleHook(response, portal = 'business') {
         '../../contexts/AuthContext': {
             useAuth: () => ({ login: async (user) => logins.push(user) }),
         },
-        '../notification/context/NotificationContext': {
-            useNotification: () => ({ loginOneSignal: () => {} }),
-        },
         './api/auth.api': {
             default: {
                 googleBusiness: async (token) => {

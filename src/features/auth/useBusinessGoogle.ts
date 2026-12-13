@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
-import { useNotification } from '../notification/context/NotificationContext';
 import authApi, { type BusinessGoogleResponse } from './api/auth.api';
 import { getPortal, portalAllowsRole } from '../../portal';
 import {
@@ -16,7 +15,6 @@ export function useBusinessGoogle(
     const navigate = useNavigate();
     const { t } = useTranslation('auth');
     const { login } = useAuth();
-    const { loginOneSignal } = useNotification();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string>();
     const busy = useRef(false);
@@ -52,10 +50,6 @@ export function useBusinessGoogle(
             return;
         }
         await login(response.user);
-        if (response.user.id)
-            void Promise.resolve(loginOneSignal(response.user.id)).catch(
-                () => {},
-            );
         navigate('/', { replace: true });
     };
     const signIn = async (idToken: string) => {

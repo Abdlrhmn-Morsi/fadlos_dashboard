@@ -1,4 +1,10 @@
-import OneSignal from 'react-onesignal';
+import {
+    observeDashboardPush,
+    enableDashboardPush,
+    stopDashboardPush,
+    type BrowserPushState,
+} from '../push/dashboard-push';
+import { useNavigate } from 'react-router-dom';
 import React, {
     createContext,
     useContext,
@@ -43,7 +49,9 @@ interface NotificationContextType {
     fetchUnreadCount: (filters?: any) => Promise<void>;
     showNotificationList: boolean;
     setShowNotificationList: (show: boolean) => void;
-    loginOneSignal: (userId: string) => Promise<void>;
+    browserPushState: BrowserPushState;
+    enableBrowserPush: () => Promise<void>;
+    disableBrowserPush: () => Promise<void>;
     isAudioBlocked: boolean;
     activeFilters: any;
 }
@@ -61,9 +69,13 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     const [showNotificationList, setShowNotificationList] = useState(false);
     const [isAudioBlocked, setIsAudioBlocked] = useState(false);
     const audioRef = useRef<HTMLAudioElement | null>(null);
-    const initialized = useRef(false);
+    const [browserPushState, setBrowserPushState] =
+        useState<BrowserPushState>('unavailable');
+    const navigate = useNavigate();
+    const openRef = useRef(false);
+    openRef.current = showNotificationList;
     const { user: authUser, hasPermission } = useAuth(); // Get user and hasPermission from AuthContext
-    const { t } = useTranslation(['dashboard', 'common']);
+    const { t, i18n } = useTranslation(['dashboard', 'common']);
     const { getCache, setCache, invalidateCache } = useCache();
 
     const memoizedFilters = useMemo(() => {
@@ -217,13 +229,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
                 audioRef.current.src = soundPath;
             }
 
-            console.log('[NotificationSound] Attempting play:', soundPath);
-            audioRef.current
+            void audioRef.current
                 .play()
-                .then(() => console.log('[NotificationSound] Success'))
-                .catch((err) =>
-                    console.warn('[NotificationSound] Blocked/Error:', err),
-                );
+                .then(() => setIsAudioBlocked(false))
+                .catch(() => setIsAudioBlocked(true));
         } catch (e) {
             // Silently handle
         }
@@ -257,18 +266,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         }
     };
 
-    const loginOneSignal = async (userId: string) => {
-        try {
-            await OneSignal.login(userId);
-            const isOptedIn = OneSignal.User.PushSubscription.optedIn;
-            if (!isOptedIn) {
-                OneSignal.User.PushSubscription.optIn();
-            }
-        } catch (error) {
-            // Silently handle
-        }
-    };
-
     // Initial Fetch when filters are ready
     useEffect(() => {
         if (authUser && authUser.id) {
@@ -277,131 +274,68 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         }
     }, [authUser?.id, memoizedFilters, fetchUnreadCount, fetchNotifications]);
 
-    // Initialization Logic (Audio & OneSignal)
     useEffect(() => {
-        if (!authUser) {
+        if (!authUser?.id) {
             setNotifications([]);
             setUnreadCount(0);
-            initialized.current = false;
-            try {
-                if (OneSignal.User.externalId) {
-                    OneSignal.logout();
-                }
-            } catch (e) {}
-            return;
         }
-
-        if (initialized.current) return;
-        initialized.current = true;
-
-        const unlockAudio = () => {
-            // Create a temporary silent audio to unlock the browser's audio policy
-            const silentAudio = new Audio(
-                'data:audio/wav;base64,UklGRigAAABXQVZFRm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==',
-            );
-            silentAudio
-                .play()
-                .then(() => {
-                    setIsAudioBlocked(false);
-                })
-                .catch((err) => {
-                    if (err.name === 'NotAllowedError') {
-                        setIsAudioBlocked(true);
-                    }
-                });
-
-            window.removeEventListener('click', unlockAudio);
-            window.removeEventListener('keydown', unlockAudio);
-            window.removeEventListener('touchstart', unlockAudio);
+        let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+        const refresh = () => {
+            invalidateCache('notifications');
+            if (refreshTimer) return;
+            refreshTimer = setTimeout(() => {
+                refreshTimer = undefined;
+                if (openRef.current)
+                    void fetchNotifications(1, false, filtersRef.current);
+                else void fetchUnreadCount(filtersRef.current);
+            }, 400);
         };
-
-        window.addEventListener('click', unlockAudio);
-        window.addEventListener('keydown', unlockAudio);
-        window.addEventListener('touchstart', unlockAudio);
-
-        const initOneSignal = async () => {
-            try {
-                await OneSignal.init({
-                    appId:
-                        (import.meta as any).env.VITE_ONESIGNAL_APP_ID ||
-                        '02d9099a-d519-499a-9768-1a4010512a3f',
-                    allowLocalhostAsSecureOrigin: true,
-                });
-
-                OneSignal.Slidedown.promptPush();
-
-                // Use authUser instead of localStorage
-                if (authUser && authUser.id) {
-                    if (OneSignal.User.externalId !== authUser.id) {
-                        await OneSignal.login(authUser.id);
-                    }
+        const stop = observeDashboardPush(
+            authUser?.id
+                ? {
+                      id: authUser.id,
+                      locale: i18n.language.startsWith('ar') ? 'ar' : 'en',
+                  }
+                : null,
+            (payload) => {
+                const data = payload.data;
+                const order =
+                    data?.notificationType === 'order' ||
+                    data?.isOrder === 'true';
+                if (order) {
+                    if (data?.trigger === 'new_order')
+                        toast.success(t('dashboard:newOrderTitle'));
+                    else if (data?.actionType === 'DRIVER_ORDER_REJECTED')
+                        toast.error(t('dashboard:driverRejectedOrder'));
+                    else toast(t('dashboard:orderUpdated'));
                 }
-
-                OneSignal.Notifications.addEventListener(
-                    'foregroundWillDisplay',
-                    (event) => {
-                        console.log(
-                            '[OneSignal] Foreground Notification:',
-                            event.notification,
-                        );
-                        const notification = event.notification;
-                        const data = notification.additionalData as any;
-                        console.log('[OneSignal] Additional Data:', data);
-
-                        // Determine which sound to play
-                        let soundToPlay = '/notification_sound.mp3';
-                        if (
-                            data &&
-                            (data.type === 'order' ||
-                                data.trigger === 'new_order' ||
-                                data.isOrder === true)
-                        ) {
-                            soundToPlay = '/notification_sound_order.mp3';
-
-                            if (
-                                data.trigger === 'new_order' ||
-                                (data.type === 'order' &&
-                                    !data.actionType &&
-                                    !data.trigger)
-                            ) {
-                                toast.success(t('dashboard:newOrderTitle'));
-                            } else if (
-                                data.actionType === 'DRIVER_ORDER_REJECTED'
-                            ) {
-                                toast.error(
-                                    notification.title ||
-                                        t('dashboard:driverRejectedOrder'),
-                                );
-                            } else {
-                                // General order update
-                                toast(
-                                    notification.title ||
-                                        t('dashboard:orderUpdated'),
-                                );
-                            }
-                        }
-
-                        playNotificationSound(soundToPlay);
-                        // Invalidate cache when new notification arrives
-                        invalidateCache('notifications');
-                        // Use latest filters from the ref
-                        fetchUnreadCount(filtersRef.current);
-                        fetchNotifications(1, false, filtersRef.current);
-                    },
+                playNotificationSound(
+                    order
+                        ? '/notification_sound_order.mp3'
+                        : '/notification_sound.mp3',
                 );
-            } catch (error) {
-                // OneSignal initialization failed
-            }
-        };
-
-        initOneSignal();
-
+                refresh();
+            },
+            (path) => navigate(path),
+            setBrowserPushState,
+        );
         return () => {
-            window.removeEventListener('click', unlockAudio);
-            window.removeEventListener('keydown', unlockAudio);
-            window.removeEventListener('touchstart', unlockAudio);
+            stop();
+            if (refreshTimer) clearTimeout(refreshTimer);
         };
-    }, [authUser?.id]); // Only initialize when user ID changes
+    }, [
+        authUser?.id,
+        i18n.language,
+        navigate,
+        fetchNotifications,
+        fetchUnreadCount,
+        invalidateCache,
+        t,
+    ]);
+
+    const disableBrowserPush = async () => {
+        if (authUser?.id) await stopDashboardPush(authUser.id, true);
+    };
 
     return (
         <NotificationContext.Provider
@@ -415,7 +349,9 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
                 fetchNotifications,
                 showNotificationList,
                 setShowNotificationList,
-                loginOneSignal,
+                browserPushState,
+                enableBrowserPush: enableDashboardPush,
+                disableBrowserPush,
                 isAudioBlocked,
                 activeFilters: memoizedFilters,
             }}

@@ -1,3 +1,4 @@
+import { stopDashboardPush } from '../features/notification/push/dashboard-push';
 import {clearGoogleRegistration} from '../features/auth/google-registration';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api from '../services/api';
@@ -140,7 +141,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const logout = async () => {
         clearGoogleRegistration();
         try {
-            await api.post('/auth/logout');
+            const pushCleanup = user?.id ? stopDashboardPush(user.id) : Promise.resolve();
+            // Revoke the server session immediately; optional SDK cleanup must not delay it.
+            await Promise.allSettled([pushCleanup, Promise.resolve().then(() => api.post('/auth/logout'))]);
         } catch (error) {
             // Even if API fails, we clear state
         } finally {
