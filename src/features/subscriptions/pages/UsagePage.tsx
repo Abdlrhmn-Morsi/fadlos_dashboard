@@ -1,359 +1,253 @@
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
-    BarChart3,
     Package,
     MapPin,
     Layers,
     Truck,
     Users,
     ShoppingBag,
-    Crown,
-    Zap,
-    Shield,
+    BarChart3,
     ArrowUpRight,
     Infinity,
-    CheckCircle2,
+    Check,
     Lock,
-    Sparkles,
+    AlertCircle,
 } from 'lucide-react';
-import {
-    getMySubscriptionUsage,
-    SubscriptionUsage,
-} from '../api/subscriptions.api';
+import { getMySubscriptionUsage, SubscriptionUsage } from '../api/subscriptions.api';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import clsx from 'clsx';
+import PlanTierLabel from '../components/PlanTierLabel';
+import '../../../styles/plans.css';
 
-const RESOURCE_CONFIG: Record<
-    string,
-    { icon: React.ElementType; colorClass: string; bgClass: string }
-> = {
-    products: {
-        icon: Package,
-        colorClass: 'text-primary',
-        bgClass: 'bg-primary',
-    },
-    branches: {
-        icon: MapPin,
-        colorClass: 'text-emerald-500',
-        bgClass: 'bg-emerald-500',
-    },
-    categories: {
-        icon: Layers,
-        colorClass: 'text-amber-500',
-        bgClass: 'bg-amber-500',
-    },
-    drivers: { icon: Truck, colorClass: 'text-primary', bgClass: 'bg-primary' },
-    staff_accounts: {
-        icon: Users,
-        colorClass: 'text-primary',
-        bgClass: 'bg-primary',
-    },
-    orders_per_month: {
-        icon: ShoppingBag,
-        colorClass: 'text-rose-500',
-        bgClass: 'bg-rose-500',
-    },
-    promotion_ads_per_month: {
-        icon: BarChart3,
-        colorClass: 'text-emerald-500',
-        bgClass: 'bg-emerald-500',
-    },
+const RESOURCE_ICONS: Record<string, React.ElementType> = {
+    branches: MapPin,
+    products: Package,
+    orders_per_month: ShoppingBag,
+    drivers: Truck,
+    staff_accounts: Users,
+    categories: Layers,
+    promotion_ads_per_month: BarChart3,
 };
-
-// ALL_FEATURES is now dynamic from the backend
 
 const UsagePage: React.FC = () => {
     const { t } = useTranslation(['subscriptions', 'common']);
     const { isRTL } = useLanguage();
-    const navigate = useNavigate();
     const [data, setData] = useState<SubscriptionUsage | null>(null);
     const [loading, setLoading] = useState(true);
-
+    const [failed, setFailed] = useState(false);
+    const [retry, setRetry] = useState(0);
     useEffect(() => {
+        let active = true;
         const load = async () => {
+            setLoading(true);
+            setFailed(false);
             try {
                 const result = await getMySubscriptionUsage();
-                setData(result);
+                if (active) setData(result);
             } catch (err) {
                 console.error('Failed to load usage data', err);
+                if (active) setFailed(true);
             } finally {
-                setLoading(false);
+                if (active) setLoading(false);
             }
         };
         load();
-    }, []);
-
-    if (loading) {
-        return <LoadingSkeleton />;
-    }
-
-    if (!data) return null;
-
-    const planKey = data.plan?.toLowerCase() || 'free';
-    const isPremium = planKey === 'premium';
-    const isPro = planKey === 'pro';
-    const PlanIcon = isPremium ? Crown : isPro ? Zap : Shield;
-
-    const limitEntries = Object.entries(data.limits || {});
-
+        return () => {
+            active = false;
+        };
+    }, [retry]);
+    const number = (value: number) =>
+        Number(value || 0).toLocaleString(isRTL ? 'ar-EG' : 'en-US', { numberingSystem: 'latn' });
+    if (loading && !data) return <LoadingSkeleton />;
+    const planKey = data?.plan?.toLowerCase() || 'free';
+    const resources = Object.entries(data?.limits || {}).filter(([key]) => RESOURCE_ICONS[key]);
     return (
-        <div
-            className={
-                'workspace-page ' +
-                (clsx('p-6 space-y-8', isRTL && 'text-right') || '')
-            }
-        >
-            {/* Header */}
-            <div>
-                <h1 className="workspace-page-title text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
-                    {t('usage.title')}
-                </h1>
-                <p className="text-sm text-slate-500 dark:text-slate-500 mt-1">
-                    {t('usage.description')}
-                </p>
-            </div>
-
-            {/* Current Plan Banner */}
-            <div
-                className={clsx(
-                    'workspace-plan-banner relative overflow-hidden rounded-2xl p-6 md:p-8',
-                )}
-            >
-                <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                <div className="absolute bottom-0 left-0 w-48 h-48 bg-black/10 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2" />
-
-                <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 bg-white/20 backdrop-blur-xl rounded-2xl flex items-center justify-center">
-                            <PlanIcon size={28} className="text-white" />
-                        </div>
-                        <div>
-                            <p className="text-white/70 text-xs font-semibold  ">
-                                {t('usage.currentPlan')}
-                            </p>
-                            <p className="text-2xl font-semibold text-white  tracking-tight">
-                                {t(`plans.${planKey}.name`, data.plan)}
-                            </p>
-                            {data.purchasedPlan !== data.plan && (
-                                <p className="text-sm text-white/80 mt-1">
-                                    {t('usage.purchasedPlan', { defaultValue: 'Purchased plan' })}: {t(`plans.${data.purchasedPlan}.name`, data.purchasedPlan)}
-                                </p>
-                            )}
-                        </div>
-                    </div>
-
-                    {!isPremium && (
-                        <button
-                            onClick={() => navigate('/subscription')}
-                            className="workspace-button px-6 py-3 bg-white text-slate-900 rounded-xl text-xs font-semibold   hover:bg-white/90 transition-all  active:translate-y-0 shadow-none flex items-center gap-2"
-                            aria-label={String(t('usage.upgradeForMore'))}
-                        >
-                            {t('usage.upgradeForMore')}
-                            <ArrowUpRight size={14} />
-                        </button>
-                    )}
+        <div className="workspace-page operations-page usage-page">
+            <header className="operations-heading">
+                <div>
+                    <p className="operations-eyebrow">{t('usage.subscriptionEyebrow')}</p>
+                    <h1 className="workspace-page-title">{t('usage.title')}</h1>
+                    <p>{t('usage.description')}</p>
                 </div>
-            </div>
-
-            {/* Resource Usage Grid */}
-            <div>
-                <h2 className="workspace-section-title text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5 text-primary" />
-                    {t('usage.resourceUsage')}
-                </h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {limitEntries.map(([key, limit]) => {
-                        const config = RESOURCE_CONFIG[key];
-                        if (!config) return null;
-
-                        const Icon = config.icon;
-                        const used = data.usage?.[key] ?? 0;
-                        const isUnlimited = limit === -1;
-                        const percentage = isUnlimited
-                            ? 100
-                            : limit > 0
-                              ? Math.min((used / limit) * 100, 100)
-                              : 0;
-                        const isNearLimit = !isUnlimited && percentage >= 80;
-                        const isAtLimit = !isUnlimited && percentage >= 100;
-
-                        return (
-                            <div
-                                key={key}
-                                className={
-                                    'workspace-panel ' +
-                                    (clsx(
-                                        'bg-white dark:bg-slate-900 rounded-xl border p-5 transition-all ',
-                                        isAtLimit
-                                            ? 'border-rose-200 dark:border-rose-800'
-                                            : isNearLimit
-                                              ? 'border-amber-200 dark:border-amber-800'
-                                              : 'border-slate-200 dark:border-slate-800',
-                                    ) || '')
-                                }
-                            >
-                                <div className="flex items-center justify-between mb-4">
-                                    <div className="flex items-center gap-3">
-                                        <div
-                                            className={clsx(
-                                                'w-10 h-10 rounded-xl flex items-center justify-center',
-                                                isAtLimit
-                                                    ? 'bg-rose-50 dark:bg-rose-900/20'
-                                                    : `${config.bgClass}/10`,
-                                            )}
-                                        >
-                                            <Icon
-                                                size={20}
-                                                className={
-                                                    isAtLimit
-                                                        ? 'text-rose-500'
-                                                        : config.colorClass
-                                                }
-                                            />
+            </header>
+            {failed && (
+                <div className="operations-error" role="alert">
+                    <AlertCircle size={18} aria-hidden="true" />
+                    <p>{t('usage.loadFailed')}</p>
+                    <button type="button" onClick={() => setRetry((v) => v + 1)}>
+                        {t('usage.retry')}
+                    </button>
+                </div>
+            )}
+            {!failed && data && (
+                <>
+                    <section className="workspace-panel usage-summary" data-plan={planKey}>
+                        <div className="usage-plan-identity">
+                            <PlanTierLabel tier={planKey} />
+                            <div>
+                                <p>{t('usage.currentPlan')}</p>
+                                <h2>{t(`plans.${planKey}.name`, { defaultValue: data.plan })}</h2>
+                                {data.purchasedPlan && data.purchasedPlan !== data.plan && (
+                                    <small>
+                                        {t('usage.purchasedPlan')}:{' '}
+                                        {t(`plans.${data.purchasedPlan.toLowerCase()}.name`, {
+                                            defaultValue: data.purchasedPlan,
+                                        })}
+                                    </small>
+                                )}
+                            </div>
+                        </div>
+                        <Link
+                            to="/subscription"
+                            className="workspace-button workspace-button-secondary"
+                        >
+                            {t(planKey === 'premium' ? 'usage.viewPlans' : 'usage.upgradeForMore')}
+                            <ArrowUpRight size={15} aria-hidden="true" />
+                        </Link>
+                    </section>
+                    <section className="workspace-panel usage-resources" aria-busy={loading}>
+                        <div className="operations-section-heading">
+                            <div>
+                                <h2>{t('usage.resourceUsage')}</h2>
+                                <p>{t('usage.resourcesHelp')}</p>
+                            </div>
+                        </div>
+                        <ul>
+                            {resources.map(([key, limit]) => {
+                                const Icon = RESOURCE_ICONS[key];
+                                const used = Math.max(0, Number(data.usage?.[key]) || 0);
+                                const unlimited = limit === -1;
+                                const percentage = limit > 0 ? (used / limit) * 100 : 0;
+                                const atLimit = !unlimited && (limit === 0 || used >= limit);
+                                const nearLimit = !atLimit && !unlimited && percentage >= 80;
+                                const status = unlimited
+                                    ? 'unlimited'
+                                    : limit === 0
+                                      ? 'notIncluded'
+                                      : used > limit
+                                        ? 'overLimit'
+                                        : atLimit
+                                          ? 'limitReached'
+                                          : nearLimit
+                                            ? 'nearLimit'
+                                            : 'available';
+                                const label = t(`admin.limitKeys.${key}`, { defaultValue: key });
+                                return (
+                                    <li
+                                        key={key}
+                                        className={`usage-resource ${atLimit ? 'is-at-limit' : nearLimit ? 'is-near-limit' : ''}`}
+                                    >
+                                        <div className="usage-resource-name">
+                                            <Icon size={18} aria-hidden="true" />
+                                            <div>
+                                                <h3>{label}</h3>
+                                                <p>
+                                                    {t(
+                                                        key === 'orders_per_month' ||
+                                                            key === 'promotion_ads_per_month'
+                                                            ? 'usage.thisMonth'
+                                                            : 'usage.currentUsage',
+                                                    )}
+                                                </p>
+                                            </div>
                                         </div>
-                                        <div>
-                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                {t(
-                                                    `admin.limitKeys.${key}`,
-                                                    key,
+                                        <div className="usage-resource-quantity" dir="ltr">
+                                            <strong>{number(used)}</strong>
+                                            <span>
+                                                {unlimited ? (
+                                                    <Infinity size={15} aria-hidden="true" />
+                                                ) : (
+                                                    <>/ {number(limit)}</>
                                                 )}
-                                            </p>
-                                            {key === 'orders_per_month' && (
-                                                <p className="text-[11px] text-slate-500   font-semibold">
-                                                    {t('usage.ordersThisMonth')}
+                                            </span>
+                                        </div>
+                                        <div className="usage-resource-capacity">
+                                            {!unlimited && limit > 0 ? (
+                                                <>
+                                                    <progress
+                                                        value={Math.min(used, limit)}
+                                                        max={limit}
+                                                        aria-label={label}
+                                                        aria-valuetext={t('usage.usedOf', {
+                                                            used: number(used),
+                                                            limit: number(limit),
+                                                        })}
+                                                    />
+                                                    <small>
+                                                        {t('usage.remaining', {
+                                                            count: Math.max(0, limit - used),
+                                                        })}
+                                                    </small>
+                                                </>
+                                            ) : (
+                                                <p>
+                                                    {t(
+                                                        unlimited
+                                                            ? 'usage.noCap'
+                                                            : 'usage.notIncludedHelp',
+                                                    )}
                                                 </p>
                                             )}
                                         </div>
-                                    </div>
-
-                                    <div className={clsx('text-end')}>
-                                        {isUnlimited ? (
-                                            <div className="flex items-center gap-1.5 text-emerald-500">
-                                                <Infinity size={18} />
-                                                <span className="text-xs font-semibold  ">
-                                                    {t('usage.unlimited')}
-                                                </span>
-                                            </div>
-                                        ) : (
-                                            <div>
-                                                <span
-                                                    className={clsx(
-                                                        'text-lg font-semibold',
-                                                        isAtLimit
-                                                            ? 'text-rose-500'
-                                                            : isNearLimit
-                                                              ? 'text-amber-500'
-                                                              : 'text-slate-900 dark:text-white',
-                                                    )}
-                                                >
-                                                    {used}
-                                                </span>
-                                                <span className="text-sm text-slate-500 font-semibold">
-                                                    {' '}
-                                                    / {limit}
-                                                </span>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Progress Bar */}
-                                <div className="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                                    <div
-                                        className={clsx(
-                                            'h-full rounded-full transition-all duration-700 ease-out',
-                                            isUnlimited
-                                                ? 'bg-emerald-400'
-                                                : isAtLimit
-                                                  ? 'bg-rose-500'
-                                                  : isNearLimit
-                                                    ? 'bg-amber-400'
-                                                    : config.bgClass,
-                                        )}
-                                        style={{ width: `${percentage}%` }}
-                                    />
-                                </div>
-
-                                {!isUnlimited && (
-                                    <div
-                                        className={clsx(
-                                            'mt-4 flex flex-col gap-1',
-                                            isAtLimit
-                                                ? 'text-rose-500'
-                                                : isNearLimit
-                                                  ? 'text-amber-500'
-                                                  : 'text-slate-500',
-                                        )}
-                                    >
-                                        <p className="text-[13px] font-semibold leading-none  ">
-                                            {Math.round(percentage)}%
-                                        </p>
-                                        <p className="text-[11px] font-semibold    mt-0.5">
-                                            {t('usage.used', { count: used })}
-                                        </p>
-                                    </div>
-                                )}
+                                        <span
+                                            className={`operations-badge ${atLimit ? 'is-danger' : nearLimit ? 'is-warning' : unlimited ? 'is-success' : ''}`}
+                                        >
+                                            {t(`usage.${status}`)}
+                                        </span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                        {!resources.length && (
+                            <p className="operations-empty">{t('common:noData')}</p>
+                        )}
+                    </section>
+                    <section className="workspace-panel usage-features">
+                        <div className="operations-section-heading">
+                            <div>
+                                <h2>{t('usage.unlockedFeatures')}</h2>
+                                <p>{t('usage.featuresHelp')}</p>
                             </div>
-                        );
-                    })}
-                </div>
-            </div>
-
-            {/* Unlocked Features */}
-            <div>
-                <h2 className="workspace-section-title text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-primary" />
-                    {t('usage.unlockedFeatures')}
-                </h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-                    {(data.allAvailableFeatures || []).map((feature) => {
-                        const isUnlocked = data.features?.includes(feature);
-                        return (
-                            <div
-                                key={feature}
-                                className={
-                                    'workspace-panel ' +
-                                    (clsx(
-                                        'flex items-center gap-3 px-4 py-3.5 rounded-xl border transition-all',
-                                        isUnlocked
-                                            ? 'bg-white dark:bg-slate-900 border-emerald-200 dark:border-emerald-800'
-                                            : 'bg-slate-50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 ',
-                                    ) || '')
-                                }
-                            >
-                                {isUnlocked ? (
-                                    <CheckCircle2
-                                        size={18}
-                                        className="text-emerald-500 shrink-0"
-                                    />
-                                ) : (
-                                    <Lock
-                                        size={16}
-                                        className="text-slate-500 shrink-0"
-                                    />
-                                )}
-                                <span
-                                    className={clsx(
-                                        'text-sm font-semibold',
-                                        isUnlocked
-                                            ? 'text-slate-900 dark:text-white'
-                                            : 'text-slate-500 dark:text-slate-500',
-                                    )}
-                                >
-                                    {t(`admin.featureKeys.${feature}`, feature)}
-                                </span>
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
+                        </div>
+                        <ul>
+                            {(data.allAvailableFeatures || []).map((feature) => {
+                                const included = data.features?.includes(feature);
+                                return (
+                                    <li key={feature}>
+                                        <span
+                                            className={
+                                                included
+                                                    ? 'usage-feature-check'
+                                                    : 'usage-feature-lock'
+                                            }
+                                        >
+                                            {included ? (
+                                                <Check size={16} aria-hidden="true" />
+                                            ) : (
+                                                <Lock size={15} aria-hidden="true" />
+                                            )}
+                                        </span>
+                                        <span>
+                                            {t(`admin.featureKeys.${feature}`, {
+                                                defaultValue: feature,
+                                            })}
+                                        </span>
+                                        <small>
+                                            {t(included ? 'usage.included' : 'usage.notIncluded')}
+                                        </small>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                        {!data.allAvailableFeatures?.length && (
+                            <p className="operations-empty">{t('common:noData')}</p>
+                        )}
+                    </section>
+                </>
+            )}
         </div>
     );
 };
-
 export default UsagePage;

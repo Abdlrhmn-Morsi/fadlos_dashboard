@@ -101,34 +101,29 @@ export default function ClientToolbar(props: ClientToolbarProps) {
                 </div>
             </header>
             <div className="workspace-panel clients-toolbar">
-                <form
-                    onSubmit={props.onSearch}
-                    className="clients-search"
-                    role="search"
-                >
-                    <Search size={18} aria-hidden="true" />
+                <form onSubmit={props.onSearch} className="clients-search" role="search">
+                    <button
+                        type="submit"
+                        className="workspace-icon-button"
+                        aria-label={t('common:search')}
+                    >
+                        <Search size={18} aria-hidden="true" />
+                    </button>
                     <input
                         className="workspace-input"
                         type="search"
                         value={props.search}
-                        onChange={(event) =>
-                            props.onSearchChange(event.target.value)
-                        }
+                        onChange={(event) => props.onSearchChange(event.target.value)}
                         placeholder={t('searchPlaceholder')}
                         aria-label={t('searchPlaceholder')}
                     />
                 </form>
-                <div
-                    className="clients-sort"
-                    role="group"
-                    aria-label={t('sortClients')}
-                >
+                <div className="clients-sort" role="group" aria-label={t('sortClients')}>
                     <span className="clients-sort-label">{t('sortBy')}</span>
                     <div className="clients-sort-options">
                         {sorts.map(({ field, label, hint, Icon }) => {
                             const selected = props.sortBy === field;
-                            const Direction =
-                                props.order === 'DESC' ? ArrowDown : ArrowUp;
+                            const Direction = props.order === 'DESC' ? ArrowDown : ArrowUp;
                             return (
                                 <button
                                     key={field}
@@ -142,10 +137,7 @@ export default function ClientToolbar(props: ClientToolbarProps) {
                                     {t(label)}
                                     {selected && (
                                         <>
-                                            <Direction
-                                                size={14}
-                                                aria-hidden="true"
-                                            />
+                                            <Direction size={14} aria-hidden="true" />
                                             <span className="sr-only">
                                                 {t(
                                                     props.order === 'DESC'

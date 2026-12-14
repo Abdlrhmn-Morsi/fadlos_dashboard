@@ -745,5 +745,14 @@
     "connectGoogleDescription": "Connect Google to sign in without entering your Fadlos password. You will sign in again after connecting.",
     "googleLinkFailed": "Could not connect Google. Use the Google account with the same email as this account.",
     "googleLinkedSignInAgain": "Google connected. Sign in again with Google or your email and password.",
-    "continueWithGoogle": "Continue with Google"
+    "continueWithGoogle": "Continue with Google",
+    "roleEditorIntro": "Define the role and choose the access your team needs.",
+    "roleAccessHelp": "Only the selected permissions are assigned when you save this role.",
+    "permissionGroupsHelp": "Expand a group to review its permissions, or search for a specific action.",
+    "searchPermissions": "Search permissions…",
+    "selectGroup": "Select entire group",
+    "clearGroup": "Clear entire group",
+    "noMatchingPermissions": "No permissions match this search.",
+    "clearSearch": "Clear search",
+    "saving": "Saving…"
 }

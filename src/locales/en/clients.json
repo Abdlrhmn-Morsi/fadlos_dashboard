@@ -42,5 +42,10 @@
     "sortBy": "Sort by",
     "sortClients": "Sort clients",
     "ascending": "Ascending",
-    "descending": "Descending"
+    "descending": "Descending",
+    "backToClients": "Back to clients",
+    "clientProfile": "Customer profile",
+    "clientProfileHelp": "Customer summary and order history for your store.",
+    "backToHistory": "Back to order history",
+    "retry": "Try again"
 }

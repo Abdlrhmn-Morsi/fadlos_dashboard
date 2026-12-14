@@ -291,7 +291,15 @@
         "criteria_header": "المعايير",
         "target_header": "الهدف",
         "actions": "الإجراءات",
-        "title_label": "العنوان"
+        "title_label": "العنوان",
+        "contentHeading": "محتوى الإشعار",
+        "contentHelp": "اكتب رسالتك بالعربية والإنجليزية. العناوين اختيارية.",
+        "preview": "معاينة مباشرة",
+        "previewLanguage": "لغة المعاينة",
+        "yourStore": "متجرك",
+        "previewTitle": "عنوان الإشعار",
+        "previewMessage": "ستظهر رسالتك هنا أثناء الكتابة.",
+        "previewHelp": "تتحدّث المعاينة مع الرسالة وصورة الغلاف."
     },
     "usage": {
         "title": "استخدام الخطة",
@@ -304,7 +312,25 @@
         "resourceUsage": "استخدام الموارد",
         "ordersThisMonth": "طلبات هذا الشهر",
         "unlockedFeatures": "ميزات الخطة",
-        "purchasedPlan": "الباقة المشتراة"
+        "purchasedPlan": "الباقة المشتراة",
+        "subscriptionEyebrow": "اشتراكك",
+        "loadFailed": "تعذّر تحميل استخدام باقتك. يُرجى المحاولة مرة أخرى.",
+        "retry": "إعادة المحاولة",
+        "viewPlans": "عرض الباقات",
+        "resourcesHelp": "الاستخدام الحالي والحدود المتاحة ضمن باقتك الفعلية.",
+        "featuresHelp": "تعرّف على الأدوات المشمولة في باقتك الحالية.",
+        "thisMonth": "هذا الشهر",
+        "currentUsage": "الاستخدام الحالي",
+        "notIncluded": "غير مشمول",
+        "overLimit": "تجاوز الحد",
+        "limitReached": "تم بلوغ الحد",
+        "nearLimit": "قريب من الحد",
+        "available": "ضمن الحد",
+        "usedOf": "تم استخدام {{used}} من {{limit}}",
+        "remaining": "المتبقي: {{count}}",
+        "noCap": "بلا حد للاستخدام",
+        "notIncludedHelp": "هذا المورد غير مشمول في الباقة الحالية.",
+        "included": "مشمول"
     },
     "billingHistory": {
         "title": "تاريخ الفوترة",
@@ -320,7 +346,16 @@
         "status_failed": "فاشل",
         "status_refunded": "تم الاسترداد",
         "promoCode": "تم التفعيل بكود اشتراك",
-        "amountFree": "مجاني"
+        "amountFree": "مجاني",
+        "managePlan": "إدارة الباقة",
+        "transactions": "معاملات الاشتراك",
+        "ledgerHelp": "مدفوعات متجرك وتفعيلات أكواد الاشتراك.",
+        "loadFailed": "تعذّر تحميل سجل الفوترة. يُرجى المحاولة مرة أخرى.",
+        "reference": "مرجع المعاملة",
+        "pagination": "صفحات سجل الفوترة",
+        "previous": "السابق",
+        "next": "التالي",
+        "pageOf": "صفحة {{page}} من {{total}}"
     },
     "codes": {
         "title": "أكواد الاشتراك",

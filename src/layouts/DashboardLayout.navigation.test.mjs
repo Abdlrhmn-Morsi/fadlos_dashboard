@@ -17,7 +17,7 @@ const { AdminPermissions } = load('../types/admin-permissions.ts');
 const { PlanFeature } = load('../types/plan-feature.ts');
 
 /** Render the actual layout permission branches without browser effects or HTTP. */
-function linksFor(role, grants, pathname = '/', activeOnly = false) {
+function linksFor(role, grants, pathname = '/', activeOnly = false, features = []) {
     const createElement = (type, props, ...children) => ({ type, props: { ...props, children } });
     const layout = load('./DashboardLayout.tsx', {
         react: {
@@ -34,7 +34,7 @@ function linksFor(role, grants, pathname = '/', activeOnly = false) {
             hasPermission: (permission) => role === UserRole.STORE_OWNER || grants.includes(permission),
             hasAdminPermission: () => false,
         }) },
-        '../hooks/useSubscription': { useSubscription: () => ({ hasFeature: () => false, usage: null }) },
+        '../hooks/useSubscription': { useSubscription: () => ({ hasFeature: feature => features.includes(feature), usage: null }) },
         '../types/user-role': { UserRole }, '../types/permissions': { Permissions },
         '../types/admin-permissions': { AdminPermissions }, '../types/plan-feature': { PlanFeature },
     }, { window: { matchMedia: () => ({ matches: false }) } });
@@ -96,4 +96,12 @@ test('batch assignment and settlement activate only their own sidebar entries', 
         assert.equal(active.has(path.startsWith('/orders/batch-assign') ? '/orders/batch-assign' : '/orders/settlement'), true, path);
     }
     assert.equal(linksFor(UserRole.STORE_OWNER, [], '/orders-archive', true).has('/orders'), false);
+});
+
+test('Clients remains active on a customer detail route without activating Followers', () => {
+    for (const path of ['/clients', '/clients/customer-123']) {
+        const active = linksFor(UserRole.STORE_OWNER, [], path, true, [PlanFeature.STORE_CLIENTS_MANAGEMENT, PlanFeature.STORE_FOLLOWERS_MANAGEMENT]);
+        assert.equal(active.has('/clients'), true, path);
+        assert.equal(active.has('/followers'), false, path);
+    }
 });

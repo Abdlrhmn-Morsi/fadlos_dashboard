@@ -456,3 +456,32 @@ and full-width branch controls. Charts and detail panels stack without losing
 information. Billing tables scroll locally. English digits, localized month and
 hour labels, RTL reading order, dark surfaces and visible keyboard focus follow
 the shared system.
+
+## Operational workspaces — 14 December 2026
+
+Branches use full-width location rows with explicit status, address, telephone
+and complete map actions. Creation and editing use one labeled, grouped form
+with a persistent Cancel/Save footer. Decorative icons stay outside field text.
+Arabic addresses retain RTL input; phone, coordinates, map URLs and usage ratios
+are isolated left-to-right. Existing branch permissions and subscription limits
+continue to control available actions.
+
+Plan usage is a compact resource ledger. Show actual consumption for every
+resource, including unlimited resources. Only finite positive limits receive a
+progress bar. Zero limits say Not included; near, reached and exceeded limits
+have explicit text. Billing history uses readable transaction records, translated
+billing cycles and real payment currency. Subscription-code activations show
+Free with an activation explanation; internal code/user identifiers are omitted.
+
+Role editing pairs role details with searchable, collapsible permission groups.
+Native checkboxes expose individual choices; an explicit group action selects or
+clears the entire group. Promotion composition groups audience, imagery and
+bilingual content beside a live language-selectable preview. The monthly usage
+counter represents sends; the existing quota and submission rules remain in force.
+
+Client names are native links to `/clients/:id`. Customer summary and order
+history occupy a full workspace page with a Back to clients link; inline order
+details remain within that customer context. Clients stays active on both list
+and detail routes. Phone layouts stack summary and history content; directory
+tables retain local scrolling for their comparative columns. All screens inherit
+the shared light/dark tokens, English digits, Arabic typography and focus styles.

@@ -291,7 +291,15 @@
         "criteria_header": "Criteria",
         "target_header": "Target",
         "actions": "Actions",
-        "title_label": "Title"
+        "title_label": "Title",
+        "contentHeading": "Notification content",
+        "contentHelp": "Write your message in Arabic and English. Titles are optional.",
+        "preview": "Live preview",
+        "previewLanguage": "Preview language",
+        "yourStore": "Your store",
+        "previewTitle": "Notification title",
+        "previewMessage": "Your message will appear here as you write.",
+        "previewHelp": "The preview updates with your message and cover image."
     },
     "usage": {
         "title": "Plan Usage",
@@ -304,7 +312,25 @@
         "resourceUsage": "Resource Usage",
         "ordersThisMonth": "Orders This Month",
         "unlockedFeatures": "Plan Features",
-        "purchasedPlan": "Purchased plan"
+        "purchasedPlan": "Purchased plan",
+        "subscriptionEyebrow": "Your subscription",
+        "loadFailed": "We couldn’t load your plan usage. Please try again.",
+        "retry": "Try again",
+        "viewPlans": "View plans",
+        "resourcesHelp": "Current consumption and the limits included in your effective plan.",
+        "featuresHelp": "See which tools are included in your current plan.",
+        "thisMonth": "This month",
+        "currentUsage": "Current usage",
+        "notIncluded": "Not included",
+        "overLimit": "Over limit",
+        "limitReached": "Limit reached",
+        "nearLimit": "Near limit",
+        "available": "Within limit",
+        "usedOf": "{{used}} used out of {{limit}}",
+        "remaining": "{{count}} remaining",
+        "noCap": "No usage cap",
+        "notIncludedHelp": "This resource is not included in the current plan.",
+        "included": "Included"
     },
     "billingHistory": {
         "title": "Billing History",
@@ -320,7 +346,16 @@
         "status_failed": "Failed",
         "status_refunded": "Refunded",
         "promoCode": "Activated with a subscription code",
-        "amountFree": "FREE"
+        "amountFree": "FREE",
+        "managePlan": "Manage plan",
+        "transactions": "Subscription transactions",
+        "ledgerHelp": "Payments and subscription-code activations for your store.",
+        "loadFailed": "We couldn’t load billing history. Please try again.",
+        "reference": "Transaction reference",
+        "pagination": "Billing history pages",
+        "previous": "Previous",
+        "next": "Next",
+        "pageOf": "Page {{page}} of {{total}}"
     },
     "codes": {
         "title": "Subscription Codes",

@@ -57,5 +57,22 @@
     "coordinatesExtracted": "Coordinates extracted from link",
     "extractionFailed": "No coordinates found in this link",
     "verifyOnMap": "Verify on Map",
-    "visitMapLink": "Visit Map Link"
+    "visitMapLink": "Visit Map Link",
+    "locationsEyebrow": "Store locations",
+    "totalLocations": "Total branches",
+    "clearSearch": "Clear search",
+    "resultsCount": "Branches: {{count}}",
+    "retry": "Try again",
+    "noMap": "No map location added",
+    "editorDescription": "Set the address, contact details and map position for this location.",
+    "searchHelp": "Try another address or phone number.",
+    "emptyHelp": "Add your first location with its address and contact details.",
+    "addressSection": "Address & contact",
+    "addressHelp": "Choose a delivery town and area, then enter the branch address.",
+    "selectTown": "Select a town",
+    "selectArea": "Select an area",
+    "chooseTownFirst": "Choose a town first",
+    "mapSection": "Map position",
+    "availabilitySection": "Availability",
+    "translating": "Translating address…"
 }

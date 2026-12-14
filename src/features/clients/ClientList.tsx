@@ -1,11 +1,10 @@
 import { formatTimestamp } from '../../utils/time-format';
 import LoadingSkeleton, { LoadingTableRows } from '../../components/common/LoadingSkeleton';
 import ClientToolbar from './ClientToolbar';
-import WorkspaceDialog from '../../components/ui/WorkspaceDialog';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import {
     User,
     ShoppingBag,
@@ -48,9 +47,7 @@ const ClientList = () => {
     const [clients, setClients] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
-    const [selectedClientForPromo, setSelectedClientForPromo] = useState<
-        string[]
-    >([]);
+    const [selectedClientForPromo, setSelectedClientForPromo] = useState<string[]>([]);
     const [promoTargetType, setPromoTargetType] = useState<PromotionTargetType>(
         PromotionTargetType.ALL_CLIENTS,
     );
@@ -67,7 +64,7 @@ const ClientList = () => {
     // Search Debounce State
     const [debouncedSearch, setDebouncedSearch] = useState('');
 
-    // Side panel state
+    // Customer screen state
     const [selectedClient, setSelectedClient] = useState<any>(null);
     const [clientOrders, setClientOrders] = useState<any[]>([]);
     const [loadingOrders, setLoadingOrders] = useState(false);
@@ -77,6 +74,7 @@ const ClientList = () => {
     const [selectedOrder, setSelectedOrder] = useState<any>(null);
     const [loadingOrderDetail, setLoadingOrderDetail] = useState(false);
     const [syncing, setSyncing] = useState(false);
+    const [clientDetailFailed, setClientDetailFailed] = useState(false);
 
     // Search Debounce
     useEffect(() => {
@@ -87,42 +85,47 @@ const ClientList = () => {
     }, [searchTerm]);
 
     useEffect(() => {
-        fetchClients();
-    }, [sortBy, order, page, debouncedSearch]);
+        if (!id) fetchClients();
+    }, [sortBy, order, page, debouncedSearch, id]);
 
     // Handle Deep Link
     useEffect(() => {
+        let active = true;
         if (id) {
-            handleDeepLink(id);
+            handleDeepLink(id, () => active);
         } else {
             setSelectedClient(null);
         }
+        return () => {
+            active = false;
+        };
     }, [id]);
 
-    const handleDeepLink = async (clientId: string) => {
+    const handleDeepLink = async (clientId: string, isCurrent = () => true) => {
         try {
             setLoadingOrders(true);
+            setClientDetailFailed(false);
+            setSelectedClient(null);
+            setClientOrders([]);
             const response: any = await clientsApi.getStoreClient(clientId);
+            if (!isCurrent()) return;
+            if (!response) throw new Error('Client not found');
             if (response) {
                 setSelectedClient(response);
                 setViewMode('list');
                 setSelectedOrder(null);
 
                 // Fetch orders
-                const ordersResponse: any =
-                    await clientsApi.getClientOrders(clientId);
-                setClientOrders(
-                    ordersResponse.data || ordersResponse.orders || [],
-                );
+                const ordersResponse: any = await clientsApi.getClientOrders(clientId);
+                if (!isCurrent()) return;
+                setClientOrders(ordersResponse.data || ordersResponse.orders || []);
             }
         } catch (error) {
-            console.error(
-                'Failed to fetch specific client for deep link',
-                error,
-            );
+            console.error('Failed to fetch specific client for deep link', error);
+            if (isCurrent()) setClientDetailFailed(true);
             toast.error(t('common:errorFetchingData'));
         } finally {
-            setLoadingOrders(false);
+            if (isCurrent()) setLoadingOrders(false);
         }
     };
 
@@ -151,9 +154,7 @@ const ClientList = () => {
                     if (cachedData.pagination) {
                         setTotalPages(cachedData.pagination.totalPages || 1);
                         setTotalItems(
-                            cachedData.pagination.total ||
-                                cachedData.pagination.totalItems ||
-                                0,
+                            cachedData.pagination.total || cachedData.pagination.totalItems || 0,
                         );
                     } else if (cachedData.meta) {
                         setTotalPages(cachedData.meta.totalPages || 1);
@@ -179,11 +180,7 @@ const ClientList = () => {
                 setClients(response.data);
                 if (response.pagination) {
                     setTotalPages(response.pagination.totalPages || 1);
-                    setTotalItems(
-                        response.pagination.total ||
-                            response.pagination.totalItems ||
-                            0,
-                    );
+                    setTotalItems(response.pagination.total || response.pagination.totalItems || 0);
                 } else if (response.meta) {
                     setTotalPages(response.meta.totalPages || 1);
                     setTotalItems(
@@ -238,29 +235,12 @@ const ClientList = () => {
         }
     };
 
-    const viewClientOrders = async (clientData: any) => {
-        setSelectedClient(clientData);
-        setViewMode('list');
-        setSelectedOrder(null);
-        try {
-            setLoadingOrders(true);
-            const response: any = await clientsApi.getClientOrders(
-                clientData.customerId,
-            );
-            setClientOrders(response.data || response.orders || []);
-        } catch (error) {
-            console.error('Failed to fetch client orders', error);
-            toast.error(t('common:errorFetchingData'));
-        } finally {
-            setLoadingOrders(false);
-        }
+    const viewClientOrders = (clientData: any) => {
+        navigate(`/clients/${encodeURIComponent(clientData.customerId)}`);
     };
 
     const viewOrderDetailInPage = async (orderId: string) => {
-        if (
-            !hasPermission(Permissions.ORDERS_VIEW) &&
-            !hasPermission(Permissions.CLIENTS_VIEW)
-        ) {
+        if (!hasPermission(Permissions.ORDERS_VIEW) && !hasPermission(Permissions.CLIENTS_VIEW)) {
             toast.error(t('common:noPermission'));
             return;
         }
@@ -330,8 +310,506 @@ const ClientList = () => {
         }
     };
 
+    if (id)
+        return (
+            <div className="workspace-page operations-page client-detail-page">
+                <header className="operations-heading">
+                    <div className="operations-heading-with-back">
+                        <Link
+                            to="/clients"
+                            className="workspace-icon-button"
+                            aria-label={t('backToClients')}
+                        >
+                            <ArrowLeft size={19} className={isRTL ? 'rotate-180' : ''} />
+                        </Link>
+                        <div>
+                            <p className="operations-eyebrow">{t('clientProfile')}</p>
+                            <h1 className="workspace-page-title">
+                                {selectedClient?.client?.name || t('clientInformation')}
+                            </h1>
+                            <p>{t('clientProfileHelp')}</p>
+                        </div>
+                    </div>
+                </header>
+                {clientDetailFailed ? (
+                    <div className="operations-error" role="alert">
+                        <p>{t('common:errorFetchingData')}</p>
+                        <button type="button" onClick={() => handleDeepLink(id)}>
+                            {t('retry')}
+                        </button>
+                    </div>
+                ) : !selectedClient ? (
+                    <LoadingSkeleton variant="section" />
+                ) : (
+                    <>
+                        {viewMode === 'list' && (
+                            <div className="client-detail-summary">
+                                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                                    <div className="workspace-panel col-span-2 sm:col-span-1 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
+                                        <p className="text-[11px] font-semibold text-slate-500   mb-1">
+                                            {t('lifetimeValue')}
+                                        </p>
+                                        <p className="text-lg font-semibold text-primary">
+                                            {Number(selectedClient?.stats?.totalSpent || 0).toFixed(
+                                                2,
+                                            )}{' '}
+                                            {t('common:currencySymbol')}
+                                        </p>
+                                    </div>
+                                    <div className="workspace-panel p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
+                                        <p className="text-[11px] font-semibold text-slate-500   mb-1">
+                                            {t('totalOrders')}
+                                        </p>
+                                        <p className="text-lg font-semibold text-slate-900 dark:text-white ">
+                                            {selectedClient?.stats?.totalOrders || 0}
+                                        </p>
+                                    </div>
+                                    <div className="workspace-panel p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
+                                        <p className="text-[11px] font-semibold text-slate-500   mb-1">
+                                            {t('deliveredOrders')}
+                                        </p>
+                                        <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 ">
+                                            {selectedClient?.stats?.deliveredOrders || 0}
+                                        </p>
+                                    </div>
+                                    <div className="workspace-panel p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
+                                        <p className="text-[11px] font-semibold text-slate-500   mb-1">
+                                            {t('cancelledOrders')}
+                                        </p>
+                                        <p className="text-lg font-semibold text-rose-600 dark:text-rose-400 ">
+                                            {selectedClient?.stats?.cancelledOrders || 0}
+                                        </p>
+                                    </div>
+                                    <div className="workspace-panel p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
+                                        <p className="text-[11px] font-semibold text-slate-500   mb-1">
+                                            {t('returnedOrders')}
+                                        </p>
+                                        <p className="text-lg font-semibold text-amber-600 dark:text-amber-400 ">
+                                            {selectedClient?.stats?.returnedOrders || 0}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                        {viewMode === 'detail' &&
+                            selectedOrder &&
+                            (hasPermission(Permissions.ORDERS_VIEW) ||
+                                hasPermission(Permissions.CLIENTS_VIEW)) &&
+                            user?.role !== UserRole.EMPLOYEE && (
+                                <div className="client-detail-summary">
+                                    <button
+                                        onClick={() => navigate(`/orders/${selectedOrder.id}`)}
+                                        className="workspace-button w-full py-3 bg-slate-900 dark:bg-primary text-white font-semibold   text-xs rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2"
+                                        aria-label={String(t('goToOrderFulfillment'))}
+                                    >
+                                        <Eye size={16} />
+                                        {t('goToOrderFulfillment')}
+                                    </button>
+                                </div>
+                            )}
+                        <div className="client-detail-section-heading">
+                            <h2>{viewMode === 'list' ? t('orderHistory') : t('orderDetails')}</h2>
+                            {viewMode === 'detail' && (
+                                <button
+                                    type="button"
+                                    className="workspace-button workspace-button-secondary"
+                                    onClick={() => setViewMode('list')}
+                                >
+                                    <ArrowLeft size={15} aria-hidden="true" />
+                                    {t('backToHistory')}
+                                </button>
+                            )}
+                        </div>
+                        {/* Panel Header */}
+                        {/* Panel Content */}
+                        <div
+                            className={`client-detail-content ${viewMode === 'list' ? 'is-order-list' : ''}`}
+                        >
+                            {viewMode === 'list' ? (
+                                // --- LIST VIEW ---
+                                loadingOrders ? (
+                                    <LoadingSkeleton variant="section" />
+                                ) : clientOrders.length === 0 ? (
+                                    <div className="text-center py-20">
+                                        <ShoppingBag
+                                            size={48}
+                                            className="mx-auto text-slate-100 mb-4"
+                                        />
+                                        <p className="font-semibold text-slate-500 text-sm">
+                                            {t('noRecentOrders')}
+                                        </p>
+                                    </div>
+                                ) : (
+                                    clientOrders.map((order) => (
+                                        <div
+                                            key={order.id}
+                                            onClick={() => viewOrderDetailInPage(order.id)}
+                                            className="workspace-panel p-5 bg-white dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl hover:border-primary/30 hover:shadow-none hover:shadow-none transition-all group cursor-pointer"
+                                        >
+                                            <div className="flex justify-between items-start mb-4">
+                                                <div>
+                                                    <div className="flex items-center gap-2 mb-1">
+                                                        <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-mono text-[11px] font-semibold text-slate-500  tracking-tight">
+                                                            #{order.id.slice(0, 8)}
+                                                        </span>
+                                                        <span
+                                                            className={clsx(
+                                                                'px-2 py-0.5 rounded text-[11px] font-semibold  ',
+                                                                getStatusColor(order.status),
+                                                            )}
+                                                        >
+                                                            {getStatusLabel(order.status)}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-500  tracking-tight">
+                                                        <Clock size={12} />
+                                                        <span>
+                                                            {new Date(
+                                                                order.createdAt,
+                                                            ).toLocaleDateString(
+                                                                isRTL ? 'ar-EG' : 'en-US',
+                                                                { numberingSystem: 'latn' },
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div
+                                                    className={clsx(
+                                                        isRTL ? 'text-left' : 'text-right',
+                                                    )}
+                                                >
+                                                    <p className="text-lg font-semibold text-slate-900 dark:text-white leading-tight">
+                                                        {Number(order.total).toFixed(2)}{' '}
+                                                        {t('common:currencySymbol')}
+                                                    </p>
+                                                    <p className="text-[11px] font-semibold text-slate-500  tracking-tight">
+                                                        {t('orders:itemsCount', {
+                                                            count: order.items?.length || 0,
+                                                        })}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-2 pt-4 border-t border-slate-50 dark:border-slate-800/50">
+                                                <div className="flex -space-x-2">
+                                                    {order.items
+                                                        ?.slice(0, 3)
+                                                        .map((item: any, i: number) => (
+                                                            <div
+                                                                key={i}
+                                                                title={item.productName}
+                                                                className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border-2 border-white dark:border-slate-900 flex items-center justify-center overflow-hidden"
+                                                            >
+                                                                {item.product?.coverImage ? (
+                                                                    <ImageWithFallback
+                                                                        src={
+                                                                            item.product.coverImage
+                                                                        }
+                                                                        alt={
+                                                                            item.productName ||
+                                                                            'Product'
+                                                                        }
+                                                                        className="w-full h-full object-cover"
+                                                                    />
+                                                                ) : (
+                                                                    <Package
+                                                                        size={14}
+                                                                        className="text-slate-500"
+                                                                    />
+                                                                )}
+                                                            </div>
+                                                        ))}
+                                                    {order.items?.length > 3 && (
+                                                        <div className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 border-2 border-white dark:border-slate-900 flex items-center justify-center text-[11px] font-semibold text-slate-500">
+                                                            +{order.items.length - 3}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <span className="flex-1" />
+                                                <button
+                                                    className="workspace-button flex items-center gap-1 text-[11px] font-semibold text-primary   group-hover:gap-2 transition-all"
+                                                    aria-label={String(t('orders:viewDetails'))}
+                                                >
+                                                    {t('orders:viewDetails')}
+                                                    <ChevronRight
+                                                        size={14}
+                                                        className={isRTL ? 'rotate-180' : ''}
+                                                    />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    ))
+                                )
+                            ) : // --- DETAIL VIEW ---
+                            loadingOrderDetail ? (
+                                <LoadingSkeleton variant="section" />
+                            ) : (
+                                selectedOrder && (
+                                    <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
+                                        {/* Simplified Detail UI */}
+                                        <div className="bg-slate-50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                                            <div>
+                                                <p className="text-[11px] font-semibold text-slate-500   mb-1">
+                                                    {t('orderStatus')}
+                                                </p>
+                                                <span
+                                                    className={clsx(
+                                                        'px-3 py-1 rounded-full text-xs font-semibold   border',
+                                                        getStatusColor(selectedOrder.status),
+                                                    )}
+                                                >
+                                                    {getStatusLabel(selectedOrder.status)}
+                                                </span>
+                                            </div>
+                                            <div
+                                                className={clsx(isRTL ? 'text-left' : 'text-right')}
+                                            >
+                                                <p className="text-[11px] font-semibold text-slate-500   mb-1">
+                                                    {t('placedOn')}
+                                                </p>
+                                                <p className="text-sm font-semibold text-slate-900 dark:text-white  tracking-tight">
+                                                    {formatTimestamp(
+                                                        selectedOrder.createdAt,
+                                                        isRTL ? 'ar-EG' : 'en-US',
+                                                    )}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        {(selectedOrder.status?.toUpperCase() === 'CANCELLED' ||
+                                            selectedOrder.status?.toUpperCase() === 'RETURNED') && (
+                                            <div className="bg-rose-50 dark:bg-rose-900/20 p-4 rounded-xl border border-rose-100 dark:border-rose-900/50">
+                                                <p className="text-[11px] font-semibold text-rose-500   mb-1">
+                                                    {selectedOrder.status?.toUpperCase() ===
+                                                    'CANCELLED'
+                                                        ? t('orders:cancellationReason')
+                                                        : t('orders:returnOrder')}
+                                                </p>
+                                                <p className="text-sm font-semibold text-rose-700 dark:text-rose-400">
+                                                    {extractReason(selectedOrder.statusHistory) ||
+                                                        t('common:noResults')}
+                                                </p>
+                                            </div>
+                                        )}
+
+                                        <div className="space-y-4">
+                                            <h3 className="workspace-card-title text-xs font-semibold text-slate-500  ">
+                                                {t('purchasedItems')}
+                                            </h3>
+                                            <div className="space-y-2">
+                                                {selectedOrder.items?.map((item: any) => (
+                                                    <div
+                                                        key={item.id}
+                                                        className="workspace-panel flex gap-4 p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-800"
+                                                    >
+                                                        <div className="w-12 h-12 bg-slate-50 dark:bg-slate-700 rounded-lg flex items-center justify-center overflow-hidden shrink-0">
+                                                            {item.product?.coverImage ? (
+                                                                <ImageWithFallback
+                                                                    src={item.product.coverImage}
+                                                                    alt={
+                                                                        item.productName ||
+                                                                        'Product'
+                                                                    }
+                                                                    className="w-full h-full object-cover"
+                                                                />
+                                                            ) : (
+                                                                <Package
+                                                                    size={20}
+                                                                    className="text-slate-500"
+                                                                />
+                                                            )}
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <div className="flex justify-between items-start">
+                                                                <p className="font-semibold text-slate-900 dark:text-white text-sm truncate  tracking-tight">
+                                                                    {item.productName}
+                                                                </p>
+                                                                <p className="font-semibold text-slate-900 dark:text-white text-sm tracking-tight">
+                                                                    {Number(
+                                                                        item.price * item.quantity,
+                                                                    ).toFixed(2)}{' '}
+                                                                    {t('common:currencySymbol')}
+                                                                </p>
+                                                            </div>
+                                                            <p className="text-xs text-slate-500 font-semibold  tracking-tight">
+                                                                {t('qty')}: {item.quantity} ×{' '}
+                                                                {Number(item.price).toFixed(2)}{' '}
+                                                                {t('common:currencySymbol')}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        {/* Financial Summary */}
+                                        <div className="p-4 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-3">
+                                            <div className="flex justify-between text-xs font-semibold text-slate-500  tracking-tight">
+                                                <span>{t('subtotal')}</span>
+                                                <span className="text-slate-900 dark:text-white">
+                                                    {Number(selectedOrder.subtotal).toFixed(2)}{' '}
+                                                    {t('common:currencySymbol')}
+                                                </span>
+                                            </div>
+                                            {Number(selectedOrder.promoDiscount) > 0 && (
+                                                <div className="flex justify-between text-xs font-semibold text-emerald-500  tracking-tight">
+                                                    <span>{t('discount')}</span>
+                                                    <span>
+                                                        -
+                                                        {Number(
+                                                            selectedOrder.promoDiscount,
+                                                        ).toFixed(2)}{' '}
+                                                        {t('common:currencySymbol')}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            {Number(selectedOrder.deliveryFee) > 0 && (
+                                                <div className="flex justify-between text-xs font-semibold text-slate-500  tracking-tight">
+                                                    <span>{t('delivery')}</span>
+                                                    <span className="text-slate-900 dark:text-white">
+                                                        +
+                                                        {Number(selectedOrder.deliveryFee).toFixed(
+                                                            2,
+                                                        )}{' '}
+                                                        {t('common:currencySymbol')}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                                                <span className="text-sm font-semibold text-slate-900 dark:text-white  ">
+                                                    {t('totalPaid')}
+                                                </span>
+                                                <span className="text-2xl font-semibold text-primary tracking-tight">
+                                                    {Number(selectedOrder.total).toFixed(2)}{' '}
+                                                    {t('common:currencySymbol')}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {/* Delivery Info */}
+                                        <div className="space-y-4">
+                                            <h3 className="workspace-card-title text-xs font-semibold text-slate-500  ">
+                                                {t('logistics')}
+                                            </h3>
+                                            <div className="workspace-panel p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-none">
+                                                <div className="flex items-center gap-3 text-sm font-semibold text-slate-700 dark:text-slate-500">
+                                                    <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-primary overflow-hidden">
+                                                        {selectedOrder.client?.profileImage ||
+                                                        selectedOrder.clientInfo?.profileImage ? (
+                                                            <ImageWithFallback
+                                                                src={
+                                                                    selectedOrder.client
+                                                                        ?.profileImage ||
+                                                                    selectedOrder.clientInfo
+                                                                        ?.profileImage
+                                                                }
+                                                                alt={
+                                                                    selectedOrder.client?.name ||
+                                                                    selectedOrder.clientInfo?.name
+                                                                }
+                                                                className="w-full h-full object-cover"
+                                                            />
+                                                        ) : (
+                                                            <User size={14} />
+                                                        )}
+                                                    </div>
+                                                    <span className=" tracking-tight">
+                                                        {selectedOrder.clientInfo?.name ||
+                                                            selectedOrder.client?.name}
+                                                    </span>
+                                                </div>
+
+                                                <div className="flex items-start gap-3 text-sm font-semibold text-slate-700 dark:text-slate-500">
+                                                    <div className="p-2 bg-primary/10 rounded-lg text-primary shrink-0">
+                                                        <MapPin size={16} />
+                                                    </div>
+                                                    <div className="flex flex-col gap-0.5 min-w-0">
+                                                        <span className=" tracking-tight truncate">
+                                                            {selectedOrder.deliveryAddress
+                                                                ? isRTL
+                                                                    ? `${selectedOrder.deliveryAddress.townArName}, ${selectedOrder.deliveryAddress.placeArName}`
+                                                                    : `${selectedOrder.deliveryAddress.townEnName}, ${selectedOrder.deliveryAddress.placeEnName}`
+                                                                : t('pickup')}
+                                                        </span>
+                                                        {selectedOrder.deliveryAddress
+                                                            ?.addressDetails && (
+                                                            <span className="text-xs font-medium text-slate-500 normal-case leading-relaxed">
+                                                                {
+                                                                    selectedOrder.deliveryAddress
+                                                                        .addressDetails
+                                                                }
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                {selectedOrder.deliveryAddress &&
+                                                    (selectedOrder.deliveryAddress.phone ||
+                                                        selectedOrder.deliveryAddress.email) && (
+                                                        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                                                            <p className="text-[11px] font-semibold text-slate-500   leading-none mb-1">
+                                                                {t('orders:contactForDelivery')}
+                                                            </p>
+                                                            {selectedOrder.deliveryAddress
+                                                                .phone && (
+                                                                <div className="flex items-center gap-3 text-sm font-semibold text-slate-700 dark:text-slate-500">
+                                                                    <div className="p-2 bg-primary/10 rounded-lg text-primary shrink-0">
+                                                                        <Phone size={14} />
+                                                                    </div>
+                                                                    <span className="tracking-tight">
+                                                                        {
+                                                                            selectedOrder
+                                                                                .deliveryAddress
+                                                                                .phone
+                                                                        }
+                                                                    </span>
+                                                                </div>
+                                                            )}
+                                                            {selectedOrder.deliveryAddress
+                                                                .email && (
+                                                                <div className="flex items-center gap-3 text-sm font-semibold text-slate-700 dark:text-slate-500">
+                                                                    <div className="p-2 bg-primary/10 rounded-lg text-primary shrink-0">
+                                                                        <Mail size={14} />
+                                                                    </div>
+                                                                    <span className="truncate">
+                                                                        {
+                                                                            selectedOrder
+                                                                                .deliveryAddress
+                                                                                .email
+                                                                        }
+                                                                    </span>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                            </div>
+                                        </div>
+
+                                        {/* Order Notes */}
+                                        {selectedOrder.notes && (
+                                            <div className="space-y-3">
+                                                <h3 className="workspace-card-title text-xs font-semibold text-slate-500  ">
+                                                    {t('orders:orderNotes')}
+                                                </h3>
+                                                <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/10 rounded-2xl relative overflow-hidden group">
+                                                    <div className="absolute top-0 bottom-0 left-0 w-1 bg-amber-400/50" />
+                                                    <p className="text-sm font-medium text-amber-950 dark:text-amber-200 leading-relaxed italic">
+                                                        "{selectedOrder.notes}"
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                )
+                            )}
+                        </div>
+                    </>
+                )}
+            </div>
+        );
+
     return (
-        <div className="workspace-page clients-page relative">
+        <div className="workspace-page clients-page client-directory">
             <ClientToolbar
                 total={totalItems}
                 search={searchTerm}
@@ -366,10 +844,8 @@ const ClientList = () => {
                     <table
                         className={
                             'workspace-table ' +
-                            (clsx(
-                                'w-full border-collapse',
-                                isRTL ? 'text-right' : 'text-left',
-                            ) || '')
+                            (clsx('w-full border-collapse', isRTL ? 'text-right' : 'text-left') ||
+                                '')
                         }
                     >
                         <thead>
@@ -378,9 +854,7 @@ const ClientList = () => {
                                     <button
                                         onClick={() => toggleSort('firstName')}
                                         className="workspace-button flex items-center gap-2 group text-xs font-semibold text-slate-500  "
-                                        aria-label={String(
-                                            t('clientInformation'),
-                                        )}
+                                        aria-label={String(t('clientInformation'))}
                                     >
                                         {t('clientInformation')}
                                         <ArrowUpDown
@@ -394,9 +868,7 @@ const ClientList = () => {
                                 </th>
                                 <th className="px-6 py-4">
                                     <button
-                                        onClick={() =>
-                                            toggleSort('totalOrders')
-                                        }
+                                        onClick={() => toggleSort('totalOrders')}
                                         className="workspace-button flex items-center gap-2 group text-xs font-semibold text-slate-500  "
                                         aria-label={String(t('totalOrders'))}
                                     >
@@ -442,7 +914,9 @@ const ClientList = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {loading ? <LoadingTableRows columns={7} /> : clients.length === 0 ? (
+                            {loading ? (
+                                <LoadingTableRows columns={7} />
+                            ) : clients.length === 0 ? (
                                 <tr>
                                     <td
                                         colSpan={7}
@@ -458,9 +932,7 @@ const ClientList = () => {
                                     return (
                                         <tr
                                             key={item.id}
-                                            onClick={() =>
-                                                viewClientOrders(item)
-                                            }
+                                            onClick={() => viewClientOrders(item)}
                                             className="group hover:bg-slate-50 dark:hover:bg-slate-800/20 transition-all cursor-pointer"
                                         >
                                             <td className="px-6 py-5">
@@ -468,13 +940,8 @@ const ClientList = () => {
                                                     <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 overflow-hidden ring-2 ring-transparent group-hover:ring-primary/20 transition-all">
                                                         {client?.profileImage ? (
                                                             <ImageWithFallback
-                                                                src={
-                                                                    client.profileImage
-                                                                }
-                                                                alt={
-                                                                    client.name ||
-                                                                    'Client'
-                                                                }
+                                                                src={client.profileImage}
+                                                                alt={client.name || 'Client'}
                                                                 className="w-full h-full object-cover"
                                                             />
                                                         ) : (
@@ -482,12 +949,15 @@ const ClientList = () => {
                                                         )}
                                                     </div>
                                                     <div>
-                                                        <h3 className="workspace-card-title font-semibold text-slate-900 dark:text-white  tracking-tight">
-                                                            {client?.name ||
-                                                                t(
-                                                                    'anonymousUser',
-                                                                )}
-                                                        </h3>
+                                                        <Link
+                                                            className="client-name"
+                                                            to={`/clients/${encodeURIComponent(item.customerId)}`}
+                                                            onClick={(event) =>
+                                                                event.stopPropagation()
+                                                            }
+                                                        >
+                                                            {client?.name || t('anonymousUser')}
+                                                        </Link>
                                                     </div>
                                                 </div>
                                             </td>
@@ -500,7 +970,10 @@ const ClientList = () => {
                                                     <span>
                                                         {new Date(
                                                             item.createdAt,
-                                                        ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
+                                                        ).toLocaleDateString(
+                                                            isRTL ? 'ar-EG' : 'en-US',
+                                                            { numberingSystem: 'latn' },
+                                                        )}
                                                     </span>
                                                 </div>
                                             </td>
@@ -511,8 +984,7 @@ const ClientList = () => {
                                                         className="text-slate-500 group-hover:text-primary"
                                                     />
                                                     <span className="font-semibold text-slate-900 dark:text-white">
-                                                        {stats?.totalOrders ||
-                                                            0}
+                                                        {stats?.totalOrders || 0}
                                                     </span>
                                                 </div>
                                             </td>
@@ -523,20 +995,15 @@ const ClientList = () => {
                                                         className="text-emerald-500"
                                                     />
                                                     <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                                                        {stats?.deliveredOrders ||
-                                                            0}
+                                                        {stats?.deliveredOrders || 0}
                                                     </span>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-5">
                                                 <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-rose-50 dark:bg-rose-900/10 rounded-lg">
-                                                    <X
-                                                        size={14}
-                                                        className="text-rose-500"
-                                                    />
+                                                    <X size={14} className="text-rose-500" />
                                                     <span className="font-semibold text-rose-700 dark:text-rose-400">
-                                                        {stats?.cancelledOrders ||
-                                                            0}
+                                                        {stats?.cancelledOrders || 0}
                                                     </span>
                                                 </div>
                                             </td>
@@ -547,31 +1014,22 @@ const ClientList = () => {
                                                         className="text-amber-500"
                                                     />
                                                     <span className="font-semibold text-amber-700 dark:text-amber-400">
-                                                        {stats?.returnedOrders ||
-                                                            0}
+                                                        {stats?.returnedOrders || 0}
                                                     </span>
                                                 </div>
                                             </td>
                                             <td className="px-6 py-5">
                                                 <div className="flex flex-col">
                                                     <span className="text-primary font-semibold text-lg tracking-tight">
-                                                        {Number(
-                                                            stats?.totalSpent ||
-                                                                0,
-                                                        ).toFixed(2)}{' '}
-                                                        {t(
-                                                            'common:currencySymbol',
-                                                        )}
+                                                        {Number(stats?.totalSpent || 0).toFixed(2)}{' '}
+                                                        {t('common:currencySymbol')}
                                                     </span>
                                                     <span className="text-[11px] font-semibold text-slate-500 ">
                                                         {t('avg')}{' '}
                                                         {Number(
-                                                            stats?.averageOrderValue ||
-                                                                0,
+                                                            stats?.averageOrderValue || 0,
                                                         ).toFixed(2)}{' '}
-                                                        {t(
-                                                            'common:currencySymbol',
-                                                        )}
+                                                        {t('common:currencySymbol')}
                                                     </span>
                                                 </div>
                                             </td>
@@ -590,541 +1048,6 @@ const ClientList = () => {
                 onPageChange={setPage}
                 isLoading={loading}
             />
-
-            {/* Side Panel (Contextual View) */}
-            <WorkspaceDialog
-                isOpen={!!selectedClient}
-                onClose={() => setSelectedClient(null)}
-                title={
-                    viewMode === 'list' ? t('orderHistory') : t('orderDetails')
-                }
-                description={selectedClient?.client?.name}
-                placement="end"
-                width="640px"
-                className="workspace-client-drawer"
-                leading={
-                    viewMode === 'detail' ? (
-                        <WorkspaceIconButton
-                            type="button"
-                            action="back"
-                            onClick={() => setViewMode('list')}
-                        >
-                            <ArrowLeft
-                                size={18}
-                                className={isRTL ? 'rotate-180' : ''}
-                            />
-                        </WorkspaceIconButton>
-                    ) : undefined
-                }
-            >
-                {/* Panel Header */}
-                {/* Panel Content */}
-                <div className="flex-1 overflow-y-auto p-6 space-y-4 custom-scrollbar">
-                    {viewMode === 'list' ? (
-                        // --- LIST VIEW ---
-                        loadingOrders ? <LoadingSkeleton variant="section" /> : clientOrders.length === 0 ? (
-                            <div className="text-center py-20">
-                                <ShoppingBag
-                                    size={48}
-                                    className="mx-auto text-slate-100 mb-4"
-                                />
-                                <p className="font-semibold text-slate-500 text-sm">
-                                    {t('noRecentOrders')}
-                                </p>
-                            </div>
-                        ) : (
-                            clientOrders.map((order) => (
-                                <div
-                                    key={order.id}
-                                    onClick={() =>
-                                        viewOrderDetailInPage(order.id)
-                                    }
-                                    className="workspace-panel p-5 bg-white dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-2xl hover:border-primary/30 hover:shadow-none hover:shadow-none transition-all group cursor-pointer"
-                                >
-                                    <div className="flex justify-between items-start mb-4">
-                                        <div>
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800 rounded font-mono text-[11px] font-semibold text-slate-500  tracking-tight">
-                                                    #{order.id.slice(0, 8)}
-                                                </span>
-                                                <span
-                                                    className={clsx(
-                                                        'px-2 py-0.5 rounded text-[11px] font-semibold  ',
-                                                        getStatusColor(
-                                                            order.status,
-                                                        ),
-                                                    )}
-                                                >
-                                                    {getStatusLabel(
-                                                        order.status,
-                                                    )}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500  tracking-tight">
-                                                <Clock size={12} />
-                                                <span>
-                                                    {new Date(
-                                                        order.createdAt,
-                                                    ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div
-                                            className={clsx(
-                                                isRTL
-                                                    ? 'text-left'
-                                                    : 'text-right',
-                                            )}
-                                        >
-                                            <p className="text-lg font-semibold text-slate-900 dark:text-white leading-tight">
-                                                {Number(order.total).toFixed(2)}{' '}
-                                                {t('common:currencySymbol')}
-                                            </p>
-                                            <p className="text-[11px] font-semibold text-slate-500  tracking-tight">
-                                                {t('orders:itemsCount', {
-                                                    count:
-                                                        order.items?.length ||
-                                                        0,
-                                                })}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 pt-4 border-t border-slate-50 dark:border-slate-800/50">
-                                        <div className="flex -space-x-2">
-                                            {order.items
-                                                ?.slice(0, 3)
-                                                .map((item: any, i: number) => (
-                                                    <div
-                                                        key={i}
-                                                        title={item.productName}
-                                                        className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 border-2 border-white dark:border-slate-900 flex items-center justify-center overflow-hidden"
-                                                    >
-                                                        {item.product
-                                                            ?.coverImage ? (
-                                                            <ImageWithFallback
-                                                                src={
-                                                                    item.product
-                                                                        .coverImage
-                                                                }
-                                                                alt={
-                                                                    item.productName ||
-                                                                    'Product'
-                                                                }
-                                                                className="w-full h-full object-cover"
-                                                            />
-                                                        ) : (
-                                                            <Package
-                                                                size={14}
-                                                                className="text-slate-500"
-                                                            />
-                                                        )}
-                                                    </div>
-                                                ))}
-                                            {order.items?.length > 3 && (
-                                                <div className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 border-2 border-white dark:border-slate-900 flex items-center justify-center text-[11px] font-semibold text-slate-500">
-                                                    +{order.items.length - 3}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <span className="flex-1" />
-                                        <button
-                                            className="workspace-button flex items-center gap-1 text-[11px] font-semibold text-primary   group-hover:gap-2 transition-all"
-                                            aria-label={String(
-                                                t('orders:viewDetails'),
-                                            )}
-                                        >
-                                            {t('orders:viewDetails')}
-                                            <ChevronRight
-                                                size={14}
-                                                className={
-                                                    isRTL ? 'rotate-180' : ''
-                                                }
-                                            />
-                                        </button>
-                                    </div>
-                                </div>
-                            ))
-                        )
-                    ) : // --- DETAIL VIEW ---
-                    loadingOrderDetail ? <LoadingSkeleton variant="section" /> : (
-                        selectedOrder && (
-                            <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
-                                {/* Simplified Detail UI */}
-                                <div className="bg-slate-50 dark:bg-slate-800/30 p-4 rounded-xl border border-slate-100 dark:border-slate-800 flex justify-between items-center">
-                                    <div>
-                                        <p className="text-[11px] font-semibold text-slate-500   mb-1">
-                                            {t('orderStatus')}
-                                        </p>
-                                        <span
-                                            className={clsx(
-                                                'px-3 py-1 rounded-full text-xs font-semibold   border',
-                                                getStatusColor(
-                                                    selectedOrder.status,
-                                                ),
-                                            )}
-                                        >
-                                            {getStatusLabel(
-                                                selectedOrder.status,
-                                            )}
-                                        </span>
-                                    </div>
-                                    <div
-                                        className={clsx(
-                                            isRTL ? 'text-left' : 'text-right',
-                                        )}
-                                    >
-                                        <p className="text-[11px] font-semibold text-slate-500   mb-1">
-                                            {t('placedOn')}
-                                        </p>
-                                        <p className="text-sm font-semibold text-slate-900 dark:text-white  tracking-tight">
-                                            {formatTimestamp(selectedOrder.createdAt, isRTL ? 'ar-EG' : 'en-US')}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {(selectedOrder.status?.toUpperCase() ===
-                                    'CANCELLED' ||
-                                    selectedOrder.status?.toUpperCase() ===
-                                        'RETURNED') && (
-                                    <div className="bg-rose-50 dark:bg-rose-900/20 p-4 rounded-xl border border-rose-100 dark:border-rose-900/50">
-                                        <p className="text-[11px] font-semibold text-rose-500   mb-1">
-                                            {selectedOrder.status?.toUpperCase() ===
-                                            'CANCELLED'
-                                                ? t('orders:cancellationReason')
-                                                : t('orders:returnOrder')}
-                                        </p>
-                                        <p className="text-sm font-semibold text-rose-700 dark:text-rose-400">
-                                            {extractReason(
-                                                selectedOrder.statusHistory,
-                                            ) || t('common:noResults')}
-                                        </p>
-                                    </div>
-                                )}
-
-                                <div className="space-y-4">
-                                    <h3 className="workspace-card-title text-xs font-semibold text-slate-500  ">
-                                        {t('purchasedItems')}
-                                    </h3>
-                                    <div className="space-y-2">
-                                        {selectedOrder.items?.map(
-                                            (item: any) => (
-                                                <div
-                                                    key={item.id}
-                                                    className="workspace-panel flex gap-4 p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-800"
-                                                >
-                                                    <div className="w-12 h-12 bg-slate-50 dark:bg-slate-700 rounded-lg flex items-center justify-center overflow-hidden shrink-0">
-                                                        {item.product
-                                                            ?.coverImage ? (
-                                                            <ImageWithFallback
-                                                                src={
-                                                                    item.product
-                                                                        .coverImage
-                                                                }
-                                                                alt={
-                                                                    item.productName ||
-                                                                    'Product'
-                                                                }
-                                                                className="w-full h-full object-cover"
-                                                            />
-                                                        ) : (
-                                                            <Package
-                                                                size={20}
-                                                                className="text-slate-500"
-                                                            />
-                                                        )}
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex justify-between items-start">
-                                                            <p className="font-semibold text-slate-900 dark:text-white text-sm truncate  tracking-tight">
-                                                                {
-                                                                    item.productName
-                                                                }
-                                                            </p>
-                                                            <p className="font-semibold text-slate-900 dark:text-white text-sm tracking-tight">
-                                                                {Number(
-                                                                    item.price *
-                                                                        item.quantity,
-                                                                ).toFixed(
-                                                                    2,
-                                                                )}{' '}
-                                                                {t(
-                                                                    'common:currencySymbol',
-                                                                )}
-                                                            </p>
-                                                        </div>
-                                                        <p className="text-xs text-slate-500 font-semibold  tracking-tight">
-                                                            {t('qty')}:{' '}
-                                                            {item.quantity} ×{' '}
-                                                            {Number(
-                                                                item.price,
-                                                            ).toFixed(2)}{' '}
-                                                            {t(
-                                                                'common:currencySymbol',
-                                                            )}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            ),
-                                        )}
-                                    </div>
-                                </div>
-
-                                {/* Financial Summary */}
-                                <div className="p-4 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-3">
-                                    <div className="flex justify-between text-xs font-semibold text-slate-500  tracking-tight">
-                                        <span>{t('subtotal')}</span>
-                                        <span className="text-slate-900 dark:text-white">
-                                            {Number(
-                                                selectedOrder.subtotal,
-                                            ).toFixed(2)}{' '}
-                                            {t('common:currencySymbol')}
-                                        </span>
-                                    </div>
-                                    {Number(selectedOrder.promoDiscount) >
-                                        0 && (
-                                        <div className="flex justify-between text-xs font-semibold text-emerald-500  tracking-tight">
-                                            <span>{t('discount')}</span>
-                                            <span>
-                                                -
-                                                {Number(
-                                                    selectedOrder.promoDiscount,
-                                                ).toFixed(2)}{' '}
-                                                {t('common:currencySymbol')}
-                                            </span>
-                                        </div>
-                                    )}
-                                    {Number(selectedOrder.deliveryFee) > 0 && (
-                                        <div className="flex justify-between text-xs font-semibold text-slate-500  tracking-tight">
-                                            <span>{t('delivery')}</span>
-                                            <span className="text-slate-900 dark:text-white">
-                                                +
-                                                {Number(
-                                                    selectedOrder.deliveryFee,
-                                                ).toFixed(2)}{' '}
-                                                {t('common:currencySymbol')}
-                                            </span>
-                                        </div>
-                                    )}
-                                    <div className="pt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
-                                        <span className="text-sm font-semibold text-slate-900 dark:text-white  ">
-                                            {t('totalPaid')}
-                                        </span>
-                                        <span className="text-2xl font-semibold text-primary tracking-tight">
-                                            {Number(
-                                                selectedOrder.total,
-                                            ).toFixed(2)}{' '}
-                                            {t('common:currencySymbol')}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Delivery Info */}
-                                <div className="space-y-4">
-                                    <h3 className="workspace-card-title text-xs font-semibold text-slate-500  ">
-                                        {t('logistics')}
-                                    </h3>
-                                    <div className="workspace-panel p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 shadow-none">
-                                        <div className="flex items-center gap-3 text-sm font-semibold text-slate-700 dark:text-slate-500">
-                                            <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center text-primary overflow-hidden">
-                                                {selectedOrder.client
-                                                    ?.profileImage ||
-                                                selectedOrder.clientInfo
-                                                    ?.profileImage ? (
-                                                    <ImageWithFallback
-                                                        src={
-                                                            selectedOrder.client
-                                                                ?.profileImage ||
-                                                            selectedOrder
-                                                                .clientInfo
-                                                                ?.profileImage
-                                                        }
-                                                        alt={
-                                                            selectedOrder.client
-                                                                ?.name ||
-                                                            selectedOrder
-                                                                .clientInfo
-                                                                ?.name
-                                                        }
-                                                        className="w-full h-full object-cover"
-                                                    />
-                                                ) : (
-                                                    <User size={14} />
-                                                )}
-                                            </div>
-                                            <span className=" tracking-tight">
-                                                {selectedOrder.clientInfo
-                                                    ?.name ||
-                                                    selectedOrder.client?.name}
-                                            </span>
-                                        </div>
-
-                                        <div className="flex items-start gap-3 text-sm font-semibold text-slate-700 dark:text-slate-500">
-                                            <div className="p-2 bg-primary/10 rounded-lg text-primary shrink-0">
-                                                <MapPin size={16} />
-                                            </div>
-                                            <div className="flex flex-col gap-0.5 min-w-0">
-                                                <span className=" tracking-tight truncate">
-                                                    {selectedOrder.deliveryAddress
-                                                        ? isRTL
-                                                            ? `${selectedOrder.deliveryAddress.townArName}, ${selectedOrder.deliveryAddress.placeArName}`
-                                                            : `${selectedOrder.deliveryAddress.townEnName}, ${selectedOrder.deliveryAddress.placeEnName}`
-                                                        : t('pickup')}
-                                                </span>
-                                                {selectedOrder.deliveryAddress
-                                                    ?.addressDetails && (
-                                                    <span className="text-xs font-medium text-slate-500 normal-case leading-relaxed">
-                                                        {
-                                                            selectedOrder
-                                                                .deliveryAddress
-                                                                .addressDetails
-                                                        }
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        {selectedOrder.deliveryAddress &&
-                                            (selectedOrder.deliveryAddress
-                                                .phone ||
-                                                selectedOrder.deliveryAddress
-                                                    .email) && (
-                                                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                                                    <p className="text-[11px] font-semibold text-slate-500   leading-none mb-1">
-                                                        {t(
-                                                            'orders:contactForDelivery',
-                                                        )}
-                                                    </p>
-                                                    {selectedOrder
-                                                        .deliveryAddress
-                                                        .phone && (
-                                                        <div className="flex items-center gap-3 text-sm font-semibold text-slate-700 dark:text-slate-500">
-                                                            <div className="p-2 bg-primary/10 rounded-lg text-primary shrink-0">
-                                                                <Phone
-                                                                    size={14}
-                                                                />
-                                                            </div>
-                                                            <span className="tracking-tight">
-                                                                {
-                                                                    selectedOrder
-                                                                        .deliveryAddress
-                                                                        .phone
-                                                                }
-                                                            </span>
-                                                        </div>
-                                                    )}
-                                                    {selectedOrder
-                                                        .deliveryAddress
-                                                        .email && (
-                                                        <div className="flex items-center gap-3 text-sm font-semibold text-slate-700 dark:text-slate-500">
-                                                            <div className="p-2 bg-primary/10 rounded-lg text-primary shrink-0">
-                                                                <Mail
-                                                                    size={14}
-                                                                />
-                                                            </div>
-                                                            <span className="truncate">
-                                                                {
-                                                                    selectedOrder
-                                                                        .deliveryAddress
-                                                                        .email
-                                                                }
-                                                            </span>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-                                    </div>
-                                </div>
-
-                                {/* Order Notes */}
-                                {selectedOrder.notes && (
-                                    <div className="space-y-3">
-                                        <h3 className="workspace-card-title text-xs font-semibold text-slate-500  ">
-                                            {t('orders:orderNotes')}
-                                        </h3>
-                                        <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-100 dark:border-amber-900/10 rounded-2xl relative overflow-hidden group">
-                                            <div className="absolute top-0 bottom-0 left-0 w-1 bg-amber-400/50" />
-                                            <p className="text-sm font-medium text-amber-950 dark:text-amber-200 leading-relaxed italic">
-                                                "{selectedOrder.notes}"
-                                            </p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )
-                    )}
-                </div>
-                {/* Panel Footer */}{' '}
-                {viewMode === 'list' && (
-                    <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                            <div className="workspace-panel col-span-2 sm:col-span-1 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
-                                <p className="text-[11px] font-semibold text-slate-500   mb-1">
-                                    {t('lifetimeValue')}
-                                </p>
-                                <p className="text-lg font-semibold text-primary">
-                                    {Number(
-                                        selectedClient?.stats?.totalSpent || 0,
-                                    ).toFixed(2)}{' '}
-                                    {t('common:currencySymbol')}
-                                </p>
-                            </div>
-                            <div className="workspace-panel p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
-                                <p className="text-[11px] font-semibold text-slate-500   mb-1">
-                                    {t('totalOrders')}
-                                </p>
-                                <p className="text-lg font-semibold text-slate-900 dark:text-white ">
-                                    {selectedClient?.stats?.totalOrders || 0}
-                                </p>
-                            </div>
-                            <div className="workspace-panel p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
-                                <p className="text-[11px] font-semibold text-slate-500   mb-1">
-                                    {t('deliveredOrders')}
-                                </p>
-                                <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 ">
-                                    {selectedClient?.stats?.deliveredOrders ||
-                                        0}
-                                </p>
-                            </div>
-                            <div className="workspace-panel p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
-                                <p className="text-[11px] font-semibold text-slate-500   mb-1">
-                                    {t('cancelledOrders')}
-                                </p>
-                                <p className="text-lg font-semibold text-rose-600 dark:text-rose-400 ">
-                                    {selectedClient?.stats?.cancelledOrders ||
-                                        0}
-                                </p>
-                            </div>
-                            <div className="workspace-panel p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800">
-                                <p className="text-[11px] font-semibold text-slate-500   mb-1">
-                                    {t('returnedOrders')}
-                                </p>
-                                <p className="text-lg font-semibold text-amber-600 dark:text-amber-400 ">
-                                    {selectedClient?.stats?.returnedOrders || 0}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                )}
-                {viewMode === 'detail' &&
-                    selectedOrder &&
-                    (hasPermission(Permissions.ORDERS_VIEW) ||
-                        hasPermission(Permissions.CLIENTS_VIEW)) &&
-                    user?.role !== UserRole.EMPLOYEE && (
-                        <div className="p-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
-                            <button
-                                onClick={() =>
-                                    navigate(`/orders/${selectedOrder.id}`)
-                                }
-                                className="workspace-button w-full py-3 bg-slate-900 dark:bg-primary text-white font-semibold   text-xs rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2"
-                                aria-label={String(t('goToOrderFulfillment'))}
-                            >
-                                <Eye size={16} />
-                                {t('goToOrderFulfillment')}
-                            </button>
-                        </div>
-                    )}
-            </WorkspaceDialog>
         </div>
     );
 };

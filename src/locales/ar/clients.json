@@ -42,5 +42,10 @@
     "sortBy": "الترتيب",
     "sortClients": "ترتيب العملاء",
     "ascending": "تصاعدياً",
-    "descending": "تنازلياً"
+    "descending": "تنازلياً",
+    "backToClients": "العودة إلى العملاء",
+    "clientProfile": "ملف العميل",
+    "clientProfileHelp": "ملخص العميل وسجل طلباته لدى متجرك.",
+    "backToHistory": "العودة إلى سجل الطلبات",
+    "retry": "إعادة المحاولة"
 }
