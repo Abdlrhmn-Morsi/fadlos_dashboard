@@ -22,7 +22,7 @@ for (const language of ['en', 'ar']) test(`merchant analytics labels ranking, ti
     assert(html.includes('Africa/Cairo'), 'the business timezone must be visible');
     assert(html.includes('dir="ltr">Africa/Cairo'), 'timezone identifier must remain readable in RTL');
     for (const heading of ['topTowns', 'topPlaces']) {
-        const section = elements(view).find(element => element.type === 'div' && Array.isArray(element.props.children) && element.props.children.some(child => child?.type === 'h4' && child.props.children === i18n.t(heading)));
+        const section = elements(view).find(element => element.type === 'div' && Array.isArray(element.props.children) && element.props.children.some(child => child?.type === 'h3' && child.props.children === i18n.t(heading)));
         assert(section, `actual ${heading} section must be exercised`);
         const sectionHtml = renderToStaticMarkup(section);
         assert(sectionHtml.includes(language === 'ar' ? 'لا توجد بيانات متاحة' : 'No data available'), `${heading} empty state must be translated`);
@@ -34,7 +34,7 @@ for (const language of ['en', 'ar']) test(`merchant analytics labels ranking, ti
     } };
     const populated = page.render();
     for (const state of [view, populated]) {
-        const header = elements(state).find(element => element.type === 'div' && Array.isArray(element.props.children) && element.props.children.some(child => child?.type === 'h3' && child.props.children === i18n.t('geoPerformance')));
+        const header = elements(state).find(element => element.type === 'div' && Array.isArray(element.props.children) && element.props.children.some(child => child?.type === 'h2' && child.props.children === i18n.t('geoPerformance')));
         assert(header, 'actual geographic header must be exercised');
         const headerHtml = renderToStaticMarkup(header);
         assert(headerHtml.includes(language === 'ar' ? 'الطلبات حسب المدينة ومنطقة التوصيل' : 'Orders by town and delivery area'), 'geographic scope must describe towns and delivery areas');

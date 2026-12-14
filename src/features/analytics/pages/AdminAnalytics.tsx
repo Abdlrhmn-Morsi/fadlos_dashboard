@@ -1,6 +1,5 @@
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
-import WorkspaceIconButton from '../../../components/ui/WorkspaceIconButton';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -14,369 +13,615 @@ import {
     ResponsiveContainer,
     AreaChart,
     Area,
-    LineChart,
-    Line,
-    PieChart,
-    Pie,
-    Cell,
 } from 'recharts';
 import {
-    TrendingUp,
-    DollarSign,
-    CreditCard,
-    Users,
-    Store,
-    Package,
-    Truck,
-    MapPin,
     ArrowUpRight,
     ArrowDownRight,
-    Zap,
-    BarChart3,
-    ShoppingBag,
-    Calendar,
+    Clock,
     RefreshCw,
+    AlertCircle,
+    ArrowRight,
 } from 'lucide-react';
 import { useTheme } from '../../../contexts/ThemeContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
-import {
-    fetchSubscriptionAnalytics,
-    fetchSystemAnalytics,
-} from '../api/analytics.api';
-import clsx from 'clsx';
+import { fetchSubscriptionAnalytics, fetchSystemAnalytics } from '../api/analytics.api';
 import { formatCalendarDate, formatCalendarMonth } from '../../../utils/calendar-labels';
 
 const PLAN_COLORS: Record<string, string> = {
-    free: '#65738a',
-    pro: '#3155d9',
-    premium: '#c19b2e',
+    free: 'var(--analytics-mint)',
+    pro: 'var(--analytics-cobalt)',
+    premium: 'var(--analytics-gold)',
 };
-
 const CYCLE_COLORS: Record<string, string> = {
-    monthly: '#3155d9',
-    yearly: '#579a70',
+    monthly: 'var(--analytics-cobalt)',
+    yearly: 'var(--analytics-mint)',
+    '1_months': 'var(--analytics-cobalt)',
+    '3_months': 'var(--analytics-mint)',
+    '6_months': 'var(--analytics-gold)',
+    '12_months': 'var(--analytics-slate)',
 };
 
 const AdminAnalytics: React.FC = () => {
-    const { t } = useTranslation(['dashboard', 'common']);
+    const { t } = useTranslation(['dashboard', 'common', 'analytics']);
     const { isDark } = useTheme();
     const { isRTL } = useLanguage();
     const [loading, setLoading] = useState(true);
     const [subData, setSubData] = useState<any>(null);
     const [sysData, setSysData] = useState<any>(null);
-    const [activeTab, setActiveTab] = useState<'subscriptions' | 'system'>(
-        'subscriptions',
-    );
+    const [activeTab, setActiveTab] = useState<'subscriptions' | 'system'>('subscriptions');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
+    const [failed, setFailed] = useState(false);
+    const [retry, setRetry] = useState(0);
 
     useEffect(() => {
+        let active = true;
         const load = async () => {
+            if (startDate && endDate && startDate > endDate) return;
             setLoading(true);
+            setFailed(false);
             try {
                 const [sub, sys] = await Promise.all([
                     fetchSubscriptionAnalytics(startDate, endDate),
                     fetchSystemAnalytics(startDate, endDate),
                 ]);
+                if (!active) return;
                 setSubData(sub);
                 setSysData(sys);
             } catch (err) {
                 console.error('Failed to load admin analytics:', err);
+                if (active) setFailed(true);
             } finally {
-                setLoading(false);
+                if (active) setLoading(false);
             }
         };
         load();
-    }, [startDate, endDate]);
+        return () => {
+            active = false;
+        };
+    }, [startDate, endDate, retry]);
 
-    const gridColor = isDark ? '#1b263d' : '#eef2ef';
-    const textColor = isDark ? '#53627b' : '#65738a';
-
+    const invalidRange = !!(startDate && endDate && startDate > endDate);
     const locale = isRTL ? 'ar-EG' : 'en-US';
+    const number = (value: number | string = 0) =>
+        Number(value || 0).toLocaleString(locale, { numberingSystem: 'latn' });
+    const gridColor = isDark ? '#34415a' : '#dfe5e7';
+    const textColor = isDark ? '#b3c0d5' : '#53627b';
+    const chartColor = isDark ? '#a6bbff' : '#3155d9';
+    const seriesColors = [
+        chartColor,
+        isDark ? '#e7c65b' : '#947317',
+        isDark ? '#83c6a0' : '#36714d',
+    ];
+    const tooltipStyle = {
+        background: 'var(--work-surface)',
+        border: '1px solid var(--work-line)',
+        borderRadius: 8,
+        color: 'var(--work-ink)',
+        fontSize: 12,
+    };
     const formatDate = (dateStr: string) => formatCalendarDate(dateStr, locale);
-
     const getDateRangeLabel = () => {
         if (!startDate && !endDate) return t('dashboard:allTime');
-        const start = formatDate(startDate);
-        const end = formatDate(endDate);
         if (startDate && endDate)
-            return `${t('common:from')} ${start} ${t('common:to')} ${end}`;
-        if (startDate) return `${t('common:from')} ${start}`;
-        if (endDate) return `${t('common:to')} ${end}`;
-        return t('dashboard:allTime');
+            return `${t('common:from')} ${formatDate(startDate)} ${t('common:to')} ${formatDate(endDate)}`;
+        return startDate
+            ? `${t('common:from')} ${formatDate(startDate)}`
+            : `${t('common:to')} ${formatDate(endDate)}`;
     };
+    const distribution = (
+        rows: { key: string; label: string; count: number; color: string }[],
+        total: number,
+    ) =>
+        !total || !rows.length ? (
+            <p role="status" className="analytics-empty">
+                {t('common:noData')}
+            </p>
+        ) : (
+            <dl className="analytics-distribution">
+                {rows.map((row) => {
+                    const pct = Math.min(100, (Math.max(0, Number(row.count) || 0) / total) * 100);
+                    return (
+                        <div key={row.key}>
+                            <dt>
+                                <i
+                                    className="analytics-dot"
+                                    style={{ background: row.color }}
+                                    aria-hidden="true"
+                                />
+                                {row.label}
+                            </dt>
+                            <dd>
+                                {number(row.count)} <small>({pct.toFixed(0)}%)</small>
+                            </dd>
+                            <div className="analytics-track" aria-hidden="true">
+                                <span style={{ width: `${pct}%`, background: row.color }} />
+                            </div>
+                        </div>
+                    );
+                })}
+            </dl>
+        );
+    const planRows = (subData?.planDistribution || []).map((row: any) => ({
+        key: row.plan,
+        label: t(`dashboard:plans.${String(row.plan).toUpperCase()}`, {
+            defaultValue: row.plan,
+        }),
+        count: Number(row.count) || 0,
+        color: PLAN_COLORS[String(row.plan).toLowerCase()] || 'var(--analytics-slate)',
+    }));
+    const cycleRows = (subData?.cycleDistribution || []).map((row: any) => ({
+        key: row.billingCycle,
+        label: t(`dashboard:${String(row.billingCycle).toLowerCase()}`, {
+            defaultValue: row.billingCycle,
+        }),
+        count: Number(row.count) || 0,
+        color: CYCLE_COLORS[String(row.billingCycle).toLowerCase()] || 'var(--analytics-slate)',
+    }));
+    const monthlyRevenue = subData?.monthlyRevenueTrend || [];
+    const monthlyGrowth = sysData?.monthlyGrowth || [];
 
-    if (loading) return <LoadingSkeleton />;
-
-    const totalPlanCount = (subData?.planDistribution || []).reduce(
-        (sum: number, p: any) => sum + p.count,
-        0,
-    );
+    if (loading && !subData && !sysData) return <LoadingSkeleton />;
 
     return (
-        <div className="workspace-page p-6 lg:p-10 space-y-10 animate-in fade-in duration-700">
-            {/* Header */}
-            <div className="admin-analytics-header">
-                <div className={isRTL ? 'text-right' : 'text-left'}>
-                    <h1 className="workspace-page-title text-4xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight flex items-center gap-3">
-                        <BarChart3 size={36} className="text-primary" />
-                        {t('dashboard:adminAnalytics')}
-                    </h1>
-                    <p className="text-slate-500 dark:text-slate-500 mt-2 font-medium">
-                        {t('dashboard:adminAnalyticsDesc')}
-                    </p>
+        <div className="workspace-page analytics-page">
+            <header className="analytics-heading">
+                <div>
+                    <p className="analytics-eyebrow">{t('analytics:platformOverview')}</p>
+                    <h1 className="workspace-page-title">{t('dashboard:adminAnalytics')}</h1>
+                    <p>{t('dashboard:adminAnalyticsDesc')}</p>
                 </div>
-
-                <div className="admin-analytics-controls">
-                    <div className="analytics-date-range">
-                        <label className="analytics-date-field">
-                            <span>{t('common:from')}</span>
-                            <input type="date" value={startDate}
+                <span className="analytics-timezone">
+                    <Clock size={14} aria-hidden="true" />
+                    <bdi dir="ltr">Africa/Cairo</bdi>
+                </span>
+            </header>
+            <div className="workspace-panel analytics-toolbar">
+                <div className="analytics-filter-main">
+                    <div
+                        className="analytics-tabs"
+                        role="group"
+                        aria-label={t('dashboard:adminAnalytics')}
+                    >
+                        {(['subscriptions', 'system'] as const).map((tab) => (
+                            <button
+                                key={tab}
+                                type="button"
+                                aria-pressed={activeTab === tab}
+                                onClick={() => setActiveTab(tab)}
+                            >
+                                {t(
+                                    tab === 'subscriptions'
+                                        ? 'dashboard:subscriptionAnalytics'
+                                        : 'dashboard:systemAnalytics',
+                                )}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="analytics-dates">
+                        <label>
+                            {t('common:from')}
+                            <input
+                                type="date"
+                                className="workspace-input"
+                                value={startDate}
+                                max={endDate || undefined}
                                 onChange={(e) => setStartDate(e.target.value)}
-                                className="workspace-input" aria-label={t('common:workspace.startDate')} />
+                                aria-label={t('common:workspace.startDate')}
+                            />
                         </label>
-                        <label className="analytics-date-field">
-                            <span>{t('common:to')}</span>
-                            <input type="date" value={endDate}
+                        <label>
+                            {t('common:to')}
+                            <input
+                                type="date"
+                                className="workspace-input"
+                                value={endDate}
+                                min={startDate || undefined}
                                 onChange={(e) => setEndDate(e.target.value)}
-                                className="workspace-input" aria-label={t('common:workspace.endDate')} />
+                                aria-label={t('common:workspace.endDate')}
+                            />
                         </label>
                         {(startDate || endDate) && (
-                            <WorkspaceIconButton onClick={() => { setStartDate(''); setEndDate(''); }} action="refresh">
-                                <RefreshCw size={16} />
-                            </WorkspaceIconButton>
+                            <button
+                                type="button"
+                                className="analytics-reset"
+                                onClick={() => {
+                                    setStartDate('');
+                                    setEndDate('');
+                                }}
+                            >
+                                <RefreshCw size={14} aria-hidden="true" />
+                                {t('analytics:resetDates')}
+                            </button>
                         )}
-                    </div>
-
-                    {/* Tabs */}
-                    <div className="flex items-center gap-2 p-1 bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 w-fit">
-                        <button
-                            onClick={() => setActiveTab('subscriptions')}
-                            className={
-                                'workspace-button ' +
-                                (clsx(
-                                    'px-5 py-2.5 text-[11px] font-semibold   transition-all',
-                                    activeTab === 'subscriptions'
-                                        ? 'bg-white dark:bg-slate-700 text-primary shadow-none'
-                                        : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-500',
-                                ) || '')
-                            }
-                            aria-label={String(
-                                t('dashboard:subscriptionAnalytics'),
-                            )}
-                        >
-                            {t('dashboard:subscriptionAnalytics')}
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('system')}
-                            className={
-                                'workspace-button ' +
-                                (clsx(
-                                    'px-5 py-2.5 text-[11px] font-semibold   transition-all',
-                                    activeTab === 'system'
-                                        ? 'bg-white dark:bg-slate-700 text-primary shadow-none'
-                                        : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-500',
-                                ) || '')
-                            }
-                            aria-label={String(t('dashboard:systemAnalytics'))}
-                        >
-                            {t('dashboard:systemAnalytics')}
-                        </button>
                     </div>
                 </div>
             </div>
+            {invalidRange && <p role="status">{t('analytics:chooseDates')}</p>}
+            {failed && (
+                <div className="analytics-error" role="alert">
+                    <AlertCircle size={18} aria-hidden="true" />
+                    <p>{t('analytics:loadFailed')}</p>
+                    <button type="button" onClick={() => setRetry((v) => v + 1)}>
+                        {t('analytics:retry')}
+                    </button>
+                </div>
+            )}
+            <p role="status" className="sr-only">
+                {loading ? t('common:loading') : ''}
+            </p>
 
-            {/* ═══════════════════════════════════════════ */}
-            {/* SUBSCRIPTION ANALYTICS TAB                 */}
-            {/* ═══════════════════════════════════════════ */}
-            {activeTab === 'subscriptions' && subData && (
-                <div className="space-y-8">
-                    {/* Summary Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {/* Total System Profit */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 px-6 py-6 rounded border border-slate-100 dark:border-slate-800 shadow-none transition-all  ">
-                            <div className="flex items-start justify-between">
-                                <div
-                                    className={clsx(
-                                        isRTL ? 'text-right' : 'text-left',
-                                    )}
+            <div className="analytics-content" aria-busy={loading}>
+                {!failed && !invalidRange && activeTab === 'subscriptions' && subData && (
+                    <>
+                        <div className="workspace-panel analytics-metrics">
+                            <div className="analytics-metric">
+                                <p>{t('dashboard:totalSystemProfit')}</p>
+                                <div className="analytics-value">
+                                    <bdi>{number(subData.totalSystemProfit)}</bdi>
+                                    <span>{t('common:systemCurrency')}</span>
+                                </div>
+                                <small>{getDateRangeLabel()}</small>
+                            </div>
+                            <div className="analytics-metric">
+                                <p>{t('dashboard:thisMonthRevenue')}</p>
+                                <div className="analytics-value">
+                                    <bdi>{number(subData.thisMonthRevenue)}</bdi>
+                                    <span>{t('common:systemCurrency')}</span>
+                                </div>
+                                <span
+                                    className={`analytics-change ${subData.revenueGrowth < 0 ? 'is-negative' : ''}`}
                                 >
-                                    <p className="text-slate-500 dark:text-slate-500 text-xs font-semibold   mb-1">
-                                        {t('dashboard:totalSystemProfit')}
-                                    </p>
-                                    <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
-                                        {(
-                                            subData.totalSystemProfit || 0
-                                        ).toLocaleString(undefined, { numberingSystem: 'latn' })}{' '}
-                                        {t('common:systemCurrency')}
-                                    </h2>
-                                    <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
-                                        {getDateRangeLabel()}
-                                    </p>
+                                    {subData.revenueGrowth < 0 ? (
+                                        <ArrowDownRight size={14} aria-hidden="true" />
+                                    ) : (
+                                        <ArrowUpRight size={14} aria-hidden="true" />
+                                    )}
+                                    <bdi dir="ltr">
+                                        {subData.revenueGrowth < 0 ? '−' : '+'}
+                                        {Math.abs(subData.revenueGrowth || 0).toFixed(1)}%
+                                    </bdi>{' '}
+                                    {t('dashboard:vsLastMonth')}
+                                </span>
+                                <details className="analytics-scope">
+                                    <summary>{t('analytics:currentMonth')}</summary>
+                                    <p>{t('dashboard:currentCairoMonthScope')}</p>
+                                </details>
+                            </div>
+                            <div className="analytics-metric">
+                                <p>{t('dashboard:activeSubscriptions')}</p>
+                                <div className="analytics-value">
+                                    {number(subData.totalActiveSubscriptions)}
                                 </div>
-                                <div className="w-12 h-12 rounded bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-none">
-                                    <DollarSign size={24} />
+                                <small>
+                                    +{number(subData.newSubscriptionsThisMonth)}{' '}
+                                    {subData.isFiltered
+                                        ? t('common:newInPeriod')
+                                        : t('dashboard:newThisMonth')}
+                                </small>
+                                <span className="analytics-scope-label">
+                                    {t('analytics:currentState')}
+                                </span>
+                            </div>
+                            <div className="analytics-metric">
+                                <p>{t('dashboard:monthlyTransactions')}</p>
+                                <div className="analytics-value">
+                                    {number(subData.thisMonthTransactions)}
                                 </div>
+                                <small>
+                                    {t('dashboard:lastMonth')}:{' '}
+                                    {number(subData.lastMonthTransactions)}
+                                </small>
+                                <details className="analytics-scope">
+                                    <summary>{t('analytics:currentMonth')}</summary>
+                                    <p>{t('dashboard:currentCairoMonthScope')}</p>
+                                </details>
                             </div>
                         </div>
-
-                        {/* This Month Revenue */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 px-6 py-6 rounded border border-slate-100 dark:border-slate-800 shadow-none transition-all  ">
-                            <div className="flex items-start justify-between">
-                                <div
-                                    className={clsx(
-                                        isRTL ? 'text-right' : 'text-left',
-                                    )}
-                                >
-                                    <p className="text-slate-500 dark:text-slate-500 text-xs font-semibold   mb-1">
-                                        {t('dashboard:thisMonthRevenue')}
-                                    </p>
-                                    <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
-                                        {(
-                                            subData.thisMonthRevenue || 0
-                                        ).toLocaleString(undefined, { numberingSystem: 'latn' })}{' '}
-                                        {t('common:systemCurrency')}
-                                    </h2>
-                                    <div
-                                        className={clsx(
-                                            'flex items-center gap-1 mt-2 text-[11px] font-semibold ',
-                                            (subData.revenueGrowth || 0) >=
-                                                0
-                                                ? 'text-emerald-600'
-                                                : 'text-rose-600',
-                                            isRTL && 'flex-row-reverse',
-                                        )}
-                                    >
-                                        {(subData.revenueGrowth || 0) >=
-                                        0 ? (
-                                            <ArrowUpRight size={12} />
-                                        ) : (
-                                            <ArrowDownRight size={12} />
-                                        )}
-                                        {Math.abs(
-                                            subData.revenueGrowth || 0,
-                                        ).toFixed(1)}
-                                        % {t('dashboard:vsLastMonth')}
+                        <div className="analytics-admin-charts">
+                            <section className="workspace-panel analytics-panel">
+                                <div className="analytics-panel-heading">
+                                    <div>
+                                        <h2>{t('dashboard:subscriptionRevenueTrend')}</h2>
+                                        <p>{t('analytics:sixMonths')}</p>
                                     </div>
-                                    <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
-                                        {t('dashboard:currentCairoMonthScope')}
+                                    <span className="analytics-unit">
+                                        {t('common:systemCurrency')}
+                                    </span>
+                                </div>
+                                <div className="analytics-chart analytics-chart-tall">
+                                    <ResponsiveContainer
+                                        initialDimension={{ width: 320, height: 280 }}
+                                        width="100%"
+                                        height="100%"
+                                    >
+                                        <AreaChart
+                                            data={monthlyRevenue}
+                                            accessibilityLayer
+                                            margin={{ top: 12, right: 8, left: 0, bottom: 0 }}
+                                        >
+                                            <defs>
+                                                <linearGradient
+                                                    id="adminAnalyticsRevenue"
+                                                    x1="0"
+                                                    y1="0"
+                                                    x2="0"
+                                                    y2="1"
+                                                >
+                                                    <stop
+                                                        offset="0%"
+                                                        stopColor={chartColor}
+                                                        stopOpacity={0.18}
+                                                    />
+                                                    <stop
+                                                        offset="100%"
+                                                        stopColor={chartColor}
+                                                        stopOpacity={0.01}
+                                                    />
+                                                </linearGradient>
+                                            </defs>
+                                            <CartesianGrid
+                                                strokeDasharray="3 5"
+                                                vertical={false}
+                                                stroke={gridColor}
+                                            />
+                                            <XAxis
+                                                dataKey="month"
+                                                axisLine={false}
+                                                tickLine={false}
+                                                tick={{ fill: textColor, fontSize: 11 }}
+                                                dy={8}
+                                                reversed={isRTL}
+                                                tickFormatter={(val) =>
+                                                    formatCalendarMonth(val, locale)
+                                                }
+                                            />
+                                            <YAxis
+                                                width={48}
+                                                axisLine={false}
+                                                tickLine={false}
+                                                tick={{ fill: textColor, fontSize: 11 }}
+                                                orientation={isRTL ? 'right' : 'left'}
+                                                tickFormatter={number}
+                                            />
+                                            <Tooltip
+                                                contentStyle={tooltipStyle}
+                                                itemStyle={{ color: 'var(--work-action)' }}
+                                                labelFormatter={(val) =>
+                                                    formatCalendarMonth(String(val), locale)
+                                                }
+                                                formatter={(value: any) => [
+                                                    `${number(value)} ${t('common:systemCurrency')}`,
+                                                    t('dashboard:revenue'),
+                                                ]}
+                                            />
+                                            <Area
+                                                type="linear"
+                                                dataKey="revenue"
+                                                name={t('dashboard:revenue')}
+                                                stroke={chartColor}
+                                                strokeWidth={2.5}
+                                                fill="url(#adminAnalyticsRevenue)"
+                                                isAnimationActive={false}
+                                            />
+                                        </AreaChart>
+                                    </ResponsiveContainer>
+                                </div>
+                                {!monthlyRevenue.some((row: any) => row.revenue > 0) && (
+                                    <p className="analytics-zero-note">
+                                        {t('analytics:noRevenue')}
                                     </p>
-                                </div>
-                                <div className="w-12 h-12 rounded bg-primary/5 dark:bg-primary text-primary dark:text-primary flex items-center justify-center shadow-none">
-                                    <TrendingUp size={24} />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Active Subscriptions */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 px-6 py-6 rounded border border-slate-100 dark:border-slate-800 shadow-none transition-all  ">
-                            <div className="flex items-start justify-between">
-                                <div
-                                    className={clsx(
-                                        isRTL ? 'text-right' : 'text-left',
+                                )}
+                                <details className="analytics-data">
+                                    <summary>{t('analytics:viewChartData')}</summary>
+                                    <p>{t('dashboard:fixedSixCairoMonthsScope')}</p>
+                                    <div className="analytics-data-scroll">
+                                        <table>
+                                            <caption className="sr-only">
+                                                {t('dashboard:subscriptionRevenueTrend')}
+                                            </caption>
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">{t('analytics:month')}</th>
+                                                    <th scope="col">{t('dashboard:revenue')}</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {monthlyRevenue.map((row: any) => (
+                                                    <tr key={row.month}>
+                                                        <th scope="row">
+                                                            {formatCalendarMonth(row.month, locale)}
+                                                        </th>
+                                                        <td>
+                                                            {number(row.revenue)}{' '}
+                                                            {t('common:systemCurrency')}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </details>
+                            </section>
+                            <div className="analytics-distribution-stack">
+                                <section className="workspace-panel analytics-panel">
+                                    <div className="analytics-panel-heading">
+                                        <h2>{t('dashboard:planDistribution')}</h2>
+                                        <span className="analytics-scope-label">
+                                            {getDateRangeLabel()}
+                                        </span>
+                                    </div>
+                                    {distribution(
+                                        planRows,
+                                        planRows.reduce(
+                                            (sum: number, row: any) => sum + row.count,
+                                            0,
+                                        ),
                                     )}
-                                >
-                                    <p className="text-slate-500 dark:text-slate-500 text-xs font-semibold   mb-1">
-                                        {t('dashboard:activeSubscriptions')}
-                                    </p>
-                                    <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
-                                        {subData.totalActiveSubscriptions || 0}
-                                    </h2>
-                                    <p className="text-[11px] text-emerald-500 mt-1 font-semibold ">
-                                        +
-                                        {subData.newSubscriptionsThisMonth || 0}{' '}
-                                        {(subData as any).isFiltered
-                                            ? t('common:newInPeriod')
-                                            : t('dashboard:newThisMonth')}
-                                    </p>
-                                </div>
-                                <div className="w-12 h-12 rounded bg-primary/5 dark:bg-primary text-primary dark:text-primary flex items-center justify-center shadow-none">
-                                    <CreditCard size={24} />
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* This Month Transactions */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 px-6 py-6 rounded border border-slate-100 dark:border-slate-800 shadow-none transition-all  ">
-                            <div className="flex items-start justify-between">
-                                <div
-                                    className={clsx(
-                                        isRTL ? 'text-right' : 'text-left',
+                                </section>
+                                <section className="workspace-panel analytics-panel">
+                                    <div className="analytics-panel-heading">
+                                        <h2>{t('dashboard:cycleDistribution')}</h2>
+                                        <span className="analytics-scope-label">
+                                            {getDateRangeLabel()}
+                                        </span>
+                                    </div>
+                                    {distribution(
+                                        cycleRows,
+                                        cycleRows.reduce(
+                                            (sum: number, row: any) => sum + row.count,
+                                            0,
+                                        ),
                                     )}
-                                >
-                                    <p className="text-slate-500 dark:text-slate-500 text-xs font-semibold   mb-1">
-                                        {t('dashboard:monthlyTransactions')}
-                                    </p>
-                                    <h2 className="workspace-card-title text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight leading-none">
-                                        {subData.thisMonthTransactions || 0}
-                                    </h2>
-                                    <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
-                                        {t('dashboard:lastMonth')}:{' '}
-                                        {subData.lastMonthTransactions || 0}
-                                    </p>
-                                    <p className="text-[11px] text-slate-500 mt-1 font-semibold ">
-                                        {t('dashboard:currentCairoMonthScope')}
-                                    </p>
-                                </div>
-                                <div className="w-12 h-12 rounded bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shadow-none">
-                                    <Zap size={24} />
-                                </div>
+                                </section>
                             </div>
                         </div>
-                    </div>
+                        <section className="workspace-panel analytics-billing">
+                            <div className="analytics-panel-heading">
+                                <div>
+                                    <h2>{t('dashboard:recentBillings')}</h2>
+                                    <p>{t('analytics:latestTransactions')}</p>
+                                </div>
+                                <Link to="/billing-transactions" className="analytics-text-link">
+                                    {t('common:viewAll')}
+                                    <ArrowRight size={14} aria-hidden="true" />
+                                </Link>
+                            </div>
+                            <WorkspaceTableScroll>
+                                <table className="workspace-table">
+                                    <caption className="sr-only">
+                                        {t('dashboard:recentBillings')}
+                                    </caption>
+                                    <thead>
+                                        <tr>
+                                            {[
+                                                'dashboard:storeName',
+                                                'common:plan',
+                                                'dashboard:billingCycle',
+                                                'dashboard:amount',
+                                                'common:date',
+                                            ].map((key) => (
+                                                <th scope="col" key={key}>
+                                                    {t(key)}
+                                                </th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {(subData.recentBillings || []).map((bill: any) => (
+                                            <tr key={bill.id}>
+                                                <th scope="row">
+                                                    {isRTL
+                                                        ? bill.storeNameAr || bill.storeName
+                                                        : bill.storeName}
+                                                </th>
+                                                <td>
+                                                    <span
+                                                        className="analytics-plan"
+                                                        data-plan={String(bill.plan).toLowerCase()}
+                                                    >
+                                                        {t(
+                                                            `dashboard:plans.${String(bill.plan).toUpperCase()}`,
+                                                            { defaultValue: bill.plan },
+                                                        )}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    {bill.billingCycle
+                                                        ? t(
+                                                              `dashboard:${String(bill.billingCycle).toLowerCase()}`,
+                                                              { defaultValue: bill.billingCycle },
+                                                          )
+                                                        : '—'}
+                                                </td>
+                                                <td>
+                                                    <bdi>
+                                                        {number(bill.amount)}{' '}
+                                                        {t('common:systemCurrency')}
+                                                    </bdi>
+                                                </td>
+                                                <td>
+                                                    {new Date(bill.createdAt).toLocaleDateString(
+                                                        locale,
+                                                        {
+                                                            numberingSystem: 'latn',
+                                                            month: 'short',
+                                                            day: 'numeric',
+                                                            year: 'numeric',
+                                                            timeZone: 'Africa/Cairo',
+                                                        },
+                                                    )}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                        {!subData.recentBillings?.length && (
+                                            <tr>
+                                                <td colSpan={5} className="analytics-empty">
+                                                    {t('common:noData')}
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </tbody>
+                                </table>
+                            </WorkspaceTableScroll>
+                        </section>
+                    </>
+                )}
 
-                    {/* Charts Row */}
-                    <div className="grid grid-cols-1 xl:grid-cols-4 lg:grid-cols-2 gap-8">
-                        {/* Revenue Trend Chart */}
-                        <div className="workspace-panel xl:col-span-2 lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h2
-                                className={
-                                    'workspace-card-title ' +
-                                    (clsx(
-                                        'text-lg font-semibold  tracking-tight text-slate-900 dark:text-slate-100 mb-2',
-                                        isRTL && 'text-right',
-                                    ) || '')
-                                }
-                            >
-                                {t('dashboard:subscriptionRevenueTrend')}
-                            </h2>
-                            <p className="text-xs text-slate-500 font-medium mb-8">
-                                {t('dashboard:fixedSixCairoMonthsScope')}
-                            </p>
-                            <div className="h-[300px] w-full">
+                {!failed && !invalidRange && activeTab === 'system' && sysData && (
+                    <>
+                        <div className="analytics-section-line">
+                            <h2>{t('analytics:platformOverview')}</h2>
+                            <span>{getDateRangeLabel()}</span>
+                        </div>
+                        <dl className="workspace-panel analytics-system-totals">
+                            {[
+                                ['dashboard:platformUsers', sysData.totals?.users],
+                                ['dashboard:totalStores', sysData.totals?.stores],
+                                ['dashboard:totalOrders', sysData.totals?.orders],
+                                ['dashboard:totalProducts', sysData.totals?.products],
+                                ['dashboard:totalCustomers', sysData.totals?.customers],
+                                ['dashboard:platformDrivers', sysData.totals?.drivers],
+                                ['dashboard:totalTowns', sysData.totals?.towns],
+                            ].map(([label, value]) => (
+                                <div key={label}>
+                                    <dt>{t(label)}</dt>
+                                    <dd>{number(value)}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <section className="workspace-panel analytics-panel">
+                            <div className="analytics-panel-heading">
+                                <div>
+                                    <h2>{t('dashboard:platformGrowthTrend')}</h2>
+                                    <p>{t('analytics:sixMonths')}</p>
+                                </div>
+                                <div className="analytics-legend">
+                                    {['newUsers', 'newStores', 'newOrders'].map((key, i) => (
+                                        <span key={key}>
+                                            <i
+                                                className="analytics-dot"
+                                                style={{ background: seriesColors[i] }}
+                                                aria-hidden="true"
+                                            />
+                                            {t(`dashboard:${key}`)}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="analytics-chart analytics-chart-tall">
                                 <ResponsiveContainer
-                                    initialDimension={{
-                                        width: 320,
-                                        height: 240,
-                                    }}
+                                    initialDimension={{ width: 320, height: 280 }}
                                     width="100%"
                                     height="100%"
                                 >
-                                    <AreaChart
-                                        data={subData.monthlyRevenueTrend || []}
+                                    <BarChart
+                                        data={monthlyGrowth}
+                                        accessibilityLayer
+                                        margin={{ top: 12, right: 8, left: 0, bottom: 0 }}
                                     >
-                                        <defs>
-                                            <linearGradient
-                                                id="colorSubRevenue"
-                                                x1="0"
-                                                y1="0"
-                                                x2="0"
-                                                y2="1"
-                                            >
-                                                <stop
-                                                    offset="5%"
-                                                    stopColor="#579a70"
-                                                    stopOpacity={0.3}
-                                                />
-                                                <stop
-                                                    offset="95%"
-                                                    stopColor="#579a70"
-                                                    stopOpacity={0}
-                                                />
-                                            </linearGradient>
-                                        </defs>
                                         <CartesianGrid
-                                            strokeDasharray="3 3"
+                                            strokeDasharray="3 5"
                                             vertical={false}
                                             stroke={gridColor}
                                         />
@@ -384,926 +629,125 @@ const AdminAnalytics: React.FC = () => {
                                             dataKey="month"
                                             axisLine={false}
                                             tickLine={false}
-                                            tick={{
-                                                fill: textColor,
-                                                fontSize: 10,
-                                                fontWeight: 'bold',
-                                            }}
-                                            dy={10}
+                                            tick={{ fill: textColor, fontSize: 11 }}
+                                            dy={8}
                                             reversed={isRTL}
-                                            tickFormatter={(val) => formatCalendarMonth(val, locale)}
+                                            tickFormatter={(val) =>
+                                                formatCalendarMonth(val, locale)
+                                            }
                                         />
                                         <YAxis
+                                            width={40}
+                                            allowDecimals={false}
                                             axisLine={false}
                                             tickLine={false}
-                                            tick={{
-                                                fill: textColor,
-                                                fontSize: 10,
-                                                fontWeight: 'bold',
-                                            }}
-                                            orientation={
-                                                isRTL ? 'right' : 'left'
-                                            }
+                                            tick={{ fill: textColor, fontSize: 11 }}
+                                            orientation={isRTL ? 'right' : 'left'}
+                                            tickFormatter={number}
                                         />
                                         <Tooltip
-                                            contentStyle={{
-                                                backgroundColor: isDark
-                                                    ? '#1b263d'
-                                                    : '#fff',
-                                                border: '1px solid #579a7020',
-                                                borderRadius: '0px',
-                                                boxShadow:
-                                                    '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                                                fontSize: '12px',
-                                                fontWeight: 'bold',
-                                                color: isDark
-                                                    ? '#dfe5e7'
-                                                    : '#1b263d',
-                                                textAlign: isRTL
-                                                    ? 'right'
-                                                    : 'left',
-                                            }}
-                                            itemStyle={{
-                                                color: isDark
-                                                    ? '#dfe5e7'
-                                                    : '#1b263d',
-                                            }}
-                                            labelStyle={{
-                                                color: isDark
-                                                    ? '#dfe5e7'
-                                                    : '#1b263d',
-                                            }}
-                                            formatter={(value: any) => [
-                                                `${Number(value || 0).toLocaleString(undefined, { numberingSystem: 'latn' })} ${t('common:systemCurrency')}`,
-                                                t('dashboard:revenue'),
-                                            ]}
-                                        />
-                                        <Area
-                                            type="monotone"
-                                            dataKey="revenue"
-                                            stroke="#579a70"
-                                            strokeWidth={3}
-                                            fillOpacity={1}
-                                            fill="url(#colorSubRevenue)"
-                                            animationDuration={2000}
-                                        />
-                                    </AreaChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </div>
-
-                        {/* Plan Distribution */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h2
-                                className={
-                                    'workspace-card-title ' +
-                                    (clsx(
-                                        'text-lg font-semibold  tracking-tight text-slate-900 dark:text-slate-100 mb-6',
-                                        isRTL && 'text-right',
-                                    ) || '')
-                                }
-                            >
-                                {t('dashboard:planDistribution')}
-                            </h2>
-                            <div className="flex items-center justify-center h-[180px]">
-                                <ResponsiveContainer
-                                    initialDimension={{
-                                        width: 320,
-                                        height: 240,
-                                    }}
-                                    width="100%"
-                                    height="100%"
-                                >
-                                    <PieChart>
-                                        <Pie
-                                            data={
-                                                subData.planDistribution || []
+                                            contentStyle={tooltipStyle}
+                                            cursor={{ fill: 'var(--work-soft)' }}
+                                            labelFormatter={(val) =>
+                                                formatCalendarMonth(String(val), locale)
                                             }
-                                            cx="50%"
-                                            cy="50%"
-                                            innerRadius={50}
-                                            outerRadius={80}
-                                            paddingAngle={4}
-                                            dataKey="count"
-                                            nameKey="plan"
-                                            animationDuration={1500}
-                                        >
-                                            {(
-                                                subData.planDistribution || []
-                                            ).map(
-                                                (entry: any, index: number) => (
-                                                    <Cell
-                                                        key={index}
-                                                        fill={
-                                                            PLAN_COLORS[
-                                                                entry.plan?.toLowerCase()
-                                                            ] || '#65738a'
-                                                        }
-                                                    />
-                                                ),
-                                            )}
-                                        </Pie>
-                                        <Tooltip
-                                            formatter={(
-                                                value: any,
-                                                name: any,
-                                            ) => [
-                                                value,
-                                                t(
-                                                    `dashboard:plans.${String(name).toUpperCase()}`,
-                                                    { defaultValue: name },
-                                                ),
-                                            ]}
-                                            contentStyle={{
-                                                backgroundColor: isDark
-                                                    ? '#1b263d'
-                                                    : '#fff',
-                                                border: 'none',
-                                                borderRadius: '0px',
-                                                fontSize: '12px',
-                                                fontWeight: 'bold',
-                                                color: isDark
-                                                    ? '#dfe5e7'
-                                                    : '#1b263d',
-                                            }}
-                                            itemStyle={{
-                                                color: isDark
-                                                    ? '#dfe5e7'
-                                                    : '#1b263d',
-                                            }}
-                                            labelStyle={{
-                                                color: isDark
-                                                    ? '#dfe5e7'
-                                                    : '#1b263d',
-                                            }}
+                                            formatter={(value: any) => number(value)}
                                         />
-                                    </PieChart>
+                                        {['newUsers', 'newStores', 'newOrders'].map((key, i) => (
+                                            <Bar
+                                                key={key}
+                                                dataKey={key}
+                                                name={t(`dashboard:${key}`)}
+                                                fill={seriesColors[i]}
+                                                maxBarSize={24}
+                                                radius={[3, 3, 0, 0]}
+                                                isAnimationActive={false}
+                                            />
+                                        ))}
+                                    </BarChart>
                                 </ResponsiveContainer>
                             </div>
-                            {/* Legend */}
-                            <div className="space-y-3 mt-4">
-                                {(subData.planDistribution || []).map(
-                                    (p: any) => (
-                                        <div
-                                            key={p.plan}
-                                            className="flex items-center justify-between"
-                                        >
-                                            <div className="flex items-center gap-2">
-                                                <div
-                                                    className="w-3 h-3 rounded-sm"
-                                                    style={{
-                                                        backgroundColor:
-                                                            PLAN_COLORS[
-                                                                p.plan?.toLowerCase()
-                                                            ] || '#65738a',
-                                                    }}
-                                                />
-                                                <span className="text-xs font-semibold text-slate-700 dark:text-slate-500 ">
-                                                    {t(
-                                                        `dashboard:plans.${String(p.plan).toUpperCase()}`,
-                                                    )}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                    {p.count}
-                                                </span>
-                                                <span className="text-[11px] font-semibold text-slate-500">
-                                                    (
-                                                    {totalPlanCount > 0
-                                                        ? (
-                                                              (p.count /
-                                                                  totalPlanCount) *
-                                                              100
-                                                          ).toFixed(0)
-                                                        : 0}
-                                                    %)
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ),
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Cycle Distribution */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h2
-                                className={
-                                    'workspace-card-title ' +
-                                    (clsx(
-                                        'text-lg font-semibold  tracking-tight text-slate-900 dark:text-slate-100 mb-6',
-                                        isRTL && 'text-right',
-                                    ) || '')
-                                }
-                            >
-                                {t('dashboard:cycleDistribution')}
-                            </h2>
-                            <div className="flex items-center justify-center h-[180px]">
-                                <ResponsiveContainer
-                                    initialDimension={{
-                                        width: 320,
-                                        height: 240,
-                                    }}
-                                    width="100%"
-                                    height="100%"
-                                >
-                                    <PieChart>
-                                        <Pie
-                                            data={
-                                                subData.cycleDistribution || []
-                                            }
-                                            cx="50%"
-                                            cy="50%"
-                                            innerRadius={50}
-                                            outerRadius={80}
-                                            paddingAngle={4}
-                                            dataKey="count"
-                                            nameKey="billingCycle"
-                                            animationDuration={1500}
-                                        >
-                                            {(
-                                                subData.cycleDistribution || []
-                                            ).map(
-                                                (entry: any, index: number) => (
-                                                    <Cell
-                                                        key={index}
-                                                        fill={
-                                                            CYCLE_COLORS[
-                                                                entry.billingCycle?.toLowerCase()
-                                                            ] || '#65738a'
-                                                        }
-                                                    />
-                                                ),
-                                            )}
-                                        </Pie>
-                                        <Tooltip
-                                            formatter={(
-                                                value: any,
-                                                name: any,
-                                            ) => [
-                                                value,
-                                                t(
-                                                    `dashboard:${String(name).toLowerCase()}`,
-                                                    { defaultValue: name },
-                                                ),
-                                            ]}
-                                            contentStyle={{
-                                                backgroundColor: isDark
-                                                    ? '#1b263d'
-                                                    : '#fff',
-                                                border: 'none',
-                                                borderRadius: '0px',
-                                                fontSize: '12px',
-                                                fontWeight: 'bold',
-                                                color: isDark
-                                                    ? '#dfe5e7'
-                                                    : '#1b263d',
-                                            }}
-                                            itemStyle={{
-                                                color: isDark
-                                                    ? '#dfe5e7'
-                                                    : '#1b263d',
-                                            }}
-                                            labelStyle={{
-                                                color: isDark
-                                                    ? '#dfe5e7'
-                                                    : '#1b263d',
-                                            }}
-                                        />
-                                    </PieChart>
-                                </ResponsiveContainer>
-                            </div>
-                            {/* Legend */}
-                            <div className="space-y-3 mt-4">
-                                {(() => {
-                                    const totalCycleCount = (
-                                        subData.cycleDistribution || []
-                                    ).reduce(
-                                        (sum: number, p: any) => sum + p.count,
-                                        0,
-                                    );
-                                    return (
-                                        subData.cycleDistribution || []
-                                    ).map((p: any) => (
-                                        <div
-                                            key={p.billingCycle}
-                                            className="flex items-center justify-between"
-                                        >
-                                            <div className="flex items-center gap-2">
-                                                <div
-                                                    className="w-3 h-3 rounded-sm"
-                                                    style={{
-                                                        backgroundColor:
-                                                            CYCLE_COLORS[
-                                                                p.billingCycle?.toLowerCase()
-                                                            ] || '#65738a',
-                                                    }}
-                                                />
-                                                <span className="text-xs font-semibold text-slate-700 dark:text-slate-500 ">
-                                                    {t(
-                                                        `dashboard:${String(p.billingCycle).toLowerCase()}`,
-                                                        {
-                                                            defaultValue:
-                                                                p.billingCycle,
-                                                        },
-                                                    )}
-                                                </span>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                                                    {p.count}
-                                                </span>
-                                                <span className="text-[11px] font-semibold text-slate-500">
-                                                    (
-                                                    {totalCycleCount > 0
-                                                        ? (
-                                                              (p.count /
-                                                                  totalCycleCount) *
-                                                              100
-                                                          ).toFixed(0)
-                                                        : 0}
-                                                    %)
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ));
-                                })()}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Recent Billing */}
-                    <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none overflow-hidden">
-                        <div className="flex items-center justify-between p-6 border-b border-slate-50 dark:border-slate-800">
-                            <div className="flex items-center gap-2">
-                                <CreditCard
-                                    size={18}
-                                    className="text-primary"
-                                />
-                                <h2
-                                    className={
-                                        'workspace-card-title ' +
-                                        (clsx(
-                                            'text-sm font-semibold  tracking-tight text-slate-900 dark:text-slate-100',
-                                            isRTL && 'text-right',
-                                        ) || '')
-                                    }
-                                >
-                                    {t('dashboard:recentBillings')}
-                                </h2>
-                            </div>
-                            <Link
-                                to="/billing-transactions"
-                                className="text-[11px] font-semibold   text-primary hover:underline"
-                                aria-label={String(t('common:viewAll'))}
-                            >
-                                {t('common:viewAll')}
-                            </Link>
-                        </div>
-                        <WorkspaceTableScroll className="overflow-x-auto">
-                            <table
-                                className={
-                                    'workspace-table ' +
-                                    (clsx(
-                                        'w-full text-sm whitespace-nowrap',
-                                        isRTL ? 'text-right' : 'text-left',
-                                    ) || '')
-                                }
-                            >
-                                <thead className="text-[11px] font-semibold text-slate-500   bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-50 dark:border-slate-800">
-                                    <tr>
-                                        <th
-                                            className={clsx(
-                                                'px-6 py-3 font-semibold',
-                                                isRTL
-                                                    ? 'text-right'
-                                                    : 'text-left',
-                                            )}
-                                        >
-                                            {t('dashboard:storeName')}
-                                        </th>
-                                        <th
-                                            className={clsx(
-                                                'px-6 py-3 font-semibold',
-                                                isRTL
-                                                    ? 'text-right'
-                                                    : 'text-left',
-                                            )}
-                                        >
-                                            {t('common:plan')}
-                                        </th>
-                                        <th
-                                            className={clsx(
-                                                'px-6 py-3 font-semibold',
-                                                isRTL
-                                                    ? 'text-right'
-                                                    : 'text-left',
-                                            )}
-                                        >
-                                            {t('dashboard:billingCycle')}
-                                        </th>
-                                        <th
-                                            className={clsx(
-                                                'px-6 py-3 font-semibold',
-                                                isRTL
-                                                    ? 'text-right'
-                                                    : 'text-left',
-                                            )}
-                                        >
-                                            {t('dashboard:amount')}
-                                        </th>
-                                        <th
-                                            className={clsx(
-                                                'px-6 py-3 font-semibold',
-                                                isRTL
-                                                    ? 'text-left'
-                                                    : 'text-right',
-                                            )}
-                                        >
-                                            {t('common:date')}
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-slate-50 dark:divide-slate-800 text-slate-600 dark:text-slate-500">
-                                    {!subData.recentBillings ||
-                                    subData.recentBillings.length === 0 ? (
-                                        <tr>
-                                            <td
-                                                colSpan={5}
-                                                className="px-6 py-8 text-center text-slate-500 italic font-medium"
-                                            >
-                                                {t('common:noData')}
-                                            </td>
-                                        </tr>
-                                    ) : (
-                                        subData.recentBillings.map((b: any) => (
-                                            <tr
-                                                key={b.id}
-                                                className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors"
-                                            >
-                                                <td
-                                                    className={clsx(
-                                                        'px-6 py-4 font-semibold text-slate-800 dark:text-slate-200',
-                                                        isRTL
-                                                            ? 'text-right'
-                                                            : 'text-left',
-                                                    )}
-                                                >
-                                                    {isRTL
-                                                        ? b.storeNameAr ||
-                                                          b.storeName
-                                                        : b.storeName}
-                                                </td>
-                                                <td
-                                                    className={clsx(
-                                                        'px-6 py-4',
-                                                        isRTL
-                                                            ? 'text-right'
-                                                            : 'text-left',
-                                                    )}
-                                                >
-                                                    <span
-                                                        className="px-2 py-0.5 text-[11px] font-semibold  rounded"
-                                                        style={{
-                                                            backgroundColor:
-                                                                (PLAN_COLORS[
-                                                                    b.plan?.toLowerCase()
-                                                                ] ||
-                                                                    '#65738a') +
-                                                                '20',
-                                                            color:
-                                                                PLAN_COLORS[
-                                                                    b.plan?.toLowerCase()
-                                                                ] || '#65738a',
-                                                        }}
-                                                    >
-                                                        {t(
-                                                            `dashboard:plans.${String(b.plan).toUpperCase()}`,
-                                                        )}
-                                                    </span>
-                                                </td>
-                                                <td
-                                                    className={clsx(
-                                                        'px-6 py-4 text-xs font-semibold  text-slate-500',
-                                                        isRTL
-                                                            ? 'text-right'
-                                                            : 'text-left',
-                                                    )}
-                                                >
-                                                    {b.billingCycle
-                                                        ? t(
-                                                              `dashboard:${String(b.billingCycle).toLowerCase()}`,
-                                                          )
-                                                        : '—'}
-                                                </td>
-                                                <td
-                                                    className={clsx(
-                                                        'px-6 py-4 font-semibold text-emerald-600',
-                                                        isRTL
-                                                            ? 'text-right'
-                                                            : 'text-left',
-                                                    )}
-                                                >
-                                                    {(
-                                                        b.amount || 0
-                                                    ).toLocaleString(undefined, { numberingSystem: 'latn' })}{' '}
-                                                    {t('common:systemCurrency')}
-                                                </td>
-                                                <td
-                                                    className={clsx(
-                                                        'px-6 py-4 text-xs font-semibold tracking-tight text-slate-500  tabular-nums',
-                                                        isRTL
-                                                            ? 'text-left'
-                                                            : 'text-right',
-                                                    )}
-                                                >
-                                                    {new Date(
-                                                        b.createdAt,
-                                                    ).toLocaleDateString(
-                                                        isRTL
-                                                            ? 'ar-EG'
-                                                            : 'en-US',
-                                                        {
-                                                            numberingSystem: 'latn',
-                                                            month: 'short',
-                                                            day: 'numeric',
-                                                            year: 'numeric',
-                                                        },
-                                                    )}
-                                                </td>
+                            <details className="analytics-data">
+                                <summary>{t('analytics:viewChartData')}</summary>
+                                <p>{t('dashboard:fixedSixCairoMonthsScope')}</p>
+                                <div className="analytics-data-scroll">
+                                    <table>
+                                        <caption className="sr-only">
+                                            {t('dashboard:platformGrowthTrend')}
+                                        </caption>
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">{t('analytics:month')}</th>
+                                                {['newUsers', 'newStores', 'newOrders'].map(
+                                                    (key) => (
+                                                        <th scope="col" key={key}>
+                                                            {t(`dashboard:${key}`)}
+                                                        </th>
+                                                    ),
+                                                )}
                                             </tr>
-                                        ))
-                                    )}
-                                </tbody>
-                            </table>
-                        </WorkspaceTableScroll>
-                    </div>
-                </div>
-            )}
-
-            {/* ═══════════════════════════════════════════ */}
-            {/* SYSTEM ANALYTICS TAB                       */}
-            {/* ═══════════════════════════════════════════ */}
-            {activeTab === 'system' && sysData && (
-                <div className="space-y-8">
-                    {/* System Totals Grid */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-                        {[
-                            {
-                                label: t('dashboard:platformUsers'),
-                                value: sysData.totals?.users || 0,
-                                icon: Users,
-                                color: 'text-primary bg-primary/5 dark:bg-primary dark:text-primary',
-                            },
-                            {
-                                label: t('dashboard:totalStores'),
-                                value: sysData.totals?.stores || 0,
-                                icon: Store,
-                                color: 'text-primary bg-primary/10',
-                            },
-                            {
-                                label: t('dashboard:totalOrders'),
-                                value: sysData.totals?.orders || 0,
-                                icon: ShoppingBag,
-                                color: 'text-primary bg-primary/5 dark:bg-primary dark:text-primary',
-                            },
-                            {
-                                label: t('dashboard:totalProducts'),
-                                value: sysData.totals?.products || 0,
-                                icon: Package,
-                                color: 'text-primary bg-primary/5 dark:bg-primary dark:text-primary',
-                            },
-                            {
-                                label: t('dashboard:totalCustomers'),
-                                value: sysData.totals?.customers || 0,
-                                icon: Users,
-                                color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 dark:text-emerald-400',
-                            },
-                            {
-                                label: t('dashboard:platformDrivers'),
-                                value: sysData.totals?.drivers || 0,
-                                icon: Truck,
-                                color: 'text-orange-600 bg-orange-50 dark:bg-orange-900/20 dark:text-orange-400',
-                            },
-                            {
-                                label: t('dashboard:totalTowns'),
-                                value: sysData.totals?.towns || 0,
-                                icon: MapPin,
-                                color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/20 dark:text-amber-400',
-                            },
-                        ].map((item, idx) => (
-                            <div
-                                key={idx}
-                                className="workspace-panel bg-white dark:bg-slate-900 p-4 rounded border border-slate-100 dark:border-slate-800 shadow-none text-center"
-                            >
-                                <div
-                                    className={clsx(
-                                        'w-10 h-10 rounded mx-auto mb-2 flex items-center justify-center',
-                                        item.color,
-                                    )}
-                                >
-                                    <item.icon size={18} />
+                                        </thead>
+                                        <tbody>
+                                            {monthlyGrowth.map((row: any) => (
+                                                <tr key={row.month}>
+                                                    <th scope="row">
+                                                        {formatCalendarMonth(row.month, locale)}
+                                                    </th>
+                                                    <td>{number(row.newUsers)}</td>
+                                                    <td>{number(row.newStores)}</td>
+                                                    <td>{number(row.newOrders)}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </div>
-                                <h4 className="text-2xl font-semibold text-slate-900 dark:text-white">
-                                    {item.value.toLocaleString(undefined, { numberingSystem: 'latn' })}
-                                </h4>
-                                <p className="text-[9px] font-semibold text-slate-500   mt-1">
-                                    {item.label}
-                                </p>
-                                <p className="text-[8px] text-slate-500 font-semibold  mt-0.5 ">
-                                    {getDateRangeLabel()}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Growth Chart */}
-                    <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                        <h2
-                            className={
-                                'workspace-card-title ' +
-                                (clsx(
-                                    'text-lg font-semibold  tracking-tight text-slate-900 dark:text-slate-100 mb-2',
-                                    isRTL && 'text-right',
-                                ) || '')
-                            }
-                        >
-                            {t('dashboard:platformGrowthTrend')}
-                        </h2>
-                        <p
-                            className={clsx(
-                                'text-xs text-slate-500 font-medium mb-8',
-                                isRTL && 'text-right',
-                            )}
-                        >
-                            {t('dashboard:fixedSixCairoMonthsScope')}
-                        </p>
-                        <div className="h-[350px] w-full">
-                            <ResponsiveContainer
-                                initialDimension={{ width: 320, height: 240 }}
-                                width="100%"
-                                height="100%"
-                            >
-                                <BarChart data={sysData.monthlyGrowth || []}>
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                        vertical={false}
-                                        stroke={gridColor}
-                                    />
-                                    <XAxis
-                                        dataKey="month"
-                                        axisLine={false}
-                                        tickLine={false}
-                                        tick={{
-                                            fill: textColor,
-                                            fontSize: 10,
-                                            fontWeight: 'bold',
-                                        }}
-                                        dy={10}
-                                        reversed={isRTL}
-                                        tickFormatter={(val) => formatCalendarMonth(val, locale)}
-                                    />
-                                    <YAxis
-                                        axisLine={false}
-                                        tickLine={false}
-                                        tick={{
-                                            fill: textColor,
-                                            fontSize: 10,
-                                            fontWeight: 'bold',
-                                        }}
-                                        orientation={isRTL ? 'right' : 'left'}
-                                    />
-                                    <Tooltip
-                                        cursor={{ fill: gridColor }}
-                                        contentStyle={{
-                                            backgroundColor: isDark
-                                                ? '#1b263d'
-                                                : '#fff',
-                                            border: 'none',
-                                            borderRadius: '0px',
-                                            boxShadow:
-                                                '0 10px 15px -3px rgb(0 0 0 / 0.1)',
-                                            textAlign: isRTL ? 'right' : 'left',
-                                            color: isDark
-                                                ? '#eef2ef'
-                                                : '#111a2b',
-                                        }}
-                                        itemStyle={{
-                                            color: isDark
-                                                ? '#eef2ef'
-                                                : '#111a2b',
-                                        }}
-                                        labelStyle={{
-                                            color: isDark
-                                                ? '#eef2ef'
-                                                : '#111a2b',
-                                        }}
-                                    />
-                                    <Bar
-                                        dataKey="newUsers"
-                                        name={t('dashboard:newUsers')}
-                                        fill="#3155d9"
-                                        radius={[2, 2, 0, 0]}
-                                        animationDuration={1500}
-                                    />
-                                    <Bar
-                                        dataKey="newStores"
-                                        name={t('dashboard:newStores')}
-                                        fill="#FF5C00"
-                                        radius={[2, 2, 0, 0]}
-                                        animationDuration={1500}
-                                    />
-                                    <Bar
-                                        dataKey="newOrders"
-                                        name={t('dashboard:newOrders')}
-                                        fill="#2442b5"
-                                        radius={[2, 2, 0, 0]}
-                                        animationDuration={1500}
-                                    />
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                        <div className="flex items-center justify-center gap-6 mt-4">
-                            <div className="flex items-center gap-2">
-                                <span className="w-3 h-3 rounded-sm bg-primary" />
-                                <span className="text-[11px] font-semibold  text-slate-500">
-                                    {t('dashboard:newUsers')}
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="w-3 h-3 rounded-sm bg-primary" />
-                                <span className="text-[11px] font-semibold  text-slate-500">
-                                    {t('dashboard:newStores')}
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <span className="w-3 h-3 rounded-sm bg-primary" />
-                                <span className="text-[11px] font-semibold  text-slate-500">
-                                    {t('dashboard:newOrders')}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Distributions */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        {/* Store Status Distribution */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h2
-                                className={
-                                    'workspace-card-title ' +
-                                    (clsx(
-                                        'text-base font-semibold  tracking-tight text-slate-900 dark:text-slate-100 mb-6',
-                                        isRTL && 'text-right',
-                                    ) || '')
-                                }
-                            >
-                                {t('dashboard:storeStatusDistribution')}
-                            </h2>
-                            <div className="space-y-4">
-                                {!(Number(sysData.totals?.stores) > 0) || !sysData.storeStatusDistribution?.length ? (
-                                    <p role="status" className="text-sm text-slate-500">{t('common:noData')}</p>
-                                ) : (sysData.storeStatusDistribution || []).map(
-                                    (item: any) => {
-                                        const totalStores =
-                                            Number(sysData.totals.stores);
-                                        const pct = Math.min(
-                                            100,
-                                            Math.max(0, (Number(item.count) || 0) / totalStores * 100),
-                                        ).toFixed(0);
-                                        const statusColors: Record<
-                                            string,
-                                            string
-                                        > = {
-                                            active: 'bg-emerald-500',
-                                            pending: 'bg-amber-500',
-                                            suspended: 'bg-rose-500',
-                                            rejected: 'bg-red-600',
-                                        };
-                                        return (
-                                            <div
-                                                key={item.status}
-                                                className="space-y-2"
-                                            >
-                                                <div
-                                                    className={clsx(
-                                                        'flex justify-between text-[11px] font-semibold  ',
-                                                        isRTL &&
-                                                            'flex-row-reverse',
-                                                    )}
-                                                >
-                                                    <span className="text-slate-500">
-                                                        {t(
-                                                            `dashboard:storeStatuses.${item.status}`,
-                                                            { defaultValue: t('common:unknown') },
-                                                        )}
-                                                    </span>
-                                                    <span className="text-slate-900 dark:text-slate-100">
-                                                        {item.count} ({pct}%)
-                                                    </span>
-                                                </div>
-                                                <div className="h-2 bg-slate-100 dark:bg-slate-800 overflow-hidden rounded-full">
-                                                    <div
-                                                        className={clsx(
-                                                            'h-full transition-all duration-1000 rounded-full',
-                                                            statusColors[
-                                                                item.status
-                                                            ] || 'bg-slate-400',
-                                                        )}
-                                                        style={{
-                                                            width: `${pct}%`,
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        );
-                                    },
+                            </details>
+                        </section>
+                        <div className="analytics-chart-grid analytics-equal-grid">
+                            <section className="workspace-panel analytics-panel">
+                                <div className="analytics-panel-heading">
+                                    <h2>{t('dashboard:storeStatusDistribution')}</h2>
+                                </div>
+                                {distribution(
+                                    (sysData.storeStatusDistribution || []).map((row: any) => ({
+                                        key: row.status,
+                                        label: t(`dashboard:storeStatuses.${row.status}`, {
+                                            defaultValue: t('common:unknown'),
+                                        }),
+                                        count: row.count,
+                                        color:
+                                            row.status === 'active'
+                                                ? 'var(--analytics-mint)'
+                                                : row.status === 'pending'
+                                                  ? 'var(--analytics-gold)'
+                                                  : 'var(--analytics-slate)',
+                                    })),
+                                    Number(sysData.totals?.stores) || 0,
                                 )}
-                            </div>
-                        </div>
-
-                        {/* User Role Distribution */}
-                        <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded shadow-none p-8">
-                            <h2
-                                className={
-                                    'workspace-card-title ' +
-                                    (clsx(
-                                        'text-base font-semibold  tracking-tight text-slate-900 dark:text-slate-100 mb-6',
-                                        isRTL && 'text-right',
-                                    ) || '')
-                                }
-                            >
-                                {t('dashboard:userRoleDistribution')}
-                            </h2>
-                            <div className="space-y-4">
-                                {!(Number(sysData.totals?.users) > 0) || !sysData.userRoleDistribution?.length ? (
-                                    <p role="status" className="text-sm text-slate-500">{t('common:noData')}</p>
-                                ) : (sysData.userRoleDistribution || []).map(
-                                    (item: any) => {
-                                        const totalUsers =
-                                            Number(sysData.totals.users);
-                                        const pct = Math.min(
-                                            100,
-                                            Math.max(0, (Number(item.count) || 0) / totalUsers * 100),
-                                        ).toFixed(0);
-                                        const roleColors: Record<
-                                            string,
-                                            string
-                                        > = {
-                                            customer: 'bg-primary',
-                                            store_owner: 'bg-primary',
-                                            employee: 'bg-primary',
-                                            delivery: 'bg-orange-500',
-                                            super_admin: 'bg-rose-500',
-                                            admin: 'bg-primary',
-                                        };
-                                        return (
-                                            <div
-                                                key={item.role}
-                                                className="space-y-2"
-                                            >
-                                                <div
-                                                    className={clsx(
-                                                        'flex justify-between text-[11px] font-semibold  ',
-                                                        isRTL &&
-                                                            'flex-row-reverse',
-                                                    )}
-                                                >
-                                                    <span className="text-slate-500">
-                                                        {t(
-                                                            `dashboard:roles.${item.role}`,
-                                                            { defaultValue: t('common:unknown') },
-                                                        )}
-                                                    </span>
-                                                    <span className="text-slate-900 dark:text-slate-100">
-                                                        {item.count} ({pct}%)
-                                                    </span>
-                                                </div>
-                                                <div className="h-2 bg-slate-100 dark:bg-slate-800 overflow-hidden rounded-full">
-                                                    <div
-                                                        className={clsx(
-                                                            'h-full transition-all duration-1000 rounded-full',
-                                                            roleColors[
-                                                                item.role
-                                                            ] || 'bg-slate-400',
-                                                        )}
-                                                        style={{
-                                                            width: `${pct}%`,
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
-                                        );
-                                    },
+                            </section>
+                            <section className="workspace-panel analytics-panel">
+                                <div className="analytics-panel-heading">
+                                    <h2>{t('dashboard:userRoleDistribution')}</h2>
+                                </div>
+                                {distribution(
+                                    (sysData.userRoleDistribution || []).map(
+                                        (row: any, i: number) => ({
+                                            key: row.role,
+                                            label: t(`dashboard:roles.${row.role}`, {
+                                                defaultValue: t('common:unknown'),
+                                            }),
+                                            count: row.count,
+                                            color: seriesColors[i % seriesColors.length],
+                                        }),
+                                    ),
+                                    Number(sysData.totals?.users) || 0,
                                 )}
-                            </div>
+                            </section>
                         </div>
-                    </div>
-                </div>
-            )}
+                    </>
+                )}
+            </div>
         </div>
     );
 };
-
 export default AdminAnalytics;

@@ -431,3 +431,28 @@ Use email registration instead clears the Google draft. Existing email owners
 connect Google explicitly from Security after authenticating their local account.
 Google proves identity only; backend roles and store memberships determine access.
 The administrator portal retains its existing administrator-only login.
+
+## Analytics workspace — 14 December 2026
+
+Business and admin analytics use a compact header, a separate filter toolbar and
+one divided metric strip. Currency stays secondary to the value. The revenue
+chart is wider than the supporting chart; admin plan and billing-cycle
+comparisons use labeled distribution bars with distinct cobalt, mint and gold
+identities. System growth uses matching series and legend colors. Charts use
+straight segments, integer count axes and no entrance animation. Each chart has
+a keyboard-accessible data disclosure with a semantic table.
+
+Date scope remains explicit: current Cairo-month admin figures and six-calendar-
+month charts retain their fixed scope; active subscriptions reflect current
+state; recent billing lists all dates. Merchant product ranking identifies its
+all-time or custom-date scope, while customer analytics identifies the 30-day
+fallback when All time is selected. Existing endpoints, currencies and route
+permissions remain authoritative. Invalid custom ranges withhold the previous
+report until valid dates are entered. Request failures show a retry action
+instead of a zero-value report.
+
+Phones use two metric columns, three columns of period choices, stacked dates
+and full-width branch controls. Charts and detail panels stack without losing
+information. Billing tables scroll locally. English digits, localized month and
+hour labels, RTL reading order, dark surfaces and visible keyboard focus follow
+the shared system.
