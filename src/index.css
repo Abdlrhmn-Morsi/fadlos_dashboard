@@ -167,13 +167,13 @@
 }
 
 /* Sharp input focus */
-input:not([type="checkbox"]):not([type="radio"]),
+input:not([type="checkbox"]):not([type="radio"]):not([type="search"]),
 select,
 textarea {
   @apply border border-slate-200 bg-slate-50 text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors shadow-sm;
 }
 
-input:focus,
+input:not([type="search"]):focus,
 select:focus,
 textarea:focus {
   @apply ring-4 ring-primary/10 border-primary outline-none rounded-none;

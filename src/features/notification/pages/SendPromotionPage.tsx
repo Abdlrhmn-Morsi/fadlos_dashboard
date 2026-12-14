@@ -672,7 +672,7 @@ const SendPromotionPage: React.FC = () => {
                                         )}
                                     />
                                     <input
-                                        type="text"
+                                        type="search"
                                         placeholder={t(
                                             'promotions.searchFollowers',
                                             'Search followers...',

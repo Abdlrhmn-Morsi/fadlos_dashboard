@@ -104,7 +104,7 @@ test('a pending search debounce preserves a newer tab choice and only resets its
     const f = setup(['/delivery-drivers?mainTab=my-drivers&page=4&keep=original']);
     try {
         await f.effects();
-        elements(f.render()).find(element => element.type === 'input' && element.props.type === 'text').props.onChange({ target: { value: 'F1' } });
+        elements(f.render()).find(element => element.type === 'input' && element.props.type === 'search').props.onChange({ target: { value: 'F1' } });
         await f.effects();
         await f.choose('resignations');
         t.mock.timers.tick(500);

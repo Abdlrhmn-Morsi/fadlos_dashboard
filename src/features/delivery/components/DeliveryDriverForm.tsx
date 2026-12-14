@@ -984,7 +984,7 @@ const DeliveryDriverForm = () => {
                                                         )}
                                                     />
                                                     <input
-                                                        type="text"
+                                                        type="search"
                                                         autoFocus
                                                         placeholder={t(
                                                             'common:search',
@@ -1228,7 +1228,7 @@ const DeliveryDriverForm = () => {
                                                             )}
                                                         />
                                                         <input
-                                                            type="text"
+                                                            type="search"
                                                             autoFocus
                                                             placeholder={t(
                                                                 'common:search',

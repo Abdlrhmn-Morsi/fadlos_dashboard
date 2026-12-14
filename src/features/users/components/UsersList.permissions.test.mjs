@@ -51,7 +51,7 @@ const confirmation = (elements) => elements.find((element) => element.type === '
 test('delegated admin readers have passive status text while retaining search filters and pagination', () => {
     const { elements } = renderUsers('admin');
     assert.equal(statusButton(elements), undefined);
-    assert.equal(elements.some((element) => element.type === 'input' && element.props.type === 'text'), true);
+    assert.equal(elements.some((element) => element.type === 'input' && element.props.type === 'search'), true);
     assert.equal(elements.filter((element) => element.type === 'select').length, 2);
     assert.equal(elements.some((element) => element.type === 'Pagination' && typeof element.props.onPageChange === 'function'), true);
 });

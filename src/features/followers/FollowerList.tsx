@@ -154,7 +154,7 @@ const FollowerList = () => {
                             <User size={16} />
                         </div>
                         <input
-                            type="text"
+                            type="search"
                             placeholder={
                                 t('searchPlaceholder') || 'Search by name...'
                             }

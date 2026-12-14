@@ -301,7 +301,7 @@
   padding: 10px 12px;
   width: min(320px, 30vw);
   margin-inline-end: auto;
-  background: var(--dash-bg);
+  background: var(--dash-surface);
   cursor: pointer;
 }
 .dashboard-search-trigger kbd {
@@ -1204,6 +1204,10 @@ a.dashboard-ranked-item:hover strong {
 .dashboard-search-input > input:focus {
   outline: none;
   box-shadow: none;
+}
+.dashboard-search-input:focus-within {
+  outline: 2px solid var(--dash-accent);
+  outline-offset: -2px;
 }
 .dashboard-search-input button {
   padding: 5px;

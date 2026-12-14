@@ -302,7 +302,7 @@ const DeliveryAreas = () => {
                         className="absolute top-1/2 -translate-y-1/2 text-slate-500 start-3"
                     />
                     <input
-                        type="text"
+                        type="search"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder={t('common:search')}

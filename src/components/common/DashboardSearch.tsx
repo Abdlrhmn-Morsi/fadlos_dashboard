@@ -74,9 +74,16 @@ export default function DashboardSearch({
                 <div className="dashboard-search-input">
                     <Search size={19} />
                     <input
+                        type="search"
                         autoFocus
                         value={query}
                         onChange={(event) => setQuery(event.target.value)}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Escape') {
+                                event.preventDefault();
+                                dialog.current?.close();
+                            }
+                        }}
                         placeholder={t('workspace.search')}
                         aria-label={t('workspace.search')}
                     />

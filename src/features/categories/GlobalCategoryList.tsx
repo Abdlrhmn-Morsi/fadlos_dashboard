@@ -204,7 +204,7 @@ const GlobalCategoryList = () => {
                         size={20}
                     />
                     <input
-                        type="text"
+                        type="search"
                         placeholder={t('searchPlaceholder')}
                         className="workspace-input w-full py-2.5 bg-slate-50 dark:bg-slate-800 border-transparent focus:bg-white dark:focus:bg-slate-900 border focus:border-primary/20 rounded-xl transition-all duration-200 outline-none ps-10 pe-4"
                         value={searchTerm}

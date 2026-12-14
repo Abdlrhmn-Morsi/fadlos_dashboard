@@ -110,9 +110,6 @@
 .role-access-help { color: var(--work-muted); font-size: 11px; }
 .role-permissions { padding: 24px; }
 .role-permissions > .operations-search { margin-top: 20px; }
-/* The enclosing field owns its surface, border and focus ring. Override the
-   global bare-input rule without changing other search controls. */
-.workspace-pages .role-editor .operations-search input[type='search'] { min-height: 42px; padding: 10px 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; outline: none; }
 .role-groups { margin-top: 16px; }
 .role-group { border-bottom: 1px solid var(--work-line); }
 .role-group > summary { display: flex; align-items: center; gap: 12px; list-style: none; padding-block: 18px; cursor: pointer; }
@@ -257,5 +254,6 @@
 }
 @media (prefers-reduced-motion: reduce) { :is(.operations-page,.branch-dialog) *, :is(.operations-page,.branch-dialog) *::before, :is(.operations-page,.branch-dialog) *::after { animation: none !important; transition: none !important; } }
 
-.branch-search input, .operations-search input { border: 0; box-shadow: none; border-radius: 0; }
+/* Composed search fields own the single visible surface and focus ring. */
+.workspace-pages :is(.branch-search,.operations-search) input[type='search'] { min-height: 42px; padding: 10px 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; outline: none; }
 .branch-search:focus-within, .operations-search:focus-within { outline: 2px solid var(--work-action); outline-offset: 2px; }

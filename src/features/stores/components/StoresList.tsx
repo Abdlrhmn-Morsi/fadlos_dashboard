@@ -249,7 +249,7 @@ const StoresList = () => {
                             className="absolute top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-primary transition-colors start-4"
                         />
                         <input
-                            type="text"
+                            type="search"
                             placeholder={t('searchPlaceholder')}
                             className="workspace-input py-3 w-full md:w-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all shadow-none group- text-slate-900 dark:text-slate-100 ps-11 pe-4"
                             value={searchTerm}

@@ -236,7 +236,7 @@ const FreelancerMarketplace = () => {
                             size={18}
                         />
                         <input
-                            type="text"
+                            type="search"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder={t('common:search_placeholder')}

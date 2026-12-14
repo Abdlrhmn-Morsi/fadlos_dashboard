@@ -217,7 +217,7 @@ const AdminBillingTransactions: React.FC<AdminBillingTransactionsProps> = ({
                             size={18}
                         />
                         <input
-                            type="text"
+                            type="search"
                             placeholder={t('dashboard:searchByStoreName')}
                             value={search}
                             onChange={handleSearchChange}

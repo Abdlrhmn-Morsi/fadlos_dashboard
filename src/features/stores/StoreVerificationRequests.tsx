@@ -201,7 +201,7 @@ const StoreVerificationRequests = () => {
                             className="absolute top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-primary transition-colors start-4"
                         />
                         <input
-                            type="text"
+                            type="search"
                             placeholder={t('searchPlaceholder')}
                             className="workspace-input py-3.5 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/50 rounded-xl focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all shadow-none group- text-slate-900 dark:text-slate-100 ps-12 pe-4 font-semibold placeholder:font-normal"
                             value={searchTerm}

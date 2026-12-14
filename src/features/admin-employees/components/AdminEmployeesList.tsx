@@ -207,7 +207,7 @@ const AdminEmployeesList = () => {
                         size={20}
                     />
                     <input
-                        type="text"
+                        type="search"
                         placeholder={t('searchEmployeePlaceholder')}
                         className={
                             'workspace-input ' +

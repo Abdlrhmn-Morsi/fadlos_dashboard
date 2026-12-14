@@ -488,3 +488,14 @@ details remain within that customer context. Clients stays active on both list
 and detail routes. Phone layouts stack summary and history content; directory
 tables retain local scrolling for their comparative columns. All screens inherit
 the shared light/dark tokens, English digits, Arabic typography and focus styles.
+
+
+## Consistent search fields — 14 December 2026
+
+Use native `type="search"` inputs for dashboard search and selection filters.
+Each field has one neutral surface and border; generic text-input tint and shadow
+rules exclude searches. Standalone searches use workspace input styling. When
+a labeled wrapper contains an icon, the wrapper owns the surface and focus ring
+and its inner input stays transparent and borderless. Page search follows the
+same treatment and Escape closes its dialog even with a nonempty query. Retain
+visible focus, Arabic/English layout and the shared dark surface tokens.

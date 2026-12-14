@@ -84,3 +84,32 @@ Arabic/dark. No new automated tests were added for this CSS-only adjustment.
 Screen-reader, browser zoom, forced-colors and OS reduced-motion checks were not
 performed. No live role was saved or permissions changed. This follow-up is
 pending fresh production release approval.
+
+
+## Shared search follow-up — 14 December 2026
+
+The user added branch and all-search consistency to the active approved role
+release. The shared fix covers all 39 identified search inputs. Previously plain
+text searches now use native search semantics; generic bare-input styles exclude
+search fields. Workspace standalone inputs retain their normal surface and border;
+branch, permission and page-search wrappers own their single visual field. Page
+search explicitly closes on Escape with a nonempty query.
+
+Source inventory reviewed all 39 searches. Browser checks used actual branch,
+role, client-toolbar and DashboardSearch components, plus representative
+standalone/order-filter/modal markup with real shared styles and local sample
+API/configuration. Desktop English/light and Arabic/dark 390px/320px views
+retained one field surface without horizontal page overflow. Computed styles
+confirmed transparent, borderless, shadow-free inner fields and one-border,
+shadow-free standalone fields in both themes. Branch filtering and clear, page
+search filtering, Escape closure and focus restoration, modal focus, role
+filtering and permission selection were exercised without production writes.
+
+Lint, TypeScript, build and all 267 Node tests pass. A new regression covers
+Escape with a nonempty page-search query. Two existing tests were updated to
+locate native search inputs; their permission/debounce assertions remain intact.
+The existing bundle advisory remains. Axe CLI4.13.0 reports zero violations in
+six English/light and Arabic/dark preview states; pa11y9.1.1 reports zero issues
+in three Arabic/dark states. These are representative component audits, not a
+claim that every live route or WCAG requirement was tested. VoiceOver/NVDA,
+actual browser zoom, forced colors and OS reduced-motion checks were not run.

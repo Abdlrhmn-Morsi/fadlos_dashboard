@@ -362,7 +362,7 @@ const ReportedReviewList = () => {
                         size={18}
                     />
                     <input
-                        type="text"
+                        type="search"
                         placeholder={t('reviews:searchPlaceholder')}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}

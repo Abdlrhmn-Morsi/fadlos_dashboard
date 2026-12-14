@@ -183,7 +183,7 @@ const CitiesList = () => {
                             )}
                         />
                         <input
-                            type="text"
+                            type="search"
                             placeholder={t('searchPlaceholder')}
                             className={
                                 'workspace-input ' +

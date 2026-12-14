@@ -1186,7 +1186,7 @@ const PromoCodeForm = () => {
                 <div className="space-y-4">
                     <div className="relative">
                         <input
-                            type="text"
+                            type="search"
                             autoFocus
                             className="workspace-input w-full px-4 py-2 ps-10 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                             placeholder={t('common:search')}

@@ -289,7 +289,7 @@ const EmployeesList = () => {
                         size={20}
                     />
                     <input
-                        type="text"
+                        type="search"
                         placeholder={t('searchEmployeePlaceholder', {
                             defaultValue: 'Search by name or email...',
                         })}

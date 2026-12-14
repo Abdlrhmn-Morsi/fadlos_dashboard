@@ -279,7 +279,7 @@ const DriverVerificationPage = () => {
                         <Search size={18} />
                     </div>
                     <input
-                        type="text"
+                        type="search"
                         placeholder={
                             t(
                                 'search',

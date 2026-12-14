@@ -170,7 +170,7 @@ const AddonsList = () => {
                         size={20}
                     />
                     <input
-                        type="text"
+                        type="search"
                         placeholder={t('searchPlaceholder')}
                         className={
                             'workspace-input ' +

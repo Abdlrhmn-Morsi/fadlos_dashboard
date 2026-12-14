@@ -582,7 +582,7 @@ const DeliveryDriversList = ({
                             className="absolute top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-primary transition-colors start-4"
                         />
                         <input
-                            type="text"
+                            type="search"
                             placeholder={t(
                                 'delivery:drivers.search_placeholder',
                             )}

@@ -321,7 +321,7 @@ const SubscriptionCodes: React.FC = () => {
                         )}
                     />
                     <input
-                        type="text"
+                        type="search"
                         value={searchQuery}
                         onChange={(e) => {
                             setSearchQuery(e.target.value);

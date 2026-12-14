@@ -143,6 +143,7 @@
   letter-spacing: 0;
   line-height: 1.7;
 }
+.workspace-pages input[type='search'],
 .workspace-pages input.workspace-input,
 .workspace-pages select.workspace-select,
 .workspace-pages textarea.workspace-textarea,
@@ -175,6 +176,7 @@
 .workspace-modal select {
   padding-block: 9px;
 }
+.workspace-pages input[type='search']:focus,
 .workspace-pages input.workspace-input:focus,
 .workspace-pages select.workspace-select:focus,
 .workspace-pages textarea.workspace-textarea:focus,
