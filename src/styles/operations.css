@@ -102,12 +102,17 @@
 .usage-features li > small { margin-inline-start: auto; color: var(--work-muted); font-size: 10px; flex-shrink: 0; }
 .usage-feature-check { color: var(--work-action); flex-shrink: 0; }
 .usage-feature-lock { color: var(--work-muted); flex-shrink: 0; }
-.role-editor-layout { display: grid; grid-template-columns: minmax(240px,1fr) minmax(0,2.3fr); gap: 24px; align-items: start; }
-.role-details { display: grid; gap: 20px; padding: 24px; position: sticky; top: 24px; }
+.role-editor-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; }
+.role-details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; padding: 24px; }
+.role-details > .operations-field { align-self: start; }
+.role-details > :is(h2,.role-active,.role-access-help) { grid-column: 1 / -1; }
 .role-active { border-top: 1px solid var(--work-line); padding-top: 20px; }
 .role-access-help { color: var(--work-muted); font-size: 11px; }
 .role-permissions { padding: 24px; }
 .role-permissions > .operations-search { margin-top: 20px; }
+/* The enclosing field owns its surface, border and focus ring. Override the
+   global bare-input rule without changing other search controls. */
+.workspace-pages .role-editor .operations-search input[type='search'] { min-height: 42px; padding: 10px 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; outline: none; }
 .role-groups { margin-top: 16px; }
 .role-group { border-bottom: 1px solid var(--work-line); }
 .role-group > summary { display: flex; align-items: center; gap: 12px; list-style: none; padding-block: 18px; cursor: pointer; }
@@ -233,6 +238,7 @@
   .usage-resources > .operations-section-heading, .usage-features > .operations-section-heading { padding: 16px; }
   .usage-features > ul { padding-inline: 16px; }
   .role-details, .role-permissions { padding: 16px; }
+  .role-details { grid-template-columns: minmax(0,1fr); }
   .role-group > summary { flex-wrap: wrap; gap: 4px 10px; }
   .role-group summary > small { font-size: 10px; }
   .billing-ledger > .operations-section-heading, .billing-record { padding: 16px; }

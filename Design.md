@@ -473,7 +473,10 @@ have explicit text. Billing history uses readable transaction records, translate
 billing cycles and real payment currency. Subscription-code activations show
 Free with an activation explanation; internal code/user identifiers are omitted.
 
-Role editing pairs role details with searchable, collapsible permission groups.
+Role editing places full-width role details above searchable, collapsible permission groups.
+Name and description share a row on larger screens and stack on phones. The
+permission search uses one neutral surface, border and outer focus ring without
+an inset input tint or shadow.
 Native checkboxes expose individual choices; an explicit group action selects or
 clears the entire group. Promotion composition groups audience, imagery and
 bilingual content beside a live language-selectable preview. The monthly usage

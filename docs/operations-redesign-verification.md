@@ -60,3 +60,27 @@ reduced-motion setting were not exercised. Narrow reflow inspection is not a
 claim of a completed zoom or assistive-technology audit. Live authenticated
 production API behavior and actual saving/sending require post-release checks;
 the existing API handlers and permission model were preserved.
+
+## Role layout follow-up — 14 December 2026
+
+Role Details now occupies a full-width section above Permissions at every
+breakpoint. Its name and description fields share a row on larger screens and
+stack below 600px. The search input has a scoped reset that overrides the global
+bare-input tint, border and shadow; its enclosing field retains the neutral
+surface, one border and visible keyboard focus ring. Permissions and save
+behavior are unchanged.
+
+Verified with actual RoleForm, shared CSS and local sample configuration in
+Chrome: English desktop and Arabic/dark 390px and 320px layouts. Role Details
+remained above Permissions with no page overflow. Search filtering, Enter,
+checkbox selection and the selected counter worked. Computed search styles
+confirmed a transparent inner background, 0px inner border, no inner shadow and
+a 2px outer focus outline.
+
+Lint, TypeScript, production build and 12 relevant operations/navigation tests
+passed. The existing bundle-size warning remains. Axe CLI 4.13.0 found zero
+violations in English/light and Arabic/dark; pa11y 9.1.1 reported zero issues in
+Arabic/dark. No new automated tests were added for this CSS-only adjustment.
+Screen-reader, browser zoom, forced-colors and OS reduced-motion checks were not
+performed. No live role was saved or permissions changed. This follow-up is
+pending fresh production release approval.
