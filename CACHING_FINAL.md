@@ -94,7 +94,7 @@
 - **NotificationContext.tsx**
   - Cache Key: `notifications`
   - Parameterized: Yes (page, limit)
-  - Invalidation: When new notification arrives (OneSignal), mark as read, mark all as read
+  - Invalidation: When new notification arrives (Firebase Messaging), mark as read, mark all as read
   - **Special**: Smart caching that works with real-time updates
   - **Note**: Cache only used for first page load, invalidated on any notification activity
 
@@ -184,7 +184,7 @@ Some components cache multiple related datasets:
 Notifications use smart caching that:
 - Caches initial load for performance
 - Invalidates immediately on new notifications
-- Works seamlessly with OneSignal real-time updates
+- Works seamlessly with Firebase Messaging events
 - Doesn't interfere with unread count updates
 
 ---
@@ -291,7 +291,7 @@ const handleDelete = async (id) => {
 2. **Smart Invalidation**: All mutations properly clear relevant caches
 3. **Parameterized Caching**: Complex queries cached with unique keys
 4. **Cross-Component**: Related data cached together (towns + cities)
-5. **Real-Time Compatible**: Notifications work with OneSignal updates
+5. **Real-Time Compatible**: Notifications work with Firebase Messaging events
 6. **Type Safety**: All TypeScript errors resolved
 7. **Production Ready**: Battle-tested patterns throughout
 

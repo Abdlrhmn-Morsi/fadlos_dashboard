@@ -32,10 +32,9 @@ launch opens the canonical inbox behind the ordinary auth/permission gates.
 Foreground events are deduplicated across visible tabs and refreshes coalesce
 for 400 ms; a closed list does not fetch a page for every alert.
 
-The legacy `public/OneSignalSDK*.js` files are retained solely for supported
-legacy-browser rollout. They are not imported by the new page. Enabling FCM
-replaces the scope registration; remove obsolete entry files after the supported
-legacy update window. No OneSignal provider account/subscription was deleted.
+The retired provider worker entry files have been removed. The bundled Firebase
+worker is the only service worker shipped for push delivery. Enabling browser
+push registers it for the origin's root scope.
 
 See backend `docs/push-delivery.md` for Cloud Tasks, Cloud Run, private IAM,
 activation, retries and rollback. Source builds/tests and browser fixture checks

@@ -40,8 +40,4 @@ export default defineConfig([
     files: ['fix_api.js', 'update_locales.js'],
     languageOptions: { globals: globals.node },
   },
-  {
-    files: ['public/OneSignalSDK.sw.js', 'public/OneSignalSDKWorker.js'],
-    languageOptions: { globals: globals.serviceworker },
-  },
 ])
