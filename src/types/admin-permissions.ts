@@ -1,4 +1,8 @@
 export enum AdminPermissions {
+  DRIVER_CLOSURE_VIEW = 'admin.driver_closure.view',
+  DRIVER_CLOSURE_MANAGE = 'admin.driver_closure.manage',
+  DRIVER_EVIDENCE_VIEW = 'admin.driver_evidence.view',
+  DRIVER_EVIDENCE_MANAGE = 'admin.driver_evidence.manage',
   // Store Management
   STORES_VIEW = 'admin.stores.view',
   STORES_UPDATE_STATUS = 'admin.stores.update_status',

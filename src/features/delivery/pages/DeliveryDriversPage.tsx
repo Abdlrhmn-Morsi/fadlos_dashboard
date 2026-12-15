@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
@@ -421,7 +422,10 @@ const DeliveryDriversPage = () => {
             </div>
 
             {activeTab === 'my-drivers' && (
+              <>
+                <Link className="workspace-button workspace-button-secondary" to="/delivery-drivers/closure">{t('delivery:closure.title')}</Link>
                 <DeliveryDriversList pendingCounts={pendingCounts} />
+              </>
             )}
             {activeTab === 'incoming' && (
                 <>

@@ -1,3 +1,4 @@
+import DriverClosureCasesPage from './features/delivery/pages/DriverClosureCasesPage';
 import DashboardLoadingLayout from './layouts/DashboardLoadingLayout';
 import React from 'react';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
@@ -194,6 +195,7 @@ const AppContent = () => {
             <Route path="global-categories" element={<AdminPermissionGate permission={AdminPermissions.GLOBAL_CATEGORIES_VIEW}><GlobalCategoryList /></AdminPermissionGate>} />
             <Route path="global-addons" element={<AdminPermissionGate permission={AdminPermissions.GLOBAL_ADDONS_VIEW}><GlobalAddonsList /></AdminPermissionGate>} />
             
+            <Route path="drivers/closure" element={<AdminPermissionGate permission={AdminPermissions.DRIVER_CLOSURE_VIEW}><DriverClosureCasesPage /></AdminPermissionGate>} />
             <Route path="drivers/verification" element={<AdminPermissionGate permission={AdminPermissions.DRIVER_VERIFICATION_VIEW}><DriverVerificationPage /></AdminPermissionGate>} />
             <Route path="drivers/verification/:id" element={<AdminPermissionGate permission={AdminPermissions.DRIVER_VERIFICATION_VIEW}><AdminDriverDetail /></AdminPermissionGate>} />
             <Route path="stores/verification" element={<AdminPermissionGate permission={AdminPermissions.STORE_VERIFICATION_VIEW}><StoreVerificationRequests /></AdminPermissionGate>} />
@@ -264,6 +266,7 @@ const AppContent = () => {
             <Route path="employees/edit/:id" element={<PermissionGate permission={Permissions.EMPLOYEES_UPDATE}><EmployeeForm /></PermissionGate>} />
 
             {/* Delivery Drivers */}
+            <Route path="delivery-drivers/closure" element={<PermissionGate permission={Permissions.DELIVERY_DRIVERS_VIEW}><DriverClosureCasesPage /></PermissionGate>} />
             <Route path="delivery-drivers" element={<PermissionGate permission={Permissions.DELIVERY_DRIVERS_VIEW}><DeliveryDriversPage /></PermissionGate>} />
             <Route path="delivery-drivers/new" element={<PermissionGate permission={Permissions.DELIVERY_DRIVERS_CREATE}><DeliveryDriverForm /></PermissionGate>} />
             <Route path="delivery-drivers/:id" element={<PermissionGate permission={Permissions.DELIVERY_DRIVERS_VIEW}><DriverDetail /></PermissionGate>} />

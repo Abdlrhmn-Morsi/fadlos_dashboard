@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 const Stub = ({ children }) => React.createElement('div', null, children);
 
 /** Executes real component handlers/effects while isolating HTTP and React scheduling. */
-export function componentHarness(url, dependencies = {}, initialStates = [], exportName = 'default') {
+export function componentHarness(url, dependencies = {}, initialStates = [], exportName = 'default', globals = {}) {
     const states = [...initialStates];
     const effects = [];
     let stateIndex = 0;
@@ -42,7 +42,7 @@ export function componentHarness(url, dependencies = {}, initialStates = [], exp
     vm.runInNewContext(ts.transpileModule(readFileSync(url, 'utf8'), {
         compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
     }).outputText, {
-        exports, console, setTimeout, clearTimeout, URLSearchParams, FormData,
+        ...globals, exports, console, setTimeout, clearTimeout, URLSearchParams, FormData,
         require(id) {
             if (id === 'react') return { ...fakeReact, default: fakeReact };
             if (id === 'clsx') return { default: require(id) };

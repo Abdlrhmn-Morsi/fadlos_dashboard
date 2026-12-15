@@ -616,6 +616,22 @@
         "admin.stores.addons.update": {
             "name": "Manage All Add-ons",
             "description": "• Create and edit product add-ons for any store\n• Update add-on pricing and stock globally"
+        },
+        "admin.driver_closure.view": {
+            "name": "View driver account requests",
+            "description": "View status, deadlines and obligations without loading identity documents."
+        },
+        "admin.driver_closure.manage": {
+            "name": "Review driver account requests",
+            "description": "Record reasoned decisions and close eligible accounts; never waive money owed."
+        },
+        "admin.driver_evidence.view": {
+            "name": "View restricted driver evidence",
+            "description": "View evidence for a recorded purpose after fresh password confirmation, with access logging."
+        },
+        "admin.driver_evidence.manage": {
+            "name": "Manage driver security decisions",
+            "description": "Review personal control, evidence holds and unavailable-document decisions independently."
         }
     },
     "fields": {
@@ -754,5 +770,6 @@
     "clearGroup": "Clear entire group",
     "noMatchingPermissions": "No permissions match this search.",
     "clearSearch": "Clear search",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "Driver Account Security": "Driver Account Security"
 }
