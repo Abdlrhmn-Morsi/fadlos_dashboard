@@ -516,3 +516,11 @@ retain the generic safe message.
 Drivers register in the Driver app. The dashboard has no driver account creation or personal-profile editing form; legacy create/edit URLs return to the driver list. Stores retain employment, delivery assignment, availability and settlement actions. Removing a driver from a store ends only that work relationship and preserves the platform account and order history.
 
 The account-request approval queue is retired from both portals. Store drivers and freelancers manage their own profiles and close their own accounts after verified email and work/cash checks. Retained personal records remain restricted; closing an account preserves order and financial history.
+
+## Driver hiring and work modes — 15 December 2026
+
+The driver workspace separates Active, legacy Resignations and durable History. History shows each completed relationship period, its role and departure reason; rehiring must not replace that period or reuse current assignment totals as historical totals. Active order totals are explicitly scoped to the current page.
+
+Marketplace invitations and applications are pending until accepted. Show neutral identity cards, a clear action and confirmation, real pending/cancelled feedback, request errors and retry. Preserve withheld pending usernames without inventing a handle. Exclusive work is a separate store offer accepted by the driver. Leaving and returning to freelance work require cleared deliveries and cash, then notify the store without approval. Never offer the store a rejection of a new self-service departure.
+
+Use a compact expandable work-mode guide with the API's current store limit. Admin Settings → Driver Work Settings edits the persisted freelancer limit with version checking, validation and confirmation. Existing memberships survive a lower limit. Dedicated drivers remain exclusive to one store. Native labels, focus, keyboard dismissal, logical RTL spacing, Latin numeric runs and shared light/dark tokens are required.

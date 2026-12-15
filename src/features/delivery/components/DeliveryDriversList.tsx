@@ -1,3 +1,4 @@
+import DriverRelationshipHistory from './DriverRelationshipHistory';
 import { LoadingTableRows } from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
@@ -22,7 +23,7 @@ import {
 } from 'lucide-react';
 import { ConfirmModal } from '../../../components/ConfirmModal';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import {
     getStoreDrivers,
@@ -59,6 +60,7 @@ const DeliveryDriversList = ({
     const location = useLocation();
     const [drivers, setDrivers] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [fetchError, setFetchError] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const driversRequest = useRef(0);
@@ -151,6 +153,7 @@ const DeliveryDriversList = ({
         }
 
         setLoading(true);
+        setFetchError(false);
         try {
             const response = await getStoreDrivers(params);
             if (request !== driversRequest.current) return;
@@ -182,7 +185,7 @@ const DeliveryDriversList = ({
                 setDrivers([]);
             }
         } catch (error) {
-            console.error('Error fetching drivers:', error);
+            if (request === driversRequest.current) setFetchError(true);
         } finally {
             if (request === driversRequest.current) setLoading(false);
         }
@@ -601,6 +604,7 @@ const DeliveryDriversList = ({
                 <div className="driver-view-options flex bg-slate-100 dark:bg-slate-800/50 p-1 rounded-xl w-fit">
                     <button
                         onClick={() => handleTabChange('active')}
+                        aria-pressed={view === 'active'}
                         className={
                             'workspace-button ' +
                             (clsx(
@@ -618,6 +622,7 @@ const DeliveryDriversList = ({
                     </button>
                     <button
                         onClick={() => handleTabChange('resignations')}
+                        aria-pressed={view === 'resignations'}
                         className={
                             'workspace-button ' +
                             (clsx(
@@ -648,6 +653,7 @@ const DeliveryDriversList = ({
                     </button>
                     <button
                         onClick={() => handleTabChange('history')}
+                        aria-pressed={view === 'history'}
                         className={
                             'workspace-button ' +
                             (clsx(
@@ -664,8 +670,10 @@ const DeliveryDriversList = ({
                 </div>
             </div>
 
+            <p className="text-sm text-[var(--dash-muted)]">{t(`delivery:workflow.${view}Help`)}</p>
+            {fetchError && <div role="alert" className="workspace-panel p-4"><p>{t('delivery:workflow.loadError')}</p><button type="button" className="workspace-button min-h-11 text-primary" onClick={fetchDrivers}>{t('common:refresh')}</button></div>}
             {/* Summary Cards */}
-            <div className="flex justify-start">
+            {view === 'active' && <div className="flex justify-start">
                 <div className="workspace-panel bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-none w-full md:w-1/3">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600">
@@ -673,7 +681,7 @@ const DeliveryDriversList = ({
                         </div>
                         <div>
                             <p className="text-xs text-slate-500 font-medium">
-                                {t('common:fields.active_orders')}
+                                {t('common:fields.active_orders')} · {t('delivery:workflow.onThisPage')}
                             </p>
                             <p className="text-lg font-semibold text-slate-900 dark:text-white">
                                 {drivers.reduce(
@@ -685,9 +693,9 @@ const DeliveryDriversList = ({
                         </div>
                     </div>
                 </div>
-            </div>
+            </div>}
 
-            <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden shadow-none">
+            {view === 'history' && !loading ? <DriverRelationshipHistory drivers={drivers} /> :             <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden shadow-none">
                 <WorkspaceTableScroll className="overflow-x-auto">
                     <table
                         className="workspace-table w-full text-start border-collapse"
@@ -730,7 +738,7 @@ const DeliveryDriversList = ({
                             {loading ? <LoadingTableRows columns={7} /> : drivers.length > 0 ? (
                                 drivers.map((driver) => (
                                     <tr
-                                        key={driver.id}
+                                        key={driver.historyId || driver.id}
                                         className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
                                         onClick={() =>
                                             navigate(
@@ -788,9 +796,7 @@ const DeliveryDriversList = ({
                                                 </div>
                                                 <div className="flex flex-col">
                                                     <div className="flex items-center gap-2">
-                                                        <span className="font-semibold text-slate-900 dark:text-white  tracking-tight leading-tight">
-                                                            {driver.name}
-                                                        </span>
+                                                        <Link className="inline-flex min-h-11 items-center font-semibold text-primary" to={`/delivery-drivers/${driver.id}`} state={{ from: location.pathname + location.search }}>{driver.name}</Link>
                                                     </div>
                                                     <span className="text-[11px] text-slate-500 lowercase font-medium">
                                                         @{driver.username}
@@ -849,38 +855,11 @@ const DeliveryDriversList = ({
                                                                         }
                                                                     />
                                                                     {t(
-                                                                        'accept',
-                                                                        'Accept',
+                                                                        'delivery:workflow.completeExit',
+                                                                        'Complete departure',
                                                                     )}
                                                                 </button>
-                                                                <button
-                                                                    onClick={(
-                                                                        e,
-                                                                    ) => {
-                                                                        e.stopPropagation();
-                                                                        handleResignationClick(
-                                                                            driver.id,
-                                                                            false,
-                                                                        );
-                                                                    }}
-                                                                    className="workspace-button px-3 py-1 bg-rose-600 text-white hover:bg-rose-700 rounded text-[11px] font-semibold  transition-colors flex items-center gap-1 shadow-none"
-                                                                    aria-label={String(
-                                                                        t(
-                                                                            'reject',
-                                                                            'Reject',
-                                                                        ),
-                                                                    )}
-                                                                >
-                                                                    <XCircle
-                                                                        size={
-                                                                            12
-                                                                        }
-                                                                    />
-                                                                    {t(
-                                                                        'reject',
-                                                                        'Reject',
-                                                                    )}
-                                                                </button>
+
                                                             </div>
                                                         </div>
                                                     )}
@@ -956,32 +935,6 @@ const DeliveryDriversList = ({
                                                             ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}
                                                         </span>
                                                     )}
-                                                    {view === 'history' &&
-                                                        driver.removedAt && (
-                                                            <span className="text-[11px] text-rose-500 font-medium">
-                                                                {t(
-                                                                    'delivery:drivers.history.access_expires',
-                                                                    {
-                                                                        defaultValue:
-                                                                            'Access expires in {{days}} days',
-                                                                        days: Math.max(
-                                                                            0,
-                                                                            60 -
-                                                                                Math.floor(
-                                                                                    (new Date().getTime() -
-                                                                                        new Date(
-                                                                                            driver.removedAt,
-                                                                                        ).getTime()) /
-                                                                                        (1000 *
-                                                                                            60 *
-                                                                                            60 *
-                                                                                            24),
-                                                                                ),
-                                                                        ),
-                                                                    },
-                                                                )}
-                                                            </span>
-                                                        )}
                                                 </div>
                                             </td>
                                         )}
@@ -1093,6 +1046,8 @@ const DeliveryDriversList = ({
                     </table>
                 </WorkspaceTableScroll>
             </div>
+
+            }
 
             {meta.totalPages > 1 && (
                 <div className="mt-6 flex justify-center">

@@ -15,6 +15,7 @@ function setup(initialEntries = ['/delivery-drivers?keep=original']) {
         '../../../contexts/CacheContext': { useCache: () => ({ getCache() {}, setCache() {}, invalidateCache() {} }) },
         '../api/delivery-drivers.api': { getStoreDrivers: params => new Promise(resolve => requests.push({ params, resolve })) },
         'react-router-dom': {
+            Link: 'a',
             useNavigate: () => router.navigate,
             useLocation: () => router.state.location,
             useSearchParams() {

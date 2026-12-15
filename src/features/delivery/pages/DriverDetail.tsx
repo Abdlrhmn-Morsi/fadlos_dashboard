@@ -713,22 +713,11 @@ const DriverDetail: React.FC = () => {
                                                 })
                                             }
                                             className="workspace-button px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold   rounded transition-all shadow-none shadow-none active:scale-95"
-                                            aria-label={String(t('accept'))}
+                                            aria-label={String(t('delivery:workflow.completeExit'))}
                                         >
-                                            {t('accept')}
+                                            {t('delivery:workflow.completeExit')}
                                         </button>
-                                        <button
-                                            onClick={() =>
-                                                setActionModal({
-                                                    isOpen: true,
-                                                    type: 'REJECT_RESIGNATION',
-                                                })
-                                            }
-                                            className="workspace-button px-6 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold   rounded transition-all shadow-none shadow-none active:scale-95"
-                                            aria-label={String(t('reject'))}
-                                        >
-                                            {t('reject')}
-                                        </button>
+
                                     </div>
                                 </div>
                             )}

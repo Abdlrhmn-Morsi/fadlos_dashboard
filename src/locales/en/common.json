@@ -632,6 +632,10 @@
         "admin.driver_evidence.manage": {
             "name": "Manage driver security decisions",
             "description": "Review personal control, evidence holds and unavailable-document decisions independently."
+        },
+        "admin.driver_work_policy.manage": {
+            "name": "Driver work settings",
+            "description": "Set the maximum number of stores a freelancer can work with."
         }
     },
     "fields": {

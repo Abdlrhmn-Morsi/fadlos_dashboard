@@ -37,7 +37,7 @@ for (const language of ['en', 'ar']) {
             '../../../components/ConfirmModal': { ConfirmModal: 'ConfirmModal' },
             '../../../utils/toast': { toast: { success: message => messages.push(message), error() {} } },
             '../api/delivery-drivers.api': { hireFreelancer: async () => ({ relation: { id: 'pending-relation' } }) },
-        }, [[{ id: 'driver' }], false, null, [], [], false, null, true, 'driver']);
+        }, [[{ id: 'driver' }], false, false, null, [], [], false, null, true, 'driver']);
         await elements(marketplace.render()).find(element => element.type === 'ConfirmModal' && element.props.isOpen).props.onConfirm();
         assert.equal(marketplace.states[0][0].hiringStatus, 'PENDING');
         assert.equal(messages[0], language === 'ar' ? 'تم إرسال الدعوة. يجب أن يقبلها المندوب للانضمام.' : 'Invitation sent. The driver must accept it to join.');
@@ -48,12 +48,14 @@ for (const language of ['en', 'ar']) {
             for (const [status, username] of [['PENDING', undefined], ['PENDING', 'qa_shared'], ['ACCEPTED', undefined], ['ACCEPTED', 'qa_shared']]) {
                 const requests = { requests: [{ id: 'request', status, updatedAt: '2026-12-09T12:00:00Z', delivery: { profile: { user: { name: 'QA Driver', username } }, verificationStatus: 'VERIFIED' } }], page: 1, totalPages: 1 };
                 const empty = { requests: [], page: 1, totalPages: 1 };
+                const requestList = componentHarness(new URL('./HiringRequestsList.tsx', import.meta.url), dependencies);
                 const page = componentHarness(new URL('../pages/DeliveryDriversPage.tsx', import.meta.url), {
                     ...dependencies,
+                    '../components/HiringRequestsList': { default: props => requestList.render(props) },
                     '../../../contexts/AuthContext': { useAuth: () => ({ hasPermission: () => true }) },
                     '../../../hooks/useSubscription': { useSubscription: () => ({ usage: null }) },
                     'react-router-dom': { useNavigate: () => () => {}, useLocation: () => ({}), useSearchParams: () => [new URLSearchParams({ mainTab: tab }), () => {}] },
-                }, [tab === 'incoming' ? requests : empty, tab === 'sent' ? requests : empty]);
+                }, [false, tab === 'incoming' ? requests : empty, tab === 'sent' ? requests : empty]);
                 const html = renderToStaticMarkup(page.render());
                 assert(!html.includes('@unknown'), 'an absent username must never become an invented handle');
                 assert.equal(html.includes(explanation), status === 'PENDING' && !username, `${tab}/${status} privacy explanation must match actual withholding`);

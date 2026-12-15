@@ -1,5 +1,5 @@
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     searchFreelancers,
@@ -32,6 +32,10 @@ const FreelancerMarketplace = () => {
     const { invalidateCache } = useCache();
     const [freelancers, setFreelancers] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
+    const [fetchError, setFetchError] = useState(false);
+    const requestVersion = useRef(0);
+    const actionInFlight = useRef(false);
+    const placesVersion = useRef(0);
     const [hiringId, setHiringId] = useState<string | null>(null);
     const [towns, setTowns] = useState<any[]>([]);
     const [places, setPlaces] = useState<any[]>([]);
@@ -72,20 +76,23 @@ const FreelancerMarketplace = () => {
     };
 
     const fetchPlaces = async (townId: string) => {
+        const request = ++placesVersion.current;
         if (!townId) {
             setPlaces([]);
             return;
         }
         try {
             const data = await getPlacesByTown(townId);
-            setPlaces(data || []);
+            if (request === placesVersion.current) setPlaces(data || []);
         } catch (error) {
             console.error('Failed to fetch places', error);
         }
     };
 
     const fetchFreelancers = useCallback(async () => {
+        const request = ++requestVersion.current;
         setLoading(true);
+        setFetchError(false);
         try {
             const response = await searchFreelancers({
                 ...filters,
@@ -94,17 +101,19 @@ const FreelancerMarketplace = () => {
                 page,
                 limit: 12,
             });
+            if (request !== requestVersion.current) return;
             const filteredFreelancers = (response?.data || []).filter(
                 (f: any) => f.isAvailableForHiring !== false,
             );
             setFreelancers(filteredFreelancers);
             setTotalPages(response?.meta?.totalPages || 1);
         } catch (error) {
-            console.error('Failed to fetch freelancers', error);
+            if (request !== requestVersion.current) return;
+            setFetchError(true);
             setFreelancers([]);
             setTotalPages(1);
         } finally {
-            setLoading(false);
+            if (request === requestVersion.current) setLoading(false);
         }
     }, [filters, debouncedSearch, page]);
 
@@ -131,6 +140,8 @@ const FreelancerMarketplace = () => {
         const { requestId, userId } = cancelData;
         setIsCancelModalOpen(false);
         setHiringId(userId);
+        if (actionInFlight.current) return;
+        actionInFlight.current = true;
         try {
             await cancelHiringRequest(requestId);
             toast.success(t('delivery:drivers.drivers.cancel_hiring_success'));
@@ -160,6 +171,7 @@ const FreelancerMarketplace = () => {
                 : t('delivery:drivers.drivers.cancel_hiring_failed');
             toast.error(message);
         } finally {
+            actionInFlight.current = false;
             setHiringId(null);
             setCancelData(null);
         }
@@ -174,6 +186,8 @@ const FreelancerMarketplace = () => {
         if (!hireId) return;
         setHiringId(hireId);
         setIsHireModalOpen(false);
+        if (actionInFlight.current) return;
+        actionInFlight.current = true;
         try {
             const response = await hireFreelancer(hireId);
             toast.success(t('delivery:drivers.invitation_sent'));
@@ -210,6 +224,7 @@ const FreelancerMarketplace = () => {
                 : t('common.error', 'Failed to hire freelancer');
             toast.error(message);
         } finally {
+            actionInFlight.current = false;
             setHiringId(null);
             setHireId(null);
         }
@@ -224,15 +239,15 @@ const FreelancerMarketplace = () => {
                         {t('delivery:drivers.find_freelancers')}
                     </h2>
                     <p className="text-sm text-slate-500">
-                        {t('delivery:drivers.marketplace_desc')}
+                        {t('delivery:workflow.marketplaceHelp')}
                     </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
                     {/* Search Input */}
-                    <div className="relative min-w-[240px]">
+                    <div className="relative w-full sm:w-auto sm:min-w-[240px]">
                         <Search
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+                            className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500"
                             size={18}
                         />
                         <input
@@ -240,7 +255,7 @@ const FreelancerMarketplace = () => {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder={t('common:search_placeholder')}
-                            className="workspace-input w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
+                            className="workspace-input w-full ps-10 pe-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 text-sm"
                             aria-label={t('common:search_placeholder')}
                         />
                     </div>
@@ -285,8 +300,9 @@ const FreelancerMarketplace = () => {
                 </div>
             </div>
 
+            {fetchError && <div role="alert" className="workspace-panel p-4 mb-4"><p>{t('delivery:workflow.loadError')}</p><button className="workspace-button min-h-11 text-primary" onClick={fetchFreelancers}>{t('delivery:workflow.refresh')}</button></div>}
             {loading ? <LoadingSkeleton variant="section" /> : (freelancers || []).length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     {(freelancers || []).map((profile: any) => (
                         <div
                             key={profile.id}
@@ -426,7 +442,7 @@ const FreelancerMarketplace = () => {
                                         disabled={hiringId === profile.id}
                                         className="workspace-button w-full py-3 bg-primary hover:bg-primary text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed shadow-none shadow-none active:scale-[0.98]"
                                         aria-label={String(
-                                            t('common:sendRequest'),
+                                            t('delivery:workflow.invite'),
                                         )}
                                     >
                                         {hiringId === profile.id ? (
@@ -434,7 +450,7 @@ const FreelancerMarketplace = () => {
                                         ) : (
                                             <CheckCircle size={20} />
                                         )}
-                                        {t('common:sendRequest')}
+                                        {t('delivery:workflow.invite')}
                                     </button>
                                 )}
                             </div>

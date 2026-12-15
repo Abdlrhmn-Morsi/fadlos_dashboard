@@ -1,4 +1,5 @@
 export enum AdminPermissions {
+  DRIVER_WORK_POLICY_MANAGE = 'admin.driver_work_policy.manage',
   DRIVER_CLOSURE_VIEW = 'admin.driver_closure.view',
   DRIVER_CLOSURE_MANAGE = 'admin.driver_closure.manage',
   DRIVER_EVIDENCE_VIEW = 'admin.driver_evidence.view',
@@ -256,6 +257,7 @@ export const ADMIN_PERMISSION_GROUPS: AdminPermissionGroup[] = [
   {
     category: 'System Configuration',
     permissions: [
+      { key: AdminPermissions.DRIVER_WORK_POLICY_MANAGE, name: 'Manage Driver Work Policy', description: 'Configure driver store limits' },
       {
         key: AdminPermissions.APP_UPDATES_MANAGE,
         name: 'Manage App Updates',

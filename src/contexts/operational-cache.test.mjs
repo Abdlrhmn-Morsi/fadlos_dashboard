@@ -52,7 +52,7 @@ test('accepting an existing driver transition invalidates cached My Drivers and 
         '../../../hooks/useSubscription': { useSubscription: () => ({ usage: null }) },
         '../../../components/ConfirmModal': { ConfirmModal: 'ConfirmModal' },
         '../api/delivery-drivers.api': { respondToTransition: async () => ({}), getReceivedHiringRequests: async () => ({ data: [] }), getSentHiringRequests: async () => ({ data: [] }), getPendingCounts: async () => ({}) },
-    }, [{ requests: [], page: 1, totalPages: 1 }, { requests: [], page: 1, totalPages: 1 }, false, null, null, 'transition', { status: 'TRANSITION_OFFER' }]);
+    }, [false, { requests: [], page: 1, totalPages: 1 }, { requests: [], page: 1, totalPages: 1 }, false, null, null, 'transition', { status: 'TRANSITION_OFFER' }]);
     const view = page.render();
     await elements(view).find(element => element.type === 'ConfirmModal' && element.props.isOpen).props.onConfirm();
     assert.equal(cache.entries.has('delivery_drivers:{"status":"ACCEPTED"}'), false);

@@ -17,7 +17,7 @@ import { AdminPermissions } from '../../types/admin-permissions';
 import clsx from 'clsx';
 
 const Settings = () => {
-    const { t } = useTranslation(['common', 'stores']);
+    const { t } = useTranslation(['common', 'stores', 'delivery']);
     const { isRTL } = useLanguage();
     const navigate = useNavigate();
     const { user, hasAdminPermission } = useAuth();
@@ -25,6 +25,9 @@ const Settings = () => {
         user?.role === UserRole.STORE_OWNER || user?.role === UserRole.EMPLOYEE;
 
     const navItems = [
+        {
+            id: 'driver-work', title: t('delivery:workflow.settingsTitle'), description: t('delivery:workflow.settingsIntro'), icon: Briefcase, path: '/driver-work-settings', color: 'text-primary', bgColor: 'bg-primary/5', visible: !isSeller && hasAdminPermission(AdminPermissions.DRIVER_WORK_POLICY_MANAGE),
+        },
         {
             id: 'store',
             title: t('stores:title', { defaultValue: 'Store Data' }),

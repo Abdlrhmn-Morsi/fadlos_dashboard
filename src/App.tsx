@@ -34,6 +34,7 @@ import StoreSettings from './features/settings/StoreSettings';
 import ProfileSettings from './features/settings/ProfileSettings';
 import DeliveryAreasPage from './features/stores/DeliveryAreasPage';
 import { BranchesList } from './features/branches/BranchesList';
+import DriverWorkSettings from './features/settings/DriverWorkSettings';
 import AppUpdateSettings from './features/settings/AppUpdateSettings';
 import AppVersionHistory from './features/settings/AppVersionHistory';
 import { NotificationPage } from './features/notification/pages/NotificationPage';
@@ -225,6 +226,7 @@ const AppContent = () => {
             <Route path="store-settings" element={<PermissionGate permission={Permissions.STORE_VIEW}><StoreSettings /></PermissionGate>} />
             <Route path="profile-settings" element={<ProfileSettings />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="driver-work-settings" element={<AdminPermissionGate permission={AdminPermissions.DRIVER_WORK_POLICY_MANAGE}><DriverWorkSettings /></AdminPermissionGate>} />
             <Route path="app-updates" element={<AdminPermissionGate permission={AdminPermissions.APP_UPDATES_MANAGE}><AppUpdateSettings /></AdminPermissionGate>} />
             <Route path="app-version-history" element={<AdminPermissionGate permission={AdminPermissions.APP_UPDATES_MANAGE}><AppVersionHistory /></AdminPermissionGate>} />
             <Route path="subscription" element={
