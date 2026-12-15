@@ -32,7 +32,8 @@ export const viewClosureEvidence = (id: string, body: { reason: string; currentP
     apiService.post<EvidenceView>(`${root}/admin/evidence/${id}/view`, body);
 export const viewClosureAsset = async (id: string, body: { reason: string; currentPassword: string }) => {
     const response = await api.post<Blob>(`${root}/admin/assets/${id}/view`, body, { responseType: 'blob' });
-    if (!response.headers['content-type']?.startsWith('image/')) throw new Error('Invalid evidence image');
+    const contentType = response.headers['content-type'];
+    if (typeof contentType !== 'string' || !contentType.startsWith('image/')) throw new Error('Invalid evidence image');
     return response.data;
 };
 export const createEvidenceHold = (id: string, body: { reason: string; currentPassword: string; caseReference: string; reviewAt: string }) =>
