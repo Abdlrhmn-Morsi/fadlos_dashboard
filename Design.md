@@ -499,3 +499,14 @@ a labeled wrapper contains an icon, the wrapper owns the surface and focus ring
 and its inner input stays transparent and borderless. Page search follows the
 same treatment and Escape closes its dialog even with a nonempty query. Retain
 visible focus, Arabic/English layout and the shared dark surface tokens.
+
+## Closed driver identity in order history — 15 December 2026
+
+Order history displays the original driver name, telephone and avatar from the
+order snapshot. A closed account has an explicit Deleted driver account label;
+availability and work-verification badges are omitted. Historical contact is
+read-only and the telephone is isolated left-to-right in Arabic. Empty snapshot
+fields after retention expiry must not fall back to newer profile information.
+Closure review Refresh updates both the list and the selected request, clearing
+old errors. Rejected actions show the public operational reason; server failures
+retain the generic safe message.

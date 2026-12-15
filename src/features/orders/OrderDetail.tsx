@@ -25,7 +25,6 @@ import {
     ChevronRight,
     ShieldCheck,
     ShieldAlert,
-    BadgeCheck,
     DollarSign,
     RefreshCw,
     UserMinus,
@@ -48,6 +47,7 @@ import clsx from 'clsx';
 import { ImageWithFallback } from '../../components/common/ImageWithFallback';
 import { toast } from '../../utils/toast';
 import OrderProgress from './components/OrderProgress';
+import OrderDriverIdentity from './components/OrderDriverIdentity';
 import OrderStatusBadge from './components/OrderStatusBadge';
 import './order-screens.css';
 import { formatTimestamp } from '../../utils/time-format';
@@ -1118,137 +1118,7 @@ const OrderDetail = () => {
                                 {order.driver ? (
                                     <div className="space-y-4">
                                         <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 transition-all hover:border-primary/20 dark:hover:border-primary/30">
-                                            {/* Driver Info */}
-                                            <div className="flex items-center gap-4 mb-4">
-                                                <div
-                                                    className={clsx(
-                                                        'w-16 h-16 rounded-2xl overflow-hidden flex-shrink-0 flex items-center justify-center font-semibold text-2xl shadow-inner border-2',
-                                                        order.driver
-                                                            .verificationStatus ===
-                                                            'VERIFIED'
-                                                            ? 'bg-primary/5 border-primary/20 dark:bg-primary dark:border-primary/20 text-primary'
-                                                            : 'bg-slate-100 border-slate-200 dark:bg-slate-800 dark:border-slate-700 text-slate-500',
-                                                    )}
-                                                >
-                                                    {order.driver
-                                                        .deliveryProfile
-                                                        ?.avatarUrl ? (
-                                                        <ImageWithFallback
-                                                            src={
-                                                                order.driver
-                                                                    .deliveryProfile
-                                                                    .avatarUrl
-                                                            }
-                                                            alt={
-                                                                order.driver
-                                                                    .name
-                                                            }
-                                                            className="w-full h-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        (
-                                                            order.driver.name ||
-                                                            '?'
-                                                        ).charAt(0)
-                                                    )}
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                                                        <p className="font-semibold text-lg text-slate-900 dark:text-white truncate">
-                                                            {order.driver.name}
-                                                        </p>
-                                                        {order.driver
-                                                            .verificationStatus && (
-                                                            <div
-                                                                className={clsx(
-                                                                    'flex items-center gap-0.5 text-[11px] font-semibold   px-2 py-0.5 rounded-lg shadow-none whitespace-nowrap',
-                                                                    order.driver
-                                                                        .verificationStatus ===
-                                                                        'VERIFIED'
-                                                                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                                                                        : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
-                                                                )}
-                                                            >
-                                                                {order.driver
-                                                                    .verificationStatus ===
-                                                                'VERIFIED' ? (
-                                                                    <BadgeCheck
-                                                                        size={
-                                                                            11
-                                                                        }
-                                                                    />
-                                                                ) : (
-                                                                    <Clock
-                                                                        size={
-                                                                            11
-                                                                        }
-                                                                    />
-                                                                )}
-                                                                {
-                                                                    t(
-                                                                        `common:verificationStatuses.${order.driver.verificationStatus}`,
-                                                                        order
-                                                                            .driver
-                                                                            .verificationStatus,
-                                                                    ) as string
-                                                                }
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                                                        <div className="flex items-center gap-2">
-                                                            <div
-                                                                className={clsx(
-                                                                    'w-2.5 h-2.5 rounded-full ring-4',
-                                                                    order.status ===
-                                                                        OrderStatus.DRIVER_ASSIGNED ||
-                                                                        order.status ===
-                                                                            OrderStatus.OUT_FOR_DELIVERY
-                                                                        ? 'bg-amber-500 ring-amber-500/20 animate-pulse'
-                                                                        : 'bg-emerald-500 ring-emerald-500/20',
-                                                                )}
-                                                            />
-                                                            <span className="text-[11px] text-slate-500   font-semibold">
-                                                                {order.status ===
-                                                                    OrderStatus.DRIVER_ASSIGNED ||
-                                                                order.status ===
-                                                                    OrderStatus.OUT_FOR_DELIVERY
-                                                                    ? (t(
-                                                                          'common:driver_status.busy',
-                                                                          'Busy',
-                                                                      ) as string)
-                                                                    : (t(
-                                                                          'common:driver_status.available',
-                                                                          'Available',
-                                                                      ) as string)}
-                                                            </span>
-                                                        </div>
-                                                        {(order.driver.phone ||
-                                                            order.driver
-                                                                .deliveryProfile
-                                                                ?.profile?.user
-                                                                ?.phone) && (
-                                                            <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-500">
-                                                                <Phone
-                                                                    size={14}
-                                                                    className="text-slate-500"
-                                                                />
-                                                                <p className="text-sm font-semibold">
-                                                                    {order
-                                                                        .driver
-                                                                        .phone ||
-                                                                        order
-                                                                            .driver
-                                                                            .deliveryProfile
-                                                                            ?.profile
-                                                                            ?.user
-                                                                            ?.phone}
-                                                                </p>
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            </div>
+                                            <OrderDriverIdentity driver={order.driver} snapshot={order.driverInfo} orderStatus={order.status} />
 
                                             {/* Commission & Earnings (Freelancer) */}
                                             {order.driverCommissionType && (

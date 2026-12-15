@@ -193,5 +193,6 @@
         "emptyHint": "جرّب حالة أخرى أو امسح الفلاتر لعرض المزيد من الطلبات.",
         "detailTitle": "تفاصيل الطلب",
         "advanceTo": "نقل إلى {{status}}"
-    }
+    },
+    "deletedDriverAccount": "حساب مندوب محذوف"
 }

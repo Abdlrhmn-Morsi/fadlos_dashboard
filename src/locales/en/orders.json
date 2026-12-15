@@ -197,5 +197,6 @@
         "advanceTo": "Move to {{status}}"
     },
     "itemsCount_one": "{{count}} item",
-    "itemsCount_other": "{{count}} items"
+    "itemsCount_other": "{{count}} items",
+    "deletedDriverAccount": "Deleted driver account"
 }

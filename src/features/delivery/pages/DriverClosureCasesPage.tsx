@@ -1,4 +1,5 @@
 import DriverEvidenceOperations from '../components/DriverEvidenceOperations';
+import { isAxiosError } from 'axios';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -29,23 +30,34 @@ export default function DriverClosureCasesPage() {
     const alive = useRef(true);
     const actionPending = useRef(false);
     useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+    const currentCaseId = current?.id;
     const load = useCallback(async () => {
         setLoading(true);
-        try { const data = await listClosureCases(platform, page); if (alive.current) setRows(data); }
+        try {
+            const [data, detail] = await Promise.all([
+                listClosureCases(platform, page),
+                currentCaseId ? closureCaseDetail(currentCaseId) : Promise.resolve(undefined),
+            ]);
+            if (alive.current) { setRows(data); if (detail) setCurrent(detail); }
+        }
         catch { if (alive.current) setMessage(t('closure.failed')); }
         finally { if (alive.current) setLoading(false); }
-    }, [platform, page, t]);
+    }, [platform, page, t, currentCaseId]);
     useEffect(() => { void load(); }, [load]);
     async function perform(action: () => Promise<void>) {
         if (actionPending.current) return;
         actionPending.current = true; setBusy(true); setMessage('');
         try { await action(); }
-        catch { if (alive.current) setMessage(t('closure.failed')); }
+        catch (error) {
+            const response = isAxiosError<{ message?: unknown }>(error) ? error.response : undefined;
+            const detail = response?.status && response.status < 500 ? response.data?.message : undefined;
+            if (alive.current) setMessage(typeof detail === 'string' && detail.trim() && detail.length <= 500 ? detail : t('closure.failed'));
+        }
         finally { actionPending.current = false; if (alive.current) setBusy(false); }
     }
     return <div className="workspace-page p-6 space-y-6">
         <div className="flex flex-wrap justify-between gap-4"><h1 className="workspace-page-title">{t('closure.title')}</h1>
-            <button className="workspace-button workspace-button-secondary" disabled={loading || busy} onClick={() => void load()}>{t('closure.refresh')}</button></div>
+            <button className="workspace-button workspace-button-secondary" disabled={loading || busy} onClick={() => { setMessage(''); void load(); }}>{t('closure.refresh')}</button></div>
         <p>{t(platform ? 'closure.platformIntro' : 'closure.storeIntro')}</p>
         <p role="status" aria-live="polite">{message}</p>
         {loading ? <LoadingSkeleton /> : rows.length === 0 ? <p>{t('closure.empty')}</p> :
