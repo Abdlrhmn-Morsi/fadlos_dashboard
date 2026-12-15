@@ -61,7 +61,7 @@ export default function DriverEvidenceReview({ evidenceId, onClose }: { evidence
                             if (alive.current) setMessage(`${t('closure.holdPending')} ${next.id}`);
                         })}>{t('closure.createHold')}</button>
                     {(view.holds || []).filter(hold => !hold.releasedAt).map(hold => <div key={hold.id} className="workspace-panel p-3 space-y-2">
-                        <p>{hold.reason}</p><p>{t('closure.holdReviewDate')}: {new Date(hold.reviewAt).toLocaleDateString('en-CA')}</p>
+                        <p>{hold.reason}</p><p>{t('closure.holdReviewDate')}: {new Date(hold.reviewAt).toLocaleDateString('en-CA', { numberingSystem: 'latn' })}</p>
                         <button className="workspace-button workspace-button-secondary" disabled={busy || !password || reason.trim().length < 8 || hold.createdBy===user?.id}
                             onClick={() => perform(async proof => {
                                 await reviewEvidenceHold(hold.id, { ...proof, action: hold.approvedBy ? 'release' : 'approve' });

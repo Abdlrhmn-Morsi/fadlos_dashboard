@@ -9,8 +9,7 @@ import {
     CheckCircle,
     XCircle,
     User,
-    Trash2,
-    Edit,
+    UserMinus,
     Bike,
     Footprints,
     Package,
@@ -1053,44 +1052,6 @@ const DeliveryDriversList = ({
                                                 {view === 'active' && (
                                                     <>
                                                         {hasPermission(
-                                                            Permissions.DELIVERY_DRIVERS_UPDATE,
-                                                        ) &&
-                                                            driver.storeDriverStatus ===
-                                                                'ACCEPTED' &&
-                                                            driver
-                                                                .deliveryProfile
-                                                                ?.driverType !==
-                                                                'FREELANCER' && (
-                                                                <button
-                                                                    onClick={(
-                                                                        e,
-                                                                    ) => {
-                                                                        e.stopPropagation();
-                                                                        navigate(
-                                                                            `/delivery-drivers/edit/${driver.id}`,
-                                                                            {
-                                                                                state: {
-                                                                                    from:
-                                                                                        location.pathname +
-                                                                                        location.search,
-                                                                                },
-                                                                            },
-                                                                        );
-                                                                    }}
-                                                                    className="workspace-icon-button p-2 text-slate-500 hover:text-primary rounded transition-colors"
-                                                                    title={t(
-                                                                        'actions.edit',
-                                                                        'Edit',
-                                                                    )}
-                                                                >
-                                                                    <Edit
-                                                                        size={
-                                                                            18
-                                                                        }
-                                                                    />
-                                                                </button>
-                                                            )}
-                                                        {hasPermission(
                                                             Permissions.DELIVERY_DRIVERS_DELETE,
                                                         ) && (
                                                             <button
@@ -1104,11 +1065,10 @@ const DeliveryDriversList = ({
                                                                 }}
                                                                 className="workspace-icon-button p-2 text-slate-500 hover:text-red-600 rounded transition-colors"
                                                                 title={t(
-                                                                    'actions.remove',
-                                                                    'Remove',
+                                                                    'delivery:drivers.remove_title',
                                                                 )}
                                                             >
-                                                                <Trash2
+                                                                <UserMinus
                                                                     size={18}
                                                                 />
                                                             </button>

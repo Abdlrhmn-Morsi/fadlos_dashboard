@@ -16,7 +16,6 @@ import {
     ShieldCheck,
     User,
     MapPin,
-    Edit,
     Calendar,
     ExternalLink,
     Map,
@@ -143,12 +142,6 @@ const DriverDetail: React.FC = () => {
     const isSystemAdmin =
         authUser?.role === UserRole.ADMIN ||
         authUser?.role === UserRole.SUPER_ADMIN;
-
-    // Store levels can only edit store drivers. System admins can edit both.
-    const canEdit =
-        hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) &&
-        (isSystemAdmin ||
-            driver?.deliveryProfile?.driverType === 'STORE_DRIVER');
 
     const canToggleAvailability =
         hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) &&
@@ -487,20 +480,7 @@ const DriverDetail: React.FC = () => {
                     <span className="text-sm font-semibold  ">{t('back')}</span>
                 </button>
 
-                {canEdit && (
-                    <button
-                        onClick={() =>
-                            navigate(`/delivery-drivers/edit/${driver.id}`, {
-                                state: { from: backUrl },
-                            })
-                        }
-                        className="workspace-button flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary text-white font-semibold rounded-lg shadow-none shadow-none dark:shadow-none transition-all text-sm active:scale-95"
-                        aria-label={String(t('delivery:drivers.edit_title'))}
-                    >
-                        <Edit size={16} />
-                        {t('delivery:drivers.edit_title')}
-                    </button>
-                )}
+
             </div>
 
             {/* Profile Overview Banner */}

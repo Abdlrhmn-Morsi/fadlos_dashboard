@@ -1,5 +1,6 @@
 {
   "drivers": {
+    "app_registration_notice": "Drivers create their own accounts in the Fadlos Driver app and request to work with your store. Their personal profiles and documents are managed by the drivers.",
     "title": "Store Drivers",
     "add_new": "Add Driver",
     "verification": {

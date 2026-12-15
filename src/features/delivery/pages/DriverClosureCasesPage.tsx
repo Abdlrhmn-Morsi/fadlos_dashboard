@@ -67,8 +67,8 @@ export default function DriverClosureCasesPage() {
                     <h2 className="font-semibold">{t(`closure.kinds.${row.kind}`)}</h2>
                     <p>{t(`closure.status.${row.status}`)}</p>
                     {overdue && <p className="font-semibold">{t('closure.overdue')}</p>}
-                    <p>{t('closure.responseDue')}: <time dateTime={row.responseDueAt}>{new Date(row.responseDueAt).toLocaleDateString('en-CA')}</time></p>
-                    <p>{t('closure.reviewDue')}: <time dateTime={row.reviewDueAt}>{new Date(row.reviewDueAt).toLocaleDateString('en-CA')}</time></p>
+                    <p>{t('closure.responseDue')}: <time dateTime={row.responseDueAt}>{new Date(row.responseDueAt).toLocaleDateString('en-CA', { numberingSystem: 'latn' })}</time></p>
+                    <p>{t('closure.reviewDue')}: <time dateTime={row.reviewDueAt}>{new Date(row.reviewDueAt).toLocaleDateString('en-CA', { numberingSystem: 'latn' })}</time></p>
                     <p className="break-all">{t('closure.driver')}: {row.deliveryId}</p>
                     {platform ? <button className="workspace-button workspace-button-secondary" disabled={busy} onClick={() => perform(async () => { const detail = await closureCaseDetail(row.id); if (alive.current) setCurrent(detail); })}>{t('closure.openCase')}</button> :
                         !closureTerminal(row.status) && hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) && <button className="workspace-button workspace-button-secondary" disabled={busy} onClick={() => { setStoreCase(row.id); setStoreReason(''); }}>{t('closure.storeResponse')}</button>}

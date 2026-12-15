@@ -168,3 +168,24 @@ test('view-only and status-update-only staff cannot open driver assignment', () 
         assert.equal(assignment.type(assignment.props).type, 'Navigate');
     }
 });
+
+test('legacy driver create/edit URLs redirect for owners and staff even with old grants', () => {
+    for (const role of [roles.STORE_OWNER, roles.EMPLOYEE, roles.SUPER_ADMIN]) {
+        const routes = routesFor(role, [], [Permissions.DELIVERY_DRIVERS_CREATE, Permissions.DELIVERY_DRIVERS_UPDATE]);
+        for (const path of ['delivery-drivers/new', 'delivery-drivers/edit/:id']) {
+            const element = routes.find(route => route.props.path === path).props.element;
+            assert.equal(element.type, 'Navigate');
+            assert.equal(element.props.to, '/delivery-drivers');
+            assert.equal(element.props.replace, true);
+        }
+    }
+});
+
+test('retired driver account-review routes no longer mount approval forms', () => {
+    const routes = routesFor(roles.SUPER_ADMIN);
+    for (const [path, to] of [['drivers/closure', '/'], ['delivery-drivers/closure', '/delivery-drivers']]) {
+        const element = routes.find(route => route.props.path === path).props.element;
+        assert.equal(element.type, 'Navigate');
+        assert.equal(element.props.to, to);
+    }
+});

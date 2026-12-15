@@ -548,10 +548,6 @@ const DashboardLayout: React.FC = () => {
                                 </>
                             )}
 
-                            {hasAdminPermission(AdminPermissions.DRIVER_CLOSURE_VIEW) && (
-                                <SidebarItem to="/drivers/closure" icon={ShieldCheck}
-                                    label={t('delivery:closure.title')} collapsed={collapsed} />
-                            )}
                             {/* Verification Section */}
                             {(hasAdminPermission(
                                 AdminPermissions.STORE_VERIFICATION_VIEW,

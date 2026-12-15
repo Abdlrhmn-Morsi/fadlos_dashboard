@@ -18,13 +18,17 @@ for (const language of ['en', 'ar']) {
         '../../../contexts/operational-cache': { invalidateOrderCycleCaches() {} },
         'react-router-dom': { useNavigate: () => () => {}, useParams: () => ({}), useLocation: () => ({}), Link: 'a' },
     };
-    test(`driver photo upload exposes a translated instruction and accessible input name (${language})`, () => {
-        const form = componentHarness(new URL('./DeliveryDriverForm.tsx', import.meta.url), dependencies);
-        const view = form.render();
+    test(`driver list explains app registration and has no account creation action (${language})`, () => {
+        const page = componentHarness(new URL('../pages/DeliveryDriversPage.tsx', import.meta.url), {
+            ...dependencies,
+            'react-router-dom': { Link: 'a', useSearchParams: () => [new URLSearchParams(), () => {}] },
+            '../components': { DeliveryDriversList: 'div', FreelancerMarketplace: 'div' },
+        });
+        const view = page.render();
         const html = renderToStaticMarkup(view);
-        assert(!html.includes('common.click_to_upload'), 'upload instruction must resolve the common namespace');
-        const photoInput = elements(view).find(element => element.type === 'input' && element.props.type === 'file' && element.props['aria-label'] === i18n.t('common:click_to_upload'));
-        assert(photoInput, 'avatar upload must have the translated accessible name');
+        assert(html.includes(i18n.t('delivery:drivers.app_registration_notice')));
+        assert(!html.includes(i18n.t('delivery:drivers.add_new')));
+        assert(!elements(view).some(element => element.props?.href === '/delivery-drivers/new'));
     });
     test(`sending a Pending invitation reports sent, not hired (${language})`, async () => {
         const messages = [];
@@ -76,52 +80,5 @@ for (const language of ['en', 'ar']) {
         assert.deepEqual(cancelled, ['invitation']);
         assert.equal(marketplace.states[0][0].hiringStatus, null);
         assert.equal(marketplace.states[0][0].hiringRequestId, null);
-    });
-    test(`successful company-driver creation reports account creation after saving (${language})`, async () => {
-        const messages = [], errors = [], destinations = [], created = [];
-        let completeCreation;
-        let invalidations = 0;
-        const saved = new Promise(resolve => { completeCreation = resolve; });
-        const form = componentHarness(new URL('./DeliveryDriverForm.tsx', import.meta.url), {
-            ...dependencies,
-            'react-router-dom': { useNavigate: () => destination => destinations.push(destination), useParams: () => ({}), useLocation: () => ({}), Link: 'a' },
-            '../../../utils/toast': { toast: { success: message => messages.push(message), error: message => errors.push(message) } },
-            '../../../contexts/operational-cache': { invalidateOrderCycleCaches() { invalidations++; } },
-            '../api/delivery-drivers.api': {
-                createStoreDriver: data => { created.push(data); return saved; },
-                updateStoreDriver: () => assert.fail('creation must use the company-driver create endpoint'),
-            },
-        }, [false, false, { name: 'QA Store Driver', username: 'qa_driver', email: 'c2.d2@example.test', phone: '01099004002', password: '12345678', vehicleType: 'motorcycle', townIds: ['town'], placeIds: ['place'] }]);
-        const submitting = elements(form.render()).find(element => element.type === 'form').props.onSubmit({ preventDefault() {} });
-        assert.equal(created.length, 1);
-        assert.equal(created[0].email, 'c2.d2@example.test');
-        assert.equal(created[0].vehicleType, 'motorcycle');
-        assert.equal(messages.length, 0, 'success cannot be announced before creation completes');
-        assert.equal(destinations.length, 0);
-        completeCreation({ id: 'created-company-driver' });
-        await submitting;
-        assert.deepEqual(messages, [language === 'ar' ? 'تم إنشاء حساب مندوب المتجر بنجاح.' : 'Store driver account created successfully.']);
-        assert.equal(errors.length, 0);
-        assert.equal(invalidations, 1);
-        assert.deepEqual(destinations, ['/delivery-drivers']);
-        assert.equal(form.states[0], false);
-    });
-    test(`company-driver updates retain their update confirmation (${language})`, async () => {
-        const messages = [], updated = [];
-        const data = { name: 'QA Store Driver', username: 'qa_driver', email: 'c2.d2@example.test', phone: '01099004002', password: '', vehicleType: 'motorcycle', townIds: [], placeIds: [] };
-        const form = componentHarness(new URL('./DeliveryDriverForm.tsx', import.meta.url), {
-            ...dependencies,
-            'react-router-dom': { useNavigate: () => () => {}, useParams: () => ({ id: 'existing-company-driver' }), useLocation: () => ({}), Link: 'a' },
-            '../../../utils/toast': { toast: { success: message => messages.push(message), error() {} } },
-            '../api/delivery-drivers.api': {
-                createStoreDriver: () => assert.fail('editing must not create another account'),
-                updateStoreDriver: async (id, payload) => updated.push({ id, payload }),
-            },
-        }, [false, false, data, [], [], [], '', null, null, data]);
-        await elements(form.render()).find(element => element.type === 'form').props.onSubmit({ preventDefault() {} });
-        assert.equal(updated.length, 1);
-        assert.equal(updated[0].id, 'existing-company-driver');
-        assert(!('password' in updated[0].payload), 'unchanged empty passwords remain omitted');
-        assert.deepEqual(messages, [i18n.t('common:update_success')]);
     });
 }

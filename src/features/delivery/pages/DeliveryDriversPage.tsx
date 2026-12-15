@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
@@ -6,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { ConfirmModal } from '../../../components/ConfirmModal';
 import { DeliveryDriversList, FreelancerMarketplace } from '../components';
 import { useTranslation } from 'react-i18next';
-import { Truck, Globe, Clock, Plus, Crown } from 'lucide-react';
+import { Truck, Globe, Clock } from 'lucide-react';
 import clsx from 'clsx';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import {
@@ -17,23 +16,15 @@ import {
     respondToTransition,
     getPendingCounts,
 } from '../api/delivery-drivers.api';
-import { useAuth } from '../../../contexts/AuthContext';
 import { useCache } from '../../../contexts/CacheContext';
 import { invalidateOrderCycleCaches } from '../../../contexts/operational-cache';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { Permissions } from '../../../types/permissions';
-import { getMySubscriptionUsage } from '../../subscriptions/api/subscriptions.api';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from '../../../utils/toast';
-import { useSubscription } from '../../../hooks/useSubscription';
 
 const DeliveryDriversPage = () => {
     const { t } = useTranslation(['common', 'dashboard', 'delivery']);
     const { isRTL } = useLanguage();
-    const navigate = useNavigate();
-    const location = useLocation();
-    const { hasPermission } = useAuth();
     const { invalidateCache } = useCache();
-    const { usage } = useSubscription();
     const [searchParams, setSearchParams] = useSearchParams();
 
     const mainTabParam = searchParams.get('mainTab');
@@ -277,72 +268,11 @@ const DeliveryDriversPage = () => {
                 <h1 className="workspace-page-title text-2xl font-semibold text-slate-900 dark:text-white">
                     {t('delivery:drivers.title')}
                 </h1>
-                {hasPermission(Permissions.DELIVERY_DRIVERS_CREATE) &&
-                    (usage &&
-                    usage.limits.drivers !== -1 &&
-                    (usage.usage?.drivers || 0) >= usage.limits.drivers ? (
-                        <button
-                            onClick={() => navigate('/subscription')}
-                            className="workspace-button px-6 py-2.5 bg-primary     text-white font-semibold rounded-lg transition-all shadow-none flex items-center justify-center gap-2"
-                            title={t('common:upgradeRequired', {
-                                feature: t('common:storeDriversLimit', {
-                                    defaultValue: 'store drivers',
-                                }),
-                            })}
-                        >
-                            <Crown size={18} className="text-amber-100" />
-                            <span>{t('delivery:drivers.add_new')}</span>
-                        </button>
-                    ) : (
-                        <button
-                            onClick={async () => {
-                                try {
-                                    const usageData =
-                                        await getMySubscriptionUsage();
-                                    if (
-                                        usageData.limits.drivers !== -1 &&
-                                        (usageData.usage?.drivers || 0) >=
-                                            usageData.limits.drivers
-                                    ) {
-                                        toast.error(
-                                            t('common:upgradeRequired', {
-                                                feature: t(
-                                                    'common:storeDriversLimit',
-                                                    {
-                                                        defaultValue:
-                                                            'store drivers',
-                                                    },
-                                                ),
-                                            }),
-                                        );
-                                        navigate('/subscription');
-                                        return;
-                                    }
-                                    navigate('/delivery-drivers/new', {
-                                        state: {
-                                            from:
-                                                location.pathname +
-                                                location.search,
-                                        },
-                                    });
-                                } catch (err) {
-                                    navigate('/delivery-drivers/new', {
-                                        state: {
-                                            from:
-                                                location.pathname +
-                                                location.search,
-                                        },
-                                    });
-                                }
-                            }}
-                            className="workspace-button px-6 py-2.5 bg-primary hover:bg-primary text-white font-semibold rounded-lg transition-all shadow-none flex items-center gap-2"
-                            aria-label={String(t('delivery:drivers.add_new'))}
-                        >
-                            <Plus size={18} />
-                            {t('delivery:drivers.add_new')}
-                        </button>
-                    ))}
             </div>
+
+            <p className="text-sm text-slate-600 dark:text-slate-300">
+                {t('delivery:drivers.app_registration_notice')}
+            </p>
 
             <div className="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
                 <button
@@ -423,7 +353,6 @@ const DeliveryDriversPage = () => {
 
             {activeTab === 'my-drivers' && (
               <>
-                <Link className="workspace-button workspace-button-secondary" to="/delivery-drivers/closure">{t('delivery:closure.title')}</Link>
                 <DeliveryDriversList pendingCounts={pendingCounts} />
               </>
             )}

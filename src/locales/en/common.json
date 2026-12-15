@@ -462,16 +462,16 @@
             "description": "• See list of all delivery drivers\n• View driver profiles and statistics"
         },
         "delivery_drivers.create": {
-            "name": "Create Drivers",
-            "description": "• Add new store drivers\n• Register freelancers"
+            "name": "Manage Driver Hiring",
+            "description": "• Invite drivers and respond to work requests without creating their accounts"
         },
         "delivery_drivers.update": {
-            "name": "Update Drivers",
-            "description": "• Edit driver information\n• Toggle driver status and availability"
+            "name": "Manage Driver Work Status",
+            "description": "• Manage driver status and availability within the store"
         },
         "delivery_drivers.delete": {
-            "name": "Delete Drivers",
-            "description": "• Remove drivers from the system"
+            "name": "End Driver Employment",
+            "description": "• End a driver work relationship with this store without deleting their account"
         },
         "cash_settlement.read": {
             "name": "View Cash Settlements",

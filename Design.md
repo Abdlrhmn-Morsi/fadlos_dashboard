@@ -510,3 +510,9 @@ fields after retention expiry must not fall back to newer profile information.
 Closure review Refresh updates both the list and the selected request, clearing
 old errors. Rejected actions show the public operational reason; server failures
 retain the generic safe message.
+
+## Driver account ownership
+
+Drivers register in the Driver app. The dashboard has no driver account creation or personal-profile editing form; legacy create/edit URLs return to the driver list. Stores retain employment, delivery assignment, availability and settlement actions. Removing a driver from a store ends only that work relationship and preserves the platform account and order history.
+
+The account-request approval queue is retired from both portals. Store drivers and freelancers manage their own profiles and close their own accounts after verified email and work/cash checks. Retained personal records remain restricted; closing an account preserves order and financial history.

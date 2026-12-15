@@ -19,36 +19,6 @@ export const getSuggestedNextDriver = async (params: { townId?: string; placeId?
     }
 };
 
-export const createStoreDriver = async (data: any) => {
-    try {
-        const formData = new FormData();
-        Object.keys(data).forEach(key => {
-            if (['avatar', 'identityImageFront', 'identityImageBack', 'identityImageSelfie'].includes(key)) {
-                if (data[key] instanceof File) {
-                    formData.append(key, data[key]);
-                }
-            } else {
-                if (data[key] !== undefined && data[key] !== null) {
-                    if (Array.isArray(data[key])) {
-                        data[key].forEach((val: any) => formData.append(key, val));
-                    } else {
-                        formData.append(key, data[key]);
-                    }
-                }
-            }
-        });
-
-        const response = await apiService.post('/delivery-drivers/store-driver', formData, {
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
-        });
-        return response.data || response;
-    } catch (error) {
-        throw error;
-    }
-};
-
 export const searchFreelancers = async (params: {
     page?: number;
     limit?: number;
@@ -162,36 +132,6 @@ export const getDriverById = async (driverId: string, isSystemAdmin?: boolean) =
         const endpoint = isSystemAdmin ? `/delivery-drivers/${driverId}` : `/delivery-drivers/store-drivers/${driverId}`;
         const response = await apiService.get(endpoint);
         return response;
-    } catch (error) {
-        throw error;
-    }
-};
-
-export const updateStoreDriver = async (driverId: string, data: any) => {
-    try {
-        const formData = new FormData();
-        Object.keys(data).forEach(key => {
-            if (['avatar', 'identityImageFront', 'identityImageBack', 'identityImageSelfie'].includes(key)) {
-                if (data[key] instanceof File) {
-                    formData.append(key, data[key]);
-                }
-            } else {
-                if (data[key] !== undefined && data[key] !== null) {
-                    if (Array.isArray(data[key])) {
-                        data[key].forEach((val: any) => formData.append(key, val));
-                    } else {
-                        formData.append(key, data[key]);
-                    }
-                }
-            }
-        });
-
-        const response = await apiService.patch(`/delivery-drivers/${driverId}`, formData, {
-            headers: {
-                'Content-Type': 'multipart/form-data',
-            },
-        });
-        return response.data || response;
     } catch (error) {
         throw error;
     }
