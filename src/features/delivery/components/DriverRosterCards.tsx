@@ -142,7 +142,7 @@ export default function DriverRosterCards({
                                     className="workspace-icon-button"
                                     disabled={pending}
                                     onClick={() => onRemove(driver.id)}
-                                    aria-label={t('workflow.removeMembership')}
+                                    aria-label={t('drivers.remove_title')}
                                 >
                                     <UserMinus size={18} />
                                 </button>

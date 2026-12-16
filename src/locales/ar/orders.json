@@ -171,7 +171,7 @@
     "confirmedForDelivery": "هذه الطلبات مؤكدة للتوصيل",
     "batchAssignConfirmTitle": "تأكيد التعيين",
     "batchAssignConfirmMessage": "هل أنت متأكد من رغبتك في تعيين {{count}} طلبات إلى {{driverName}}؟",
-    "batchAssignDriverWarning": "ملاحظة: لا يمكنك تعيين أي طلبات إضافية لهذا السائق حتى يقوم بتسليم الطلبات الحالية أولاً.",
+    "batchAssignDriverWarning": "يعتمد إسناد الطلبات على السعة المتبقية وجاهزية المندوب. يتوقف إسناد طلبات جديدة أثناء تسليم العمل بعد الموافقة على الاستقالة.",
     "assignmentRule": "قاعدة الخدمات اللوجستية",
     "searchOrders": "ابحث عن الطلبات بالاسم أو رقم الهاتف...",
     "rejectAssignedOrder": "رفض إسناد الطلب",

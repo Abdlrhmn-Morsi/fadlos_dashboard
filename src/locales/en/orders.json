@@ -173,7 +173,7 @@
     "confirmedForDelivery": "These orders are confirmed for delivery",
     "batchAssignConfirmTitle": "Confirm Assignment",
     "batchAssignConfirmMessage": "Are you sure you want to assign {{count}} orders to {{driverName}}?",
-    "batchAssignDriverWarning": "Note: You cannot assign any more orders to this driver until they deliver the current ones first.",
+    "batchAssignDriverWarning": "Assignments depend on remaining capacity and driver readiness. No new orders can be assigned during resignation handover.",
     "assignmentRule": "Logistics Rule",
     "searchOrders": "Search orders by customer name or phone...",
     "rejectAssignedOrder": "Decline assignment",
