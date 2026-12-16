@@ -96,6 +96,7 @@ for (const language of ['en', 'ar']) {
         let nodes = elements(f.render({ trip, isRTL: language === 'ar', onRetry() {} }));
         assert(nodes.some(node => node.props?.children === strings.dispatch.waitingAck));
         assert(nodes.some(node => node.props?.children === strings.dispatch.salaryHelp));
+        assert(nodes.some(node => node.type === 'p' && node.props.className === 'dispatch-cash' && node.props.children[0] === strings.dispatch.cash));
         assert(nodes.some(node => node.type === 'details'));
         nodes = elements(f.render({ trip: { ...trip, state: 'delivering', orders: [{ ...trip.orders[0], collected: true }], driverType: 'FREELANCER' }, isRTL: false, onRetry() {} }));
         assert(nodes.some(node => node.props?.children === strings.dispatch.freelancerHelp));

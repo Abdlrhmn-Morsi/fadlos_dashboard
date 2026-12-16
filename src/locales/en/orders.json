@@ -255,7 +255,7 @@
         "collected": "Collected",
         "foodReady": "Food ready",
         "foodPreparing": "Food being prepared",
-        "cash": "Cash to collect:",
+        "cash": "Cash to hand over to store:",
         "currency": "EGP",
         "problemReported": "The driver reported a problem. Review this trip before taking recovery action.",
         "recovery": "Release and rematch before pickup",
