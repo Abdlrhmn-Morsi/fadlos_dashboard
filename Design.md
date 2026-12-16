@@ -542,3 +542,7 @@ Preparation uses an editable integer-minute form under order-update permission i
 Cash labels distinguish customer payment from settlement: dispatch `cashToCollect` retains existing collectionAmount semantics and must read “Cash to hand over to store” (المبلغ المطلوب تسليمه للمتجر), not an amount to collect from the customer. Customer payment remains the individual order total.
 
 Unassigned exception orders expose “Prepare again” only to the store owner or staff with both order-update and driver-assignment permissions. Recovery requires a trimmed reason and 1–240 preparation minutes, clearly requests fresh food and a new Ready confirmation, and never merely extends an expired pickup cutoff. Keep the original creation time, money and history. Server conflicts refresh canonical state; disable duplicate submissions and retain the reason after failures. Reserved/assigned orders use trip recovery instead.
+
+A dispatch-reserved order without a committed deliveryId is waiting for an offer response, including Add to Route. Both progress and logistics show the localized waiting message and permission-gated dispatch workspace link instead of legacy assignment controls. An ordinary unreserved order retains manual assignment, and accepted assignments retain the driver identity.
+
+For any managed dispatch trip, logistics keeps the accepted driver identity but routes operational review to the dispatch workspace. Do not show legacy reassign/unassign buttons or customer delivery PINs there. Ordinary unmanaged order controls remain unchanged.

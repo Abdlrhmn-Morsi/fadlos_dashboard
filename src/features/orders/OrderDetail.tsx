@@ -1,10 +1,12 @@
 import PrepareOrderAction from './dispatch/PrepareOrderAction';
+import DispatchReservationNotice from './dispatch/DispatchReservationNotice';
+import { isDispatchReservation } from './dispatch/dispatch-policy';
 import './dispatch/dispatch.css';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import {
     ArrowLeft,
     Clock,
@@ -62,6 +64,7 @@ const OrderDetail = () => {
     const { user, hasPermission } = useAuth();
     const { invalidateCache, updateCacheItem, getCache, setCache } = useCache();
     const [order, setOrder] = useState<any>(null);
+    const pendingDispatchOffer = isDispatchReservation(order);
     const [loading, setLoading] = useState(true);
     const [updating, setUpdating] = useState(false);
 
@@ -594,6 +597,7 @@ const OrderDetail = () => {
                     </div>
                 </header>
                 <OrderProgress
+                    dispatchReserved={pendingDispatchOffer}
                     preparationAction={hasPermission(Permissions.ORDERS_UPDATE) ? <PrepareOrderAction orderId={id!} status={order.status} onPrepared={() => { invalidateOrderCycleCaches(invalidateCache, [id!]); void fetchOrder(); }} /> : undefined}
                     status={order.status}
                     canUpdate={hasPermission(Permissions.ORDERS_UPDATE)}
@@ -1118,10 +1122,11 @@ const OrderDetail = () => {
                                     {t('logistics', 'Logistics')}
                                 </h2>
 
-                                {order.driver ? (
+                                {pendingDispatchOffer ? <DispatchReservationNotice canOpenDispatch={hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)} /> : order.driver ? (
                                     <div className="space-y-4">
                                         <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 transition-all hover:border-primary/20 dark:hover:border-primary/30">
                                             <OrderDriverIdentity driver={order.driver} snapshot={order.driverInfo} orderStatus={order.status} />
+                                            {order.dispatchTripId && <Link className="workspace-button workspace-button-secondary" to="/orders/dispatch">{t('dispatch.openWorkspace')}</Link>}
 
                                             {/* Commission & Earnings (Freelancer) */}
                                             {order.driverCommissionType && (
@@ -1188,7 +1193,7 @@ const OrderDetail = () => {
                                             )}
 
                                             {/* Action Buttons at the bottom of the card */}
-                                            {order.status !==
+                                            {!order.dispatchTripId && order.status !==
                                                 OrderStatus.OUT_FOR_DELIVERY &&
                                                 order.status !==
                                                     OrderStatus.DELIVERED &&
@@ -1245,7 +1250,7 @@ const OrderDetail = () => {
                                                 )}
                                         </div>
 
-                                        {order.deliveryPin &&
+                                        {!order.dispatchTripId && order.deliveryPin &&
                                             (user?.role ===
                                                 UserRole.STORE_OWNER ||
                                                 user?.role ===

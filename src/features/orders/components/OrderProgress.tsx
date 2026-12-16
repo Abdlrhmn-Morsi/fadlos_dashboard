@@ -3,6 +3,7 @@ import { Check, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { orderProgress } from '../order-progress';
+import DispatchReservationNotice from '../dispatch/DispatchReservationNotice';
 export default function OrderProgress({
     status,
     canUpdate,
@@ -12,6 +13,7 @@ export default function OrderProgress({
     canAssign = false,
     onAssign,
     preparationAction,
+    dispatchReserved = false,
 }: {
     status: string;
     canUpdate: boolean;
@@ -21,6 +23,7 @@ export default function OrderProgress({
     canAssign?: boolean;
     onAssign?: () => void;
     preparationAction?: ReactNode;
+    dispatchReserved?: boolean;
 }) {
     const { t } = useTranslation(['orders', 'dashboard', 'common']);
     const { isRTL } = useLanguage();
@@ -61,7 +64,8 @@ export default function OrderProgress({
                 })}
             </p>
             {status === 'ready' && <p>{t('dispatch.pickupHelp')}</p>}
-            {status === 'ready' && !hasAssignedDriver && (
+            {dispatchReserved && <DispatchReservationNotice canOpenDispatch={canAssign} />}
+            {status === 'ready' && !hasAssignedDriver && !dispatchReserved && (
                 <>
                     <p>{t('screens.assignDriverBeforeDispatch')}</p>
                     {canAssign && onAssign && (

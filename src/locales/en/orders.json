@@ -304,6 +304,8 @@
         "prepareAgain": "Prepare again",
         "recoverHelp": "Prepare fresh food again. Enter a reason and a new preparation time, then mark the order Ready only when the new food is ready. This restarts matching attempts; it does not extend the old pickup cutoff. Existing order history and amounts are preserved.",
         "confirmReprepare": "Confirm fresh preparation",
-        "recoverError": "Could not restart preparation. Refresh the order and try again."
+        "recoverError": "Could not restart preparation. Refresh the order and try again.",
+        "waitingDriverResponse": "Waiting for the driver to respond to the offer.",
+        "openWorkspace": "Open dispatch workspace"
     }
 }

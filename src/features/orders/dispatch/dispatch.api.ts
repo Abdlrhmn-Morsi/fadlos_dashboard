@@ -31,6 +31,12 @@ export interface DispatchWorkspace {
 }
 export interface DispatchPage { data: DispatchWorkspace; meta?: { totalPages?: number; page?: number } }
 export interface DispatchPreparationResult { orderId: string; status: 'preparing'; estimatedReadyTime: string }
+export interface DispatchOrderAssignment {
+    status?: string;
+    deliveryId?: string | null;
+    dispatchTripId?: string | null;
+    dispatch?: { assigned: boolean; pickedUp: boolean; phase: 'reserved' | 'pickup_open' | 'delivering' | 'closed' };
+}
 const payload = <T,>(body: T | { data: T }): T => body && typeof body === 'object' && 'data' in body ? body.data : body;
 export const dispatchApi = {
     settings: async () => payload<DispatchSettings>((await api.get('/dispatch/store/settings')).data),

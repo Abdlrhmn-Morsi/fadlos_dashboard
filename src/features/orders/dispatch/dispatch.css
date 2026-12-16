@@ -18,3 +18,5 @@
 @media(prefers-reduced-motion:no-preference){.dispatch-page .workspace-button {transition:background-color 180ms ease,border-color 180ms ease;}}
 
 .dispatch-order-recovery {width:100%;}.dispatch-order-recovery form {display:grid;gap:14px;max-width:38rem;padding:16px;margin-top:10px;border:1px solid var(--work-line);border-radius:8px;background:var(--work-bg);}.dispatch-order-recovery form>div {display:grid;gap:8px;}.dispatch-order-recovery label {font-size:13px;font-weight:650;}.dispatch-order-recovery :is(input,textarea) {width:100%;min-height:44px;}.dispatch-order-recovery textarea {resize:vertical;}.dispatch-order-recovery form>button {justify-self:start;}
+
+.dispatch-reservation-notice {display:grid;gap:12px;justify-items:start;}.dispatch-reservation-notice p {font-size:13px;line-height:1.7;color:var(--work-muted);}

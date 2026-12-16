@@ -1,4 +1,8 @@
-import type { DispatchSettings, DispatchTrip, SettingsDraft, TimingKey } from './dispatch.api';
+import type { DispatchOrderAssignment, DispatchSettings, DispatchTrip, SettingsDraft, TimingKey } from './dispatch.api';
+
+export function isDispatchReservation(order: DispatchOrderAssignment | null | undefined): boolean {
+    return !!order && !['delivered', 'returned', 'cancelled'].includes(order.status || '') && order.dispatch?.phase !== 'closed' && !order.deliveryId && !!(order.dispatchTripId || order.dispatch?.phase === 'reserved');
+}
 
 export const timingFields: { key: TimingKey; min: number; max: number }[] = [
     { key: 'offerTimeoutSeconds', min: 15, max: 300 },
