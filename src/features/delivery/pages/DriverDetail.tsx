@@ -1,6 +1,9 @@
+import '../driver-workspace.css';
+import DriverAssignmentStatus from '../components/DriverAssignmentStatus';
+import DriverResignationPanel from '../components/DriverResignationPanel';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { ConfirmModal } from '../../../components/ConfirmModal';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -71,9 +74,9 @@ const StatCard = ({ title, value, icon: Icon, color, trend }: any) => {
                     <p className="text-slate-500 dark:text-slate-500 text-xs font-semibold   mb-1">
                         {title}
                     </p>
-                    <h3 className="workspace-card-title text-2xl font-semibold text-slate-900 dark:text-slate-100 tabular-nums tracking-tight">
+                    <p className="workspace-card-title text-2xl font-semibold text-slate-900 dark:text-slate-100 tabular-nums tracking-tight">
                         {value}
-                    </h3>
+                    </p>
                 </div>
                 <div
                     className={clsx(
@@ -114,9 +117,9 @@ const DetailCard = ({
                 <div className="workspace-panel p-1.5 bg-white dark:bg-slate-800 rounded shadow-none border border-slate-100 dark:border-slate-700 text-primary dark:text-primary">
                     <Icon size={16} strokeWidth={2.5} />
                 </div>
-                <h3 className="workspace-card-title text-xs font-semibold   text-slate-800 dark:text-slate-200">
+                <h2 className="workspace-card-title text-xs font-semibold   text-slate-800 dark:text-slate-200">
                     {title}
-                </h3>
+                </h2>
             </div>
             {action && <div>{action}</div>}
         </div>
@@ -145,40 +148,29 @@ const DriverDetail: React.FC = () => {
 
     const canToggleAvailability =
         hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) &&
-        driver?.deliveryProfile?.driverType === 'STORE_DRIVER';
+        driver?.deliveryProfile?.driverType === 'STORE_DRIVER' &&
+        ['ACCEPTED', 'RESIGNATION_PENDING'].includes(driver?.storeDriverStatus);
 
-    const canToggleBusy = hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE);
-
+    const detailRequest = useRef(0);
+    const shiftInFlight = useRef(false);
+    const transitionInFlight = useRef(false);
     const handleToggleAvailability = async () => {
-        if (!id) return;
+        if (!id || shiftInFlight.current) return;
+        shiftInFlight.current = true;
+        const version = ++detailRequest.current;
         setToggling(true);
         try {
             await adminToggleDriverAvailability(id);
             invalidateOrderCycleCaches(invalidateCache);
             const response: any = await getDriverById(id);
-            setDriver(response.data || response);
+            if (version === detailRequest.current)
+                setDriver(response.data || response);
             toast.success(t('statusUpdated', 'Status updated successfully'));
         } catch (err) {
             console.error('Failed to toggle availability status:', err);
             toast.error(t('errorUpdatingStatus', 'Failed to update status'));
         } finally {
-            setToggling(false);
-        }
-    };
-
-    const handleToggleBusy = async () => {
-        if (!id) return;
-        setToggling(true);
-        try {
-            await adminToggleDriverBusy(id);
-            invalidateOrderCycleCaches(invalidateCache);
-            const response: any = await getDriverById(id);
-            setDriver(response.data || response);
-            toast.success(t('statusUpdated', 'Status updated successfully'));
-        } catch (err) {
-            console.error('Failed to toggle busy status:', err);
-            toast.error(t('errorUpdatingStatus', 'Failed to update status'));
-        } finally {
+            shiftInFlight.current = false;
             setToggling(false);
         }
     };
@@ -206,6 +198,7 @@ const DriverDetail: React.FC = () => {
     }>({ isOpen: false, status: '', rejectionReason: '', notes: '' });
 
     const [verifying, setVerifying] = useState(false);
+    const [documentsOpen, setDocumentsOpen] = useState(false);
 
     const confirmVerification = async () => {
         if (!id) return;
@@ -244,7 +237,9 @@ const DriverDetail: React.FC = () => {
     };
 
     const handleTransition = async () => {
-        if (!id || !actionModal.type) return;
+        if (!id || !actionModal.type || transitionInFlight.current) return;
+        transitionInFlight.current = true;
+        ++detailRequest.current;
         setTransitioning(true);
         try {
             if (actionModal.type === 'CONVERT_TO_STORE_DRIVER') {
@@ -273,14 +268,16 @@ const DriverDetail: React.FC = () => {
                 );
             } else if (actionModal.type === 'APPROVE_RESIGNATION') {
                 await respondToResignation(id, true);
-            invalidateOrderCycleCaches(invalidateCache);
+                invalidateOrderCycleCaches(invalidateCache);
                 toast.success(
                     t(
                         'delivery:drivers.resignation.approved',
                         'Resignation approved',
                     ),
                 );
-                navigate(backUrl);
+                const response: any = await getDriverById(id);
+                setDriver(response.data || response);
+                setActionModal({ isOpen: false, type: null });
                 return;
             } else if (actionModal.type === 'REJECT_RESIGNATION') {
                 await respondToResignation(
@@ -304,6 +301,7 @@ const DriverDetail: React.FC = () => {
             console.error('Transition action failed:', err);
             toast.error(err.response?.data?.message || t('common.error'));
         } finally {
+            transitionInFlight.current = false;
             setTransitioning(false);
             setActionModal({ isOpen: false, type: null });
         }
@@ -343,22 +341,41 @@ const DriverDetail: React.FC = () => {
     };
 
     useEffect(() => {
-        const fetchDriverDetail = async () => {
+        let mounted = true;
+        const fetchDriverDetail = async (initial = false) => {
             if (!id) return;
-            setLoading(true);
+            const version = ++detailRequest.current;
+            if (initial) setLoading(true);
             try {
                 const response = await getDriverById(id);
+                if (!mounted || version !== detailRequest.current) return;
                 setDriver(response.data || response);
                 setError(null);
-            } catch (err: any) {
-                console.error('Failed to fetch driver details:', err);
-                setError(t('failedToLoad'));
+            } catch {
+                if (mounted && version === detailRequest.current)
+                    if (initial) setError(t('failedToLoad'));
             } finally {
-                setLoading(false);
+                if (mounted && version === detailRequest.current)
+                    setLoading(false);
             }
         };
-
-        fetchDriverDetail();
+        void fetchDriverDetail(true);
+        const refresh = () => {
+            if (
+                document.visibilityState === 'visible' &&
+                !shiftInFlight.current &&
+                !transitionInFlight.current
+            )
+                void fetchDriverDetail();
+        };
+        const timer = window.setInterval(refresh, 60000);
+        window.addEventListener('focus', refresh);
+        return () => {
+            mounted = false;
+            detailRequest.current++;
+            window.clearInterval(timer);
+            window.removeEventListener('focus', refresh);
+        };
     }, [id, t]);
 
     const getStatusBadge = (status: string) => {
@@ -466,7 +483,7 @@ const DriverDetail: React.FC = () => {
     }
 
     return (
-        <div className="workspace-page min-h-screen bg-slate-50/50 dark:bg-slate-950 p-6 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="workspace-page driver-profile p-6 space-y-4">
             {/* Top Bar Navigation */}
             <div className="flex items-center justify-between">
                 <button
@@ -479,20 +496,16 @@ const DriverDetail: React.FC = () => {
                     </div>
                     <span className="text-sm font-semibold  ">{t('back')}</span>
                 </button>
-
-
             </div>
 
             {/* Profile Overview Banner */}
             <div className="relative group">
-                <div className="absolute inset-0 bg-primary   rounded-lg opacity-10 group-hover:opacity-15 transition-opacity blur-xl shadow-none -z-10" />
-                <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-lg shadow-none relative overflow-hidden">
+                <div className="workspace-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-xl shadow-none relative overflow-hidden">
                     {/* Abstract background pattern */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 dark:bg-primary rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl -z-0" />
 
-                    <div className="flex flex-col md:flex-row items-center gap-8 relative z-10">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 relative z-10">
                         <div className="relative">
-                            <div className="w-32 h-32 rounded-lg border-4 border-slate-50 dark:border-slate-800 overflow-hidden shadow-none bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-700">
+                            <div className="w-20 h-20 rounded-full border-4 shrink-0 border-slate-50 dark:border-slate-800 overflow-hidden shadow-none bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-200 dark:ring-slate-700">
                                 {driver.deliveryProfile?.avatarUrl ? (
                                     <img
                                         src={driver.deliveryProfile.avatarUrl}
@@ -688,46 +701,39 @@ const DriverDetail: React.FC = () => {
                                     )}
                             </div>
 
-                            {driver.storeDriverStatus ===
-                                'RESIGNATION_PENDING' && (
-                                <div className="mt-6 p-4 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-lg max-w-2xl">
-                                    <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400 mb-3">
-                                        <ShieldAlert size={18} />
-                                        <span className="text-sm font-semibold  ">
-                                            {t(
-                                                'delivery:drivers.resignation.request_received',
-                                            )}
-                                        </span>
-                                    </div>
-                                    {driver.resignationReason && (
-                                        <div className="workspace-panel mb-4 p-3 bg-white/80 dark:bg-slate-900/80 rounded border border-rose-200/50 dark:border-rose-900/30 text-sm text-slate-700 dark:text-slate-500 italic border-s-4 border-s-rose-500">
-                                            "{driver.resignationReason}"
-                                        </div>
-                                    )}
-                                    <div className="flex flex-wrap items-center gap-3">
-                                        <button
-                                            onClick={() =>
-                                                setActionModal({
-                                                    isOpen: true,
-                                                    type: 'APPROVE_RESIGNATION',
-                                                })
-                                            }
-                                            className="workspace-button px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold   rounded transition-all shadow-none shadow-none active:scale-95"
-                                            aria-label={String(t('delivery:workflow.completeExit'))}
-                                        >
-                                            {t('delivery:workflow.completeExit')}
-                                        </button>
-
-                                    </div>
-                                </div>
-                            )}
+                            <p className="driver-pay-note">
+                                {t(
+                                    driver.deliveryProfile?.driverType ===
+                                        'STORE_DRIVER'
+                                        ? 'delivery:handover.salary'
+                                        : 'delivery:handover.freelancerPay',
+                                )}
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
 
+            {driver.resignation && (
+                <DriverResignationPanel
+                    headingLevel={2}
+                    resignation={driver.resignation}
+                    reason={driver.resignationReason}
+                    busy={transitioning}
+                    onApprove={
+                        hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE)
+                            ? () =>
+                                  setActionModal({
+                                      isOpen: true,
+                                      type: 'APPROVE_RESIGNATION',
+                                  })
+                            : undefined
+                    }
+                />
+            )}
+
             {/* Performance Metrics Row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
                 <StatCard
                     title={t('delivery:drivers.stats.on_the_way_orders')}
                     value={driver.onTheWayOrdersCount || 0}
@@ -764,154 +770,34 @@ const DriverDetail: React.FC = () => {
             </div>
 
             {/* Detailed Content Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
                 {/* Left Side: Status, Vehicle & Operating Regions */}
-                <div className="lg:col-span-4 space-y-8">
-                    {/* Availability Card */}
-                    <DetailCard title={t('fields.status')} icon={Clock}>
-                        <div className="space-y-6">
-                            <div className="group/item">
-                                <div className="flex items-center justify-between mb-3">
-                                    <span className="text-[11px] font-semibold text-slate-500  ">
-                                        {t('fields.availability')}
-                                    </span>
-                                    <div className="flex items-center gap-3">
-                                        {canToggleAvailability && (
-                                            <label
-                                                className={
-                                                    'workspace-label ' +
-                                                    (clsx(
-                                                        'relative inline-flex items-center',
-                                                        !toggling
-                                                            ? 'cursor-pointer'
-                                                            : 'cursor-default',
-                                                    ) || '')
-                                                }
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    className="workspace-choice sr-only peer"
-                                                    checked={
-                                                        driver.deliveryProfile
-                                                            ?.isAvailableForWork
-                                                    }
-                                                    onChange={
-                                                        handleToggleAvailability
-                                                    }
-                                                    disabled={toggling}
-                                                    aria-label={String(
-                                                        t(
-                                                            'fields.availability',
-                                                        ),
-                                                    )}
-                                                />
-                                                <div className="w-12 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary dark:peer-checked:bg-primary shadow-none transition-all"></div>
-                                            </label>
-                                        )}
-                                        <div
-                                            className={clsx(
-                                                'flex items-center gap-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold   transition-all',
-                                                driver.deliveryProfile
-                                                    ?.isAvailableForWork &&
-                                                    driver.isAvailableForCurrentStore !==
-                                                        false
-                                                    ? 'bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-900/20 dark:border-emerald-800/50'
-                                                    : 'bg-slate-100 text-slate-500 border border-slate-200 dark:bg-slate-800 dark:border-slate-700',
-                                            )}
-                                        >
-                                            <span
-                                                className={clsx(
-                                                    'w-2 h-2 rounded-full',
-                                                    driver.deliveryProfile
-                                                        ?.isAvailableForWork &&
-                                                        driver.isAvailableForCurrentStore !==
-                                                            false
-                                                        ? 'bg-emerald-500 animate-pulse'
-                                                        : 'bg-slate-400',
-                                                )}
-                                            />
-                                            {driver.deliveryProfile
-                                                ?.isAvailableForWork &&
-                                            driver.isAvailableForCurrentStore !==
-                                                false
-                                                ? t('delivery:status.online')
-                                                : t('delivery:status.offline')}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-lg border border-slate-100 dark:border-slate-800/50 text-xs text-slate-500 dark:text-slate-500 leading-relaxed transition-colors group-hover/item:border-primary/20 dark:group-hover/item:border-primary/40">
-                                    {driver.deliveryProfile
-                                        ?.isAvailableForWork &&
-                                    driver.isAvailableForCurrentStore !== false
-                                        ? t('delivery:status.online_desc')
-                                        : t('delivery:status.offline_desc')}
-                                </div>
-                            </div>
-
-                            <div className="group/item pt-6 border-t border-slate-50 dark:border-slate-800">
-                                <div className="flex items-center justify-between mb-3">
-                                    <span className="text-[11px] font-semibold text-slate-500  ">
-                                        {t('delivery:status.busy')}
-                                    </span>
-                                    <div className="flex items-center gap-3">
-                                        {canToggleBusy && (
-                                            <label
-                                                className={
-                                                    'workspace-label ' +
-                                                    (clsx(
-                                                        'relative inline-flex items-center',
-                                                        !toggling
-                                                            ? 'cursor-pointer'
-                                                            : 'cursor-default',
-                                                    ) || '')
-                                                }
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    className="workspace-choice sr-only peer"
-                                                    checked={driver.isBusy}
-                                                    onChange={handleToggleBusy}
-                                                    disabled={toggling}
-                                                    aria-label={String(
-                                                        t(
-                                                            'delivery:status.busy',
-                                                        ),
-                                                    )}
-                                                />
-                                                <div className="w-12 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500 dark:peer-checked:bg-amber-500 shadow-none transition-all"></div>
-                                            </label>
-                                        )}
-                                        <div
-                                            className={clsx(
-                                                'flex items-center gap-2 px-2.5 py-1 rounded-lg text-[11px] font-semibold   transition-all',
-                                                driver.isBusy
-                                                    ? 'bg-amber-50 text-amber-600 border border-amber-100 dark:bg-amber-900/20 dark:border-emerald-800/50'
-                                                    : 'bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-900/20 dark:border-emerald-800/50',
-                                            )}
-                                        >
-                                            <span
-                                                className={clsx(
-                                                    'w-2 h-2 rounded-full',
-                                                    driver.isBusy
-                                                        ? 'bg-amber-500 animate-pulse'
-                                                        : 'bg-emerald-500',
-                                                )}
-                                            />
-                                            {driver.isBusy
-                                                ? t('delivery:status.busy')
-                                                : t(
-                                                      'delivery:status.available',
-                                                  )}
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="p-3 bg-slate-50 dark:bg-slate-800/80 rounded-lg border border-slate-100 dark:border-slate-800/50 text-xs text-slate-500 dark:text-slate-500 leading-relaxed transition-colors group-hover/item:border-primary/20 dark:group-hover/item:border-primary/40">
-                                    {driver.isBusy
-                                        ? t('delivery:status.busy_desc')
-                                        : t('delivery:status.available_desc')}
-                                </div>
-                            </div>
-                        </div>
+                <div className="lg:col-span-4 space-y-4">
+                    <DetailCard
+                        title={t('delivery:handover.assignmentTitle')}
+                        icon={Clock}
+                    >
+                        <DriverAssignmentStatus
+                            dedicated={
+                                driver.deliveryProfile?.driverType ===
+                                'STORE_DRIVER'
+                            }
+                            shiftEnabled={driver.storeShiftEnabled !== false}
+                            ready={
+                                !!driver.deliveryProfile?.isAvailableForWork &&
+                                driver.isAvailableForCurrentStore !== false
+                            }
+                            busy={!!driver.isBusy}
+                            activeOrders={
+                                driver.activeDeliveriesCount ||
+                                driver.onTheWayOrdersCount ||
+                                0
+                            }
+                            resignation={driver.resignation}
+                            canManage={canToggleAvailability}
+                            pending={toggling}
+                            onToggleShift={handleToggleAvailability}
+                        />
                     </DetailCard>
 
                     {/* Vehicle Details Card */}
@@ -953,14 +839,14 @@ const DriverDetail: React.FC = () => {
                     {/* Contact Card (Dark Theme) */}
                     <div className="bg-slate-900 text-white p-6 rounded-lg shadow-none relative overflow-hidden group">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rotate-45 translate-x-1/2 -translate-y-1/2 group-hover:bg-primary/20 transition-all duration-1000" />
-                        <h3 className="workspace-card-title text-xs font-semibold   mb-6 flex items-center gap-2 border-b border-white/10 pb-4 relative z-10">
+                        <h2 className="workspace-card-title text-xs font-semibold   mb-6 flex items-center gap-2 border-b border-white/10 pb-4 relative z-10">
                             <User
                                 size={16}
                                 className="text-primary"
                                 strokeWidth={2.5}
                             />{' '}
                             {t('fields.contact')}
-                        </h3>
+                        </h2>
                         <div className="space-y-5 relative z-10">
                             <a
                                 href={`mailto:${driver.email}`}
@@ -1007,183 +893,215 @@ const DriverDetail: React.FC = () => {
                 </div>
 
                 {/* Right Side: Verification Documents & Regions */}
-                <div className="lg:col-span-8 space-y-8">
+                <div className="lg:col-span-8 space-y-4">
                     {/* Identity Verification */}
                     <DetailCard
                         title={t('delivery:drivers.identity_verification')}
                         icon={ShieldCheck}
                     >
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {driver.deliveryProfile?.driverType ===
-                                'FREELANCER' &&
-                            driver.storeDriverStatus !== 'ACCEPTED' ? (
-                                <div className="col-span-full py-12 px-6 bg-slate-50 dark:bg-slate-800/30 border border-dashed border-slate-200 dark:border-slate-800 rounded-lg text-center space-y-3">
-                                    <div className="w-12 h-12 bg-primary/5 dark:bg-primary text-primary rounded-full flex items-center justify-center mx-auto shadow-none">
-                                        <ShieldCheck
-                                            size={24}
-                                            strokeWidth={2}
-                                        />
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-semibold text-slate-700 dark:text-slate-500   mb-1">
-                                            {t(
-                                                'delivery:drivers.identity_verification',
-                                            )}
-                                        </p>
-                                        <p className="text-xs text-slate-500 dark:text-slate-500 font-medium max-w-sm mx-auto leading-relaxed">
-                                            {t(
-                                                'delivery:drivers.drivers.pending_freelancer_docs_msg',
-                                                'Identity documents will be visible once the hiring request status is ACCEPTED.',
-                                            )}
-                                        </p>
-                                    </div>
+                        <details
+                            onToggle={(event) =>
+                                setDocumentsOpen(event.currentTarget.open)
+                            }
+                        >
+                            <summary className="driver-documents-summary">
+                                {t('delivery:handover.documentsToggle')}
+                            </summary>
+                            {documentsOpen && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {driver.deliveryProfile?.driverType ===
+                                        'FREELANCER' &&
+                                    driver.storeDriverStatus !== 'ACCEPTED' ? (
+                                        <div className="col-span-full py-12 px-6 bg-slate-50 dark:bg-slate-800/30 border border-dashed border-slate-200 dark:border-slate-800 rounded-lg text-center space-y-3">
+                                            <div className="w-12 h-12 bg-primary/5 dark:bg-primary text-primary rounded-full flex items-center justify-center mx-auto shadow-none">
+                                                <ShieldCheck
+                                                    size={24}
+                                                    strokeWidth={2}
+                                                />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs font-semibold text-slate-700 dark:text-slate-500   mb-1">
+                                                    {t(
+                                                        'delivery:drivers.identity_verification',
+                                                    )}
+                                                </p>
+                                                <p className="text-xs text-slate-500 dark:text-slate-500 font-medium max-w-sm mx-auto leading-relaxed">
+                                                    {t(
+                                                        'delivery:drivers.drivers.pending_freelancer_docs_msg',
+                                                        'Identity documents will be visible once the hiring request status is ACCEPTED.',
+                                                    )}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            <div className="space-y-3 group/doc">
+                                                <div className="flex items-center justify-between">
+                                                    <p className="text-[11px] font-semibold  text-slate-500  leading-none">
+                                                        {t(
+                                                            'delivery:drivers.id_front',
+                                                        )}
+                                                    </p>
+                                                    <div className="p-1 bg-slate-100 dark:bg-slate-800 rounded opacity-0 group-hover/doc:opacity-100 transition-opacity">
+                                                        <ExternalLink
+                                                            size={10}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="aspect-[3/2] rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 flex items-center justify-center relative shadow-none group-hover/doc:shadow-md transition-all group-hover/doc:border-primary/20 dark:group-hover/doc:border-primary/50">
+                                                    {driver.deliveryProfile
+                                                        ?.identityImageFrontUrl ? (
+                                                        <a
+                                                            href={
+                                                                driver
+                                                                    .deliveryProfile
+                                                                    .identityImageFrontUrl
+                                                            }
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="w-full h-full cursor-pointer"
+                                                        >
+                                                            <img
+                                                                src={
+                                                                    driver
+                                                                        .deliveryProfile
+                                                                        .identityImageFrontUrl
+                                                                }
+                                                                alt="Identity Front"
+                                                                className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                                                            />
+                                                        </a>
+                                                    ) : (
+                                                        <div className="flex flex-col items-center gap-2 text-slate-500">
+                                                            <ShieldCheck
+                                                                size={32}
+                                                                strokeWidth={
+                                                                    1.5
+                                                                }
+                                                            />
+                                                            <span className="text-[9px] font-semibold  tracking-tight ">
+                                                                {t(
+                                                                    'noDocument',
+                                                                    'No Document',
+                                                                )}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="space-y-3 group/doc">
+                                                <div className="flex items-center justify-between">
+                                                    <p className="text-[11px] font-semibold  text-slate-500  leading-none">
+                                                        {t(
+                                                            'delivery:drivers.id_back',
+                                                        )}
+                                                    </p>
+                                                    <div className="p-1 bg-slate-100 dark:bg-slate-800 rounded opacity-0 group-hover/doc:opacity-100 transition-opacity">
+                                                        <ExternalLink
+                                                            size={10}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="aspect-[3/2] rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 flex items-center justify-center relative shadow-none group-hover/doc:shadow-md transition-all group-hover/doc:border-primary/20 dark:group-hover/doc:border-primary/50">
+                                                    {driver.deliveryProfile
+                                                        ?.identityImageBackUrl ? (
+                                                        <a
+                                                            href={
+                                                                driver
+                                                                    .deliveryProfile
+                                                                    .identityImageBackUrl
+                                                            }
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="w-full h-full cursor-pointer"
+                                                        >
+                                                            <img
+                                                                src={
+                                                                    driver
+                                                                        .deliveryProfile
+                                                                        .identityImageBackUrl
+                                                                }
+                                                                alt="Identity Back"
+                                                                className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                                                            />
+                                                        </a>
+                                                    ) : (
+                                                        <div className="flex flex-col items-center gap-2 text-slate-500">
+                                                            <ShieldCheck
+                                                                size={32}
+                                                                strokeWidth={
+                                                                    1.5
+                                                                }
+                                                            />
+                                                            <span className="text-[9px] font-semibold  tracking-tight ">
+                                                                {t(
+                                                                    'noDocument',
+                                                                    'No Document',
+                                                                )}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <div className="space-y-3 group/doc">
+                                                <div className="flex items-center justify-between">
+                                                    <p className="text-[11px] font-semibold  text-slate-500  leading-none">
+                                                        {t(
+                                                            'delivery:drivers.selfie',
+                                                        )}
+                                                    </p>
+                                                    <div className="p-1 bg-slate-100 dark:bg-slate-800 rounded opacity-0 group-hover/doc:opacity-100 transition-opacity">
+                                                        <ExternalLink
+                                                            size={10}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="aspect-[3/2] rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 flex items-center justify-center relative shadow-none group-hover/doc:shadow-md transition-all group-hover/doc:border-primary/20 dark:group-hover/doc:border-primary/50">
+                                                    {driver.deliveryProfile
+                                                        ?.identityImageSelfieUrl ? (
+                                                        <a
+                                                            href={
+                                                                driver
+                                                                    .deliveryProfile
+                                                                    .identityImageSelfieUrl
+                                                            }
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="w-full h-full cursor-pointer"
+                                                        >
+                                                            <img
+                                                                src={
+                                                                    driver
+                                                                        .deliveryProfile
+                                                                        .identityImageSelfieUrl
+                                                                }
+                                                                alt="Selfie"
+                                                                className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
+                                                            />
+                                                        </a>
+                                                    ) : (
+                                                        <div className="flex flex-col items-center gap-2 text-slate-500">
+                                                            <ShieldCheck
+                                                                size={32}
+                                                                strokeWidth={
+                                                                    1.5
+                                                                }
+                                                            />
+                                                            <span className="text-[9px] font-semibold  tracking-tight ">
+                                                                {t(
+                                                                    'noDocument',
+                                                                    'No Document',
+                                                                )}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </>
+                                    )}
                                 </div>
-                            ) : (
-                                <>
-                                    <div className="space-y-3 group/doc">
-                                        <div className="flex items-center justify-between">
-                                            <p className="text-[11px] font-semibold  text-slate-500  leading-none">
-                                                {t('delivery:drivers.id_front')}
-                                            </p>
-                                            <div className="p-1 bg-slate-100 dark:bg-slate-800 rounded opacity-0 group-hover/doc:opacity-100 transition-opacity">
-                                                <ExternalLink size={10} />
-                                            </div>
-                                        </div>
-                                        <div className="aspect-[3/2] rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 flex items-center justify-center relative shadow-none group-hover/doc:shadow-md transition-all group-hover/doc:border-primary/20 dark:group-hover/doc:border-primary/50">
-                                            {driver.deliveryProfile
-                                                ?.identityImageFrontUrl ? (
-                                                <a
-                                                    href={
-                                                        driver.deliveryProfile
-                                                            .identityImageFrontUrl
-                                                    }
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="w-full h-full cursor-pointer"
-                                                >
-                                                    <img
-                                                        src={
-                                                            driver
-                                                                .deliveryProfile
-                                                                .identityImageFrontUrl
-                                                        }
-                                                        alt="Identity Front"
-                                                        className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-                                                    />
-                                                </a>
-                                            ) : (
-                                                <div className="flex flex-col items-center gap-2 text-slate-500">
-                                                    <ShieldCheck
-                                                        size={32}
-                                                        strokeWidth={1.5}
-                                                    />
-                                                    <span className="text-[9px] font-semibold  tracking-tight ">
-                                                        {t(
-                                                            'noDocument',
-                                                            'No Document',
-                                                        )}
-                                                    </span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="space-y-3 group/doc">
-                                        <div className="flex items-center justify-between">
-                                            <p className="text-[11px] font-semibold  text-slate-500  leading-none">
-                                                {t('delivery:drivers.id_back')}
-                                            </p>
-                                            <div className="p-1 bg-slate-100 dark:bg-slate-800 rounded opacity-0 group-hover/doc:opacity-100 transition-opacity">
-                                                <ExternalLink size={10} />
-                                            </div>
-                                        </div>
-                                        <div className="aspect-[3/2] rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 flex items-center justify-center relative shadow-none group-hover/doc:shadow-md transition-all group-hover/doc:border-primary/20 dark:group-hover/doc:border-primary/50">
-                                            {driver.deliveryProfile
-                                                ?.identityImageBackUrl ? (
-                                                <a
-                                                    href={
-                                                        driver.deliveryProfile
-                                                            .identityImageBackUrl
-                                                    }
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="w-full h-full cursor-pointer"
-                                                >
-                                                    <img
-                                                        src={
-                                                            driver
-                                                                .deliveryProfile
-                                                                .identityImageBackUrl
-                                                        }
-                                                        alt="Identity Back"
-                                                        className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-                                                    />
-                                                </a>
-                                            ) : (
-                                                <div className="flex flex-col items-center gap-2 text-slate-500">
-                                                    <ShieldCheck
-                                                        size={32}
-                                                        strokeWidth={1.5}
-                                                    />
-                                                    <span className="text-[9px] font-semibold  tracking-tight ">
-                                                        {t(
-                                                            'noDocument',
-                                                            'No Document',
-                                                        )}
-                                                    </span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <div className="space-y-3 group/doc">
-                                        <div className="flex items-center justify-between">
-                                            <p className="text-[11px] font-semibold  text-slate-500  leading-none">
-                                                {t('delivery:drivers.selfie')}
-                                            </p>
-                                            <div className="p-1 bg-slate-100 dark:bg-slate-800 rounded opacity-0 group-hover/doc:opacity-100 transition-opacity">
-                                                <ExternalLink size={10} />
-                                            </div>
-                                        </div>
-                                        <div className="aspect-[3/2] rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/30 flex items-center justify-center relative shadow-none group-hover/doc:shadow-md transition-all group-hover/doc:border-primary/20 dark:group-hover/doc:border-primary/50">
-                                            {driver.deliveryProfile
-                                                ?.identityImageSelfieUrl ? (
-                                                <a
-                                                    href={
-                                                        driver.deliveryProfile
-                                                            .identityImageSelfieUrl
-                                                    }
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="w-full h-full cursor-pointer"
-                                                >
-                                                    <img
-                                                        src={
-                                                            driver
-                                                                .deliveryProfile
-                                                                .identityImageSelfieUrl
-                                                        }
-                                                        alt="Selfie"
-                                                        className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-                                                    />
-                                                </a>
-                                            ) : (
-                                                <div className="flex flex-col items-center gap-2 text-slate-500">
-                                                    <ShieldCheck
-                                                        size={32}
-                                                        strokeWidth={1.5}
-                                                    />
-                                                    <span className="text-[9px] font-semibold  tracking-tight ">
-                                                        {t(
-                                                            'noDocument',
-                                                            'No Document',
-                                                        )}
-                                                    </span>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </>
                             )}
-                        </div>
+                        </details>
 
                         {driver.deliveryProfile?.verificationStatus ===
                             'REJECTED' &&
@@ -1193,11 +1111,11 @@ const DriverDetail: React.FC = () => {
                                         <XCircle size={18} />
                                     </div>
                                     <div>
-                                        <h4 className="text-xs font-semibold  text-rose-800 dark:text-rose-300  mb-1">
+                                        <h3 className="text-xs font-semibold  text-rose-800 dark:text-rose-300  mb-1">
                                             {t(
                                                 'delivery:drivers.rejection_reason',
                                             )}
-                                        </h4>
+                                        </h3>
                                         <p className="text-sm text-rose-700 dark:text-rose-400 font-medium leading-relaxed">
                                             {
                                                 driver.deliveryProfile
@@ -1255,16 +1173,16 @@ const DriverDetail: React.FC = () => {
                         title={t('delivery:drivers.operating_regions')}
                         icon={Map}
                     >
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-4">
                                 <div className="flex items-center gap-2 mb-2">
                                     <MapPin
                                         size={14}
                                         className="text-primary"
                                     />
-                                    <h4 className="text-[11px] font-semibold  text-slate-500  leading-none">
+                                    <h3 className="text-[11px] font-semibold  text-slate-500  leading-none">
                                         {t('towns')}
-                                    </h4>
+                                    </h3>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {driver.deliveryProfile?.towns &&
@@ -1298,9 +1216,9 @@ const DriverDetail: React.FC = () => {
                                         size={14}
                                         className="text-emerald-500"
                                     />
-                                    <h4 className="text-[11px] font-semibold  text-slate-500  leading-none">
+                                    <h3 className="text-[11px] font-semibold  text-slate-500  leading-none">
                                         {t('places')}
-                                    </h4>
+                                    </h3>
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     {driver.deliveryProfile?.places &&
@@ -1385,9 +1303,7 @@ const DriverDetail: React.FC = () => {
                                     'Are you sure you want to transition this store driver to freelancer status? They will be able to work with other stores.',
                                 )}
                             {actionModal.type === 'APPROVE_RESIGNATION' &&
-                                t(
-                                    'delivery:drivers.drivers.accept_resignation_confirm',
-                                )}
+                                t('delivery:handover.approveConfirm')}
                             {actionModal.type === 'REJECT_RESIGNATION' &&
                                 t(
                                     'delivery:drivers.drivers.reject_resignation_confirm',

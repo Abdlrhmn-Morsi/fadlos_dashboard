@@ -1,0 +1,308 @@
+/* Driver operations: compact neutral surfaces and deliberate state transitions. */
+.driver-workspace,
+.driver-profile {
+  color: var(--work-ink);
+}
+.driver-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.driver-roster-card {
+  padding: 20px;
+  min-width: 0;
+  animation: driver-arrive 180ms ease-out both;
+}
+.driver-roster-card header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.driver-roster-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--work-bg);
+  display: grid;
+  place-items: center;
+}
+.driver-roster-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.driver-roster-identity {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.driver-roster-identity h3 {
+  font-weight: 650;
+  font-size: 16px;
+}
+.driver-roster-identity p,
+.driver-roster-mode p {
+  color: var(--work-muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.driver-roster-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 16px;
+}
+.driver-roster-work {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  padding-block: 12px;
+  border-block: 1px solid var(--work-line);
+}
+.driver-roster-work strong {
+  margin-inline-start: auto;
+}
+.driver-roster-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+.driver-roster-card footer a {
+  color: var(--work-action);
+  font-weight: 600;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.driver-roster-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px;
+  color: var(--work-muted);
+}
+.driver-state-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--work-line);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  white-space: normal;
+  background: var(--work-bg);
+}
+.driver-handover {
+  background: var(--work-surface);
+  border: 1px solid var(--work-line);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 13px;
+}
+.driver-handover-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.driver-handover :is(h2, h3) {
+  font-size: 17px;
+  font-weight: 650;
+  margin-top: 4px;
+}
+.driver-eyebrow,
+.driver-handover dt,
+.driver-footnote {
+  color: var(--work-muted);
+  font-size: 12px;
+}
+.driver-handover p {
+  margin-top: 12px;
+}
+.driver-steps {
+  display: flex;
+  gap: 12px;
+  margin-block: 16px;
+  flex-wrap: wrap;
+}
+.driver-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--work-muted);
+}
+.driver-steps li span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--work-line);
+}
+.driver-steps li[data-complete="true"] {
+  color: var(--work-ink);
+  font-weight: 600;
+}
+.driver-steps li[data-complete="true"] span {
+  background: var(--work-soft);
+  border-color: var(--work-action);
+  color: var(--work-action);
+}
+.driver-handover-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 16px;
+}
+.driver-handover dd {
+  margin-top: 4px;
+  font-weight: 600;
+}
+.driver-checklist {
+  display: grid;
+  gap: 8px;
+}
+.driver-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--work-bg);
+}
+.driver-checklist li strong {
+  margin-inline-start: auto;
+}
+.driver-primary-action {
+  background: var(--work-action);
+  color: #ffffff;
+  padding: 10px 16px;
+  min-height: 44px;
+  margin-top: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.driver-primary-action:disabled {
+  opacity: 0.6;
+}
+.driver-status-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--work-line);
+}
+.driver-status-line:first-child {
+  padding-top: 0;
+}
+.driver-status-line p {
+  color: var(--work-muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.driver-switch {
+  width: 48px;
+  height: 28px;
+  border-radius: 20px;
+  background: var(--work-line);
+  padding: 3px;
+  flex-shrink: 0;
+  border: 1px solid var(--work-muted);
+}
+.driver-switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--work-surface);
+  transition: transform 160ms ease;
+}
+.driver-switch[aria-checked="true"] {
+  background: var(--work-action);
+}
+.driver-switch[aria-checked="true"] span {
+  transform: translateX(19px);
+}
+[dir="rtl"] .driver-switch[aria-checked="true"] span {
+  transform: translateX(-19px);
+}
+.driver-inline-notice,
+.driver-pay-note {
+  padding: 12px;
+  background: var(--work-soft);
+  border-radius: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.driver-profile :is(h1, h2, h3) {
+  overflow-wrap: anywhere;
+}
+.driver-profile .workspace-panel {
+  min-width: 0;
+}
+.driver-profile :is(a, button):focus-visible,
+.driver-roster :is(a, button, input):focus-visible,
+.driver-work-guide summary:focus-visible {
+  outline: 2px solid var(--work-action);
+  outline-offset: 3px;
+}
+@keyframes driver-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 900px) {
+  .driver-roster-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .driver-roster-card {
+    padding: 16px;
+  }
+  .driver-profile,
+  .driver-workspace {
+    padding: 16px;
+  }
+  .driver-status-line {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .driver-roster-card {
+    animation: none;
+  }
+  .driver-switch span {
+    transition: none;
+  }
+  .driver-profile *,
+  .driver-roster * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.dark .driver-primary-action {
+  background: #f3c94d;
+  color: #202a44;
+}
+
+.driver-documents-summary {
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--work-action);
+}

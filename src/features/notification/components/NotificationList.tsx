@@ -1,3 +1,6 @@
+import { driverNotificationRoute } from '../driver-notification-route';
+import { useAuth } from '../../../contexts/AuthContext';
+import { Permissions } from '../../../types/permissions';
 import { formatClock } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import { useCallback, useRef, useEffect } from 'react';
@@ -43,6 +46,7 @@ export const NotificationList = () => {
         disableBrowserPush,
     } = useNotification();
     const navigate = useNavigate();
+    const { hasPermission } = useAuth();
     const { t } = useTranslation(['common', 'dashboard']);
     const { isRTL } = useLanguage();
 
@@ -124,16 +128,30 @@ export const NotificationList = () => {
                         {t(`dashboard:browserPush.${browserPushState}`)}
                     </p>
                     {browserPushState !== 'blocked' && (
-                        <button type="button" className="workspace-button min-h-11 w-full" disabled={browserPushState === 'pending'}
-                            onClick={() => void (browserPushState === 'enabled' ? disableBrowserPush() : enableBrowserPush())}>
-                            {t(browserPushState === 'enabled' ? 'dashboard:browserPush.disable' : 'dashboard:browserPush.enable')}
+                        <button
+                            type="button"
+                            className="workspace-button min-h-11 w-full"
+                            disabled={browserPushState === 'pending'}
+                            onClick={() =>
+                                void (browserPushState === 'enabled'
+                                    ? disableBrowserPush()
+                                    : enableBrowserPush())
+                            }
+                        >
+                            {t(
+                                browserPushState === 'enabled'
+                                    ? 'dashboard:browserPush.disable'
+                                    : 'dashboard:browserPush.enable',
+                            )}
                         </button>
                     )}
                 </div>
             )}
 
             <div className="max-h-96 overflow-y-auto">
-                {isLoading && displayNotifications.length === 0 ? <LoadingSkeleton variant="section" /> : displayNotifications.length === 0 ? (
+                {isLoading && displayNotifications.length === 0 ? (
+                    <LoadingSkeleton variant="section" />
+                ) : displayNotifications.length === 0 ? (
                     <div className="p-8 text-center text-slate-600 dark:text-slate-300 text-sm flex flex-col items-center">
                         <BellOff size={28} strokeWidth={1.4} />
                         <span className="mt-2 text-slate-600 dark:text-slate-300">
@@ -153,7 +171,19 @@ export const NotificationList = () => {
                                 <button
                                     type="button"
                                     className="workspace-button w-full text-start"
-                                    onClick={() => markAsRead(notification.id)}
+                                    onClick={() => {
+                                        markAsRead(notification.id);
+                                        const path = driverNotificationRoute(
+                                            notification,
+                                            hasPermission(
+                                                Permissions.DELIVERY_DRIVERS_VIEW,
+                                            ),
+                                        );
+                                        if (path) {
+                                            setShowNotificationList(false);
+                                            navigate(path);
+                                        }
+                                    }}
                                 >
                                     <div className="flex items-start space-x-3 rtl:space-x-reverse">
                                         <div className="flex-shrink-0 mt-1">
@@ -191,8 +221,14 @@ export const NotificationList = () => {
                                             <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
                                                 {new Date(
                                                     notification.createdAt,
-                                                ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}{' '}
-                                                {formatClock(notification.createdAt, isRTL ? 'ar-EG' : 'en-US')}
+                                                ).toLocaleDateString(
+                                                    undefined,
+                                                    { numberingSystem: 'latn' },
+                                                )}{' '}
+                                                {formatClock(
+                                                    notification.createdAt,
+                                                    isRTL ? 'ar-EG' : 'en-US',
+                                                )}
                                             </p>
                                         </div>
                                         {!notification.isRead && (

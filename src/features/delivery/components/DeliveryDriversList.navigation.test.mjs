@@ -8,7 +8,12 @@ import { componentHarness, elements } from '../../../test-utils/component-harnes
 function setup(initialEntries = ['/delivery-drivers?keep=original']) {
     const router = createMemoryRouter([{ path: '*', element: React.createElement('div') }], { initialEntries });
     const requests = [];
+    const roster = componentHarness(new URL('./DriverRosterCards.tsx', import.meta.url), {
+        'react-i18next': { useTranslation: () => ({ t: key => key }) },
+        'react-router-dom': { Link: ({ children }) => React.createElement('span', null, children) },
+    });
     const page = componentHarness(new URL('./DeliveryDriversList.tsx', import.meta.url), {
+        './DriverRosterCards': { default: props => roster.render(props) },
         'react-i18next': { useTranslation: () => ({ t: key => key }) },
         '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: false }) },
         '../../../contexts/AuthContext': { useAuth: () => ({ user: { role: 'store_owner' }, hasPermission: () => true }) },
@@ -29,7 +34,7 @@ function setup(initialEntries = ['/delivery-drivers?keep=original']) {
     const render = () => page.render({ pendingCounts: { incoming: 0, sent: 0, resignations: 1 } });
     const effects = async () => { render(); await page.effects(); };
     const choose = async tab => {
-        const key = tab === 'active' ? 'delivery:drivers.active_drivers' : tab === 'resignations' ? 'delivery:drivers.resignations' : 'common:history';
+        const key = tab === 'active' ? 'delivery:drivers.active_drivers' : tab === 'resignations' ? 'delivery:drivers.resignations' : 'delivery:drivers.history.title';
         const button = elements(render()).find(element => element.type === 'button' && element.props['aria-label'] === key);
         assert(button, `${tab} control must be exercised`);
         button.props.onClick();

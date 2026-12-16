@@ -1,3 +1,4 @@
+import { driverNotificationRoute } from '../driver-notification-route';
 import { formatClock } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useMemo } from 'react';
@@ -37,6 +38,15 @@ export const NotificationPage = () => {
 
     const handleNotificationClick = (notification: any) => {
         markAsRead(notification.id);
+
+        const driverRoute = driverNotificationRoute(
+            notification,
+            hasPermission(Permissions.DELIVERY_DRIVERS_VIEW),
+        );
+        if (driverRoute) {
+            navigate(driverRoute);
+            return;
+        }
 
         // Navigation logic based on type
         if (notification.type === 'order') {
@@ -83,7 +93,9 @@ export const NotificationPage = () => {
             </div>
 
             <div className="workspace-panel bg-white dark:bg-slate-900 rounded-xl shadow-none border border-gray-200 dark:border-slate-800 overflow-hidden">
-                {isLoading && displayNotifications.length === 0 ? <LoadingSkeleton variant="section" /> : displayNotifications.length === 0 ? (
+                {isLoading && displayNotifications.length === 0 ? (
+                    <LoadingSkeleton variant="section" />
+                ) : displayNotifications.length === 0 ? (
                     <div className="p-12 text-center text-slate-500 dark:text-slate-500 flex flex-col items-center">
                         <BellOff className="w-12 h-12 text-slate-500 dark:text-slate-600 mb-4" />
                         <h3 className="workspace-card-title text-lg font-medium text-gray-900 dark:text-white">
@@ -149,8 +161,13 @@ export const NotificationPage = () => {
                                         <span className="text-xs text-slate-500 dark:text-slate-500 whitespace-nowrap ml-2">
                                             {new Date(
                                                 notification.createdAt,
-                                            ).toLocaleDateString(undefined, { numberingSystem: 'latn' })}{' '}
-                                            {formatClock(notification.createdAt, isRTL ? 'ar-EG' : 'en-US')}
+                                            ).toLocaleDateString(undefined, {
+                                                numberingSystem: 'latn',
+                                            })}{' '}
+                                            {formatClock(
+                                                notification.createdAt,
+                                                isRTL ? 'ar-EG' : 'en-US',
+                                            )}
                                         </span>
                                     </div>
                                     <p className="text-sm text-gray-600 dark:text-slate-500 mt-1">

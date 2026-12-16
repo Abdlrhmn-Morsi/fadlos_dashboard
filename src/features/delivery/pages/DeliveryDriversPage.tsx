@@ -1,3 +1,4 @@
+import '../driver-workspace.css';
 import HiringRequestsList from '../components/HiringRequestsList';
 import DriverWorkGuide from '../components/DriverWorkGuide';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
@@ -36,7 +37,10 @@ const DeliveryDriversPage = () => {
     const activeTab =
         mainTabParam && validTabs.includes(mainTabParam)
             ? (mainTabParam as
-                  'my-drivers' | 'incoming' | 'sent' | 'marketplace')
+                  | 'my-drivers'
+                  | 'incoming'
+                  | 'sent'
+                  | 'marketplace')
             : 'my-drivers';
 
     const setActiveTab = (
@@ -278,7 +282,7 @@ const DeliveryDriversPage = () => {
     };
 
     return (
-        <div className="workspace-page p-6 space-y-6">
+        <div className="workspace-page driver-workspace p-6 space-y-4">
             <div className="flex items-center justify-between mb-4">
                 <h1 className="workspace-page-title text-2xl font-semibold text-slate-900 dark:text-white">
                     {t('delivery:drivers.title')}
@@ -290,7 +294,10 @@ const DeliveryDriversPage = () => {
             </p>
 
             <DriverWorkGuide />
-            <div className="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto" aria-label={t('delivery:workflow.navigation')}>
+            <div
+                className="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto"
+                aria-label={t('delivery:workflow.navigation')}
+            >
                 <button
                     onClick={() => setActiveTab('my-drivers')}
                     aria-pressed={activeTab === 'my-drivers'}
@@ -371,11 +378,29 @@ const DeliveryDriversPage = () => {
                 </button>
             </div>
 
-            {requestError && (activeTab === 'incoming' || activeTab === 'sent') && <div role="alert" className="workspace-panel p-4"><p>{t('delivery:workflow.loadError')}</p><button className="workspace-button min-h-11 text-primary" onClick={() => activeTab === 'incoming' ? fetchIncomingRequests() : fetchSentRequests()}>{t('delivery:workflow.refresh')}</button></div>}
+            {requestError &&
+                (activeTab === 'incoming' || activeTab === 'sent') && (
+                    <div role="alert" className="workspace-panel p-4">
+                        <p>{t('delivery:workflow.loadError')}</p>
+                        <button
+                            className="workspace-button min-h-11 text-primary"
+                            onClick={() =>
+                                activeTab === 'incoming'
+                                    ? fetchIncomingRequests()
+                                    : fetchSentRequests()
+                            }
+                        >
+                            {t('delivery:workflow.refresh')}
+                        </button>
+                    </div>
+                )}
             {activeTab === 'my-drivers' && (
-              <>
-                <DeliveryDriversList pendingCounts={pendingCounts} />
-              </>
+                <>
+                    <DeliveryDriversList
+                        onChanged={fetchCounts}
+                        pendingCounts={pendingCounts}
+                    />
+                </>
             )}
             {activeTab === 'incoming' && (
                 <>
