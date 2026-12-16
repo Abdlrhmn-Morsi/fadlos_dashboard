@@ -209,30 +209,42 @@
   margin-top: 4px;
 }
 .driver-switch {
-  width: 48px;
-  height: 28px;
+  position: relative;
+  width: 56px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  background: transparent;
+  border: 0;
+}
+.driver-switch::before {
+  content: '';
+  position: absolute;
+  inset: 8px 0;
+  border: 1px solid var(--work-muted);
   border-radius: 20px;
   background: var(--work-line);
-  padding: 3px;
-  flex-shrink: 0;
-  border: 1px solid var(--work-muted);
 }
 .driver-switch span {
-  display: block;
+  position: relative;
+  margin-inline-start: 4px;
   width: 20px;
   height: 20px;
+  border: 1px solid var(--work-muted);
   border-radius: 50%;
   background: var(--work-surface);
   transition: transform 160ms ease;
 }
-.driver-switch[aria-checked="true"] {
+.driver-switch[aria-checked='true']::before {
   background: var(--work-action);
 }
-.driver-switch[aria-checked="true"] span {
-  transform: translateX(19px);
+.driver-switch[aria-checked='true'] span {
+  transform: translateX(28px);
 }
-[dir="rtl"] .driver-switch[aria-checked="true"] span {
-  transform: translateX(-19px);
+[dir='rtl'] .driver-switch[aria-checked='true'] span {
+  transform: translateX(-28px);
 }
 .driver-inline-notice,
 .driver-pay-note {
