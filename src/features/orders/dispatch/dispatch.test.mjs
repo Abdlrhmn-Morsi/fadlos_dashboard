@@ -140,3 +140,91 @@ test('workspace loads canonical trip data and recovers conflict state without re
     assert(nodes.some(node => node.props.children === 'dispatch.conflict'));
     f.unmount();
 });
+
+test('fresh preparation posts only the bounded recovery inputs and trims its reason', async () => {
+    const calls = [];
+    const api = { post: async (...args) => { calls.push(args); return { data: { data: { orderId: 'order', status: 'preparing', estimatedReadyTime: '2026-12-16T20:00:00Z' } } }; } };
+    const { dispatchApi } = load('./dispatch.api.ts', { '../../../services/api': { default: api } });
+    const response = await dispatchApi.reprepare('order/id', 18, '  Prepare a fresh meal  ');
+    assert.equal(response.status, 'preparing');
+    assert.equal(calls[0][0], '/dispatch/store/orders/order%2Fid/retry');
+    assert.equal(JSON.stringify(calls[0][1]), JSON.stringify({ minutes: 18, reason: 'Prepare a fresh meal' }));
+});
+
+for (const language of ['en', 'ar']) {
+    const strings = JSON.parse(readFileSync(new URL(`../../../locales/${language}/orders.json`, import.meta.url)));
+    const t = key => key.split('.').reduce((value, part) => value?.[part], strings) ?? key;
+    test(`fresh preparation requires reason and minutes and blocks duplicate requests (${language})`, async () => {
+        let resolve;
+        const calls = [];
+        const props = { orderId: 'order', exceptionId: 'exception', pending: false, onRecover: (...args) => { calls.push(args); return new Promise(done => { resolve = done; }); } };
+        const f = componentHarness(new URL('./RecoverOrderAction.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) } });
+        let nodes = elements(f.render(props));
+        const opener = nodes.find(node => node.type === 'button');
+        assert.equal(opener.props.children, strings.dispatch.prepareAgain);
+        assert.equal(opener.props['aria-expanded'], false);
+        opener.props.onClick();
+        nodes = elements(f.render(props));
+        assert(nodes.some(node => node.props?.children === strings.dispatch.recoverHelp));
+        for (const [minutes, reason] of [['', 'Fresh food'], ['0', 'Fresh food'], ['241', 'Fresh food'], ['1.2', 'Fresh food'], ['20', '  x '], ['20', 'x'.repeat(501)]]) {
+            nodes.find(node => node.type === 'input').props.onChange({ target: { value: minutes } });
+            nodes.find(node => node.type === 'textarea').props.onChange({ target: { value: reason } });
+            nodes = elements(f.render(props));
+            await nodes.find(node => node.type === 'form').props.onSubmit({ preventDefault() {} });
+        }
+        assert.equal(calls.length, 0);
+        nodes.find(node => node.type === 'input').props.onChange({ target: { value: '20' } });
+        nodes.find(node => node.type === 'textarea').props.onChange({ target: { value: '  Original food exceeded hold time  ' } });
+        nodes = elements(f.render(props));
+        const submit = nodes.find(node => node.type === 'form').props.onSubmit;
+        const request = submit({ preventDefault() {} });
+        await submit({ preventDefault() {} });
+        assert.equal(calls.length, 1);
+        assert.equal(calls[0].join('|'), 'order|20|Original food exceeded hold time');
+        nodes = elements(f.render(props));
+        assert(nodes.filter(node => ['input', 'textarea', 'button'].includes(node.type)).every(node => node.props.disabled));
+        resolve(); await request;
+    });
+}
+
+function recoveryWorkspace(role, grants, api = {}) {
+    const result = { data: { trips: [], exceptions: [{ id: 'unassigned', orderId: 'order', tripId: null, code: 'retry_exhausted', createdAt: '2026-12-16T18:00:00Z' }, { id: 'reserved', orderId: 'reserved-order', tripId: 'trip', code: 'pickup_cutoff', createdAt: '2026-12-16T18:00:00Z' }], metrics: { activeTrips: 0, pendingOffers: 0, exceptions: 2 }, settings: configured }, meta: { totalPages: 1 } };
+    return componentHarness(new URL('./DispatchWorkspace.tsx', import.meta.url), {
+        'react-i18next': { useTranslation: () => ({ t: key => key }) },
+        'react-router-dom': { Link: 'a' },
+        '../../../contexts/AuthContext': { useAuth: () => ({ user: { role }, hasPermission: permission => grants.includes(permission) }) },
+        '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: false }) },
+        '../../../types/user-role': { UserRole: { STORE_OWNER: 'store_owner' } },
+        '../../../types/permissions': { Permissions: { ORDERS_UPDATE: 'orders.update', ORDERS_ASSIGN_DRIVER: 'orders.assign_driver' } },
+        './RecoverOrderAction': { default: 'recovery' },
+        './dispatch.api': { dispatchApi: api },
+    }, [result, false]);
+}
+
+test('only owners or staff with both permissions can reprepare unreserved exception orders', () => {
+    for (const grants of [[], ['orders.update'], ['orders.assign_driver']]) {
+        assert.equal(elements(recoveryWorkspace('employee', grants).render()).filter(node => node.type === 'recovery').length, 0);
+    }
+    for (const [role, grants] of [['store_owner', []], ['employee', ['orders.update', 'orders.assign_driver']]]) {
+        const nodes = elements(recoveryWorkspace(role, grants).render());
+        const actions = nodes.filter(node => node.type === 'recovery');
+        assert.equal(actions.length, 1);
+        assert.equal(actions[0].props.orderId, 'order');
+    }
+});
+
+test('fresh-preparation conflicts refresh canonical state once and show a review message', async () => {
+    let writes = 0;
+    let reads = 0;
+    const f = recoveryWorkspace('store_owner', [], {
+        reprepare: async () => { writes++; throw { response: { status: 409 } }; },
+        trips: async () => { reads++; return { data: { trips: [], exceptions: [], metrics: { activeTrips: 0, pendingOffers: 0, exceptions: 0 }, settings: configured } }; },
+    });
+    const action = elements(f.render()).find(node => node.type === 'recovery');
+    await action.props.onRecover('order', 20, 'Fresh food needed');
+    const nodes = elements(f.render());
+    assert.equal(writes, 1);
+    assert.equal(reads, 1);
+    assert(nodes.some(node => node.props.children === 'dispatch.conflict'));
+    assert(!nodes.some(node => node.type === 'recovery'));
+});

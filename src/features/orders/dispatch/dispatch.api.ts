@@ -30,6 +30,7 @@ export interface DispatchWorkspace {
     metrics: { activeTrips: number; pendingOffers: number; exceptions: number };
 }
 export interface DispatchPage { data: DispatchWorkspace; meta?: { totalPages?: number; page?: number } }
+export interface DispatchPreparationResult { orderId: string; status: 'preparing'; estimatedReadyTime: string }
 const payload = <T,>(body: T | { data: T }): T => body && typeof body === 'object' && 'data' in body ? body.data : body;
 export const dispatchApi = {
     settings: async () => payload<DispatchSettings>((await api.get('/dispatch/store/settings')).data),
@@ -38,7 +39,8 @@ export const dispatchApi = {
         const body = (await api.get('/dispatch/store/trips', { params: { page, limit: 20, status } })).data;
         return { data: payload<DispatchWorkspace>(body), meta: body.meta };
     },
-    prepare: async (id: string, minutes: number) => payload<{ orderId: string; status: string; estimatedReadyTime: string }>((await api.post(`/dispatch/store/orders/${encodeURIComponent(id)}/prepare`, { minutes })).data),
+    prepare: async (id: string, minutes: number) => payload<DispatchPreparationResult>((await api.post(`/dispatch/store/orders/${encodeURIComponent(id)}/prepare`, { minutes })).data),
+    reprepare: async (id: string, minutes: number, reason: string) => payload<DispatchPreparationResult>((await api.post(`/dispatch/store/orders/${encodeURIComponent(id)}/retry`, { minutes, reason: reason.trim() })).data),
     propose: (orderIds: string[], deliveryId: string) => api.post('/dispatch/store/proposals', { orderIds, deliveryId }),
     retry: (id: string, version: number, reason: string) => api.post(`/dispatch/store/trips/${encodeURIComponent(id)}/retry`, { version, reason }),
     match: () => api.post('/dispatch/store/match'),
