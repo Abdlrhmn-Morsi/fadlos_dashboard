@@ -61,7 +61,7 @@ export default function DriverAssignmentStatus({
                 </div>
                 <span className="driver-state-pill">
                     <bdi>{activeOrders}</bdi> ·{' '}
-                    {t(busy ? 'handover.delivering' : 'handover.noDeliveries')}
+                    {t(busy || activeOrders > 0 ? 'handover.activeWork' : 'handover.noDeliveries')}
                 </span>
             </div>
             {handover && (

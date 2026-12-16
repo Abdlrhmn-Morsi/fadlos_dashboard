@@ -332,6 +332,7 @@
     "freelancerPay": "توصيلات مستقلة وفق عمولة المتجر المتفق عليها.",
     "viewProfile": "عرض المندوب والعمل",
     "approvedAt": "وقت الموافقة",
-    "documentsToggle": "عرض مستندات الهوية"
+    "documentsToggle": "عرض مستندات الهوية",
+    "activeWork": "لديه عمل جارٍ"
   }
 }

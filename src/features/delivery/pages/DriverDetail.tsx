@@ -237,7 +237,7 @@ const DriverDetail: React.FC = () => {
     };
 
     const handleTransition = async () => {
-        if (!id || !actionModal.type || transitionInFlight.current) return;
+        if (!id || !actionModal.type || transitionInFlight.current || !hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE)) return;
         transitionInFlight.current = true;
         ++detailRequest.current;
         setTransitioning(true);
@@ -656,7 +656,7 @@ const DriverDetail: React.FC = () => {
                                             )}
                                         </button>
                                     )}
-                                {driver.deliveryProfile?.driverType ===
+                                {hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) && driver.deliveryProfile?.driverType ===
                                     'FREELANCER' &&
                                     driver.storeDriverStatus === 'ACCEPTED' && (
                                         <div className="flex flex-col gap-2">
@@ -1265,7 +1265,7 @@ const DriverDetail: React.FC = () => {
                 />
             )}
 
-            {actionModal.isOpen && (
+            {actionModal.isOpen && hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) && (
                 <WorkspaceDialog
                     isOpen={true}
                     onClose={() =>

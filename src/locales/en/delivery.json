@@ -332,6 +332,7 @@
     "freelancerPay": "Freelance deliveries use the store’s agreed commission.",
     "viewProfile": "View driver & work",
     "approvedAt": "Approved at",
-    "documentsToggle": "View identity documents"
+    "documentsToggle": "View identity documents",
+    "activeWork": "Has active work"
   }
 }

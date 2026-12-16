@@ -84,3 +84,19 @@ test('shift controls cannot override driver readiness or an approved handover; b
         true,
     );
 });
+
+for (const language of ['en', 'ar']) {
+    test(`active-work counts never claim physical delivery before pickup (${language})`, async () => {
+        const { readFileSync } = await import('node:fs');
+        const strings = JSON.parse(readFileSync(new URL(`../../../locales/${language}/delivery.json`, import.meta.url), 'utf8'));
+        const t = key => key.split('.').reduce((value, part) => value?.[part], strings) ?? key;
+        const f = componentHarness(new URL('./DriverAssignmentStatus.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) } });
+        const props = { dedicated: true, shiftEnabled: true, ready: true, busy: true, activeOrders: 1, canManage: true, pending: false, onToggleShift() {} };
+        for (const state of [{ busy: true, activeOrders: 1 }, { busy: false, activeOrders: 1 }, { busy: true, activeOrders: 0 }]) {
+            const nodes = elements(f.render({ ...props, ...state }));
+            assert(nodes.some(node => node.type === 'span' && node.props.children?.includes?.(strings.handover.activeWork)));
+            assert(!nodes.some(node => node.props.children?.includes?.(strings.handover.delivering)));
+        }
+        assert(elements(f.render({ ...props, busy: false, activeOrders: 0 })).some(node => node.type === 'span' && node.props.children?.includes?.(strings.handover.noDeliveries)));
+    });
+}

@@ -546,3 +546,5 @@ Unassigned exception orders expose “Prepare again” only to the store owner o
 A dispatch-reserved order without a committed deliveryId is waiting for an offer response, including Add to Route. Both progress and logistics show the localized waiting message and permission-gated dispatch workspace link instead of legacy assignment controls. An ordinary unreserved order retains manual assignment, and accepted assignments retain the driver identity.
 
 For any managed dispatch trip, logistics keeps the accepted driver identity but routes operational review to the dispatch workspace. Do not show legacy reassign/unassign buttons or customer delivery PINs there. Ordinary unmanaged order controls remain unchanged.
+
+Exclusive-work offers require the driver-update permission in both the visible action and the submit handler. Hide any open transition dialog if that permission is lost. Driver busy/active-order counts indicate “Has active work”, never physical “Delivering” without a pickup-specific state. Readiness and store shift stay separate.
