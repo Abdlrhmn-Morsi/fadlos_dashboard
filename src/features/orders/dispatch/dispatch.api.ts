@@ -1,0 +1,53 @@
+import api from '../../../services/api';
+
+export interface DispatchSettings {
+    enabled: boolean; configured: boolean;
+    offerTimeoutSeconds: number | null; ackTimeoutSeconds: number | null;
+    additionTimeoutSeconds: number | null; defaultPrepMinutes: number | null;
+    pickupGraceMinutes: number | null; maxFoodHoldMinutes: number | null;
+    maxAttempts: number; capacity: number;
+}
+export type TimingKey = 'offerTimeoutSeconds' | 'ackTimeoutSeconds' | 'additionTimeoutSeconds' | 'defaultPrepMinutes' | 'pickupGraceMinutes' | 'maxFoodHoldMinutes' | 'maxAttempts';
+export type SettingsDraft = Record<TimingKey, string> & { enabled: boolean };
+export interface TripOrder {
+    orderId: string; orderNumber: string; status: string; ready: boolean;
+    collected: boolean; excluded: boolean; townName?: string; placeName?: string;
+    cashToCollect: number;
+}
+export interface DispatchTrip {
+    id: string; version: number; state: 'reserved' | 'pickup_open' | 'delivering' | 'closed';
+    driverType: 'FREELANCER' | 'STORE_DRIVER'; acknowledged: boolean;
+    responseDeadline: string | null; pickupCutoff: string; capacity: number;
+    canPickup: boolean; canAcceptAdditions: boolean; exception: string | null;
+    driver: { id: string; name: string; avatarUrl?: string };
+    branch: { id: string; name: string; nameAr?: string; address?: string };
+    orders: TripOrder[];
+    totals: { cashToCollect: number; earnings: number; commission: number; deliveryFee: number; total: number };
+}
+export interface DispatchException { id: string; orderId: string | null; tripId: string | null; code: string; message: string; createdAt: string; resolvedAt: string | null }
+export interface DispatchWorkspace {
+    trips: DispatchTrip[]; exceptions: DispatchException[]; settings: DispatchSettings;
+    metrics: { activeTrips: number; pendingOffers: number; exceptions: number };
+}
+export interface DispatchPage { data: DispatchWorkspace; meta?: { totalPages?: number; page?: number } }
+const payload = <T,>(body: T | { data: T }): T => body && typeof body === 'object' && 'data' in body ? body.data : body;
+export const dispatchApi = {
+    settings: async () => payload<DispatchSettings>((await api.get('/dispatch/store/settings')).data),
+    saveSettings: async (settings: Partial<Omit<DispatchSettings, 'configured' | 'capacity'>>) => payload<DispatchSettings>((await api.patch('/dispatch/store/settings', settings)).data),
+    trips: async (page = 1, status = 'active'): Promise<DispatchPage> => {
+        const body = (await api.get('/dispatch/store/trips', { params: { page, limit: 20, status } })).data;
+        return { data: payload<DispatchWorkspace>(body), meta: body.meta };
+    },
+    prepare: async (id: string, minutes: number) => payload<{ orderId: string; status: string; estimatedReadyTime: string }>((await api.post(`/dispatch/store/orders/${encodeURIComponent(id)}/prepare`, { minutes })).data),
+    propose: (orderIds: string[], deliveryId: string) => api.post('/dispatch/store/proposals', { orderIds, deliveryId }),
+    retry: (id: string, version: number, reason: string) => api.post(`/dispatch/store/trips/${encodeURIComponent(id)}/retry`, { version, reason }),
+    match: () => api.post('/dispatch/store/match'),
+};
+
+/** Recheck server policy at the mutation boundary; an unreadable policy never falls back. */
+export async function proposeStoreOrders(orderIds: string[], deliveryId: string, legacyAssign: (ids: string[], driver: string) => Promise<unknown>): Promise<boolean> {
+    const policy = await dispatchApi.settings();
+    if (policy.enabled) await dispatchApi.propose(orderIds, deliveryId);
+    else await legacyAssign(orderIds, deliveryId);
+    return policy.enabled;
+}

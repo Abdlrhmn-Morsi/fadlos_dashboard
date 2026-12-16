@@ -48,3 +48,9 @@ test('uses known routes and ignores arbitrary page/link data', () => {
     ])
         assert.equal(pushDestination(bad), '/notifications');
 });
+
+test('dispatch push actions use a fixed internal workspace and ignore payload URLs', () => {
+    for (const type of ['DISPATCH_OFFER', 'DISPATCH_TRIP_UPDATE', 'DISPATCH_EXCEPTION']) {
+        assert.equal(pushDestination({ ...data, type, url: 'https://evil.invalid' }), '/orders/dispatch');
+    }
+});

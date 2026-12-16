@@ -1,3 +1,5 @@
+import PrepareOrderAction from './dispatch/PrepareOrderAction';
+import './dispatch/dispatch.css';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../components/ui/WorkspaceTableScroll';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
@@ -592,6 +594,7 @@ const OrderDetail = () => {
                     </div>
                 </header>
                 <OrderProgress
+                    preparationAction={hasPermission(Permissions.ORDERS_UPDATE) ? <PrepareOrderAction orderId={id!} status={order.status} onPrepared={() => { invalidateOrderCycleCaches(invalidateCache, [id!]); void fetchOrder(); }} /> : undefined}
                     status={order.status}
                     canUpdate={hasPermission(Permissions.ORDERS_UPDATE)}
                     updating={updating}

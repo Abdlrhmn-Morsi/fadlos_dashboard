@@ -21,6 +21,7 @@ import ProductDetail from './features/products/ProductDetail';
 import OrderList from './features/orders/OrderList';
 import OrderDetail from './features/orders/OrderDetail';
 import BatchAssign from './features/orders/BatchAssign';
+import DispatchWorkspace from './features/orders/dispatch/DispatchWorkspace';
 import CashSettlement from './features/orders/CashSettlement';
 import PromoCodeList from './features/promocodes/PromoCodeList';
 import PromoCodeForm from './features/promocodes/PromoCodeForm';
@@ -155,6 +156,7 @@ const AppContent = () => {
             <Route path="categories" element={<PermissionGate permission={Permissions.CATEGORIES_VIEW} adminPermission={AdminPermissions.GLOBAL_CATEGORIES_VIEW}><CategoryList /></PermissionGate>} />
 
             <Route path="orders" element={<PermissionGate permission={Permissions.ORDERS_VIEW}><OrderList /></PermissionGate>} />
+            <Route path="orders/dispatch" element={<PermissionGate permission={Permissions.ORDERS_ASSIGN_DRIVER}><DispatchWorkspace /></PermissionGate>} />
             <Route path="orders/batch-assign" element={<PermissionGate permission={Permissions.ORDERS_ASSIGN_DRIVER}><BatchAssign /></PermissionGate>} />
             <Route path="orders/settlement" element={<PermissionGate permission={Permissions.CASH_SETTLEMENT_READ}><CashSettlement /></PermissionGate>} />
             <Route path="orders/:id" element={

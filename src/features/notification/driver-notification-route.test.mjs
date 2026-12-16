@@ -47,3 +47,10 @@ test('resignation notifications open a known scoped driver route only with drive
         '/delivery-drivers?mainTab=my-drivers&tab=resignations',
     );
 });
+
+test('dispatch inbox actions require assignment permission and use a fixed workspace', () => {
+    const { dispatchNotificationRoute } = load('./driver-notification-route.ts', { './push/push-policy': policy });
+    assert.equal(dispatchNotificationRoute({ data: { type: 'DISPATCH_EXCEPTION', url: '//evil.invalid' } }, true), '/orders/dispatch');
+    assert.equal(dispatchNotificationRoute({ data: { type: 'DISPATCH_EXCEPTION' } }, false), null);
+    assert.equal(dispatchNotificationRoute({ data: { type: 'unknown' } }, true), null);
+});

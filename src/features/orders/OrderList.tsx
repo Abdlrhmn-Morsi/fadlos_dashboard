@@ -259,13 +259,13 @@ const OrderList = () => {
                     <p>{t('screens.listHint')}</p>
                 </div>
                 {hasPermission(Permissions.ORDERS_ASSIGN_DRIVER) && (
-                    <Link
+                    <div className="flex flex-wrap gap-3"><Link className="workspace-button workspace-button-primary" to="/orders/dispatch">{t('dispatch.title')}</Link><Link
                         className="workspace-button workspace-button-secondary"
                         to="/orders/batch-assign"
                     >
                         <Truck size={16} aria-hidden="true" />
                         {t('batchAssign')}
-                    </Link>
+                    </Link></div>
                 )}
             </header>
             {isOrderLimitReached && (

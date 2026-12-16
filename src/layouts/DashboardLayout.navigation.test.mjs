@@ -105,3 +105,17 @@ test('Clients remains active on a customer detail route without activating Follo
         assert.equal(active.has('/followers'), false, path);
     }
 });
+
+test('dispatch and manual recovery require assignment permission and keep Orders separate', () => {
+    for (const permission of [Permissions.ORDERS_VIEW, Permissions.ORDERS_UPDATE]) {
+        const links = linksFor(UserRole.EMPLOYEE, [permission]);
+        assert.equal(links.has('/orders/dispatch'), false);
+        assert.equal(links.has('/orders/batch-assign'), false);
+    }
+    const links = linksFor(UserRole.EMPLOYEE, [Permissions.ORDERS_ASSIGN_DRIVER]);
+    assert.equal(links.has('/orders/dispatch'), true);
+    assert.equal(links.has('/orders/batch-assign'), true);
+    const active = linksFor(UserRole.STORE_OWNER, [], '/orders/dispatch', true);
+    assert.equal(active.has('/orders/dispatch'), true);
+    assert.equal(active.has('/orders'), false);
+});

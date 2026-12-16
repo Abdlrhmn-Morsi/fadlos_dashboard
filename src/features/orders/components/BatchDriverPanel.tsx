@@ -154,7 +154,7 @@ export default function BatchDriverPanel({
                                 </span>
                                 {(driver.isBusy ||
                                     (driver.activeOrdersCount || 0) > 0) && (
-                                    <span>{t('outForDelivery')}</span>
+                                    <span>{t('dispatch.activeWork')}</span>
                                 )}
                             </div>
                             {driver.isOverLimit && (

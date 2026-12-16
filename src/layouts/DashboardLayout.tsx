@@ -79,7 +79,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
         if (to === '/' && location.pathname !== '/') return false;
 
         if (to === '/orders') {
-            const separateOrderPages = ['/orders/batch-assign', '/orders/settlement'];
+            const separateOrderPages = ['/orders/batch-assign', '/orders/settlement', '/orders/dispatch'];
             const isOrderRoute = location.pathname === to || location.pathname.startsWith(to + '/');
             const isSeparatePage = separateOrderPages.some(path =>
                 location.pathname === path || location.pathname.startsWith(path + '/'),
@@ -921,8 +921,16 @@ const DashboardLayout: React.FC = () => {
                                         />
                                     )}
                                     {hasPermission(
-                                        Permissions.ORDERS_UPDATE,
+                                        Permissions.ORDERS_ASSIGN_DRIVER,
                                     ) && (
+                                        <SidebarItem
+                                            to="/orders/dispatch"
+                                            icon={Bike}
+                                            label={t('orders:dispatch.title')}
+                                            collapsed={collapsed}
+                                        />
+                                    )}
+                                    {hasPermission(Permissions.ORDERS_ASSIGN_DRIVER) && (
                                         <SidebarItem
                                             to="/orders/batch-assign"
                                             icon={Bike}

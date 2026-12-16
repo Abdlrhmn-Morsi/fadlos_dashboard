@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Check, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../contexts/LanguageContext';
@@ -10,6 +11,7 @@ export default function OrderProgress({
     hasAssignedDriver = false,
     canAssign = false,
     onAssign,
+    preparationAction,
 }: {
     status: string;
     canUpdate: boolean;
@@ -18,6 +20,7 @@ export default function OrderProgress({
     hasAssignedDriver?: boolean;
     canAssign?: boolean;
     onAssign?: () => void;
+    preparationAction?: ReactNode;
 }) {
     const { t } = useTranslation(['orders', 'dashboard', 'common']);
     const { isRTL } = useLanguage();
@@ -57,6 +60,7 @@ export default function OrderProgress({
                     defaultValue: t(`dashboard:status.${status}`),
                 })}
             </p>
+            {status === 'ready' && <p>{t('dispatch.pickupHelp')}</p>}
             {status === 'ready' && !hasAssignedDriver && (
                 <>
                     <p>{t('screens.assignDriverBeforeDispatch')}</p>
@@ -72,7 +76,8 @@ export default function OrderProgress({
                     )}
                 </>
             )}
-            {canUpdate && progress.next && (
+            {canUpdate && preparationAction}
+            {canUpdate && progress.next && !(preparationAction && ['pending', 'confirmed'].includes(status)) && !['ready', 'out_for_delivery'].includes(status) && (
                 <button
                     className="workspace-button workspace-button-primary"
                     type="button"

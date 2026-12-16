@@ -1,3 +1,4 @@
+import PrepareOrderAction from '../dispatch/PrepareOrderAction';
 import { formatClock } from '../../../utils/time-format';
 import {
     Check,
@@ -25,8 +26,10 @@ export default function BatchOrderCard({
     canUpdate,
     updating,
     onStatus,
+    onPrepared,
 }: {
     order: BatchOrder;
+    onPrepared?: () => void;
     selected: boolean;
     onToggle: () => void;
     canUpdate: boolean;
@@ -181,7 +184,8 @@ export default function BatchOrderCard({
                         </li>
                     ))}
                 </ol>
-                {next && canUpdate && (
+                {canUpdate && onPrepared && <PrepareOrderAction orderId={order.id} status={status} onPrepared={onPrepared} />}
+                {next && canUpdate && !(onPrepared && ['pending', 'confirmed'].includes(status)) && (
                     <button
                         type="button"
                         className="workspace-button workspace-button-secondary"

@@ -1,5 +1,7 @@
+import { proposeStoreOrders } from './dispatch/dispatch.api';
+import './dispatch/dispatch.css';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -41,6 +43,7 @@ const BatchAssign: React.FC = () => {
     const [availableDrivers, setAvailableDrivers] = useState<BatchDriver[]>([]);
     const [loading, setLoading] = useState(true);
     const [dispatching, setDispatching] = useState(false);
+    const dispatchBusy = useRef(false);
     const [confirmModal, setConfirmModal] = useState({
         isOpen: false,
         driverId: '',
@@ -231,17 +234,19 @@ const BatchAssign: React.FC = () => {
     };
 
     const executeBatchAssign = async () => {
+        if (dispatchBusy.current) return;
         const { driverId, driverName } = confirmModal;
         if (!driverId || !driverName) return;
 
         setConfirmModal({ ...confirmModal, isOpen: false });
+        dispatchBusy.current = true;
         setDispatching(true);
         try {
-            await ordersApi.batchAssignDriver(selectedOrderIds, driverId);
+            const proposed = await proposeStoreOrders(selectedOrderIds, driverId, ordersApi.batchAssignDriver);
             invalidateOrderCycleCaches(invalidateCache, selectedOrderIds);
 
             toast.success(
-                t('orders:batchAssignSuccess', {
+                t(proposed ? 'orders:dispatch.proposalSuccess' : 'orders:batchAssignSuccess', {
                     count: selectedOrderIds.length,
                     driverName: driverName,
                 }),
@@ -256,6 +261,7 @@ const BatchAssign: React.FC = () => {
                 error?.response?.data?.message || t('common:error_occurred');
             toast.error(errorMessage);
         } finally {
+            dispatchBusy.current = false;
             setDispatching(false);
         }
     };
@@ -363,6 +369,7 @@ const BatchAssign: React.FC = () => {
                     </button>
                 </div>
             </header>
+            <p className="workspace-panel p-4 text-sm">{t('orders:dispatch.proposalHelp')}</p>
             <div className="batch-columns">
                 <section
                     className="workspace-panel batch-orders-panel"
@@ -431,6 +438,7 @@ const BatchAssign: React.FC = () => {
                         ) : (
                             filteredOrders.map((order) => (
                                 <BatchOrderCard
+                                    onPrepared={() => { invalidateOrderCycleCaches(invalidateCache, [order.id]); void fetchData(); }}
                                     key={order.id}
                                     order={order}
                                     selected={selectedOrderIds.includes(

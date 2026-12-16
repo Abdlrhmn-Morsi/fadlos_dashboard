@@ -1,4 +1,4 @@
-import { driverNotificationRoute } from '../driver-notification-route';
+import { driverNotificationRoute, dispatchNotificationRoute } from '../driver-notification-route';
 import { formatClock } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useMemo } from 'react';
@@ -39,7 +39,7 @@ export const NotificationPage = () => {
     const handleNotificationClick = (notification: any) => {
         markAsRead(notification.id);
 
-        const driverRoute = driverNotificationRoute(
+        const driverRoute = dispatchNotificationRoute(notification, hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)) || driverNotificationRoute(
             notification,
             hasPermission(Permissions.DELIVERY_DRIVERS_VIEW),
         );

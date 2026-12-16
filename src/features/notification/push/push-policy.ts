@@ -30,6 +30,7 @@ export function belongsToAccount(
 
 /** Opens a known route; no payload URL is ever used as a navigation target. */
 export function pushDestination(data?: Record<string, string>): string {
+    if (['DISPATCH_OFFER', 'DISPATCH_TRIP_UPDATE', 'DISPATCH_EXCEPTION'].includes(data?.type || data?.actionType || '')) return '/orders/dispatch';
     return data?.isOrder === 'true' && isUuid(data.orderId)
         ? `/orders/${data.orderId}`
         : '/notifications';

@@ -1,4 +1,4 @@
-import { driverNotificationRoute } from '../driver-notification-route';
+import { driverNotificationRoute, dispatchNotificationRoute } from '../driver-notification-route';
 import { useAuth } from '../../../contexts/AuthContext';
 import { Permissions } from '../../../types/permissions';
 import { formatClock } from '../../../utils/time-format';
@@ -173,7 +173,7 @@ export const NotificationList = () => {
                                     className="workspace-button w-full text-start"
                                     onClick={() => {
                                         markAsRead(notification.id);
-                                        const path = driverNotificationRoute(
+                                        const path = dispatchNotificationRoute(notification, hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)) || driverNotificationRoute(
                                             notification,
                                             hasPermission(
                                                 Permissions.DELIVERY_DRIVERS_VIEW,
