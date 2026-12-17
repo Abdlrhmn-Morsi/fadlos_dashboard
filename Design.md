@@ -570,10 +570,13 @@ Use shared `--work-*` tokens, logical spacing, Latin numeric runs, 44px controls
 `/orders/dispatch` is a compact operational workspace under the assignment permission. Reuse neutral workspace panels, semantic buttons, logical spacing, dark tokens and the existing search/sidebar system. Show saved-area matching without GPS claims; actual preparation, assignment/response, physical pickup and individual delivery are separate events. Active/history filters, capacity, branch, response/pickup deadlines, per-order links and cash collections must remain visible. Salaried store-driver assignment requires acknowledgement; freelancer initial offers and additions require acceptance. Never imply that collections are salary.
 
 The dispatch board leads with a compact operating-state strip and three metrics,
-then trip cards beside actionable exceptions. Driver reply, pickup and delivery
-are distinct progress steps. Keep timing controls and the operating guide in
-native disclosures below active work; group response times separately from
-preparation/pickup rules. Pending-offer and history counts are explicitly scoped
+then full-width trips and compact exception rows on the same aligned edges.
+Avoid unequal-height sidebars and tall empty placeholders. Manual recovery stays
+with the trip controls. Driver reply, pickup and delivery remain distinct steps.
+Timing controls are always visible in a full-width labeled section below active
+work, with equally sized three-column numeric groups and an explicit Save button.
+The optional operating guide remains a separate disclosure below settings. Group
+response times separately from preparation/pickup rules. Pending-offer and history counts are explicitly scoped
 to the displayed page when the API returns page-scoped counts.
 
 Order logistics shows a server-backed matching status: off, setup incomplete,
