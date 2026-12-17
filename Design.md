@@ -328,8 +328,14 @@ role restrictions, delivery actions and print invoice content remain in place.
 
 ## Preparation duration suggestions — 17 December 2026
 
-Preparation uses a native duration picker (1–240 minutes), with quick ±5-minute
-adjustments on the order action and a derived 12-hour “Ready around” time.
+Preparation offers 10, 15, 20, 30 and 45-minute quick choices plus Custom.
+Custom expands separate native hour (0–4) and minute selectors, bounded to
+1–240 total minutes; four hours permits zero remaining minutes only. Keep the
+automatic suggestion selected, including nonstandard durations in Custom.
+Use labeled fieldsets, visible selected checkmarks, pressed states, keyboard
+focus and 44px targets. Branch/product inheritance stays an explicit choice.
+Order actions retain quick ±5-minute adjustments and the derived 12-hour
+“Ready around” time.
 Do not require staff to type a duration or guess a clock deadline. A suggestion
 never accepts an order or marks food ready. Keep existing permissions, duplicate
 submission protection and explicit physical Ready confirmation.

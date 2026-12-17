@@ -239,8 +239,17 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     z-index: 10;
 }
 
-.preparation-time-picker { display: grid; gap: 8px; min-width: 0; }
-.preparation-time-picker label { font-size: 13px; font-weight: 650; }
-.preparation-time-picker select { width: 100%; min-height: 44px; padding: 10px 14px; }
+fieldset.preparation-time-picker { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.preparation-time-picker legend { float: none; width: 100%; margin-bottom: 10px; padding: 0; font-size: 13px; font-weight: 650; color: var(--work-ink); }
+.preparation-time-picker-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.preparation-time-picker-options button, .preparation-time-picker-inherit { min-height: 44px; padding: 8px 6px; border: 1px solid var(--work-line); border-radius: 10px; background: var(--work-surface); color: var(--work-ink); font: inherit; font-size: 12px; cursor: pointer; overflow-wrap: anywhere; }
+.preparation-time-picker button[aria-pressed="true"] { border-color: var(--work-action); background: var(--work-soft); color: var(--work-action); font-weight: 650; }
+.preparation-time-picker button:disabled { opacity: .55; cursor: not-allowed; }
+.preparation-time-picker button:focus-visible, .preparation-time-picker select:focus-visible { outline: 2px solid var(--work-action); outline-offset: 3px; }
+.preparation-time-picker-custom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; border: 1px solid var(--work-line); border-radius: 12px; background: var(--work-bg); }
+.preparation-time-picker-custom > div { display: grid; gap: 6px; min-width: 0; }
+.preparation-time-picker label { font-size: 12px; color: var(--work-muted); }
+.preparation-time-picker select { width: 100%; min-height: 44px; padding: 10px; }
+.preparation-time-picker-summary { grid-column: 1 / -1; color: var(--work-action); font-size: 12px; font-weight: 650; }
 .preparation-time-picker p { margin: 0; }
 .dispatch-prepare .preparation-time-picker { max-width: 360px; }

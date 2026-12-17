@@ -329,6 +329,13 @@
         "storeHelp": "Used across the store unless a branch has its own override. Longer product prep times can increase the order suggestion.",
         "branchLabel": "Order preparation time for this branch",
         "branchDefault": "Use store default",
-        "branchHelp": "Optional. Replaces the store default here; longer product prep times still apply."
+        "branchHelp": "Optional. Replaces the store default here; longer product prep times still apply.",
+        "custom": "Custom",
+        "hours": "Hours",
+        "minutes": "Minutes",
+        "chooseMinutes": "Choose",
+        "unset": "Not set",
+        "durationHours": "{{count}} h",
+        "durationHoursMinutes": "{{hours}} h {{minutes}} min"
     }
 }
