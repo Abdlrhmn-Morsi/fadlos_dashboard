@@ -17,6 +17,9 @@ type GoogleIdentity = {
             text: string;
             locale: string;
             click_listener: () => void;
+            width?: string;
+            shape?: string;
+            logo_alignment?: string;
         },
     ) => void;
 };
@@ -62,15 +65,28 @@ function loadGoogle(locale: string): Promise<GoogleIdentity> {
 export default function GoogleIdentityButton({
     onCredential: onConfirm,
     disabled,
+    fullWidth = false,
 }: {
     onCredential: (token: string) => void;
     disabled: boolean;
+    fullWidth?: boolean;
 }) {
     const { t, i18n } = useTranslation('common');
     const container = useRef<HTMLDivElement>(null);
     const latest = useRef({ onConfirm, disabled });
     latest.current = { onConfirm, disabled };
     const [failed, setFailed] = useState(false);
+    const [width, setWidth] = useState<number>();
+    useEffect(() => {
+        if (!fullWidth || !container.current) return;
+        const element = container.current;
+        const measure = () =>
+            setWidth(Math.min(400, Math.floor(element.clientWidth)));
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(element);
+        return () => observer.disconnect();
+    }, [fullWidth]);
     useEffect(() => {
         let active = true;
         const callback = (response: Credential) => {
@@ -99,6 +115,13 @@ export default function GoogleIdentityButton({
                 }
                 container.current.replaceChildren();
                 identity.renderButton(container.current, {
+                    ...(fullWidth
+                        ? {
+                              shape: 'pill',
+                              logo_alignment: 'center',
+                              ...(width ? { width: String(width) } : {}),
+                          }
+                        : {}),
                     type: 'standard',
                     theme: 'outline',
                     size: 'large',
@@ -117,13 +140,14 @@ export default function GoogleIdentityButton({
             active = false;
             if (receiveCredential === callback) receiveCredential = undefined;
         };
-    }, [i18n.language]);
+    }, [i18n.language, fullWidth, width]);
     return (
         <div className="space-y-3">
             {failed ? (
                 <p role="alert">{t('googleConfirmationUnavailable')}</p>
             ) : (
                 <div
+                    className={fullWidth ? 'auth-google-fluid' : undefined}
                     role="group"
                     ref={container}
                     aria-label={t('continueWithGoogle')}

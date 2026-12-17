@@ -3,9 +3,6 @@ import { Link } from 'react-router-dom';
 import {
     Check,
     LockKeyhole,
-    LayoutDashboard,
-    HeartHandshake,
-    UsersRound,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -13,6 +10,9 @@ import BrandLogo from '../../components/common/BrandLogo';
 import LanguageSwitcher from '../../components/common/LanguageSwitcher';
 import ThemeToggle from '../../components/common/ThemeToggle';
 import businessWorkspace from '../../assets/auth/business-workspace.webp';
+import storeFeature from '../../assets/auth/feature-store.webp';
+import teamFeature from '../../assets/auth/feature-team.webp';
+import insightsFeature from '../../assets/auth/feature-insights.webp';
 import './auth.css';
 import { getPortal } from '../../portal';
 
@@ -21,33 +21,24 @@ export default function AuthLayout({
     description,
     children,
     wide = false,
+    signIn = false,
 }: {
     title: string;
     description: string;
     children: ReactNode;
     wide?: boolean;
+    signIn?: boolean;
 }) {
     const { t } = useTranslation('auth');
     const { isRTL } = useLanguage();
     const admin = getPortal() === 'admin';
     return (
         <div
-            className={`auth-shell ${isRTL ? 'font-arabic' : 'font-sans'}`}
+            className={`auth-shell ${signIn ? 'auth-sign-in' : ''} ${isRTL ? 'font-arabic' : 'font-sans'}`}
             dir={isRTL ? 'rtl' : 'ltr'}
         >
             <aside className="auth-story" aria-label={t('modern.aboutFadlos')}>
-                <Link
-                    to="/login"
-                    className="auth-brand-link"
-                    aria-label={isRTL ? 'فضلوس' : 'Fadlos'}
-                >
-                    <BrandLogo />
-                </Link>
                 <div className="auth-story-copy">
-                    <span className="auth-eyebrow">
-                        <i />
-                        {t(admin ? 'admin.audience' : 'modern.forBusinessOwners')}
-                    </span>
                     <p className="auth-story-title">
                         {t('modern.businessTitle')}
                         <br />
@@ -56,6 +47,23 @@ export default function AuthLayout({
                     <p className="auth-story-description">
                         {t(admin ? 'admin.storyIntro' : 'modern.storyIntro')}
                     </p>
+                    <ul className="auth-story-benefits">
+                        <li>
+                            <img src={storeFeature} alt="" width={256} height={256} decoding="async" />
+                            <strong>{t(admin ? 'admin.benefitStoresTitle' : 'modern.benefitOrdersTitle')}</strong>
+                            <span>{t(admin ? 'admin.benefitStores' : 'modern.benefitOrders')}</span>
+                        </li>
+                        <li>
+                            <img src={teamFeature} alt="" width={256} height={256} decoding="async" />
+                            <strong>{t(admin ? 'admin.benefitTeamTitle' : 'modern.benefitTeamTitle')}</strong>
+                            <span>{t(admin ? 'admin.benefitTeam' : 'modern.benefitTeam')}</span>
+                        </li>
+                        <li>
+                            <img src={insightsFeature} alt="" width={256} height={256} decoding="async" />
+                            <strong>{t(admin ? 'admin.benefitActivityTitle' : 'modern.benefitInsightsTitle')}</strong>
+                            <span>{t(admin ? 'admin.benefitActivity' : 'modern.benefitInsights')}</span>
+                        </li>
+                    </ul>
                 </div>
                 <div className="auth-illustration-scene">
                     <div className="auth-illustration" aria-hidden="true">
@@ -78,20 +86,6 @@ export default function AuthLayout({
                         </div>
                     </div>
                 </div>
-                <div className="auth-story-footer">
-                    <span>
-                        <UsersRound size={16} />
-                        {t('modern.team')}
-                    </span>
-                    <span>
-                        <HeartHandshake size={16} />
-                        {t('modern.customers')}
-                    </span>
-                    <span>
-                        <LayoutDashboard size={16} />
-                        {t('modern.operations')}
-                    </span>
-                </div>
             </aside>
             <div className="auth-stage">
                 <header className="auth-toolbar">
@@ -109,9 +103,11 @@ export default function AuthLayout({
                 </header>
                 <main className={`auth-main ${wide ? 'auth-main-wide' : ''}`}>
                     <div className="auth-form-heading">
-                        <p className="auth-eyebrow">
-                            {t(admin ? 'admin.workspace' : 'modern.merchantWorkspace')}
-                        </p>
+                        {!signIn && (
+                            <p className="auth-eyebrow">
+                                {t(admin ? 'admin.workspace' : 'modern.merchantWorkspace')}
+                            </p>
+                        )}
                         <h1>{title}</h1>
                         <p>{description}</p>
                     </div>

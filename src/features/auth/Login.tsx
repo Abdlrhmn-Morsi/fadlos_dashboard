@@ -2,7 +2,6 @@ import GoogleIdentityButton from './GoogleIdentityButton';
 import { useBusinessGoogle } from './useBusinessGoogle';
 import { useState, type FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { LockKeyhole, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import authApi from './api/auth.api';
 import { useAuth } from '../../contexts/AuthContext';
@@ -50,6 +49,7 @@ export default function Login() {
     };
     return (
         <AuthLayout
+            signIn
             title={t(isAdmin ? 'admin.signInTitle' : 'modern.welcomeBack')}
             description={t(
                 isAdmin ? 'admin.signInIntro' : 'modern.signInIntro',
@@ -60,19 +60,11 @@ export default function Login() {
             )}
             {error && <AuthMessage>{error}</AuthMessage>}
             {google.error && <AuthMessage>{google.error}</AuthMessage>}
-            {portal === 'business' && (
-                <GoogleIdentityButton
-                    onCredential={google.signIn}
-                    disabled={loading || google.loading}
-                />
-            )}
-
             <form className="auth-form" onSubmit={handleSubmit}>
                 <AuthField
                     id="identifier"
                     name="identifier"
                     label={t('identifier')}
-                    icon={UserRound}
                     placeholder={t('modern.identifierPlaceholder')}
                     autoComplete="username"
                     autoCapitalize="none"
@@ -90,7 +82,6 @@ export default function Login() {
                     name="password"
                     type="password"
                     label={t('password')}
-                    icon={LockKeyhole}
                     placeholder={t('passwordPlaceholder')}
                     autoComplete="current-password"
                     value={formData.password}
@@ -111,6 +102,16 @@ export default function Login() {
                     {t('signIn')}
                 </AuthSubmit>
             </form>
+            {portal === 'business' && (
+                <div className="auth-social-sign-in">
+                    <div className="auth-divider">{t('or')}</div>
+                    <GoogleIdentityButton
+                        onCredential={google.signIn}
+                        disabled={loading || google.loading}
+                        fullWidth
+                    />
+                </div>
+            )}
             {portalAllowsRegistration(portal) && (
                 <p className="auth-switch">
                     {t('noAccount')}{' '}

@@ -127,15 +127,19 @@ All public account screens share `AuthLayout`, `AuthField`, `AuthMessage`, `Auth
 
 ### Shared layout
 
-At desktop widths, a yellow brand panel addresses business owners with “منصّة واحدة. رؤية أشمل.” / “One platform. A clearer view.” Supporting copy brings teams, customers and daily operations together without food/drink positioning. A new dimensional cobalt laptop illustration connects customer and checklist panels, with mint accents and a plant. The unchanged application logo remains in the header; the old oversized logo arch is removed. There are no invented business metrics or testimonials. The form occupies a quiet adjacent column, with language/theme controls above and a concise security footer below.
+At desktop widths, a yellow brand panel addresses business owners with “منصّة واحدة. رؤية أشمل.” / “One platform. A clearer view.” Supporting copy brings teams, customers and daily operations together without food/drink positioning. A new dimensional cobalt laptop illustration connects customer and checklist panels, with mint accents and a plant. The application logo appears above the sign-in form. The yellow panel omits its duplicate logo and “For business owners” label; the old oversized logo arch is removed. There are no invented business metrics or testimonials. The form occupies a quiet adjacent column, with language/theme controls above and a concise security footer below.
+
+The story copy includes three unboxed illustrated benefits, each with a bold localized title, transparent miniature artwork and concise description of existing catalogue/order tools, team/branch/delivery organization and sales/customer insights. Platform administrators receive separate benefits about stores, team access and platform activity. These are capability descriptions, without invented metrics or pricing claims. The three miniature 3D illustrations are generated in cobalt, mint and yellow, then encoded as transparent 256px WebP assets (under 40KiB combined). Original PNGs remain in ignored local output.
 
 The decorative illustration is generated using the built-in image tool and imported from `src/assets/auth/business-workspace.webp` (960×640, approximately 85KiB, transparent). Its full-resolution PNG master and generation brief are retained under `output/imagegen/`. Localized caption text is rendered in HTML, rather than baked into the image.
 
-The story panel uses explicit rows for the logo, copy, flexible illustration and footer. Its footer wraps when needed and retains at least 28px bottom padding, preventing clipped icons and labels on short desktop screens.
+The story panel uses explicit rows for the copy and flexible illustration. The Team, Customers and Operations footer row and its divider are removed.
 
 Below 1000px, the story panel is replaced by a compact brand header. Form content stays fully available. At small phone widths the registration fields become one column. Inputs are 48px high; primary buttons use action blue and a visible pending label. Errors appear inline with `role="alert"`; success feedback uses `role="status"`.
 
 ### Sign in
+
+The sign-in desktop columns follow reading direction: the form is on the right in Arabic and on the left in English, with the story panel opposite. The sign-in form follows the supplied Vondera reference with a compact brand header, a restrained welcome and short introduction, plain labeled fields without leading icons, and a pill-shaped primary action in Fadlos blue. Business sign-in places the official responsive pill-shaped Google button with centered branding below the primary action, separated by a localized “Or” divider. Google remains unavailable on the platform admin portal.
 
 A personal welcome, identifier field with `autocomplete="username"`, password with `autocomplete="current-password"`, recovery link, primary Sign in action, and store-registration link. The existing API and cookie authentication remain in place. Verification-required responses pass the temporary verification token through router state. The previous nonfunctional remember-me checkbox is omitted. Optional push-notification registration runs separately so it cannot hold up a successful sign-in.
 
