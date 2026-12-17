@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { MapPin } from 'lucide-react';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import DriverVerificationBadge from './DriverVerificationBadge';
@@ -16,6 +17,10 @@ export default function HiringRequestsList({ requests, type, loading, onAction, 
             const name = request.delivery?.profile?.user?.name || request.driver?.name || t('drivers.unknown_driver');
             const username = request.delivery?.profile?.user?.username || request.driver?.username;
             const avatar = request.delivery?.avatarUrl || request.driver?.deliveryProfile?.avatarUrl;
+            const towns = request.delivery?.towns ?? request.driver?.deliveryProfile?.towns ?? [];
+            const cityNames = Array.from(new Set<string>(towns.map((town: { arName?: string; enName?: string }) =>
+                (isRTL ? town.arName?.trim() || town.enName?.trim() : town.enName?.trim() || town.arName?.trim()),
+            ).filter(Boolean)));
             const exclusive = request.status === 'TRANSITION_OFFER' && request.type === 'TO_STORE_DRIVER';
             const workType = hiringWorkType(request);
             const legacyExit = request.status === 'TRANSITION_OFFER' && request.type === 'TO_FREELANCER';
@@ -31,7 +36,10 @@ export default function HiringRequestsList({ requests, type, loading, onAction, 
                     <span className="rounded-lg bg-[var(--dash-accent-bg)] text-[var(--dash-accent)] px-3 py-2 text-sm">{t(`drivers.hiring_status.${request.status?.toLowerCase()}`, { defaultValue: request.status })}</span>
                 </div>
                 {username ? <p className="mt-2 text-sm text-[var(--dash-muted)]" dir="ltr">@{username}</p> : request.status === 'PENDING' && <p className="mt-2 text-sm text-[var(--dash-muted)]">{t('delivery:drivers.pending_username_private')}</p>}
-                {workType && !legacyExit && <p className="mt-3 text-sm text-[var(--dash-muted)]">{t(workType === 'STORE_DRIVER' ? 'workflow.exclusiveTerms' : 'workflow.freelanceTerms')}</p>}
+                <p className="mt-3 flex items-start gap-2 text-sm text-[var(--dash-muted)]">
+                    <MapPin size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 break-words">{t('workflow.deliveryCity')}: <bdi>{cityNames.join(isRTL ? '، ' : ', ') || t('workflow.cityUnspecified')}</bdi></span>
+                </p>
                 {exclusive && <p className="mt-4 text-sm text-[var(--dash-muted)]">{t('workflow.exclusiveConfirm')}</p>}
                 {legacyExit && <p className="mt-4 text-sm text-[var(--dash-muted)]">{t('workflow.exitGuide')}</p>}
                 {(request.notes || request.responseReason || request.rejectionReason) && <p className="mt-3 text-sm break-words">{request.responseReason || request.rejectionReason || request.notes}</p>}

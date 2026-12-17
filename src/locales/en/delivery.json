@@ -307,6 +307,8 @@
     "freelanceType": "Freelance driver",
     "exclusiveType": "Exclusive store driver",
     "freelanceTerms": "Work with multiple stores within the driver’s limit. Agreed commission applies.",
+    "deliveryCity": "Delivery city",
+    "cityUnspecified": "Not specified",
     "exclusiveTerms": "Work only for your store. Salary is agreed directly; no freelance commission.",
     "inviteTypeConfirm": "The driver must accept this work type and your notes before joining.",
     "requestNotes": "Offer notes (optional)",
