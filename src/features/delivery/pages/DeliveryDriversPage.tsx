@@ -1,11 +1,14 @@
 import '../driver-workspace.css';
 import HiringRequestsList from '../components/HiringRequestsList';
+import { storeHiringActions, hiringWorkType } from '../hiring-request-actions';
 import StoreHiringSwitch from '../components/StoreHiringSwitch';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
 import React, { useState, useEffect, useRef } from 'react';
-import { ConfirmModal } from '../../../components/ConfirmModal';
+import ConfirmationModal from '../../../components/ui/ConfirmationModal';
+import { useAuth } from '../../../contexts/AuthContext';
+import { Permissions } from '../../../types/permissions';
 import { DeliveryDriversList, FreelancerMarketplace } from '../components';
 import { useTranslation } from 'react-i18next';
 import { Truck, Globe, Clock } from 'lucide-react';
@@ -28,6 +31,7 @@ const DeliveryDriversPage = () => {
     const { t } = useTranslation(['common', 'dashboard', 'delivery']);
     const { isRTL } = useLanguage();
     const { invalidateCache } = useCache();
+    const { hasPermission } = useAuth();
     const actionInFlight = useRef(false);
     const [requestError, setRequestError] = useState(false);
     const [searchParams, setSearchParams] = useSearchParams();
@@ -74,6 +78,9 @@ const DeliveryDriversPage = () => {
         page: 1,
     });
     const [loading, setLoading] = useState(false);
+    const activeTabRef = useRef(activeTab);
+    activeTabRef.current = activeTab;
+    const fetchVersions = useRef({ incoming: 0, sent: 0 });
     const [cancellingRequestId, setCancellingRequestId] = useState<
         string | null
     >(null);
@@ -97,6 +104,8 @@ const DeliveryDriversPage = () => {
         resignations: 0,
     });
 
+    const [actionBusy, setActionBusy] = useState(false);
+
     const fetchCounts = async () => {
         try {
             const counts = await getPendingCounts();
@@ -113,13 +122,14 @@ const DeliveryDriversPage = () => {
     const fetchIncomingRequests = async (
         page: number = incomingRequestsData.page,
     ) => {
-        setLoading(true);
-        setRequestError(false);
+        const version = ++fetchVersions.current.incoming;
+        if (activeTabRef.current === 'incoming') { setLoading(true); setRequestError(false); }
         try {
             const response = await getReceivedHiringRequests({
                 page,
                 limit: 10,
             });
+            if (version !== fetchVersions.current.incoming) return;
             if (response) {
                 setIncomingRequestsData({
                     requests: response.data || [],
@@ -128,17 +138,18 @@ const DeliveryDriversPage = () => {
                 });
             }
         } catch (error) {
-            setRequestError(true);
+            if (version === fetchVersions.current.incoming && activeTabRef.current === 'incoming') setRequestError(true);
         } finally {
-            setLoading(false);
+            if (version === fetchVersions.current.incoming && activeTabRef.current === 'incoming') setLoading(false);
         }
     };
 
     const fetchSentRequests = async (page: number = sentRequestsData.page) => {
-        setLoading(true);
-        setRequestError(false);
+        const version = ++fetchVersions.current.sent;
+        if (activeTabRef.current === 'sent') { setLoading(true); setRequestError(false); }
         try {
             const response = await getSentHiringRequests({ page, limit: 10 });
+            if (version !== fetchVersions.current.sent) return;
             if (response) {
                 setSentRequestsData({
                     requests: response.data || [],
@@ -147,9 +158,9 @@ const DeliveryDriversPage = () => {
                 });
             }
         } catch (error) {
-            setRequestError(true);
+            if (version === fetchVersions.current.sent && activeTabRef.current === 'sent') setRequestError(true);
         } finally {
-            setLoading(false);
+            if (version === fetchVersions.current.sent && activeTabRef.current === 'sent') setLoading(false);
         }
     };
 
@@ -158,10 +169,30 @@ const DeliveryDriversPage = () => {
         else if (activeTab === 'sent') fetchSentRequests(1);
     }, [activeTab]);
 
+    const canAct = (request: any, action: 'ACCEPT' | 'REJECT' | 'CANCEL') => {
+        const tab = action === 'CANCEL' ? 'sent' : 'incoming';
+        if (activeTabRef.current !== tab || !hasPermission(request.status === 'TRANSITION_OFFER' && action !== 'CANCEL' ? Permissions.DELIVERY_DRIVERS_UPDATE : Permissions.DELIVERY_DRIVERS_CREATE)) return false;
+        const list = tab === 'sent' ? sentRequestsData.requests : incomingRequestsData.requests;
+        const current = list.find(item => item.id === request?.id);
+        if (!current || current.status !== request.status || hiringWorkType(current) !== hiringWorkType(request) || current.notes !== request.notes || current.type !== request.type || current.requestToken !== request.requestToken || (current.initiatedBy ?? current.senderRole) !== (request.initiatedBy ?? request.senderRole)) return false;
+        const actions = storeHiringActions(current);
+        return action === 'CANCEL' ? actions.cancel : actions.respond;
+    };
+
+    const refreshChangedRequest = async () => {
+        setCancellingRequestId(null);
+        setRejectingRequestId(null);
+        setAcceptingRequestId(null);
+        setActiveActionRequest(null);
+        toast.error(t('delivery:workflow.requestChanged'));
+        await Promise.all([fetchIncomingRequests(), fetchSentRequests(), fetchCounts()]);
+    };
+
     const handleHiringAction = async (
         request: any,
         action: 'ACCEPT' | 'REJECT' | 'CANCEL',
     ) => {
+        if (actionInFlight.current || !canAct(request, action)) return;
         const requestId = request.id;
         setActiveActionRequest(request);
         if (action === 'CANCEL') {
@@ -181,12 +212,13 @@ const DeliveryDriversPage = () => {
     };
 
     const confirmCancel = async () => {
-        if (!cancellingRequestId) return;
+        if (!cancellingRequestId || !activeActionRequest) return;
+        if (!canAct(activeActionRequest, 'CANCEL')) { await refreshChangedRequest(); return; }
         if (actionInFlight.current) return;
         actionInFlight.current = true;
-        setLoading(true);
+        setActionBusy(true);
         try {
-            await cancelHiringRequest(cancellingRequestId);
+            await cancelHiringRequest(cancellingRequestId, activeActionRequest.requestToken ?? undefined);
             invalidateOrderCycleCaches(invalidateCache);
             toast.success(
                 t(
@@ -194,16 +226,16 @@ const DeliveryDriversPage = () => {
                     'Hiring request cancelled successfully',
                 ),
             );
-            fetchIncomingRequests();
-            fetchSentRequests();
-            fetchCounts();
+            await Promise.all([fetchIncomingRequests(), fetchSentRequests(), fetchCounts()]);
         } catch (error: any) {
             console.error(`Failed to cancel hiring request:`, error);
-            toast.error(error.response?.data?.message || t('common.error'));
+            toast.error(error.response?.data?.message || t('common:error'));
+            await Promise.all([fetchIncomingRequests(), fetchSentRequests(), fetchCounts()]);
         } finally {
             actionInFlight.current = false;
-            setLoading(false);
+            setActionBusy(false);
             setCancellingRequestId(null);
+            setActiveActionRequest(null);
         }
     };
 
@@ -211,6 +243,7 @@ const DeliveryDriversPage = () => {
 
     const confirmReject = async () => {
         if (!rejectingRequestId || !activeActionRequest) return;
+        if (!canAct(activeActionRequest, 'REJECT')) { await refreshChangedRequest(); return; }
 
         if (!rejectionReason.trim()) {
             toast.error(t('common:rejection_reason_required'));
@@ -219,33 +252,35 @@ const DeliveryDriversPage = () => {
 
         if (actionInFlight.current) return;
         actionInFlight.current = true;
-        setLoading(true);
+        setActionBusy(true);
         try {
             if (activeActionRequest.status === 'TRANSITION_OFFER') {
                 await respondToTransition(
                     rejectingRequestId,
                     false,
                     rejectionReason,
+                    activeActionRequest.requestToken ?? undefined,
                 );
             } else {
                 await respondToHiringRequest(
                     rejectingRequestId,
                     'REJECTED',
                     rejectionReason,
+                    activeActionRequest.requestToken ?? undefined,
                 );
             }
             invalidateOrderCycleCaches(invalidateCache);
             toast.success(
                 t('common:rejectedSuccessfully', 'Rejected successfully'),
             );
-            fetchIncomingRequests();
-            fetchCounts();
+            await Promise.all([fetchIncomingRequests(), fetchCounts()]);
         } catch (error: any) {
             console.error(`Failed to reject request:`, error);
-            toast.error(error.response?.data?.message || t('common.error'));
+            toast.error(error.response?.data?.message || t('common:error'));
+            await Promise.all([fetchIncomingRequests(), fetchSentRequests(), fetchCounts()]);
         } finally {
             actionInFlight.current = false;
-            setLoading(false);
+            setActionBusy(false);
             setRejectingRequestId(null);
             setActiveActionRequest(null);
             setRejectionReason('');
@@ -254,28 +289,28 @@ const DeliveryDriversPage = () => {
 
     const confirmAccept = async () => {
         if (!acceptingRequestId || !activeActionRequest) return;
+        if (!canAct(activeActionRequest, 'ACCEPT')) { await refreshChangedRequest(); return; }
         if (actionInFlight.current) return;
         actionInFlight.current = true;
-        setLoading(true);
+        setActionBusy(true);
         try {
             if (activeActionRequest.status === 'TRANSITION_OFFER') {
-                await respondToTransition(acceptingRequestId, true);
+                await respondToTransition(acceptingRequestId, true, undefined, activeActionRequest.requestToken ?? undefined);
             } else {
-                await respondToHiringRequest(acceptingRequestId, 'ACCEPTED');
+                await respondToHiringRequest(acceptingRequestId, 'ACCEPTED', undefined, activeActionRequest.requestToken ?? undefined);
             }
             invalidateOrderCycleCaches(invalidateCache);
             toast.success(
                 t('common:acceptedSuccessfully', 'Accepted successfully'),
             );
-            fetchIncomingRequests();
-            fetchSentRequests();
-            fetchCounts();
+            await Promise.all([fetchIncomingRequests(), fetchSentRequests(), fetchCounts()]);
         } catch (error: any) {
             console.error(`Failed to accept request:`, error);
-            toast.error(error.response?.data?.message || t('common.error'));
+            toast.error(error.response?.data?.message || t('common:error'));
+            await Promise.all([fetchIncomingRequests(), fetchSentRequests(), fetchCounts()]);
         } finally {
             actionInFlight.current = false;
-            setLoading(false);
+            setActionBusy(false);
             setAcceptingRequestId(null);
             setActiveActionRequest(null);
         }
@@ -408,6 +443,8 @@ const DeliveryDriversPage = () => {
                         requests={incomingRequestsData.requests}
                         type="incoming"
                         loading={loading}
+                        busy={actionBusy}
+                        canAct={canAct}
                         onAction={handleHiringAction}
                     />
                     {!loading && incomingRequestsData.totalPages > 1 && (
@@ -459,6 +496,8 @@ const DeliveryDriversPage = () => {
                         requests={sentRequestsData.requests}
                         type="sent"
                         loading={loading}
+                        busy={actionBusy}
+                        canAct={canAct}
                         onAction={handleHiringAction}
                     />
                     {!loading && sentRequestsData.totalPages > 1 && (
@@ -501,19 +540,21 @@ const DeliveryDriversPage = () => {
                     )}
                 </>
             )}
-            {activeTab === 'marketplace' && <FreelancerMarketplace />}
+            {activeTab === 'marketplace' && <FreelancerMarketplace onChanged={fetchCounts} />}
 
-            <ConfirmModal
+            <ConfirmationModal
+                isLoading={actionBusy}
                 isOpen={!!cancellingRequestId}
                 title={t('delivery:drivers.drivers.cancel_hiring_title')}
                 message={t('delivery:drivers.drivers.confirm_cancel_hiring')}
                 onConfirm={confirmCancel}
-                onCancel={() => setCancellingRequestId(null)}
+                onCancel={() => { setCancellingRequestId(null); setActiveActionRequest(null); }}
             />
 
             {rejectingRequestId && (
                 <WorkspaceDialog
                     isOpen={true}
+                    busy={actionBusy}
                     onClose={() => {
                         setRejectingRequestId(null);
                         setActiveActionRequest(null);
@@ -565,7 +606,7 @@ const DeliveryDriversPage = () => {
                             </button>
                             <button
                                 onClick={confirmReject}
-                                disabled={!rejectionReason.trim()}
+                                disabled={actionBusy || !rejectionReason.trim()}
                                 className="workspace-button px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold text-sm transition-colors shadow-none disabled:opacity-50 disabled:cursor-not-allowed"
                                 aria-label={String(t('common:reject'))}
                             >
@@ -576,13 +617,16 @@ const DeliveryDriversPage = () => {
                 </WorkspaceDialog>
             )}
 
-            <ConfirmModal
+            <ConfirmationModal
+                isLoading={actionBusy}
                 isOpen={!!acceptingRequestId}
                 title={t('delivery:drivers.drivers.accept_confirm_title')}
-                message={t('delivery:drivers.drivers.accept_confirm_message')}
+                message={t(activeActionRequest?.type === 'TO_FREELANCER' ? 'delivery:workflow.exitGuide' : hiringWorkType(activeActionRequest ?? {}) === 'STORE_DRIVER' ? 'delivery:workflow.acceptExclusive' : 'delivery:workflow.acceptFreelance')}
                 onConfirm={confirmAccept}
-                onCancel={() => setAcceptingRequestId(null)}
-            />
+                onCancel={() => { setAcceptingRequestId(null); setActiveActionRequest(null); }}
+            >
+                {activeActionRequest?.notes && <p className="mt-4 whitespace-pre-wrap break-words text-sm">{activeActionRequest.notes}</p>}
+            </ConfirmationModal>
         </div>
     );
 };

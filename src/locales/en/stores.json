@@ -109,7 +109,7 @@
     "maxOrdersPerDriverDesc": "Automatically mark drivers as \"Busy\" when they reach this limit.",
     "selectCategoriesDesc": "Specific categories that best describe your offerings",
     "isHiringDrivers": "Are you hiring drivers?",
-    "isHiringDriversDesc": "Enable this to allow freelance drivers to find and apply to work with your store.",
+    "isHiringDriversDesc": "Allow drivers to find your store and apply for freelance or exclusive work.",
     "hiringSettings": "Hiring Settings",
     "deliverySettings": "Delivery Settings",
     "driverCommission": "Freelancer Commission",

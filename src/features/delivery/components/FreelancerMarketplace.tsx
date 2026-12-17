@@ -4,10 +4,14 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     searchFreelancers,
-    hireFreelancer,
+    sendHiringRequest,
     cancelHiringRequest,
 } from '../api/delivery-drivers.api';
 import { ConfirmModal } from '../../../components/ConfirmModal';
+import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
+import HiringWorkTypeSelector, { type HiringWorkType } from './HiringWorkTypeSelector';
+import { useAuth } from '../../../contexts/AuthContext';
+import { Permissions } from '../../../types/permissions';
 import { toast } from '../../../utils/toast';
 import {
     MapPin,
@@ -25,12 +29,15 @@ import { getPlacesByTown } from '../../towns/api/towns.api';
 import { useCache } from '../../../contexts/CacheContext';
 import { invalidateOrderCycleCaches } from '../../../contexts/operational-cache';
 import { useDebounce } from '../../../hooks';
+import { storeHiringActions } from '../hiring-request-actions';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
-const FreelancerMarketplace = () => {
+const FreelancerMarketplace = ({ onChanged }: { onChanged?: () => void | Promise<void> } = {}) => {
     const { t } = useTranslation(['common', 'delivery']);
     const { isRTL } = useLanguage();
     const { invalidateCache } = useCache();
+    const { hasPermission } = useAuth();
+    const canHire = hasPermission(Permissions.DELIVERY_DRIVERS_CREATE);
     const [freelancers, setFreelancers] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
     const [fetchError, setFetchError] = useState(false);
@@ -44,6 +51,7 @@ const FreelancerMarketplace = () => {
     const [cancelData, setCancelData] = useState<{
         requestId: string;
         userId: string;
+        requestToken?: string;
     } | null>(null);
     const [isHireModalOpen, setIsHireModalOpen] = useState(false);
     const [hireId, setHireId] = useState<string | null>(null);
@@ -56,6 +64,9 @@ const FreelancerMarketplace = () => {
         townId: '',
         placeId: '',
     });
+
+    const [requestedDriverType, setRequestedDriverType] = useState<HiringWorkType>('FREELANCER');
+    const [offerNotes, setOfferNotes] = useState('');
 
     useEffect(() => {
         fetchTowns();
@@ -108,6 +119,7 @@ const FreelancerMarketplace = () => {
             );
             setFreelancers(filteredFreelancers);
             setTotalPages(response?.meta?.totalPages || 1);
+            return filteredFreelancers;
         } catch (error) {
             if (request !== requestVersion.current) return;
             setFetchError(true);
@@ -131,16 +143,19 @@ const FreelancerMarketplace = () => {
         fetchPlaces(townId);
     };
 
+    const canCancelInvitation = (profile: any) => canHire && storeHiringActions({ id: profile.hiringRequestId, status: profile.hiringStatus, senderRole: profile.hiringRequestSenderRole, requestedDriverType: profile.hiringRequestRequestedDriverType, requestToken: profile.hiringRequestRequestToken }).cancel;
+
     const handleCancelRequest = (requestId: string, deliveryId: string) => {
-        if (!freelancers.some(profile => profile.id === deliveryId && profile.hiringRequestId === requestId && profile.hiringStatus === 'PENDING' && profile.hiringRequestSenderRole === 'STORE')) return;
-        setCancelData({ requestId, userId: deliveryId });
+        if (!canHire || actionInFlight.current || !freelancers.some(profile => profile.id === deliveryId && profile.hiringRequestId === requestId && profile.hiringStatus === 'PENDING' && profile.hiringRequestSenderRole === 'STORE' && canCancelInvitation(profile))) return;
+        const profile = freelancers.find(item => item.id === deliveryId);
+        setCancelData({ requestId, userId: deliveryId, requestToken: profile?.hiringRequestRequestToken ?? undefined });
         setIsCancelModalOpen(true);
     };
 
     const confirmCancelRequest = async () => {
-        if (!cancelData) return;
-        const { requestId, userId } = cancelData;
-        if (!freelancers.some(profile => profile.id === userId && profile.hiringRequestId === requestId && profile.hiringStatus === 'PENDING' && profile.hiringRequestSenderRole === 'STORE')) {
+        if (!cancelData || !canHire || actionInFlight.current) return;
+        const { requestId, userId, requestToken } = cancelData;
+        if (!freelancers.some(profile => profile.id === userId && profile.hiringRequestId === requestId && profile.hiringStatus === 'PENDING' && profile.hiringRequestSenderRole === 'STORE' && (profile.hiringRequestRequestToken ?? undefined) === requestToken && canCancelInvitation(profile))) {
             setIsCancelModalOpen(false);
             setCancelData(null);
             return;
@@ -150,20 +165,14 @@ const FreelancerMarketplace = () => {
         if (actionInFlight.current) return;
         actionInFlight.current = true;
         try {
-            await cancelHiringRequest(requestId);
+            await cancelHiringRequest(requestId, requestToken);
             toast.success(t('delivery:drivers.drivers.cancel_hiring_success'));
 
             // Invalidate My Drivers cache
             invalidateOrderCycleCaches(invalidateCache);
 
-            // Update status locally
-            setFreelancers((prev) =>
-                prev.map((f) =>
-                    f.id === userId
-                        ? { ...f, hiringStatus: null, hiringRequestId: null, hiringRequestSenderRole: null }
-                        : f,
-                ),
-            );
+            await fetchFreelancers();
+            await onChanged?.();
         } catch (error: any) {
             console.error('Failed to cancel hiring request', error);
             const errorData = error.response?.data?.message;
@@ -185,39 +194,25 @@ const FreelancerMarketplace = () => {
     };
 
     const handleHire = (deliveryId: string) => {
+        if (!canHire || actionInFlight.current || !freelancers.some(profile => profile.id === deliveryId && profile.hiringStatus !== 'PENDING' && profile.hiringStatus !== 'ACCEPTED')) return;
+        setRequestedDriverType('FREELANCER');
+        setOfferNotes('');
         setHireId(deliveryId);
         setIsHireModalOpen(true);
     };
 
     const confirmHire = async () => {
-        if (!hireId) return;
+        if (!hireId || !canHire || actionInFlight.current || !freelancers.some(profile => profile.id === hireId && profile.hiringStatus !== 'PENDING' && profile.hiringStatus !== 'ACCEPTED')) return;
         setHiringId(hireId);
-        setIsHireModalOpen(false);
         if (actionInFlight.current) return;
         actionInFlight.current = true;
         try {
-            const response = await hireFreelancer(hireId);
+            await sendHiringRequest({ targetId: hireId, requestedDriverType, notes: offerNotes.trim() || undefined });
             toast.success(t('delivery:drivers.invitation_sent'));
             invalidateOrderCycleCaches(invalidateCache);
-
-            // Extract the request ID from the response (relation is returned from backend)
-            const requestId =
-                response?.relation?.id ||
-                response?.id ||
-                (response as any)?.data?.id;
-
-            setFreelancers((prev) =>
-                prev.map((f) =>
-                    f.id === hireId
-                        ? {
-                              ...f,
-                              hiringStatus: 'PENDING',
-                              hiringRequestSenderRole: 'STORE',
-                              hiringRequestId: requestId,
-                          }
-                        : f,
-                ),
-            );
+            setIsHireModalOpen(false);
+            await fetchFreelancers();
+            await onChanged?.();
         } catch (error: any) {
             console.error('Failed to hire freelancer', error);
             const errorData = error.response?.data?.message;
@@ -229,12 +224,13 @@ const FreelancerMarketplace = () => {
                       : null;
             const message = errorKey
                 ? String(t(`common:${errorKey}`, errorKey))
-                : t('common.error', 'Failed to hire freelancer');
+                : t('common:error');
             toast.error(message);
+            const current = await fetchFreelancers();
+            if (current?.some((profile: any) => profile.id === hireId && profile.hiringStatus === 'PENDING')) setIsHireModalOpen(false);
         } finally {
             actionInFlight.current = false;
             setHiringId(null);
-            setHireId(null);
         }
     };
 
@@ -400,6 +396,7 @@ const FreelancerMarketplace = () => {
                             </div>
 
                             <div className="mt-auto">
+                                {profile.hiringStatus === 'PENDING' && ['FREELANCER', 'STORE_DRIVER'].includes(profile.hiringRequestRequestedDriverType) && <p className="mb-3 text-sm font-semibold text-[var(--work-ink)]">{t(profile.hiringRequestRequestedDriverType === 'STORE_DRIVER' ? 'delivery:workflow.exclusiveType' : 'delivery:workflow.freelanceType')}</p>}
                                 {profile.hiringStatus === 'ACCEPTED' ? (
                                     <button
                                         disabled
@@ -437,7 +434,7 @@ const FreelancerMarketplace = () => {
                                                     profile.id,
                                                 )
                                             }
-                                            disabled={hiringId === profile.id}
+                                            disabled={!canCancelInvitation(profile) || !!hiringId}
                                             className="workspace-button px-4 py-3 bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-900/20 dark:hover:bg-rose-900/40 dark:text-rose-400 font-semibold rounded-xl transition-all flex items-center justify-center disabled:opacity-50 active:scale-[0.98]"
                                             title={t(
                                                 'dashboard:cancelInvitation',
@@ -456,7 +453,7 @@ const FreelancerMarketplace = () => {
                                 ) : (
                                     <button
                                         onClick={() => handleHire(profile.id)}
-                                        disabled={hiringId === profile.id}
+                                        disabled={!canHire || !!hiringId}
                                         className="workspace-button w-full py-3 bg-primary hover:bg-primary text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed shadow-none shadow-none active:scale-[0.98]"
                                         aria-label={String(
                                             t('delivery:workflow.invite'),
@@ -530,16 +527,21 @@ const FreelancerMarketplace = () => {
             )}
 
             {isHireModalOpen && (
-                <ConfirmModal
+                <WorkspaceDialog
                     isOpen={isHireModalOpen}
-                    title={t('delivery:drivers.drivers.hire_confirm_title')}
-                    message={t('delivery:drivers.drivers.hire_confirm_message')}
-                    onConfirm={confirmHire}
-                    onCancel={() => {
-                        setIsHireModalOpen(false);
-                        setHireId(null);
-                    }}
-                />
+                    title={t('delivery:workflow.invite')}
+                    busy={!!hiringId}
+                    onClose={() => { setIsHireModalOpen(false); setHireId(null); }}
+                    footer={<>
+                        <button className="workspace-button workspace-button-secondary" disabled={!!hiringId} onClick={() => { setIsHireModalOpen(false); setHireId(null); }}>{t('common:cancel')}</button>
+                        <button className="workspace-button workspace-button-primary" disabled={!!hiringId || !canHire} onClick={confirmHire}>{t('delivery:workflow.invite')}</button>
+                    </>}
+                >
+                    <p className="mb-4 text-sm text-[var(--dash-muted)]">{t('delivery:workflow.inviteTypeConfirm')}</p>
+                    <HiringWorkTypeSelector value={requestedDriverType} onChange={setRequestedDriverType} disabled={!!hiringId} />
+                    <label className="workspace-label mt-4 block" htmlFor="hiring-offer-notes">{t('delivery:workflow.requestNotes')}</label>
+                    <textarea id="hiring-offer-notes" className="workspace-textarea mt-2 w-full" maxLength={1000} rows={3} value={offerNotes} disabled={!!hiringId} onChange={event => setOfferNotes(event.target.value)} />
+                </WorkspaceDialog>
             )}
         </div>
     );

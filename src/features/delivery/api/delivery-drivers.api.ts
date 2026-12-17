@@ -35,6 +35,13 @@ export const searchFreelancers = async (params: {
     }
 };
 
+export type RequestedDriverType = 'FREELANCER' | 'STORE_DRIVER';
+
+export const sendHiringRequest = async (body: { targetId: string; requestedDriverType: RequestedDriverType; notes?: string }) => {
+    const response = await apiService.post('/delivery-drivers/hiring-requests', body);
+    return response.data || response;
+};
+
 export const hireFreelancer = async (driverId: string) => {
     try {
         const response = await apiService.post(`/delivery-drivers/freelancers/${driverId}/hire`);
@@ -137,9 +144,9 @@ export const getDriverById = async (driverId: string, isSystemAdmin?: boolean) =
     }
 };
 
-export const respondToHiringRequest = async (requestId: string, status: 'ACCEPTED' | 'REJECTED', reason?: string) => {
+export const respondToHiringRequest = async (requestId: string, status: 'ACCEPTED' | 'REJECTED', reason?: string, expectedRequestToken?: string) => {
     try {
-        const response = await apiService.patch(`/delivery-drivers/hiring-requests/${requestId}/respond`, { status, reason });
+        const response = await apiService.patch(`/delivery-drivers/hiring-requests/${requestId}/respond`, { status, reason, expectedRequestToken });
         return response;
 
     } catch (error) {
@@ -147,9 +154,9 @@ export const respondToHiringRequest = async (requestId: string, status: 'ACCEPTE
     }
 };
 
-export const cancelHiringRequest = async (requestId: string) => {
+export const cancelHiringRequest = async (requestId: string, expectedRequestToken?: string) => {
     try {
-        const response = await apiService.delete(`/delivery-drivers/hiring-requests/${requestId}/cancel`);
+        const response = await apiService.delete(`/delivery-drivers/hiring-requests/${requestId}/cancel`, { params: { expectedRequestToken } });
         return response;
     } catch (error) {
         throw error;
@@ -192,9 +199,9 @@ export const initiateTransition = async (data: { deliveryId?: string; storeId?: 
     }
 };
 
-export const respondToTransition = async (requestId: string, accept: boolean, rejectionReason?: string) => {
+export const respondToTransition = async (requestId: string, accept: boolean, rejectionReason?: string, expectedRequestToken?: string) => {
     try {
-        const response = await apiService.patch(`/delivery-drivers/transitions/${requestId}/respond`, { accept, rejectionReason });
+        const response = await apiService.patch(`/delivery-drivers/transitions/${requestId}/respond`, { accept, rejectionReason, expectedRequestToken });
         return response.data || response;
     } catch (error) {
         throw error;

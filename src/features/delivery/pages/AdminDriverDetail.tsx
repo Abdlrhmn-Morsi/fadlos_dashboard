@@ -307,7 +307,7 @@ const DriverDetail: React.FC = () => {
         setIsCancelModalOpen(false);
         setCancelling(true);
         try {
-            await cancelHiringRequest(driver.storeDriverRequestId);
+            await cancelHiringRequest(driver.storeDriverRequestId, driver.storeDriverRequestToken ?? undefined);
             toast.success(
                 t(
                     'delivery:drivers.drivers.cancel_hiring_success',

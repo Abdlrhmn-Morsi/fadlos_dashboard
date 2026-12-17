@@ -1,4 +1,5 @@
 import '../driver-workspace.css';
+import { storeHiringActions } from '../hiring-request-actions';
 import DriverAssignmentStatus from '../components/DriverAssignmentStatus';
 import DriverResignationPanel from '../components/DriverResignationPanel';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
@@ -237,7 +238,7 @@ const DriverDetail: React.FC = () => {
     };
 
     const handleTransition = async () => {
-        if (!id || !actionModal.type || transitionInFlight.current || !hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE)) return;
+        if (!id || !actionModal.type || transitionInFlight.current || !hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) || (actionModal.type === 'CONVERT_TO_STORE_DRIVER' && driver?.pendingTransition)) return;
         transitionInFlight.current = true;
         ++detailRequest.current;
         setTransitioning(true);
@@ -307,18 +308,24 @@ const DriverDetail: React.FC = () => {
         }
     };
 
-    const handleCancelHiringRequest = async () => {
-        if (!driver?.storeDriverRequestId) return;
+    const canCancelPendingInvite = () => hasPermission(Permissions.DELIVERY_DRIVERS_CREATE) && storeHiringActions({ id: driver?.storeDriverRequestId, status: driver?.storeDriverStatus, senderRole: driver?.storeDriverRequestSenderRole, requestedDriverType: driver?.storeDriverRequestedDriverType, requestToken: driver?.storeDriverRequestToken }).cancel;
 
+    const cancelRequestRef = useRef<{ id: string; token?: string } | null>(null);
+
+    const handleCancelHiringRequest = async () => {
+        if (!canCancelPendingInvite() || !driver?.storeDriverRequestId) return;
+        cancelRequestRef.current = { id: driver.storeDriverRequestId, token: driver.storeDriverRequestToken ?? undefined };
         setIsCancelModalOpen(true);
     };
 
     const confirmCancelHiring = async () => {
-        if (!driver?.storeDriverRequestId) return;
+        const request = cancelRequestRef.current;
+        if (!request || !canCancelPendingInvite() || request.id !== driver.storeDriverRequestId || request.token !== (driver.storeDriverRequestToken ?? undefined)) return;
+        cancelRequestRef.current = null;
         setIsCancelModalOpen(false);
         setCancelling(true);
         try {
-            await cancelHiringRequest(driver.storeDriverRequestId);
+            await cancelHiringRequest(request.id, request.token);
             invalidateOrderCycleCaches(invalidateCache);
             toast.success(
                 t(
@@ -630,7 +637,7 @@ const DriverDetail: React.FC = () => {
                                 </div>
                                 {driver.deliveryProfile?.driverType ===
                                     'FREELANCER' &&
-                                    driver.storeDriverStatus === 'PENDING' && (
+                                    driver.storeDriverStatus === 'PENDING' && canCancelPendingInvite() && (
                                         <button
                                             onClick={handleCancelHiringRequest}
                                             disabled={cancelling}
@@ -660,43 +667,14 @@ const DriverDetail: React.FC = () => {
                                     'FREELANCER' &&
                                     driver.storeDriverStatus === 'ACCEPTED' && (
                                         <div className="flex flex-col gap-2">
-                                            <button
-                                                onClick={() =>
-                                                    setActionModal({
-                                                        isOpen: true,
-                                                        type: 'CONVERT_TO_STORE_DRIVER',
-                                                    })
-                                                }
+                                            {driver.pendingTransition ? <button
+                                                className="workspace-button workspace-button-secondary"
+                                                onClick={() => navigate(`/delivery-drivers?mainTab=${(driver.pendingTransition.initiatedBy ?? driver.pendingTransition.senderRole ?? 'STORE') === 'DRIVER' ? 'incoming' : 'sent'}`)}
+                                            ><Clock size={16} />{t((driver.pendingTransition.initiatedBy ?? driver.pendingTransition.senderRole ?? 'STORE') === 'DRIVER' ? 'delivery:workflow.reviewApplication' : 'dashboard:sentInvitations')}</button> : <button
+                                                onClick={() => setActionModal({ isOpen: true, type: 'CONVERT_TO_STORE_DRIVER' })}
                                                 disabled={transitioning}
-                                                className="workspace-button flex items-center gap-2 px-4 py-2 bg-primary/5 hover:bg-primary/10 text-primary dark:bg-primary dark:hover:bg-primary dark:text-primary rounded-lg border border-primary/20 dark:border-primary/30 transition-all text-[11px] font-semibold   disabled:opacity-50"
-                                            >
-                                                {transitioning ? (
-                                                    <LoadingSpinner
-                                                        size="sm"
-                                                        fullHeight={false}
-                                                    />
-                                                ) : (
-                                                    <ArrowRightLeft size={14} />
-                                                )}
-                                                {driver.pendingTransition
-                                                    ? t(
-                                                          'delivery:drivers.transition.resend_store_driver_offer',
-                                                          'Resend Store Driver Offer',
-                                                      )
-                                                    : t(
-                                                          'delivery:drivers.transition.make_store_driver',
-                                                          'Make Store Driver',
-                                                      )}
-                                            </button>
-                                            {driver.pendingTransition && (
-                                                <div className="text-[11px] text-primary font-semibold flex items-center gap-1">
-                                                    <Clock size={12} />
-                                                    {t(
-                                                        'delivery:drivers.transition.offer_pending',
-                                                        'Offer Pending Response',
-                                                    )}
-                                                </div>
-                                            )}
+                                                className="workspace-button workspace-button-secondary"
+                                            ><ArrowRightLeft size={16} />{t('delivery:drivers.transition.make_store_driver')}</button>}
                                         </div>
                                     )}
                             </div>
