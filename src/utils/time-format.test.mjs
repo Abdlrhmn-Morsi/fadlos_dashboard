@@ -78,6 +78,28 @@ for (const language of ['en', 'ar']) {
         assert(html.includes(new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }).format(new Date(timestamps[2]))));
         assert(html.includes(new Intl.DateTimeFormat(locale, { numberingSystem: 'latn', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(timestamps[2]))));
     });
+    test(`order list shows a date and 12-hour placement time on desktop and mobile (${language})`, () => {
+        const f = formatters();
+        const page = componentHarness(new URL('../features/orders/components/OrderResults.tsx', import.meta.url), {
+            'react-i18next': deps['react-i18next'],
+            '../../../contexts/LanguageContext': deps['../../contexts/LanguageContext'],
+            '../../../utils/time-format': f,
+            'react-router-dom': { Link: 'a' },
+        });
+        for (const hour of [0, 12, 15]) {
+            const createdAt = new Date(2026, 11, 17, hour, 5).toISOString();
+            const view = page.render({ orders: [{ id: 'qa', status: 'pending', createdAt }], loading: false });
+            const clocks = elements(view).filter(element => element.type === 'time');
+            assert.equal(clocks.length, 2);
+            for (const clock of clocks) {
+                assert.equal(clock.props.dateTime, createdAt);
+                const html = renderToStaticMarkup(clock);
+                assert(html.includes(new Date(createdAt).toLocaleDateString(locale, { numberingSystem: 'latn', month: 'short', day: 'numeric', year: 'numeric' })));
+                assert(html.includes(f.formatClock(createdAt, locale)));
+                assert.match(html, language === 'ar' ? /[صم]/ : /AM|PM/);
+            }
+        }
+    });
     test(`notification time follows the dashboard language and 12-hour preference (${language})`, () => {
         const timestamp = new Date(2026, 11, 9, 15, 0).toISOString();
         const page = componentHarness(new URL('../features/notification/pages/NotificationPage.tsx', import.meta.url), {

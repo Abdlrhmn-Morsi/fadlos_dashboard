@@ -66,6 +66,8 @@ a.order-number-link { display: inline-flex; align-items: center; min-height: 44p
 .order-mobile-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--work-line); }
 .order-mobile-bottom time { color: var(--work-muted); flex: 1; font-size: 12px; }
 .order-mobile-bottom strong { color: var(--work-action); }
+.order-created-at { display: flex; flex-direction: column; gap: 4px; }
+.order-created-clock { color: var(--work-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 @container (max-width: 760px) { .orders-desktop { display: none; } .orders-mobile { display: block; } }
 .order-detail-heading { align-items: start; }
 .order-detail-identity { display: flex; align-items: start; gap: 12px; min-width: 0; flex: 1; }

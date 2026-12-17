@@ -4,6 +4,7 @@ import { ArrowRight, MapPin, Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import OrderStatusBadge from './OrderStatusBadge';
+import { formatClock } from '../../../utils/time-format';
 interface Place {
     enName?: string;
     arName?: string;
@@ -57,6 +58,14 @@ export default function OrderResults({
             isRTL ? 'ar-EG' : 'en-US',
             { numberingSystem: 'latn', month: 'short', day: 'numeric', year: 'numeric' },
         );
+    const timestamp = (order: OrderSummary) => (
+        <time dateTime={order.createdAt} className="order-created-at">
+            <span>{date(order)}</span>
+            <bdi className="order-created-clock">
+                {formatClock(order.createdAt, isRTL ? 'ar-EG' : 'en-US')}
+            </bdi>
+        </time>
+    );
     const money = (order: OrderSummary) => (
         <>
             <bdi>
@@ -117,9 +126,7 @@ export default function OrderResults({
                                             )}
                                         </td>
                                         <td>
-                                            <time dateTime={order.createdAt}>
-                                                {date(order)}
-                                            </time>
+                                            {timestamp(order)}
                                         </td>
                                         <td className="order-amount">
                                             {money(order)}
@@ -177,9 +184,7 @@ export default function OrderResults({
                                         </span>
                                     </span>
                                     <span className="order-mobile-bottom">
-                                        <time dateTime={order.createdAt}>
-                                            {date(order)}
-                                        </time>
+                                        {timestamp(order)}
                                         <strong>{money(order)}</strong>
                                         <ArrowRight
                                             size={16}

@@ -316,6 +316,10 @@ the compact anchored pattern. Wide result areas use a semantic table; narrow
 containers show linked order cards with status, customer, branch, date and total.
 Each order number remains a native route link.
 
+Order list timestamps show the creation date with a separate 12-hour time line
+on both desktop tables and phone cards. Reuse the shared clock formatter with
+English digits, localized AM/PM periods and the browser's existing timezone.
+
 Order details place a compact, noninteractive progress track and one permitted
 next-status action above items and delivery information. Item and logistics
 columns stack on phones, with history following both. Long identifiers, names
