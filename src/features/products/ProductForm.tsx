@@ -1,3 +1,4 @@
+import PreparationTimePicker from '../../components/common/PreparationTimePicker';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useState, useEffect } from 'react';
@@ -153,6 +154,7 @@ const ProductForm = () => {
         description: '',
         descriptionAr: '',
         price: '',
+        preparationMinutes: '',
         comparePrice: '',
         categoryId: '',
         sku: '',
@@ -276,6 +278,7 @@ const ProductForm = () => {
             setFormData({
                 name: data.name || '',
                 nameAr: data.nameAr || '',
+                preparationMinutes: data.preparationMinutes == null ? '' : String(data.preparationMinutes),
                 description: data.description || '',
                 descriptionAr: data.descriptionAr || '',
                 price: data.price ? String(data.price) : '',
@@ -530,7 +533,7 @@ const ProductForm = () => {
                 const value = (formData as any)[key];
 
                 // Allow clearing comparePrice by sending an empty string
-                if (key === 'comparePrice' && value === '') {
+                if ((key === 'comparePrice' || key === 'preparationMinutes') && value === '') {
                     data.append(key, '');
                     return;
                 }
@@ -2431,6 +2434,7 @@ const ProductForm = () => {
                                     )}
                                 </InputGroup>
 
+                                <PreparationTimePicker id="product-preparation" value={formData.preparationMinutes} onChange={value => setFormData(prev => ({ ...prev, preparationMinutes: value }))} label={t('orders:preparation.productLabel')} placeholder={t('orders:preparation.productDefault')} help={t('orders:preparation.productHelp')} disabled={!canModifyProduct} />
                                 <InputGroup label={t('sortOrder')}>
                                     <input
                                         type="number"

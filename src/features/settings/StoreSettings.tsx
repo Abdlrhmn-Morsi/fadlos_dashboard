@@ -1,3 +1,4 @@
+import PreparationTimePicker from '../../components/common/PreparationTimePicker';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import WorkspaceIconButton from '../../components/ui/WorkspaceIconButton';
 import React, { useEffect, useState, useRef } from 'react';
@@ -201,6 +202,7 @@ const StoreSettings = () => {
         isAcceptingOrders: true,
         enableStoreReviews: true,
         enableProductReviews: true,
+        defaultPrepMinutes: '',
         maxOrdersPerDriver: 5,
         isHiringDrivers: false,
         driverCommissionType: 'none',
@@ -274,6 +276,7 @@ const StoreSettings = () => {
                     store.enableStoreReviews === false ? false : true,
                 enableProductReviews:
                     store.enableProductReviews === false ? false : true,
+                defaultPrepMinutes: store.defaultPrepMinutes == null ? '' : String(store.defaultPrepMinutes),
                 maxOrdersPerDriver: store.maxOrdersPerDriver || 5,
                 isHiringDrivers: store.isHiringDrivers || false,
                 driverCommissionType: store.driverCommissionType || 'none',
@@ -501,6 +504,7 @@ const StoreSettings = () => {
                 'maxOrdersPerDriver',
                 String(formData.maxOrdersPerDriver),
             );
+            if (formData.defaultPrepMinutes) data.append('defaultPrepMinutes', formData.defaultPrepMinutes);
             data.append('isHiringDrivers', String(formData.isHiringDrivers));
             data.append('driverCommissionType', formData.driverCommissionType);
             data.append(
@@ -1806,6 +1810,7 @@ const StoreSettings = () => {
                                     </div>
 
                                     <div className="p-8 grid grid-cols-1 gap-8">
+                                        <PreparationTimePicker id="store-preparation" allowUnset={!storeData?.defaultPrepMinutes} value={formData.defaultPrepMinutes} onChange={value => setFormData(prev => ({ ...prev, defaultPrepMinutes: value }))} label={t('orders:preparation.storeLabel')} help={t('orders:preparation.storeHelp')} disabled={isReadOnly} />
                                         <div className="space-y-4">
                                             <label
                                                 className="workspace-label text-[11px] font-semibold text-slate-500   flex items-center gap-2 ps-1"

@@ -238,3 +238,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
     z-index: 10;
 }
+
+.preparation-time-picker { display: grid; gap: 8px; min-width: 0; }
+.preparation-time-picker label { font-size: 13px; font-weight: 650; }
+.preparation-time-picker select { width: 100%; min-height: 44px; padding: 10px 14px; }
+.preparation-time-picker p { margin: 0; }
+.dispatch-prepare .preparation-time-picker { max-width: 360px; }

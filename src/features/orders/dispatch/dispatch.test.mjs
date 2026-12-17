@@ -70,13 +70,14 @@ for (const language of ['en', 'ar']) {
         let refreshed = 0;
         const f = componentHarness(new URL('./PrepareOrderAction.tsx', import.meta.url), {
             'react-i18next': { useTranslation: () => ({ t }) },
+            '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: language === 'ar' }) },
             './dispatch.api': { dispatchApi: { prepare: (...args) => { calls.push(args); return new Promise(done => { resolve = done; }); } } },
         });
         const props = { orderId: 'order', status: 'pending', onPrepared: () => { refreshed++; } };
         let nodes = elements(f.render(props));
         await nodes.find(node => node.type === 'form').props.onSubmit({ preventDefault() {} });
         assert.equal(calls.length, 0);
-        nodes.find(node => node.type === 'input').props.onChange({ target: { value: '25' } });
+        nodes.find(node => node.props?.id?.endsWith('-minutes') || node.props?.id?.startsWith('prep-')).props.onChange('25');
         nodes = elements(f.render(props));
         const submit = nodes.find(node => node.type === 'form').props.onSubmit;
         const request = submit({ preventDefault() {} });
@@ -90,6 +91,7 @@ for (const language of ['en', 'ar']) {
     test(`dedicated/freelancer cards show salary versus earnings and no release after pickup (${language})`, () => {
         const f = componentHarness(new URL('./DispatchTripCard.tsx', import.meta.url), {
             'react-i18next': { useTranslation: () => ({ t }) },
+            '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: language === 'ar' }) },
             'react-router-dom': { Link: 'a' }, './dispatch-policy': policy,
         });
         const trip = { id: 'trip', driverType: 'STORE_DRIVER', state: 'pickup_open', acknowledged: false, branch: { name: 'Branch' }, driver: { name: 'Driver' }, orders: [{ orderId: 'order', orderNumber: '1', ready: true }], capacity: 5, pickupCutoff: '2026-12-16T12:00:00Z', totals: { cashToCollect: 100 } };
@@ -167,13 +169,13 @@ for (const language of ['en', 'ar']) {
         nodes = elements(f.render(props));
         assert(nodes.some(node => node.props?.children === strings.dispatch.recoverHelp));
         for (const [minutes, reason] of [['', 'Fresh food'], ['0', 'Fresh food'], ['241', 'Fresh food'], ['1.2', 'Fresh food'], ['20', '  x '], ['20', 'x'.repeat(501)]]) {
-            nodes.find(node => node.type === 'input').props.onChange({ target: { value: minutes } });
+            nodes.find(node => node.props?.id?.endsWith('-minutes') || node.props?.id?.startsWith('prep-')).props.onChange(minutes);
             nodes.find(node => node.type === 'textarea').props.onChange({ target: { value: reason } });
             nodes = elements(f.render(props));
             await nodes.find(node => node.type === 'form').props.onSubmit({ preventDefault() {} });
         }
         assert.equal(calls.length, 0);
-        nodes.find(node => node.type === 'input').props.onChange({ target: { value: '20' } });
+        nodes.find(node => node.props?.id?.endsWith('-minutes') || node.props?.id?.startsWith('prep-')).props.onChange('20');
         nodes.find(node => node.type === 'textarea').props.onChange({ target: { value: '  Original food exceeded hold time  ' } });
         nodes = elements(f.render(props));
         const submit = nodes.find(node => node.type === 'form').props.onSubmit;

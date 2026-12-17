@@ -326,6 +326,22 @@ columns stack on phones, with history following both. Long identifiers, names
 and contact details wrap; monetary totals remain visible. Existing confirmation,
 role restrictions, delivery actions and print invoice content remain in place.
 
+## Preparation duration suggestions — 17 December 2026
+
+Preparation uses a native duration picker (1–240 minutes), with quick ±5-minute
+adjustments on the order action and a derived 12-hour “Ready around” time.
+Do not require staff to type a duration or guess a clock deadline. A suggestion
+never accepts an order or marks food ready. Keep existing permissions, duplicate
+submission protection and explicit physical Ready confirmation.
+
+The store has one default order duration, optionally replaced by a branch
+setting. Products may have a normal preparation duration. Suggest the greater
+of the effective default and the slowest product; do not sum items that can be
+prepared together or invent a kitchen-load multiplier. Staff can adjust for
+large orders or a busy kitchen. An item with no time needs a configured default
+before the system suggests a duration. Existing preparing orders show their
+saved deadline and remaining duration until an explicit update.
+
 ## Order detail balance — 9 December 2026
 
 The Orders sidebar entry remains active on order detail routes, while batch

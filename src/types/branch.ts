@@ -10,6 +10,7 @@ export interface Branch {
     placeId: string;
     town?: { id: string; enName: string; arName: string };
     place?: { id: string; enName: string; arName: string };
+    prepMinutesOverride?: number | null;
     isMainBranch: boolean;
     latitude?: number;
     longitude?: number;
@@ -18,6 +19,7 @@ export interface Branch {
 }
 
 export interface CreateBranchDto {
+    prepMinutesOverride?: number | null;
     addressAr: string;
     addressEn: string;
     phone: string;

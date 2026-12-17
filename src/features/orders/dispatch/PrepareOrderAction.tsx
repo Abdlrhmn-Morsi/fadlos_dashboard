@@ -1,13 +1,36 @@
-import { FormEvent, useRef, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { dispatchApi } from './dispatch.api';
+import { dispatchApi, type PreparationEstimate } from './dispatch.api';
+import PreparationTimePicker from '../../../components/common/PreparationTimePicker';
+import { formatClock } from '../../../utils/time-format';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 export default function PrepareOrderAction({ orderId, status, onPrepared }: { orderId: string; status: string; onPrepared: () => void }) {
     const { t } = useTranslation('orders');
+    const { isRTL } = useLanguage();
+    const [suggestion, setSuggestion] = useState<PreparationEstimate | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [reload, setReload] = useState(0);
+    const [now, setNow] = useState(Date.now());
+    const edited = useRef(false);
     const [minutes, setMinutes] = useState('');
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
     const busy = useRef(false);
+    useEffect(() => {
+        if (!['pending', 'confirmed', 'preparing'].includes(status.toLowerCase())) return;
+        let active = true; edited.current = false; setMinutes(''); setLoading(true); setLoadError(false); setSuggestion(null);
+        void dispatchApi.preparationEstimate(orderId).then(result => {
+            if (!active) return;
+            setSuggestion(result);
+            if (!edited.current && Number.isInteger(result.suggestedMinutes) && Number(result.suggestedMinutes) >= 1 && Number(result.suggestedMinutes) <= 240) setMinutes(String(result.suggestedMinutes));
+        }).catch(() => { if (active) setLoadError(true); }).finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, [orderId, status, reload]);
+    useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(timer); }, []);
+    const choose = (value: string) => { edited.current = true; setMinutes(value); setNow(Date.now()); };
+    const valid = minutes !== '' && Number.isInteger(Number(minutes)) && Number(minutes) >= 1 && Number(minutes) <= 240;
     if (!['pending', 'confirmed', 'preparing'].includes(status.toLowerCase())) return null;
     const submit = async (event: FormEvent) => {
         event.preventDefault();
@@ -19,10 +42,18 @@ export default function PrepareOrderAction({ orderId, status, onPrepared }: { or
         finally { busy.current = false; setPending(false); }
     };
     return <form className="dispatch-prepare" onSubmit={submit} onClick={event => event.stopPropagation()}>
-        <label htmlFor={`prep-${orderId}`}>{t('dispatch.prepMinutes')}</label>
-        <div className="dispatch-prepare-controls"><input id={`prep-${orderId}`} type="number" inputMode="numeric" dir="ltr" className="workspace-input" value={minutes} onChange={event => setMinutes(event.target.value)} min="1" max="240" step="1" required disabled={pending} />
-            <button type="submit" className="workspace-button workspace-button-primary" disabled={pending}>{pending ? t('dispatch.saving') : t(status === 'preparing' ? 'dispatch.updatePrep' : 'dispatch.startPrep')}</button></div>
-        <p className="dispatch-muted">{t('dispatch.prepHelp')}</p>
+        {loading && <p role="status">{t('preparation.loading')}</p>}
+        {loadError && <p role="status">{t('preparation.loadError')} <button type="button" className="workspace-button" onClick={() => setReload(value => value + 1)}>{t('preparation.retry')}</button></p>}
+        {!loading && !loadError && suggestion?.source !== 'remaining' && <p>{t(suggestion?.suggestedMinutes ? 'preparation.suggested' : 'preparation.unconfigured')}</p>}
+        {suggestion?.currentReadyAt && <p>{t('preparation.currentReady')} <bdi>{formatClock(suggestion.currentReadyAt, isRTL ? 'ar-EG' : 'en-US')}</bdi></p>}
+        <PreparationTimePicker id={`prep-${orderId}`} value={minutes} onChange={choose} required disabled={pending} />
+        <div className="dispatch-prepare-controls">
+            <button type="button" className="workspace-button workspace-button-secondary" disabled={pending || !valid || Number(minutes) <= 1} onClick={() => choose(String(Math.max(1, Number(minutes) - 5)))}>{t('preparation.lessFive')}</button>
+            <button type="button" className="workspace-button workspace-button-secondary" disabled={pending || !valid || Number(minutes) >= 240} onClick={() => choose(String(Math.min(240, Number(minutes) + 5)))}>{t('preparation.moreFive')}</button>
+            <button type="submit" className="workspace-button workspace-button-primary" disabled={pending || !valid}>{pending ? t('dispatch.saving') : t(status === 'preparing' ? 'dispatch.updatePrep' : 'dispatch.startPrep')}</button>
+        </div>
+        {valid && <p>{t('preparation.readyAround')} <bdi>{formatClock(now + Number(minutes) * 60000, isRTL ? 'ar-EG' : 'en-US')}</bdi></p>}
+        <p className="dispatch-muted">{t('preparation.help')}</p>
         {error && <p role="alert">{error}</p>}
     </form>;
 }

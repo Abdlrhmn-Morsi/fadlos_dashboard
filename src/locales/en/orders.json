@@ -307,5 +307,28 @@
         "recoverError": "Could not restart preparation. Refresh the order and try again.",
         "waitingDriverResponse": "Waiting for the driver to respond to the offer.",
         "openWorkspace": "Open dispatch workspace"
+    },
+    "preparation": {
+        "duration": "Preparation time",
+        "choose": "Choose duration",
+        "durationMinutes": "{{count}} min",
+        "loading": "Calculating suggested time…",
+        "loadError": "Suggestion unavailable. Choose a duration or try again.",
+        "retry": "Try again",
+        "suggested": "Suggested from your preparation settings. Adjust for large orders or a busy kitchen.",
+        "unconfigured": "Choose a duration. Set a store default or product prep times to get suggestions.",
+        "currentReady": "Current ready time:",
+        "readyAround": "Ready around",
+        "lessFive": "−5 min",
+        "moreFive": "+5 min",
+        "help": "Mark ready only when the order is packed and ready for pickup.",
+        "productLabel": "Normal preparation time",
+        "productDefault": "Use branch / store default",
+        "productHelp": "Typical prep time for this product during normal operation. Longer product times are included in the order suggestion.",
+        "storeLabel": "Default order preparation time",
+        "storeHelp": "Used across the store unless a branch has its own override. Longer product prep times can increase the order suggestion.",
+        "branchLabel": "Order preparation time for this branch",
+        "branchDefault": "Use store default",
+        "branchHelp": "Optional. Replaces the store default here; longer product prep times still apply."
     }
 }

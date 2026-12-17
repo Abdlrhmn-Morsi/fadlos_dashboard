@@ -1,3 +1,4 @@
+import PreparationTimePicker from '../../../components/common/PreparationTimePicker';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React from 'react';
 import { useForm } from 'react-hook-form';
@@ -29,6 +30,7 @@ export const BranchForm: React.FC<BranchFormProps> = ({ initialData, onSubmit, i
         formState: { errors },
     } = useForm<CreateBranchDto>({
         defaultValues: {
+            prepMinutesOverride: null,
             addressAr: '',
             addressEn: '',
             phone: '',
@@ -45,6 +47,7 @@ export const BranchForm: React.FC<BranchFormProps> = ({ initialData, onSubmit, i
     React.useEffect(() => {
         if (initialData) {
             reset({
+                prepMinutesOverride: initialData.prepMinutesOverride ?? null,
                 addressAr: initialData.addressAr || '',
                 addressEn: initialData.addressEn || '',
                 phone: initialData.phone || '',
@@ -59,6 +62,7 @@ export const BranchForm: React.FC<BranchFormProps> = ({ initialData, onSubmit, i
             });
         } else {
             reset({
+                prepMinutesOverride: null,
                 addressAr: '',
                 addressEn: '',
                 phone: '',
@@ -351,6 +355,7 @@ export const BranchForm: React.FC<BranchFormProps> = ({ initialData, onSubmit, i
             </fieldset>
             <fieldset disabled={isLoading}>
                 <legend>{t('availabilitySection')}</legend>
+                <PreparationTimePicker id="branch-preparation" value={watch('prepMinutesOverride') == null ? '' : String(watch('prepMinutesOverride'))} onChange={value => setValue('prepMinutesOverride', value ? Number(value) : null, { shouldDirty: true })} label={t('orders:preparation.branchLabel')} placeholder={t('orders:preparation.branchDefault')} help={t('orders:preparation.branchHelp')} disabled={isLoading} />
                 <div className="branch-options">
                     <label>
                         <input

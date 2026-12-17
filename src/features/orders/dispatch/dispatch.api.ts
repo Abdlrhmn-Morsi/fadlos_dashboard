@@ -31,6 +31,7 @@ export interface DispatchWorkspace {
 }
 export interface DispatchPage { data: DispatchWorkspace; meta?: { totalPages?: number; page?: number } }
 export interface DispatchPreparationResult { orderId: string; status: 'preparing'; estimatedReadyTime: string }
+export interface PreparationEstimate { suggestedMinutes: number | null; source: 'store' | 'branch' | 'products' | 'remaining' | 'unconfigured'; currentReadyAt: string | null }
 export interface DispatchOrderAssignment {
     status?: string;
     deliveryId?: string | null;
@@ -46,6 +47,7 @@ export const dispatchApi = {
         return { data: payload<DispatchWorkspace>(body), meta: body.meta };
     },
     prepare: async (id: string, minutes: number) => payload<DispatchPreparationResult>((await api.post(`/dispatch/store/orders/${encodeURIComponent(id)}/prepare`, { minutes })).data),
+    preparationEstimate: async (id: string) => payload<PreparationEstimate>((await api.get(`/dispatch/store/orders/${encodeURIComponent(id)}/preparation-estimate`)).data),
     reprepare: async (id: string, minutes: number, reason: string) => payload<DispatchPreparationResult>((await api.post(`/dispatch/store/orders/${encodeURIComponent(id)}/retry`, { minutes, reason: reason.trim() })).data),
     propose: (orderIds: string[], deliveryId: string) => api.post('/dispatch/store/proposals', { orderIds, deliveryId }),
     retry: (id: string, version: number, reason: string) => api.post(`/dispatch/store/trips/${encodeURIComponent(id)}/retry`, { version, reason }),
