@@ -47,23 +47,6 @@ export default function AuthLayout({
                     <p className="auth-story-description">
                         {t(admin ? 'admin.storyIntro' : 'modern.storyIntro')}
                     </p>
-                    <ul className="auth-story-benefits">
-                        <li>
-                            <img src={storeFeature} alt="" width={256} height={256} decoding="async" />
-                            <strong>{t(admin ? 'admin.benefitStoresTitle' : 'modern.benefitOrdersTitle')}</strong>
-                            <span>{t(admin ? 'admin.benefitStores' : 'modern.benefitOrders')}</span>
-                        </li>
-                        <li>
-                            <img src={teamFeature} alt="" width={256} height={256} decoding="async" />
-                            <strong>{t(admin ? 'admin.benefitTeamTitle' : 'modern.benefitTeamTitle')}</strong>
-                            <span>{t(admin ? 'admin.benefitTeam' : 'modern.benefitTeam')}</span>
-                        </li>
-                        <li>
-                            <img src={insightsFeature} alt="" width={256} height={256} decoding="async" />
-                            <strong>{t(admin ? 'admin.benefitActivityTitle' : 'modern.benefitInsightsTitle')}</strong>
-                            <span>{t(admin ? 'admin.benefitActivity' : 'modern.benefitInsights')}</span>
-                        </li>
-                    </ul>
                 </div>
                 <div className="auth-illustration-scene">
                     <div className="auth-illustration" aria-hidden="true">
@@ -86,6 +69,23 @@ export default function AuthLayout({
                         </div>
                     </div>
                 </div>
+                <ul className="auth-story-benefits">
+                    <li>
+                        <img src={storeFeature} alt="" width={256} height={256} decoding="async" />
+                        <strong>{t(admin ? 'admin.benefitStoresTitle' : 'modern.benefitOrdersTitle')}</strong>
+                        <span>{t(admin ? 'admin.benefitStores' : 'modern.benefitOrders')}</span>
+                    </li>
+                    <li>
+                        <img src={teamFeature} alt="" width={256} height={256} decoding="async" />
+                        <strong>{t(admin ? 'admin.benefitTeamTitle' : 'modern.benefitTeamTitle')}</strong>
+                        <span>{t(admin ? 'admin.benefitTeam' : 'modern.benefitTeam')}</span>
+                    </li>
+                    <li>
+                        <img src={insightsFeature} alt="" width={256} height={256} decoding="async" />
+                        <strong>{t(admin ? 'admin.benefitActivityTitle' : 'modern.benefitInsightsTitle')}</strong>
+                        <span>{t(admin ? 'admin.benefitActivity' : 'modern.benefitInsights')}</span>
+                    </li>
+                </ul>
             </aside>
             <div className="auth-stage">
                 <header className="auth-toolbar">

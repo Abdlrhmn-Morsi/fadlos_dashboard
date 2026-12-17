@@ -45,3 +45,18 @@ loads the same font stylesheet as the production entry point.
 Local screenshots and raw check output are retained in the ignored
 `output/login-form-2026-12-17/` directory. Production deployment is pending
 fresh release approval, as required by AGENTS.md.
+
+## Background accents
+
+The illustrated benefits sit at the bottom of the story panel, with the main
+artwork centered in the flexible space between the heading and benefits.
+The follow-up adds a cropped cobalt ring and mint circle at opposite panel
+edges using CSS pseudo-elements. They mirror with reading direction, remain
+behind the content, cannot receive pointer input, and add no image downloads
+or motion. Dark mode uses quieter cobalt and teal shades. English/Arabic
+desktop and 320px mobile previews were checked after this addition.
+
+For this follow-up, lint, the production build and all 19 auth tests passed.
+The repeated two-page axe audit reported zero violations; pa11y retained only
+the documented shared logotype-dot contrast exception. No additional screen
+reader, browser zoom or OS accessibility-mode checks were performed.
