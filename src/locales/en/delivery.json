@@ -263,6 +263,8 @@
     "loadError": "Could not load this information. Try again.",
     "saved": "Driver work settings saved.",
     "confirmLimit": "Set the store limit for each freelancer to {{limit}}? Existing relationships will be preserved.",
+    "hiringSaved": "Hiring availability saved.",
+    "hiringSaveError": "Could not confirm the update. Refresh to check the current hiring status.",
     "guideTitle": "How hiring and work modes work",
     "freelancer": "Freelancer",
     "dedicated": "Exclusive store driver",

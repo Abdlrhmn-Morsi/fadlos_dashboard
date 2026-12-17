@@ -318,3 +318,9 @@
   font-size: 13px;
   color: var(--work-action);
 }
+
+.driver-workspace .driver-hiring-switch:focus-visible {
+  outline: 2px solid var(--work-action);
+  outline-offset: 4px;
+  border-radius: 8px;
+}

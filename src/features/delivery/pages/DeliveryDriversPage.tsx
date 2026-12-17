@@ -1,6 +1,6 @@
 import '../driver-workspace.css';
 import HiringRequestsList from '../components/HiringRequestsList';
-import DriverWorkGuide from '../components/DriverWorkGuide';
+import StoreHiringSwitch from '../components/StoreHiringSwitch';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import WorkspaceTableScroll from '../../../components/ui/WorkspaceTableScroll';
 import WorkspaceDialog from '../../../components/ui/WorkspaceDialog';
@@ -293,7 +293,7 @@ const DeliveryDriversPage = () => {
                 {t('delivery:drivers.app_registration_notice')}
             </p>
 
-            <DriverWorkGuide />
+            <StoreHiringSwitch />
             <div
                 className="flex border-b border-slate-200 dark:border-slate-700 overflow-x-auto"
                 aria-label={t('delivery:workflow.navigation')}
