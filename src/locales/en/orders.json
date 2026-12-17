@@ -306,7 +306,39 @@
         "confirmReprepare": "Confirm fresh preparation",
         "recoverError": "Could not restart preparation. Refresh the order and try again.",
         "waitingDriverResponse": "Waiting for the driver to respond to the offer.",
-        "openWorkspace": "Open dispatch workspace"
+        "openWorkspace": "Open dispatch workspace",
+        "board": {
+            "eyebrow": "DELIVERY OPERATIONS",
+            "intro": "A clear view of driver offers, pickups and orders that need you.",
+            "settings": "Timing settings",
+            "running": "Your matching queue is running",
+            "paused": "Automatic matching is paused",
+            "runningHelp": "Available drivers receive offers for compatible delivery areas. Keep preparing while they respond.",
+            "historyTrips": "History trips · this page",
+            "thisPage": "On this page",
+            "tripHelp": "Track each driver’s response and pickup separately.",
+            "clear": "All clear",
+            "clearHelp": "Orders that need a decision will appear here.",
+            "manualTitle": "Need to choose a driver?",
+            "manualHelp": "You can let matching continue or make a controlled manual proposal.",
+            "howItWorks": "How matching works",
+            "responseRules": "Driver response times",
+            "foodRules": "Preparation and pickup rules",
+            "tripProgress": "Trip progress",
+            "tripSteps": {
+                "offer": "Driver reply",
+                "pickup": "Pickup",
+                "delivery": "Delivery"
+            },
+            "steps": {
+                "prepare": "Accept and prepare",
+                "prepareHelp": "Set a realistic preparation time and start the kitchen.",
+                "offer": "Let the driver respond",
+                "offerHelp": "Freelancers accept offers. Store drivers acknowledge assigned trips.",
+                "pickup": "Confirm physical pickup",
+                "pickupHelp": "Mark food ready when packed. The driver confirms which ready bags are collected."
+            }
+        }
     },
     "preparation": {
         "duration": "Preparation time",
@@ -337,5 +369,50 @@
         "unset": "Not set",
         "durationHours": "{{count}} h",
         "durationHoursMinutes": "{{hours}} h {{minutes}} min"
+    },
+    "matching": {
+        "loading": "Checking driver matching…",
+        "unavailable": "Driver status is temporarily unavailable",
+        "unavailableHelp": "Refresh to check the latest offer or assignment.",
+        "reviewHelp": "Review this order in the dispatch workspace.",
+        "chooseDriver": "Choose a driver",
+        "configure": "Dispatch settings",
+        "nextCheck": "Next matching check:",
+        "states": {
+            "off": "Automatic matching is off",
+            "unconfigured": "Finish dispatch setup",
+            "waiting_preparation": "Matching starts with preparation",
+            "searching": "Finding a driver",
+            "retrying": "Still looking for a driver",
+            "awaiting_response": "Waiting for driver acceptance",
+            "awaiting_ack": "Waiting for driver acknowledgement",
+            "assigned": "Driver assigned",
+            "picked_up": "Order collected",
+            "needs_attention": "Matching needs attention",
+            "complete": "Delivery work finished"
+        },
+        "help": {
+            "off": "Choose a driver yourself, or enable automatic dispatch for this store.",
+            "unconfigured": "A store owner needs to save the timing rules before matching can start.",
+            "waiting_preparation": "Accept the order and set its preparation time to join the matching queue.",
+            "searching": "The system is matching available drivers for this delivery area. You can wait or choose a driver.",
+            "retrying": "No eligible driver matched yet. We’ll retry automatically; you can keep preparing or choose a driver.",
+            "awaiting_response": "An offer has been sent. The driver must accept before assignment is confirmed.",
+            "awaiting_ack": "The store driver has received the trip and needs to acknowledge it.",
+            "assigned": "The driver will collect the order once it is ready. Assignment does not mean pickup.",
+            "picked_up": "The driver has collected this order. Follow its delivery progress here.",
+            "complete": "No further driver matching is needed for this order."
+        },
+        "reasons": {
+            "invalid_area": "Check the pickup branch and saved delivery area before matching.",
+            "no_driver": "No eligible driver is available for this order right now.",
+            "retry_exhausted": "Automatic attempts are exhausted. Review the order before proposing another driver.",
+            "preparation_required": "Set a preparation time before matching can begin.",
+            "pickup_cutoff": "The pickup window has passed. Review the food and use fresh preparation recovery if needed.",
+            "response_expired": "The response time has passed. The system is reconciling the offer.",
+            "driver_problem": "The driver reported a problem. Review the trip before continuing.",
+            "missed_response": "The driver did not respond in time. Review the latest matching attempt.",
+            "ineligible": "This order cannot enter automatic matching in its current state."
+        }
     }
 }

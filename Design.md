@@ -569,9 +569,26 @@ Use shared `--work-*` tokens, logical spacing, Latin numeric runs, 44px controls
 
 `/orders/dispatch` is a compact operational workspace under the assignment permission. Reuse neutral workspace panels, semantic buttons, logical spacing, dark tokens and the existing search/sidebar system. Show saved-area matching without GPS claims; actual preparation, assignment/response, physical pickup and individual delivery are separate events. Active/history filters, capacity, branch, response/pickup deadlines, per-order links and cash collections must remain visible. Salaried store-driver assignment requires acknowledgement; freelancer initial offers and additions require acceptance. Never imply that collections are salary.
 
+The dispatch board leads with a compact operating-state strip and three metrics,
+then trip cards beside actionable exceptions. Driver reply, pickup and delivery
+are distinct progress steps. Keep timing controls and the operating guide in
+native disclosures below active work; group response times separately from
+preparation/pickup rules. Pending-offer and history counts are explicitly scoped
+to the displayed page when the API returns page-scoped counts.
+
+Order logistics shows a server-backed matching status: off, setup incomplete,
+waiting for preparation, searching/retrying, awaiting acceptance/acknowledgement,
+assigned, collected, complete or needs attention. Animate only searching/retrying
+with a subtle decorative signal pulse; honor reduced motion and never imply GPS,
+nearest-driver distance or a live arrival estimate. A missing/error response is
+neutral with Retry. Reserved offers hide manual selection. Eligible unreserved
+orders retain a secondary permission-gated Choose a driver action through the
+existing controlled proposal flow. Refresh while visible every ten seconds and
+on focus/reconnect; cancel stale reads and quietly refresh changed assignments.
+
 Store owners explicitly save required timing fields before enabling the policy. Employees can operate the workspace with assignment permission but cannot change store-wide settings. Automatic dispatch starts disabled. A stopped policy retains accepted trips and history. Manual recovery rechecks canonical policy, uses role-aware proposals when enabled and cannot bypass server capacity/trip guards. Pre-pickup release requires a reason and exact trip version; collected work has no release control. Conflicts refresh canonical state before another attempt.
 
-Preparation uses an editable integer-minute form under order-update permission in detail and batch views. Food readiness does not start delivery. Native labels, keyboard access, visible focus, 44px targets, translated Arabic/English content, Latin digits and reduced-motion-safe color transitions are required. Refresh only on visible intervals and foreground, retaining actionable retry states. Dispatch notifications use the fixed internal workspace route. Verification uses component/API-policy tests plus runtime accessibility review; browser/assistive-technology checks must be recorded separately.
+Preparation uses the shared quick-choice/custom duration picker under order-update permission in detail and batch views. Saved ready deadlines remain fixed until an explicit duration change; an unchanged estimate cannot be re-saved merely to slide its deadline. Food readiness does not start delivery. Native labels, keyboard access, visible focus, 44px targets, translated Arabic/English content, Latin digits and reduced-motion-safe color transitions are required. Refresh only on visible intervals and foreground, retaining actionable retry states. Dispatch notifications use the fixed internal workspace route. Verification uses component/API-policy tests plus runtime accessibility review; browser/assistive-technology checks must be recorded separately.
 
 Cash labels distinguish customer payment from settlement: dispatch `cashToCollect` retains existing collectionAmount semantics and must read “Cash to hand over to store” (المبلغ المطلوب تسليمه للمتجر), not an amount to collect from the customer. Customer payment remains the individual order total.
 

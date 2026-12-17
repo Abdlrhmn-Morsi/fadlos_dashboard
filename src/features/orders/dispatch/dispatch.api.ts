@@ -32,6 +32,12 @@ export interface DispatchWorkspace {
 export interface DispatchPage { data: DispatchWorkspace; meta?: { totalPages?: number; page?: number } }
 export interface DispatchPreparationResult { orderId: string; status: 'preparing'; estimatedReadyTime: string }
 export interface PreparationEstimate { suggestedMinutes: number | null; source: 'store' | 'branch' | 'products' | 'remaining' | 'unconfigured'; currentReadyAt: string | null }
+export type OrderDispatchState = 'off' | 'unconfigured' | 'waiting_preparation' | 'searching' | 'retrying' | 'awaiting_response' | 'awaiting_ack' | 'assigned' | 'picked_up' | 'needs_attention' | 'complete';
+export interface OrderDispatchStatus {
+    orderId: string; orderStatus: string; state: OrderDispatchState; reason: string | null;
+    enabled: boolean; configured: boolean; tripId: string | null; deliveryId: string | null;
+    responseDeadline: string | null; retryAt: string | null; canChooseDriver: boolean;
+}
 export interface DispatchOrderAssignment {
     status?: string;
     deliveryId?: string | null;
@@ -40,6 +46,7 @@ export interface DispatchOrderAssignment {
 }
 const payload = <T,>(body: T | { data: T }): T => body && typeof body === 'object' && 'data' in body ? body.data : body;
 export const dispatchApi = {
+    orderStatus: async (id: string, signal?: AbortSignal) => payload<OrderDispatchStatus>((await api.get(`/dispatch/store/orders/${encodeURIComponent(id)}/status`, { signal })).data),
     settings: async () => payload<DispatchSettings>((await api.get('/dispatch/store/settings')).data),
     saveSettings: async (settings: Partial<Omit<DispatchSettings, 'configured' | 'capacity'>>) => payload<DispatchSettings>((await api.patch('/dispatch/store/settings', settings)).data),
     trips: async (page = 1, status = 'active'): Promise<DispatchPage> => {

@@ -1,3 +1,4 @@
+import OrderDispatchStatus from './dispatch/OrderDispatchStatus';
 import PrepareOrderAction from './dispatch/PrepareOrderAction';
 import DispatchReservationNotice from './dispatch/DispatchReservationNotice';
 import { isDispatchReservation } from './dispatch/dispatch-policy';
@@ -65,6 +66,7 @@ const OrderDetail = () => {
     const { invalidateCache, updateCacheItem, getCache, setCache } = useCache();
     const [order, setOrder] = useState<any>(null);
     const pendingDispatchOffer = isDispatchReservation(order);
+    const trackDispatch = ['confirmed', 'preparing', 'ready', 'driver_assigned', 'out_for_delivery'].includes(order?.status);
     const [loading, setLoading] = useState(true);
     const [updating, setUpdating] = useState(false);
 
@@ -95,21 +97,23 @@ const OrderDetail = () => {
         fetchOrder();
     }, [id]);
 
-    const fetchOrder = async () => {
+    const fetchOrder = async (quiet = false) => {
         try {
             if (!id) return;
 
-            // Check cache first to avoid flicker
-            const cachedOrder = getCache<any>(`order-${id}`);
-            if (cachedOrder) {
-                setOrder(cachedOrder);
-                setNewStatus(cachedOrder.status);
-                // Don't return, still fetch fresh data in background
-                setLoading(false);
-            } else {
-                setLoading(true);
-            }
+            if (!quiet) {
+                // Check cache first to avoid flicker
+                const cachedOrder = getCache<any>(`order-${id}`);
+                if (cachedOrder) {
+                    setOrder(cachedOrder);
+                    setNewStatus(cachedOrder.status);
+                    // Don't return, still fetch fresh data in background
+                    setLoading(false);
+                } else {
+                    setLoading(true);
+                }
 
+            }
             const data: any = await (user?.role === UserRole.DELIVERY ? ordersApi.getDriverOrder(id) : ordersApi.getOrder(id));
             setOrder(data);
             setNewStatus(data.status);
@@ -1122,7 +1126,8 @@ const OrderDetail = () => {
                                     {t('logistics', 'Logistics')}
                                 </h2>
 
-                                {pendingDispatchOffer ? <DispatchReservationNotice canOpenDispatch={hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)} /> : order.driver ? (
+                                {trackDispatch && <OrderDispatchStatus orderId={id!} orderStatus={order.status} knownTripId={order.dispatchTripId} knownDeliveryId={order.deliveryId} canAssign={hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)} onOrderChange={() => void fetchOrder(true)} />}
+                                {(!trackDispatch || order.driver) && (pendingDispatchOffer ? <DispatchReservationNotice canOpenDispatch={hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)} /> : order.driver ? (
                                     <div className="space-y-4">
                                         <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 transition-all hover:border-primary/20 dark:hover:border-primary/30">
                                             <OrderDriverIdentity driver={order.driver} snapshot={order.driverInfo} orderStatus={order.status} />
@@ -1333,7 +1338,7 @@ const OrderDetail = () => {
                                             </>
                                         )}
                                     </div>
-                                )}
+                                ))}
                             </div>
                         )}
 

@@ -134,7 +134,7 @@ test('workspace loads canonical trip data and recovers conflict state without re
     f.render(); await f.effects();
     let nodes = elements(f.render());
     assert.equal(reads, 1);
-    nodes.find(node => node.type === 'button' && node.props.children === 'dispatch.matchNow').props.onClick();
+    nodes.find(node => node.type === 'button' && Array.isArray(node.props.children) && node.props.children.includes('dispatch.matchNow')).props.onClick();
     await new Promise(resolve => setImmediate(resolve));
     nodes = elements(f.render());
     assert.equal(matches, 1);

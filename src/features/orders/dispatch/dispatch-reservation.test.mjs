@@ -70,6 +70,7 @@ for (const language of ['en', 'ar']) {
             '../../types/order-status': { OrderStatus }, '../../types/user-role': { UserRole }, '../../types/permissions': { Permissions },
             './dispatch/dispatch-policy': policy,
             './dispatch/DispatchReservationNotice': { default: 'reservation' },
+            './dispatch/OrderDispatchStatus': { default: 'matching-status' },
             './components/OrderProgress': { default: 'progress' },
             './components/OrderDriverIdentity': { default: 'identity' },
         }, [order, false, false]);
@@ -78,7 +79,7 @@ for (const language of ['en', 'ar']) {
 
     test(`pending Add-to-Route order uses waiting logistics instead of assignment controls (${language})`, () => {
         const nodes = detail({ dispatchTripId: 'trip', dispatch: { assigned: false, pickedUp: false, phase: 'reserved' } });
-        assert(nodes.some(node => node.type === 'reservation'));
+        assert(nodes.some(node => node.type === 'matching-status' && node.props.knownTripId === 'trip'));
         assert(nodes.some(node => node.type === 'progress' && node.props.dispatchReserved === true));
         assert(!nodes.some(node => node.type === 'button' && node.props['aria-label'] === t('assignDriver')));
     });
@@ -95,7 +96,7 @@ for (const language of ['en', 'ar']) {
 
     test(`unmanaged orders preserve manual assignment, reassign/unassign and PIN presentation (${language})`, () => {
         let nodes = detail({});
-        assert(nodes.some(node => node.type === 'button' && node.props['aria-label'] === t('assignDriver')));
+        assert(nodes.some(node => node.type === 'matching-status' && node.props.canAssign === true));
         assert(!nodes.some(node => node.type === 'reservation'));
         nodes = detail({ deliveryId: 'driver', driver: { id: 'driver', name: 'QA driver' }, deliveryPin: '654321' });
         for (const key of ['reassignDriver', 'unassignDriver']) assert(nodes.some(node => node.type === 'button' && node.props['aria-label'] === t(key)), key);

@@ -2,7 +2,7 @@ import { formatTimestamp } from '../../../utils/time-format';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Package, Store, UserRound } from 'lucide-react';
+import { Package, Store, UserRound, Check, Clock3 } from 'lucide-react';
 import type { DispatchTrip } from './dispatch.api';
 import { retryAllowed } from './dispatch-policy';
 
@@ -11,11 +11,13 @@ export default function DispatchTripCard({ trip, pending, onRetry, isRTL }: { tr
     const [reason, setReason] = useState('');
     const dedicated = trip.driverType === 'STORE_DRIVER';
     const deadline = trip.responseDeadline || trip.pickupCutoff;
-    return <article className="workspace-panel dispatch-trip">
-        <header><div className="dispatch-driver"><span className="dispatch-icon"><UserRound size={20} aria-hidden="true" /></span><div><h2>{trip.driver.name}</h2><p className="dispatch-muted">{t(dedicated ? 'dispatch.storeDriver' : 'dispatch.freelancer')}</p></div></div><span className="dispatch-state">{t(`dispatch.states.${trip.state}`)}</span></header>
+    const step = trip.state === 'delivering' ? 2 : trip.state === 'pickup_open' && trip.acknowledged ? 1 : 0;
+    return <article className="workspace-panel dispatch-trip" data-state={trip.state}>
+        <header><div className="dispatch-driver"><span className="dispatch-icon">{trip.driver.avatarUrl ? <img src={trip.driver.avatarUrl} alt="" /> : <UserRound size={20} aria-hidden="true" />}</span><div><h3>{trip.driver.name}</h3><p className="dispatch-muted">{t(dedicated ? 'dispatch.storeDriver' : 'dispatch.freelancer')}</p></div></div><span className="dispatch-state">{t(`dispatch.states.${trip.state}`)}</span></header>
+        {trip.state !== 'closed' && <ol className="dispatch-trip-progress" aria-label={t('dispatch.board.tripProgress')}>{['offer', 'pickup', 'delivery'].map((name, index) => <li key={name} aria-current={index === step ? 'step' : undefined} data-complete={index < step}><span aria-hidden="true">{index < step ? <Check size={12} /> : index + 1}</span>{t(`dispatch.board.tripSteps.${name}`)}</li>)}</ol>}
         <div className="dispatch-trip-facts"><span><Store size={16} aria-hidden="true" />{isRTL ? trip.branch.nameAr || trip.branch.name : trip.branch.name}</span><span><Package size={16} aria-hidden="true" /><bdi>{trip.orders.filter(order => !order.excluded).length} / {trip.capacity}</bdi> {t('dispatch.capacity')}</span></div>
         <p className="dispatch-response">{t(trip.state === 'reserved' ? 'dispatch.waitingOffer' : trip.state === 'pickup_open' && dedicated && !trip.acknowledged ? 'dispatch.waitingAck' : trip.state === 'pickup_open' ? 'dispatch.waitingPickup' : trip.state === 'delivering' ? 'dispatch.onDelivery' : 'dispatch.tripClosed')}</p>
-        {trip.state !== 'closed' && <p className="dispatch-muted">{t(trip.responseDeadline ? 'dispatch.responseBy' : 'dispatch.pickupBy')} <bdi>{formatTimestamp(deadline, isRTL ? 'ar-EG' : 'en-US')}</bdi></p>}
+        {trip.state !== 'closed' && <p className="dispatch-deadline"><Clock3 size={15} aria-hidden="true" />{t(trip.responseDeadline ? 'dispatch.responseBy' : 'dispatch.pickupBy')} <bdi>{formatTimestamp(deadline, isRTL ? 'ar-EG' : 'en-US')}</bdi></p>}
         <p className="dispatch-muted">{t(dedicated ? 'dispatch.salaryHelp' : 'dispatch.freelancerHelp')}</p>
         <ul className="dispatch-order-list">{trip.orders.map(order => <li key={order.orderId}><Link to={`/orders/${encodeURIComponent(order.orderId)}`}><bdi>#{order.orderNumber}</bdi></Link><span className="dispatch-muted">{[order.townName, order.placeName].filter(Boolean).join(' · ')}</span><span>{['delivered', 'returned', 'cancelled'].includes(order.status) ? t(`dashboard:status.${order.status}`) : t(order.excluded ? 'dispatch.requeued' : order.collected ? 'dispatch.collected' : order.ready ? 'dispatch.foodReady' : 'dispatch.foodPreparing')}</span></li>)}</ul>
         <p className="dispatch-cash">{t('dispatch.cash')} <bdi>{Number(trip.totals.cashToCollect).toLocaleString('en-US', { numberingSystem: 'latn' })}</bdi> {t('dispatch.currency')}</p>

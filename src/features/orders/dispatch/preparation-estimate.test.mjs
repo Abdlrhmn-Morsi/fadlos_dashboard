@@ -88,6 +88,32 @@ for (const language of ['en', 'ar']) {
         assert.deepEqual(calls, [['qa', 20]]);
         f.unmount();
     });
+    test(`saved ready deadlines stay fixed until an explicit duration change (${language})`, async () => {
+        const deadline = '2030-01-01T21:13:00Z';
+        const clocks = [], calls = [];
+        let tick;
+        const f = componentHarness(new URL('./PrepareOrderAction.tsx', import.meta.url), {
+            ...deps,
+            '../../../utils/time-format': { formatClock: value => { clocks.push(value); return String(value); } },
+            './dispatch.api': { dispatchApi: { preparationEstimate: async () => ({ suggestedMinutes: 15, source: 'remaining', currentReadyAt: deadline }), prepare: async (...args) => calls.push(args) } },
+        }, [], 'default', { setInterval: fn => { tick = fn; return 1; }, clearInterval() {} });
+        const p = { ...props, status: 'preparing' };
+        f.render(p); await f.effects();
+        let nodes = elements(f.render(p));
+        assert.equal(clocks.at(-1), deadline);
+        assert.equal(nodes.find(node => node.type === 'button' && node.props.type === 'submit').props.disabled, true);
+        tick(); nodes = elements(f.render(p));
+        assert.equal(clocks.at(-1), deadline);
+        await nodes.find(node => node.type === 'form').props.onSubmit({ preventDefault() {} });
+        assert.equal(calls.length, 0);
+        nodes.find(node => node.props.id === 'prep-qa').props.onChange('20');
+        nodes = elements(f.render(p));
+        assert.equal(typeof clocks.at(-1), 'number');
+        assert.equal(nodes.find(node => node.type === 'button' && node.props.type === 'submit').props.disabled, false);
+        await nodes.find(node => node.type === 'form').props.onSubmit({ preventDefault() {} });
+        assert.deepEqual(calls, [['qa', 20]]);
+        f.unmount();
+    });
     test(`a delayed suggestion cannot replace a manual selection (${language})`, async () => {
         let resolve;
         const f = componentHarness(new URL('./PrepareOrderAction.tsx', import.meta.url), { ...deps, './dispatch.api': { dispatchApi: { preparationEstimate: () => new Promise(done => { resolve = done; }) } } }, [], 'default', globals);
