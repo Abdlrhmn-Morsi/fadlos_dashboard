@@ -324,3 +324,31 @@
   outline-offset: 4px;
   border-radius: 8px;
 }
+
+.driver-verification-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--work-line);
+  border-radius: 20px;
+  background: var(--work-bg);
+  color: var(--work-muted);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+.driver-verification-badge svg {
+  flex-shrink: 0;
+}
+.driver-verification-badge[data-state='verified'] {
+  background: var(--work-mint);
+  color: #326447;
+  border-color: #b8d8c2;
+}
+.dark .driver-verification-badge[data-state='verified'] {
+  color: #bfdfcb;
+  border-color: #3d6756;
+}

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -131,6 +132,7 @@ const FreelancerMarketplace = () => {
     };
 
     const handleCancelRequest = (requestId: string, deliveryId: string) => {
+        if (!freelancers.some(profile => profile.id === deliveryId && profile.hiringRequestId === requestId && profile.hiringStatus === 'PENDING' && profile.hiringRequestSenderRole === 'STORE')) return;
         setCancelData({ requestId, userId: deliveryId });
         setIsCancelModalOpen(true);
     };
@@ -138,6 +140,11 @@ const FreelancerMarketplace = () => {
     const confirmCancelRequest = async () => {
         if (!cancelData) return;
         const { requestId, userId } = cancelData;
+        if (!freelancers.some(profile => profile.id === userId && profile.hiringRequestId === requestId && profile.hiringStatus === 'PENDING' && profile.hiringRequestSenderRole === 'STORE')) {
+            setIsCancelModalOpen(false);
+            setCancelData(null);
+            return;
+        }
         setIsCancelModalOpen(false);
         setHiringId(userId);
         if (actionInFlight.current) return;
@@ -153,7 +160,7 @@ const FreelancerMarketplace = () => {
             setFreelancers((prev) =>
                 prev.map((f) =>
                     f.id === userId
-                        ? { ...f, hiringStatus: null, hiringRequestId: null }
+                        ? { ...f, hiringStatus: null, hiringRequestId: null, hiringRequestSenderRole: null }
                         : f,
                 ),
             );
@@ -205,6 +212,7 @@ const FreelancerMarketplace = () => {
                         ? {
                               ...f,
                               hiringStatus: 'PENDING',
+                              hiringRequestSenderRole: 'STORE',
                               hiringRequestId: requestId,
                           }
                         : f,
@@ -403,7 +411,14 @@ const FreelancerMarketplace = () => {
                                         <CheckCircle size={20} />
                                         {t('common:alreadyHired')}
                                     </button>
-                                ) : profile.hiringStatus === 'PENDING' ? (
+                                ) : profile.hiringStatus === 'PENDING' && profile.hiringRequestSenderRole === 'DRIVER' ? (
+                                    <div className="space-y-2">
+                                        <p className="text-sm text-[var(--work-muted)]">{t('delivery:workflow.applicationReceived')}</p>
+                                        <Link to="/delivery-drivers?mainTab=incoming" className="workspace-button w-full min-h-11 px-4 py-3 border border-[var(--work-line)] text-[var(--work-action)] justify-center">
+                                            {t('delivery:workflow.reviewApplication')}
+                                        </Link>
+                                    </div>
+                                ) : profile.hiringStatus === 'PENDING' && profile.hiringRequestSenderRole === 'STORE' ? (
                                     <div className="flex gap-2">
                                         <button
                                             disabled
@@ -436,6 +451,8 @@ const FreelancerMarketplace = () => {
                                             )}
                                         </button>
                                     </div>
+                                ) : profile.hiringStatus === 'PENDING' ? (
+                                    <p className="text-sm text-[var(--work-muted)]">{t('common:pending')}</p>
                                 ) : (
                                     <button
                                         onClick={() => handleHire(profile.id)}

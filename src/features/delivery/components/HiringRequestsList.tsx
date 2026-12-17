@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
+import DriverVerificationBadge from './DriverVerificationBadge';
 
 export default function HiringRequestsList({ requests, type, loading, onAction }: { requests: any[]; type: 'incoming' | 'sent'; loading: boolean; onAction: (request: any, action: 'ACCEPT' | 'REJECT' | 'CANCEL') => void }) {
     const { t } = useTranslation(['delivery', 'common', 'dashboard']);
@@ -20,7 +21,7 @@ export default function HiringRequestsList({ requests, type, loading, onAction }
                 <div className="flex flex-wrap justify-between items-start gap-4">
                     <div className="flex min-w-0 items-center gap-3">
                         {avatar && <img src={avatar} alt="" className="size-12 rounded-full object-cover" />}
-                        <div className="min-w-0"><h2 className="font-semibold text-lg break-words">{name}</h2><p className="text-sm text-[var(--dash-muted)]">{t(exclusive ? 'workflow.exclusiveOffer' : legacyExit ? 'workflow.completeExit' : 'workflow.freelanceRequest')}</p></div>
+                        <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold text-lg break-words">{name}</h2><DriverVerificationBadge status={request.delivery?.verificationStatus ?? request.driver?.deliveryProfile?.verificationStatus} /></div><p className="text-sm text-[var(--dash-muted)]">{t(exclusive ? 'workflow.exclusiveOffer' : legacyExit ? 'workflow.completeExit' : 'workflow.freelanceRequest')}</p></div>
                     </div>
                     <span className="rounded-lg bg-[var(--dash-accent-bg)] text-[var(--dash-accent)] px-3 py-2 text-sm">{t(`drivers.hiring_status.${request.status?.toLowerCase()}`, { defaultValue: request.status })}</span>
                 </div>

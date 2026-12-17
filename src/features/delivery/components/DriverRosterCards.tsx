@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Package, ShieldCheck, UserMinus } from 'lucide-react';
+import { Package, UserMinus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import DriverResignationPanel from './DriverResignationPanel';
+import DriverVerificationBadge from './DriverVerificationBadge';
 
 export default function DriverRosterCards({
     drivers,
@@ -68,16 +69,8 @@ export default function DriverRosterCards({
                                         <bdi>@{driver.username}</bdi>
                                     </p>
                                 )}
+                                <DriverVerificationBadge status={driver.deliveryProfile?.verificationStatus} />
                             </div>
-                            {driver.deliveryProfile?.verificationStatus ===
-                                'VERIFIED' && (
-                                <ShieldCheck
-                                    size={20}
-                                    aria-label={t(
-                                        'drivers.verification.verified',
-                                    )}
-                                />
-                            )}
                         </header>
                         <div className="driver-roster-mode">
                             <span className="driver-state-pill">

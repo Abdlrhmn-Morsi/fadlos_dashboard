@@ -6,6 +6,8 @@
     "verification": {
       "title": "Driver Verification",
       "desc": "Review and approve driver identity documents.",
+      "not_verified": "Not verified",
+      "unavailable": "Verification unavailable",
       "verified": "Verified",
       "under_review": "Under Review",
       "rejected": "Rejected"
@@ -263,6 +265,8 @@
     "loadError": "Could not load this information. Try again.",
     "saved": "Driver work settings saved.",
     "confirmLimit": "Set the store limit for each freelancer to {{limit}}? Existing relationships will be preserved.",
+    "applicationReceived": "Application received",
+    "reviewApplication": "Review application",
     "hiringSaved": "Hiring availability saved.",
     "hiringSaveError": "Could not confirm the update. Refresh to check the current hiring status.",
     "guideTitle": "How hiring and work modes work",

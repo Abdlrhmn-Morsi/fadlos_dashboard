@@ -40,6 +40,7 @@ for (const language of ['en', 'ar']) {
         }, [[{ id: 'driver' }], false, false, null, [], [], false, null, true, 'driver']);
         await elements(marketplace.render()).find(element => element.type === 'ConfirmModal' && element.props.isOpen).props.onConfirm();
         assert.equal(marketplace.states[0][0].hiringStatus, 'PENDING');
+        assert.equal(marketplace.states[0][0].hiringRequestSenderRole, 'STORE');
         assert.equal(messages[0], language === 'ar' ? 'تم إرسال الدعوة. يجب أن يقبلها المندوب للانضمام.' : 'Invitation sent. The driver must accept it to join.');
     });
     test(`request rows explain a withheld pending username without inventing an identity (${language})`, () => {
@@ -70,7 +71,7 @@ for (const language of ['en', 'ar']) {
             '../../../components/ConfirmModal': { ConfirmModal: 'ConfirmModal' },
             '../../../utils/toast': { toast: { success() {}, error() {} } },
             '../api/delivery-drivers.api': { cancelHiringRequest: async id => cancelled.push(id) },
-        }, [[{ id: 'driver', hiringStatus: 'PENDING', hiringRequestId: 'invitation', profile: { user: { name: 'QA Driver' } } }]]);
+        }, [[{ id: 'driver', hiringStatus: 'PENDING', hiringRequestId: 'invitation', hiringRequestSenderRole: 'STORE', profile: { user: { name: 'QA Driver' } } }]]);
         const label = language === 'ar' ? 'إلغاء الدعوة' : 'Cancel Invitation';
         const button = elements(marketplace.render()).find(element => element.type === 'button' && element.props.title);
         assert.equal(button.props.title, label);
@@ -84,3 +85,43 @@ for (const language of ['en', 'ar']) {
         assert.equal(marketplace.states[0][0].hiringRequestId, null);
     });
 }
+
+for (const language of ['en', 'ar']) {
+    test(`marketplace distinguishes driver applications, store invitations and unknown senders (${language})`, () => {
+        const resources = {};
+        for (const ns of ['common', 'delivery', 'dashboard']) resources[ns] = JSON.parse(readFileSync(new URL(`../../../locales/${language}/${ns}.json`, import.meta.url)));
+        const i18n = i18next.createInstance();
+        i18n.init({ lng: language, resources: { [language]: resources }, defaultNS: 'common', initImmediate: false });
+        for (const sender of ['DRIVER', 'STORE', undefined]) {
+            const marketplace = componentHarness(new URL('./FreelancerMarketplace.tsx', import.meta.url), {
+                'react-i18next': { useTranslation: () => ({ t: i18n.t.bind(i18n) }) },
+                '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: language === 'ar' }) },
+                '../../../contexts/CacheContext': { useCache: () => ({ invalidateCache() {} }) },
+                'react-router-dom': { Link: ({ to, children, ...props }) => React.createElement('a', { ...props, href: to }, children) },
+            }, [[{ id: 'driver', hiringStatus: 'PENDING', hiringRequestId: 'request', hiringRequestSenderRole: sender, profile: { user: { name: 'QA Driver' } } }]]);
+            const view = marketplace.render();
+            const html = renderToStaticMarkup(view);
+            const nodes = elements(view);
+            assert.equal(html.includes(i18n.t('delivery:workflow.applicationReceived')), sender === 'DRIVER');
+            assert.equal(html.includes(i18n.t('common:requestSent')), sender === 'STORE');
+            assert.equal(nodes.some(node => node.props?.to === '/delivery-drivers?mainTab=incoming'), sender === 'DRIVER');
+            assert.equal(nodes.some(node => node.props?.['aria-label'] === i18n.t('dashboard:cancelInvitation')), sender === 'STORE');
+        }
+    });
+}
+
+test('a stale store-invitation confirmation cannot cancel a driver application', async () => {
+    const cancelled = [];
+    const f = componentHarness(new URL('./FreelancerMarketplace.tsx', import.meta.url), {
+        'react-i18next': { useTranslation: () => ({ t: key => key }) },
+        '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: false }) },
+        '../../../contexts/CacheContext': { useCache: () => ({ invalidateCache() {} }) },
+        '../../../components/ConfirmModal': { ConfirmModal: 'ConfirmModal' },
+        '../api/delivery-drivers.api': { cancelHiringRequest: async id => cancelled.push(id) },
+    }, [[{ id: 'driver', hiringStatus: 'PENDING', hiringRequestId: 'request', hiringRequestSenderRole: 'STORE' }]]);
+    elements(f.render()).find(node => node.type === 'button' && node.props.title).props.onClick();
+    f.states[0] = [{ id: 'driver', hiringStatus: 'PENDING', hiringRequestId: 'request', hiringRequestSenderRole: 'DRIVER' }];
+    const modal = elements(f.render()).find(node => node.type === 'ConfirmModal' && node.props.isOpen);
+    await modal.props.onConfirm();
+    assert.deepEqual(cancelled, []);
+});
