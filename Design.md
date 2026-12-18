@@ -621,6 +621,7 @@ settings toggles with logical RTL positioning and a visible keyboard focus ring.
 Switching changes only the draft until Save. Keep the top hint to one short line.
 Every timing value has one brief explanation and its allowed range, associated
 with the field. The custom duration editor is a compact pair of hours/minutes
-selects, with the formatted duration beside them when space allows. No full-width
+selects, with the formatted duration in a small neutral bordered badge beside
+them when space allows. Avoid an uncontained blue total. No full-width
 tinted container or stretched dropdowns. Preserve minute values, keyboard access,
 quick choices and the 1–240 minute bounds across all shared picker uses.

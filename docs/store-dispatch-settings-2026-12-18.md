@@ -67,7 +67,8 @@ rounded track, logical RTL thumb positioning and a visible focus ring. The
 selected state remains a draft until explicit Save. Each timing field has one
 short localized explanation plus its valid range. The form introduction is one
 brief line. The shared custom duration picker uses two 104px selects and an
-inline duration summary; it has no full-width tinted frame. Quick choices,
+inline neutral duration badge; it has no full-width tinted frame or loose blue
+total. Quick choices,
 integer minute storage and duration bounds are unchanged. English and Arabic
 320px review verified the new toggle and picker, and tab focus remains on the
 selected navigation button.
