@@ -7,8 +7,7 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { UserRole } from '../../../types/user-role';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
-import { dispatchApi, DispatchPage, DispatchSettings, DispatchTrip } from './dispatch.api';
-import DispatchSettingsPanel from './DispatchSettingsPanel';
+import { dispatchApi, DispatchPage, DispatchTrip } from './dispatch.api';
 import DispatchTripCard from './DispatchTripCard';
 import RecoverOrderAction from './RecoverOrderAction';
 import { Permissions } from '../../../types/permissions';
@@ -58,9 +57,6 @@ export default function DispatchWorkspace() {
             if (code === 409) { await load(true); if (mounted.current) setError(t('dispatch.conflict')); }
         } finally { busy.current = false; if (mounted.current) setPending(false); }
     };
-    const save = async (settings: Partial<DispatchSettings>) => {
-        await mutate(async () => { await dispatchApi.saveSettings(settings); });
-    };
     const retry = (trip: DispatchTrip, reason: string) => void mutate(() => dispatchApi.retry(trip.id, trip.version, reason));
     const reprepare = (orderId: string, minutes: number, reason: string) => mutate(() => dispatchApi.reprepare(orderId, minutes, reason));
     const data = result?.data;
@@ -70,7 +66,7 @@ export default function DispatchWorkspace() {
         <header className="dispatch-heading">
             <div><p className="dispatch-eyebrow">{t('dispatch.board.eyebrow')}</p><h1 className="workspace-page-title">{t('dispatch.title')}</h1><p className="dispatch-muted">{t('dispatch.board.intro')}</p></div>
             <div className="dispatch-actions">
-                {user?.role === UserRole.STORE_OWNER && <a className="workspace-button workspace-button-secondary" href="#dispatch-settings"><Settings2 size={16} aria-hidden="true" />{t('dispatch.board.settings')}</a>}
+                {user?.role === UserRole.STORE_OWNER && <Link className="workspace-button workspace-button-secondary" to="/store-settings?tab=dispatch"><Settings2 size={16} aria-hidden="true" />{t('dispatch.board.settings')}</Link>}
                 <button type="button" className="workspace-button workspace-button-secondary" disabled={pending || loading} onClick={() => void load()}><RefreshCw size={16} aria-hidden="true" />{t('dispatch.refresh')}</button>
             </div>
         </header>
@@ -95,8 +91,7 @@ export default function DispatchWorkspace() {
                     {issues.length ? <ul>{issues.map(item => <li key={item.id}><div className="dispatch-exception-copy"><p>{t(`dispatch.exceptions.${item.code}`, { defaultValue: t('dispatch.exceptions.other') })}</p><bdi className="dispatch-muted">{formatTimestamp(item.createdAt, isRTL ? 'ar-EG' : 'en-US')}</bdi></div>{item.orderId && <Link className="dispatch-text-link" to={`/orders/${encodeURIComponent(item.orderId)}`}>{t('dispatch.viewOrder')}<ArrowRight size={14} aria-hidden="true" /></Link>}{canRecover && item.orderId && !item.tripId && <RecoverOrderAction orderId={item.orderId} exceptionId={item.id} pending={pending} onRecover={reprepare} />}</li>)}</ul> : <div className="dispatch-all-clear"><CheckCircle2 size={24} aria-hidden="true" /><p>{t('dispatch.board.clear')}</p><span className="dispatch-muted">{t('dispatch.board.clearHelp')}</span></div>}
                 </section>
             </div>
-            <div id="dispatch-settings" className="dispatch-footer-grid">
-                {user?.role === UserRole.STORE_OWNER && <DispatchSettingsPanel key={JSON.stringify(data.settings)} value={data.settings} saving={pending} onSave={save} />}
+            <div className="dispatch-footer-grid">
                 <details className="workspace-panel dispatch-guide"><summary>{t('dispatch.board.howItWorks')}</summary><ol>{['prepare', 'offer', 'pickup'].map((step, index) => <li key={step}><span aria-hidden="true">{index + 1}</span><div><h3>{t(`dispatch.board.steps.${step}`)}</h3><p className="dispatch-muted">{t(`dispatch.board.steps.${step}Help`)}</p></div></li>)}</ol><p className="dispatch-muted">{t('dispatch.additionsHelp')}</p><p className="dispatch-muted">{t('dispatch.noTracking')}</p></details>
             </div>
         </>}

@@ -64,6 +64,7 @@ import {
 } from '../stores/verification-document';
 
 import BusinessTypePicker from './BusinessTypePicker';
+import StoreDispatchSettings from './StoreDispatchSettings';
 
 const SOCIAL_PLATFORMS = [
     { name: 'Facebook', icon: <Facebook size={16} className="text-primary" /> },
@@ -128,6 +129,12 @@ const StoreSettings = () => {
         ...(user?.role === UserRole.STORE_OWNER
             ? [
                   {
+                      id: 'dispatch',
+                      label: t('dispatchSettings'),
+                      icon: Truck,
+                      desc: t('dispatchSettingsDesc'),
+                  },
+                  {
                       id: 'verification',
                       label: t('verification'),
                       icon: ShieldCheck,
@@ -139,14 +146,16 @@ const StoreSettings = () => {
     const canViewStore = hasPermission(Permissions.STORE_VIEW);
     const canUpdateStore = hasPermission(Permissions.STORE_UPDATE);
     const [loadingCategories, setLoadingCategories] = useState(false);
+    const [dispatchSaving, setDispatchSaving] = useState(false);
     const [activeTab, setActiveTab] = useState<
         | 'branding'
         | 'business'
         | 'contact'
         | 'availability'
         | 'management'
+        | 'dispatch'
         | 'verification'
-    >(() => searchParams.get('tab') === 'verification' ? 'verification' : 'branding');
+    >(() => searchParams.get('tab') === 'dispatch' && user?.role === UserRole.STORE_OWNER ? 'dispatch' : searchParams.get('tab') === 'verification' ? 'verification' : 'branding');
     const [verificationData, setVerificationData] = useState<any>(null);
     const [submittingVerification, setSubmittingVerification] = useState(false);
     const [verificationForm, setVerificationForm] = useState({
@@ -633,15 +642,13 @@ const StoreSettings = () => {
         </button>
     );
 
+    const SettingsContent = activeTab === 'dispatch' ? 'div' : 'form';
     return (
         <div
             className="workspace-page min-h-screen bg-slate-50/50 dark:bg-slate-950/50 flex flex-col"
             dir={isRTL ? 'rtl' : 'ltr'}
         >
-            <form
-                onSubmit={handleSubmit}
-                className="workspace-form flex-1 flex flex-col relative"
-            >
+            <div className="workspace-form flex-1 flex flex-col relative">
                 {/* Header */}
                 <header className="store-settings-header sticky top-0 z-40 bg-white dark:bg-slate-900 border-b border-slate-200/60 dark:border-slate-800/60 px-6 py-4 h-24 flex items-center shrink-0">
                     <div className="w-full flex items-center justify-between">
@@ -660,9 +667,10 @@ const StoreSettings = () => {
                         </div>
 
                         <div className="flex items-center gap-3">
-                            {canUpdateStore && (
+                            {canUpdateStore && activeTab !== 'dispatch' && (
                                 <button
                                     type="submit"
+                                    form="store-settings-form"
                                     disabled={saving}
                                     className="workspace-button flex items-center justify-center gap-3 px-8 py-3.5 bg-primary text-white font-semibold   text-xs rounded shadow-none shadow-none hover:shadow-none  active:translate-y-0 active:scale-95 transition-all disabled:opacity-50 group"
                                     aria-label={String(t('common:save'))}
@@ -699,6 +707,7 @@ const StoreSettings = () => {
                                     <button
                                         key={tab.id}
                                         type="button"
+                                        disabled={saving || dispatchSaving}
                                         onClick={() =>
                                             setActiveTab(tab.id as any)
                                         }
@@ -754,10 +763,16 @@ const StoreSettings = () => {
                     </aside>
 
                     {/* Content Area */}
-                    <div
+                    <SettingsContent
+                        id={activeTab === 'dispatch' ? undefined : 'store-settings-form'}
+                        onSubmit={activeTab === 'dispatch' ? undefined : handleSubmit}
                         className="store-settings-content flex-1 space-y-8 px-4 lg:px-0 pb-12"
                         dir={isRTL ? 'rtl' : 'ltr'}
                     >
+                        {activeTab === 'dispatch' && user?.role === UserRole.STORE_OWNER && <StoreDispatchSettings onSavingChange={setDispatchSaving} onSaved={settings => {
+                            setFormData(previous => ({ ...previous, defaultPrepMinutes: settings.defaultPrepMinutes == null ? '' : String(settings.defaultPrepMinutes) }));
+                            setStoreData((previous: any) => ({ ...previous, defaultPrepMinutes: settings.defaultPrepMinutes }));
+                        }} />}
                         {activeTab === 'branding' && (
                             <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 space-y-8">
                                 {/* Visual Identity Section */}
@@ -2427,9 +2442,9 @@ const StoreSettings = () => {
                                 </section>
                             </div>
                         )}
-                    </div>
+                    </SettingsContent>
                 </div>
-            </form>
+            </div>
         </div>
     );
 };

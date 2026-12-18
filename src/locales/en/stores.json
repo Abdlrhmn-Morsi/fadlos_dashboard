@@ -189,5 +189,7 @@
     },
     "rejectionReasonPlaceholder": "Explain what needs to be corrected before the store can be verified.",
     "never": "Never",
-    "verificationRejectedResubmitDesc": "Please address the reasons above and update your information for re-verification."
+    "verificationRejectedResubmitDesc": "Please address the reasons above and update your information for re-verification.",
+    "dispatchSettings": "Dispatch timing and controls",
+    "dispatchSettingsDesc": "Driver responses, preparation and pickup"
 }

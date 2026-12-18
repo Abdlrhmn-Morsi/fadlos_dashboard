@@ -212,18 +212,18 @@
         "summary": "Dispatch summary",
         "enabled": "Automatic dispatch on",
         "disabled": "Automatic dispatch off",
-        "enable": "Enable automatic dispatch for this store",
+        "enable": "Automatic dispatch",
         "offHelp": "Configure the timing rules and enable dispatch to start matching. Turning it off keeps accepted trips and cash records.",
         "matchHelp": "Matching uses saved destination areas, readiness, capacity and a fair queue. Accepted bags remain assigned until pickup or safe recovery.",
         "matchNow": "Run matching now",
         "settingsTitle": "Dispatch timing and controls",
-        "settingsHelp": "Enter every timing value before saving. Changes apply to new matching. Stop dispatch here without interrupting accepted trips.",
+        "settingsHelp": "Save to apply changes.",
         "saveSettings": "Save dispatch settings",
         "saving": "Saving…",
         "seconds": "seconds",
         "minutes": "minutes",
         "attempts": "attempts",
-        "capacityHelp": "Trip capacity: {{count}} orders, from your store driver capacity setting. One trip uses one pickup branch.",
+        "capacityHelp": "Up to {{count}} orders per trip.",
         "howTitle": "What the driver sees",
         "storeDriver": "Salaried store driver",
         "freelancer": "Freelancer",
@@ -338,6 +338,16 @@
                 "pickup": "Confirm physical pickup",
                 "pickupHelp": "Mark food ready when packed. The driver confirms which ready bags are collected."
             }
+        },
+        "suggestedTimings": "Suggested values. Save to apply.",
+        "fieldHelp": {
+            "offerTimeoutSeconds": "Time to accept a new offer.",
+            "ackTimeoutSeconds": "Time to confirm an assigned trip.",
+            "additionTimeoutSeconds": "Time to accept extra orders.",
+            "defaultPrepMinutes": "Used if no product or branch time is set.",
+            "pickupGraceMinutes": "Extra time after the estimated ready time.",
+            "maxFoodHoldMinutes": "Time a ready order can wait for pickup.",
+            "maxAttempts": "Search attempts before manual attention."
         }
     },
     "preparation": {

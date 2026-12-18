@@ -1,6 +1,6 @@
 # Fadlos dashboard design
 
-Updated: 9 December 2026
+Updated: 18 December 2026
 
 ## Purpose and audience
 
@@ -103,7 +103,7 @@ Admin permissions control actions and sections. A staff account must not see fin
 The same system covers products, categories and add-ons; orders and clients; stores and branches; employees and permissions; drivers and verification; cities, towns and delivery areas; subscriptions, plans and codes; settlements, wallets and payments; notifications, promotions, followers, settings and profile. List, detail, create, edit and review pages all use the same geometry, typography, controls, and status palette.
 
 - **Tables:** quiet canvas headers, 11px semibold labels, 12px rows, consistent 20px horizontal padding, subtle separators, and restrained hover. `WorkspaceTableScroll` contains wide tables in a labeled, keyboard-focusable region. Pagination has named controls and `aria-current`.
-- **Forms:** visible labels, accessible field names, 8px control corners, neutral surfaces, cobalt focus rings, readable placeholders, clear required fields, and grouped actions separated by a thin rule. Native selects, date, file, checkbox and radio controls retain their behavior. Toggle buttons expose switch state. Individual permission controls expose checked states and support Space/Enter; group buttons expose pressed or mixed states. Plan fields have IDs unique to their plan.
+- **Forms:** visible labels, accessible field names, 8–9px control corners, flat white surfaces in light mode and matching dark surfaces, a single neutral border, cobalt focus indicators, readable placeholders, clear required fields, and grouped actions separated by a thin rule. Standard inputs, textareas and selects follow the supplied plain category-search field: no gray default fill, raised/inset shadow, bevel or decorative glow. Focus must stay visible; existing error and disabled states remain clear. Native selects, date, file, checkbox and radio controls retain their behavior. Toggle buttons expose switch state. Individual permission controls expose checked states and support Space/Enter; group buttons expose pressed or mixed states. Plan fields have IDs unique to their plan.
 - **Cards and details:** white or dark surface, 12px corners, one quiet border, consistent heading hierarchy, and semantic status chips. Responsive identity panels keep long store/client names inside the viewport. Empty states offer the relevant permitted next step.
 - **Actions and icons:** primary actions use action blue and white text; secondary actions use neutral surfaces and borders. Destructive and success actions keep accessible semantic colors. `WorkspaceIconButton` and `WorkspaceIconLink` provide localized names and matching focus targets. Color is supplementary to status text.
 - **Dialogs and drawers:** `WorkspaceDialog` supplies title, close control, backdrop, scrollable body, optional footer, focus management, and pending state. Forms, confirmations, review flows, subscription-code dialogs and client history share it. Confirmation messages and their footer actions are centered; form labels remain start-aligned. Dialog headings and action groups do not introduce page landmarks. The end drawer mirrors in RTL. On phones, content fits the viewport and the body scrolls within the panel.
@@ -573,10 +573,12 @@ The dispatch board leads with a compact operating-state strip and three metrics,
 then full-width trips and compact exception rows on the same aligned edges.
 Avoid unequal-height sidebars and tall empty placeholders. Manual recovery stays
 with the trip controls. Driver reply, pickup and delivery remain distinct steps.
-Timing controls are always visible in a full-width labeled section below active
-work, with equally sized three-column numeric groups and an explicit Save button.
-The optional operating guide remains a separate disclosure below settings. Group
-response times separately from preparation/pickup rules. Pending-offer and history counts are explicitly scoped
+Timing controls live in Store Settings → Dispatch timing and controls, accessible
+to the store owner through `/store-settings?tab=dispatch`. The dispatch board links
+to that tab instead of embedding the form. Keep the controls visible within their
+settings tab, using equal-width numeric groups and an explicit independent Save
+action. The optional operating guide remains on the dispatch board. Group response
+times separately from preparation/pickup rules. Pending-offer and history counts are explicitly scoped
 to the displayed page when the API returns page-scoped counts.
 
 Order logistics shows a server-backed matching status: off, setup incomplete,
@@ -588,6 +590,15 @@ neutral with Retry. Reserved offers hide manual selection. Eligible unreserved
 orders retain a secondary permission-gated Choose a driver action through the
 existing controlled proposal flow. Refresh while visible every ten seconds and
 on focus/reconnect; cancel stale reads and quietly refresh changed assignments.
+
+Missing timing values are prefilled as unsaved suggestions: 60 seconds for each
+response, 15 minutes preparation, 10 minutes pickup grace, 30 minutes maximum
+food hold and 5 attempts. Preserve every saved value, including a saved disabled
+policy; never persist suggestions or enable dispatch simply by opening settings.
+Saving dispatch synchronizes the store preparation draft so a later Store Save
+cannot restore a stale preparation value. The dispatch tab uses its own form
+and Save button, with no nested form or unrelated Store Save. Keep navigation
+mounted when switching settings tabs so keyboard focus is retained.
 
 Store owners explicitly save required timing fields before enabling the policy. Employees can operate the workspace with assignment permission but cannot change store-wide settings. Automatic dispatch starts disabled. A stopped policy retains accepted trips and history. Manual recovery rechecks canonical policy, uses role-aware proposals when enabled and cannot bypass server capacity/trip guards. Pre-pickup release requires a reason and exact trip version; collected work has no release control. Conflicts refresh canonical state before another attempt.
 
@@ -602,3 +613,14 @@ A dispatch-reserved order without a committed deliveryId is waiting for an offer
 For any managed dispatch trip, logistics keeps the accepted driver identity but routes operational review to the dispatch workspace. Do not show legacy reassign/unassign buttons or customer delivery PINs there. Ordinary unmanaged order controls remain unchanged.
 
 Exclusive-work offers require the driver-update permission in both the visible action and the submit handler. Hide any open transition dialog if that permission is lost. Driver busy/active-order counts indicate “Has active work”, never physical “Delivering” without a pickup-specific state. Readiness and store shift stay separate.
+
+### Dispatch controls and duration picker — 18 December 2026
+
+Use a labeled native switch for automatic dispatch, styled like the other rounded
+settings toggles with logical RTL positioning and a visible keyboard focus ring.
+Switching changes only the draft until Save. Keep the top hint to one short line.
+Every timing value has one brief explanation and its allowed range, associated
+with the field. The custom duration editor is a compact pair of hours/minutes
+selects, with the formatted duration beside them when space allows. No full-width
+tinted container or stretched dropdowns. Preserve minute values, keyboard access,
+quick choices and the 1–240 minute bounds across all shared picker uses.
