@@ -74,7 +74,7 @@
 .dispatch-settings { min-width:0; }
 .store-dispatch-settings { container:store-dispatch / inline-size; }
 .dispatch-settings-heading { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid var(--work-line); }
-.dispatch-guide summary,.dispatch-recovery summary { min-height:48px; cursor:pointer; padding:16px 20px; font-size:13px; font-weight:650; }
+.dispatch-recovery summary { min-height:48px; cursor:pointer; padding:16px 20px; font-size:13px; font-weight:650; }
 .dispatch-settings-form { padding:16px 20px 20px; display:grid; gap:16px; }
 .dispatch-settings-form>p { margin:0; }
 .dispatch-switch { display:flex; justify-content:space-between; gap:16px; align-items:center; min-height:44px; padding:12px; background:var(--work-surface); border:1px solid var(--work-line); border-radius:10px; font-size:12px; cursor:pointer; }
@@ -100,12 +100,12 @@
 .dispatch-settings-footer { border-top:1px solid var(--work-line); padding-top:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
 .dispatch-settings-footer p { margin:0; }
 .dispatch-settings-footer button { justify-self:start; }
-.dispatch-guide { padding-bottom:8px; }
-.dispatch-guide ol { padding:0 20px; margin:0; list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
+.dispatch-guide { padding:16px 20px; }
+.dispatch-guide>h2 { margin:0 0 16px; font-size:13px; font-weight:650; }
+.dispatch-guide ol { padding:0; margin:0; list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; }
 .dispatch-guide li { display:flex; gap:12px; }
 .dispatch-guide li>span { width:28px; height:28px; flex:none; display:grid; place-items:center; border-radius:8px; background:var(--work-soft); color:var(--work-action); font-size:12px; font-weight:650; }
 .dispatch-guide li p { margin:4px 0 0; }
-.dispatch-guide>p { padding:0 20px; font-size:11px; }
 .dispatch-warning { padding:16px 20px; }
 .dispatch-recovery { border-top:1px solid var(--work-line); }
 .dispatch-recovery summary { padding-inline:0; }

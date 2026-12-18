@@ -114,7 +114,13 @@ export default function DispatchWorkspace() {
                     </li>)}</ul> : <div className="dispatch-all-clear"><CheckCircle2 size={20} aria-hidden="true" /><p>{t('dispatch.board.clear')}</p></div>}
                 </section>
             </div>
-            <details className="workspace-panel dispatch-guide"><summary>{t('dispatch.board.howItWorks')}</summary><ol>{['prepare', 'offer', 'pickup'].map((step, index) => <li key={step}><span aria-hidden="true">{index + 1}</span><div><h3>{t(`dispatch.board.steps.${step}`)}</h3><p className="dispatch-muted">{t(`dispatch.board.steps.${step}Help`)}</p></div></li>)}</ol><p className="dispatch-muted">{t('dispatch.additionsHelp')}</p><p className="dispatch-muted">{t('dispatch.noTracking')}</p></details>
+            <section className="workspace-panel dispatch-guide" aria-labelledby="dispatch-guide-heading">
+                <h2 id="dispatch-guide-heading">{t('dispatch.board.howItWorks')}</h2>
+                <ol role="list">{['prepare', 'offer', 'pickup'].map((step, index) => <li key={step}>
+                    <span aria-hidden="true">{index + 1}</span>
+                    <div><h3>{t(`dispatch.board.steps.${step}`)}</h3><p className="dispatch-muted">{t(`dispatch.board.steps.${step}Help`)}</p></div>
+                </li>)}</ol>
+            </section>
         </>}
     </main>;
 }

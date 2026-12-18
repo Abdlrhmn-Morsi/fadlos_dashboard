@@ -332,11 +332,11 @@
             },
             "steps": {
                 "prepare": "Accept and prepare",
-                "prepareHelp": "Set a realistic preparation time and start the kitchen.",
-                "offer": "Let the driver respond",
-                "offerHelp": "Freelancers accept offers. Store drivers acknowledge assigned trips.",
-                "pickup": "Confirm physical pickup",
-                "pickupHelp": "Mark food ready when packed. The driver confirms which ready bags are collected."
+                "prepareHelp": "Set the preparation time.",
+                "offer": "Wait for the driver",
+                "offerHelp": "The driver accepts or confirms the trip.",
+                "pickup": "Ready and pickup",
+                "pickupHelp": "Mark packed orders ready. The driver confirms pickup."
             },
             "queueActive": "New trips are matched automatically.",
             "queuePaused": "Automatic matching is paused.",

@@ -581,7 +581,9 @@ Timing controls live in Store Settings → Dispatch timing and controls, accessi
 to the store owner through `/store-settings?tab=dispatch`. The dispatch board links
 to that tab instead of embedding the form. Keep the controls visible within their
 settings tab, using equal-width numeric groups and an explicit independent Save
-action. The optional operating guide remains on the dispatch board. Group response
+action. The operating guide is always visible on the dispatch board, with a plain
+heading and three compact numbered steps. Use one short hint per step; omit extra
+footer explanations and disclosure controls. Group response
 times separately from preparation/pickup rules. Pending-offer and history counts are explicitly scoped
 to the displayed page when the API returns page-scoped counts.
 
