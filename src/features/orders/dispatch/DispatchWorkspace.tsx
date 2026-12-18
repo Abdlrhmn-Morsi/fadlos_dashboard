@@ -101,7 +101,7 @@ export default function DispatchWorkspace() {
                     </div>
                     {data.trips.length ? <div className="dispatch-trip-grid">{data.trips.map(trip => <DispatchTripCard key={trip.id} trip={trip} isRTL={isRTL} pending={pending} onRetry={retry} />)}</div> : <div className="dispatch-empty">
                         <Route size={22} aria-hidden="true" />
-                        <div><h3>{t('dispatch.empty')}</h3><p className="dispatch-muted">{t(status === 'history' ? 'dispatch.board.historyEmptyHelp' : 'dispatch.emptyHelp')}</p></div>
+                        <div><h3>{t(status === 'history' ? 'dispatch.board.historyEmpty' : 'dispatch.empty')}</h3><p className="dispatch-muted">{t(status === 'history' ? 'dispatch.board.historyEmptyHelp' : 'dispatch.emptyHelp')}</p></div>
                     </div>}
                     {(result.meta?.totalPages || 1) > 1 && <nav aria-label={t('dispatch.pagination')} className="dispatch-pagination"><button type="button" className="workspace-button workspace-button-secondary" disabled={page <= 1 || pending} onClick={() => setPage(value => value - 1)}>{t('dispatch.previous')}</button><bdi>{page} / {result.meta?.totalPages || 1}</bdi><button type="button" className="workspace-button workspace-button-secondary" disabled={page >= (result.meta?.totalPages || 1) || pending} onClick={() => setPage(value => value + 1)}>{t('dispatch.next')}</button></nav>}
                 </section>

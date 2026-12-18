@@ -22,3 +22,13 @@ export function validSettings(draft: SettingsDraft): boolean {
 export function retryAllowed(trip: DispatchTrip): boolean {
     return (trip.state === 'reserved' || trip.state === 'pickup_open') && !trip.orders.some(order => order.collected);
 }
+
+/** Closed means inactive, not necessarily accepted, collected or delivered. */
+export function closedTripOutcome(trip: DispatchTrip): 'notAccepted' | 'notAcknowledged' | 'delivered' | 'closed' {
+    if (trip.state !== 'closed') return 'closed';
+    const collected = trip.orders.some(order => order.collected);
+    if (!trip.acknowledged && !collected) return trip.driverType === 'STORE_DRIVER' ? 'notAcknowledged' : 'notAccepted';
+    const completeRoster = !!trip.orderIds?.length && trip.orderIds.length === trip.orders.length && trip.orderIds.every(id => trip.orders.some(order => order.orderId === id));
+    if (trip.acknowledged && completeRoster && trip.orders.every(order => order.collected && order.status === 'delivered')) return 'delivered';
+    return 'closed';
+}

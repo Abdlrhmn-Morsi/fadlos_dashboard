@@ -246,11 +246,31 @@
         "waitingAck": "Assigned · waiting for driver acknowledgement",
         "waitingPickup": "Accepted · waiting for physical pickup",
         "onDelivery": "Picked up · delivery in progress",
-        "tripClosed": "Trip completed",
+        "awaitingAck": "Awaiting acknowledgement",
+        "historyCash": "Recorded cash to store:",
+        "outcomes": {
+            "notAccepted": {
+                "label": "Not accepted",
+                "help": "Offer closed without driver acceptance."
+            },
+            "notAcknowledged": {
+                "label": "Not acknowledged",
+                "help": "Assignment closed without driver acknowledgement."
+            },
+            "delivered": {
+                "label": "Delivered",
+                "help": "All trip orders were picked up and delivered."
+            },
+            "closed": {
+                "label": "Closed",
+                "help": "This trip is no longer active."
+            }
+        },
+        "tripClosed": "Trip closed",
         "responseBy": "Response deadline:",
         "pickupBy": "Original pickup cutoff:",
-        "salaryHelp": "Salary is arranged with your store. These cash totals are collections, not salary or freelance earnings.",
-        "freelancerHelp": "The accepted fee and commission stay attached to each individual order.",
+        "salaryHelp": "Collections are separate from salary.",
+        "freelancerHelp": "Fees and commission are recorded per order.",
         "requeued": "Released for matching",
         "collected": "Collected",
         "foodReady": "Food ready",
@@ -287,14 +307,14 @@
         },
         "states": {
             "reserved": "Awaiting response",
-            "pickup_open": "Pickup open",
+            "pickup_open": "Awaiting pickup",
             "delivering": "Delivering",
             "closed": "Closed"
         },
         "exceptions": {
             "no_driver": "No available driver. Check readiness and delivery areas.",
             "invalid_area": "The order needs a valid destination area.",
-            "missed_response": "The driver missed a response deadline.",
+            "missed_response": "Driver response timed out or eligibility changed.",
             "driver_problem": "The driver reported a problem.",
             "pickup_cutoff": "The pickup cutoff was reached. Check ready bags.",
             "retry_exhausted": "Matching attempts are exhausted. Review the order manually.",
@@ -314,7 +334,7 @@
             "running": "Your matching queue is running",
             "paused": "Automatic matching is paused",
             "runningHelp": "Available drivers receive offers for compatible delivery areas. Keep preparing while they respond.",
-            "historyTrips": "History trips · this page",
+            "historyTrips": "Past offers & trips · this page",
             "thisPage": "On this page",
             "tripHelp": "Track each driver’s response and pickup separately.",
             "clear": "All clear",
@@ -342,7 +362,8 @@
             "queuePaused": "Automatic matching is paused.",
             "setupRequired": "Complete dispatch settings.",
             "manualAction": "Choose driver",
-            "historyEmptyHelp": "Completed trips appear here."
+            "historyEmpty": "No history yet",
+            "historyEmptyHelp": "Closed offers and past trips appear here."
         },
         "suggestedTimings": "Suggested values. Save to apply.",
         "fieldHelp": {

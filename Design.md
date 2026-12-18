@@ -631,3 +631,16 @@ selects, with the formatted duration in a small neutral bordered badge beside
 them when space allows. Avoid an uncontained blue total. No full-width
 tinted container or stretched dropdowns. Preserve minute values, keyboard access,
 quick choices and the 1–240 minute bounds across all shared picker uses.
+
+### Dispatch history wording — 18 December 2026
+
+Closed is an inactive dispatch record, not proof of delivery. Show “Not accepted”
+for closed freelancer offers without acknowledgement or pickup, and “Not
+acknowledged” for equivalent store-driver assignments. Only show “Delivered”
+when the complete original order roster is present, the trip has acknowledgement,
+and every order has recorded pickup and delivered status. Otherwise use neutral “Closed” and individual order
+statuses. Do not guess expiry versus rejection without a recorded reason.
+Hide current capacity in history, and omit cash/fee hints and empty order lists
+for offers without committed orders. History cash is a recorded order amount,
+not a statement of outstanding settlement. Keep the English and Arabic wording
+short and equivalent.

@@ -17,6 +17,7 @@ export interface TripOrder {
 export interface DispatchTrip {
     id: string; version: number; state: 'reserved' | 'pickup_open' | 'delivering' | 'closed';
     driverType: 'FREELANCER' | 'STORE_DRIVER'; acknowledged: boolean;
+    orderIds?: string[];
     responseDeadline: string | null; pickupCutoff: string; capacity: number;
     canPickup: boolean; canAcceptAdditions: boolean; exception: string | null;
     driver: { id: string; name: string; avatarUrl?: string };

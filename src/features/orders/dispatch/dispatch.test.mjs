@@ -94,9 +94,9 @@ for (const language of ['en', 'ar']) {
             '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: language === 'ar' }) },
             'react-router-dom': { Link: 'a' }, './dispatch-policy': policy,
         });
-        const trip = { id: 'trip', driverType: 'STORE_DRIVER', state: 'pickup_open', acknowledged: false, branch: { name: 'Branch' }, driver: { name: 'Driver' }, orders: [{ orderId: 'order', orderNumber: '1', ready: true }], capacity: 5, pickupCutoff: '2026-12-16T12:00:00Z', totals: { cashToCollect: 100 } };
+        const trip = { id: 'trip', driverType: 'STORE_DRIVER', state: 'pickup_open', acknowledged: true, branch: { name: 'Branch' }, driver: { name: 'Driver' }, orders: [{ orderId: 'order', orderNumber: '1', ready: true }], capacity: 5, pickupCutoff: '2026-12-16T12:00:00Z', totals: { cashToCollect: 100 } };
         let nodes = elements(f.render({ trip, isRTL: language === 'ar', onRetry() {} }));
-        assert(nodes.some(node => node.props?.children === strings.dispatch.waitingAck));
+        assert(nodes.some(node => node.props?.children === strings.dispatch.waitingPickup));
         assert(nodes.some(node => node.props?.children === strings.dispatch.salaryHelp));
         assert(nodes.some(node => node.type === 'p' && node.props.className === 'dispatch-cash' && node.props.children[0] === strings.dispatch.cash));
         assert(nodes.some(node => node.type === 'details'));
@@ -230,3 +230,52 @@ test('fresh-preparation conflicts refresh canonical state once and show a review
     assert(nodes.some(node => node.props.children === 'dispatch.conflict'));
     assert(!nodes.some(node => node.type === 'recovery'));
 });
+
+
+test('closed dispatch outcomes require acceptance, pickup and the full original delivery roster', () => {
+    const order = { orderId: 'one', status: 'delivered', collected: true };
+    const trip = { state: 'closed', driverType: 'FREELANCER', acknowledged: false, orders: [], orderIds: ['one'] };
+    assert.equal(policy.closedTripOutcome(trip), 'notAccepted');
+    assert.equal(policy.closedTripOutcome({ ...trip, driverType: 'STORE_DRIVER' }), 'notAcknowledged');
+    assert.equal(policy.closedTripOutcome({ ...trip, acknowledged: true }), 'closed');
+    const completed = { ...trip, acknowledged: true, orders: [order] };
+    assert.equal(policy.closedTripOutcome(completed), 'delivered');
+    for (const orders of [[{ ...order, collected: false }], [{ ...order, status: 'returned' }], [{ ...order, status: 'cancelled' }], [{ ...order, status: 'preparing' }]]) {
+        assert.equal(policy.closedTripOutcome({ ...completed, orders }), 'closed');
+    }
+    for (const orderIds of [undefined, [], ['one', 'reassigned'], ['other']]) {
+        assert.equal(policy.closedTripOutcome({ ...completed, orderIds }), 'closed');
+    }
+    assert.equal(policy.closedTripOutcome({ ...completed, acknowledged: false }), 'closed');
+});
+
+for (const language of ['en', 'ar']) {
+    const strings = JSON.parse(readFileSync(new URL(`../../../locales/${language}/orders.json`, import.meta.url), 'utf8'));
+    const t = key => key.split('.').reduce((value, part) => value?.[part], strings) ?? key;
+    const f = componentHarness(new URL('./DispatchTripCard.tsx', import.meta.url), {
+        'react-i18next': { useTranslation: () => ({ t }) },
+        'react-router-dom': { Link: 'a' }, './dispatch-policy': policy,
+    });
+    const trip = { id: 'trip', state: 'closed', driverType: 'FREELANCER', acknowledged: false, driver: { name: 'Driver' }, branch: { name: 'Branch' }, orders: [], orderIds: ['one'], totals: { cashToCollect: 0 }, capacity: 5, pickupCutoff: '2026-12-16T12:00:00Z' };
+    const render = value => elements(f.render({ trip: value, isRTL: language === 'ar', pending: false, onRetry() {} }));
+    test(`unaccepted history never implies delivery, capacity, accepted fees or cash obligations (${language})`, () => {
+        const nodes = render(trip);
+        assert(nodes.some(n => n.props.children === strings.dispatch.outcomes.notAccepted.label));
+        assert(nodes.some(n => n.props.children === strings.dispatch.outcomes.notAccepted.help));
+        assert(!nodes.some(n => n.props.className === 'dispatch-cash' || n.props.className === 'dispatch-order-list'));
+        assert(!nodes.some(n => n.props.children === strings.dispatch.freelancerHelp || n.props.children === strings.dispatch.capacity));
+        assert(!nodes.some(n => n.type === 'details' || n.props.className === 'dispatch-deadline'));
+    });
+    test(`acknowledgement and recorded deliveries have distinct labels (${language})`, () => {
+        let nodes = render({ ...trip, driverType: 'STORE_DRIVER', state: 'pickup_open' });
+        assert(nodes.some(n => n.props.children === strings.dispatch.awaitingAck));
+        assert(nodes.some(n => n.props.children === strings.dispatch.waitingAck));
+        assert(!nodes.some(n => n.props.className === 'dispatch-cash'));
+        nodes = render({ ...trip, driverType: 'STORE_DRIVER' });
+        assert(nodes.some(n => n.props.children === strings.dispatch.outcomes.notAcknowledged.label));
+        nodes = render({ ...trip, acknowledged: true, orders: [{ orderId: 'one', orderNumber: '1', collected: true, status: 'delivered' }] });
+        assert(nodes.some(n => n.props.children === strings.dispatch.outcomes.delivered.label));
+        assert(nodes.some(n => n.props.className === 'dispatch-cash' && n.props.children[0] === strings.dispatch.historyCash));
+        assert(!nodes.some(n => n.props.children === strings.dispatch.capacity));
+    });
+}
