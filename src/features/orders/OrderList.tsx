@@ -1,3 +1,4 @@
+import { ORDERS_CHANGED_EVENT } from '../notification/live/dashboard-events';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, Hash, Truck, AlertTriangle } from 'lucide-react';
@@ -52,70 +53,55 @@ const OrderList = () => {
         {},
     );
 
-    // Load status counts once or from cache
+    // Reuse the selected page/filters for both initial reads and live invalidations.
     useEffect(() => {
-        fetchStatusCounts();
-    }, []);
-
-    const fetchStatusCounts = async () => {
-        try {
-            // Check cache first
-            const cachedCounts = getCache<Record<string, number>>(
-                'order-status-counts',
-            );
-            if (cachedCounts) {
-                setStatusCounts(cachedCounts);
-                // Still refresh in background
-            }
-
-            const counts: any = await ordersApi.getStatusCounts();
-            setStatusCounts(counts);
-            // Cache the status counts with persistence
-            setCache('order-status-counts', counts, undefined, true);
-        } catch (error) {
-            console.error('Failed to fetch status counts', error);
-        }
-    };
-
-    // Main effect for fetching orders and handling loading/caching
-    useEffect(() => {
-        const params: any = { page, limit };
+        const params: Record<string, string | number> = { page, limit };
         if (statusFilter) params.status = statusFilter;
         if (branchFilter) params.branchId = branchFilter;
         if (orderNumberFilter) params.orderNumber = orderNumberFilter;
         if (customerNameFilter) params.customerName = customerNameFilter;
-        if (dateFilter) {
-            params.startDate = `${dateFilter}T00:00:00`;
-            params.endDate = `${dateFilter}T23:59:59`;
-        }
-
-        // Check cache FIRST to prevent flicker
-        const cachedData = getCache<any>('orders', params);
-        if (cachedData) {
-            if (cachedData.data && Array.isArray(cachedData.data)) {
-                setOrders(cachedData.data);
-                if (cachedData.meta)
-                    setTotalPages(cachedData.meta.totalPages || 1);
-            } else if (Array.isArray(cachedData)) {
-                setOrders(cachedData);
-            }
+        if (dateFilter) { params.startDate = `${dateFilter}T00:00:00`; params.endDate = `${dateFilter}T23:59:59`; }
+        let alive = true;
+        let generation = 0;
+        let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+        let running = false;
+        let again = false;
+        const cacheParams = { ...params, accountId: user?.id };
+        const cached = getCache<any>('orders', cacheParams);
+        if (cached) {
+            setOrders(Array.isArray(cached) ? cached : cached.data || cached.orders || []);
+            setTotalPages(cached.meta?.totalPages || cached.pagination?.totalPages || 1);
             setLoading(false);
-        } else {
-            setLoading(true);
-        }
-
-        const timer = setTimeout(() => {
-            fetchOrders();
-        }, 500);
-        return () => clearTimeout(timer);
-    }, [
-        statusFilter,
-        page,
-        orderNumberFilter,
-        dateFilter,
-        customerNameFilter,
-        branchFilter,
-    ]);
+        } else setLoading(true);
+        const load = async () => {
+            if (!alive) return;
+            if (running) { again = true; return; }
+            running = true;
+            const request = ++generation;
+            try {
+                const [response, counts] = await Promise.all([ordersApi.getOrders(params), ordersApi.getStatusCounts()]);
+                if (!alive || request !== generation) return;
+                const body: any = response;
+                const rows = Array.isArray(body) ? body : body?.data || body?.orders || [];
+                setOrders(Array.isArray(rows) ? rows : []);
+                setTotalPages(body?.meta?.totalPages || body?.pagination?.totalPages || 1);
+                setStatusCounts(counts as Record<string, number>);
+                setCache('orders', response, cacheParams, true);
+                setCache('order-status-counts', counts, { accountId: user?.id }, true);
+            } catch { /* Retain populated rows when a live refresh fails. */ }
+            finally {
+                running = false;
+                if (alive) { setLoading(false); if (again) { again = false; schedule(); } }
+            }
+        };
+        const schedule = () => {
+            if (refreshTimer || !alive || document.visibilityState !== 'visible') return;
+            refreshTimer = setTimeout(() => { refreshTimer = undefined; void load(); }, 200);
+        };
+        const initial = setTimeout(() => void load(), 500);
+        window.addEventListener(ORDERS_CHANGED_EVENT, schedule);
+        return () => { alive = false; ++generation; clearTimeout(initial); if (refreshTimer) clearTimeout(refreshTimer); window.removeEventListener(ORDERS_CHANGED_EVENT, schedule); };
+    }, [statusFilter, page, limit, orderNumberFilter, dateFilter, customerNameFilter, branchFilter, user?.id, getCache, setCache]);
 
     useEffect(() => {
         const fetchBranches = async () => {
@@ -139,76 +125,6 @@ const OrderList = () => {
         dateFilter,
         branchFilter,
     ]);
-
-    const fetchOrders = async () => {
-        try {
-            const params: any = {
-                page,
-                limit,
-            };
-            if (statusFilter) params.status = statusFilter;
-            if (branchFilter) params.branchId = branchFilter;
-            if (orderNumberFilter) params.orderNumber = orderNumberFilter;
-            if (customerNameFilter) params.customerName = customerNameFilter;
-            if (dateFilter) {
-                params.startDate = `${dateFilter}T00:00:00`;
-                params.endDate = `${dateFilter}T23:59:59`;
-            }
-
-            const response: any = await ordersApi.getOrders(params);
-
-            // Handle paginated response { data: [...], meta: {...} } or plain array
-            let normalizedOrders = [];
-            let total = 1;
-
-            if (
-                response &&
-                typeof response === 'object' &&
-                'data' in response &&
-                Array.isArray(response.data)
-            ) {
-                normalizedOrders = response.data;
-                total = response.meta?.totalPages || 1;
-            } else if (
-                response &&
-                typeof response === 'object' &&
-                'orders' in response &&
-                Array.isArray(response.orders)
-            ) {
-                normalizedOrders = response.orders;
-                total = response.pagination?.totalPages || 1;
-            } else if (Array.isArray(response)) {
-                normalizedOrders = response;
-            }
-
-            setOrders(normalizedOrders);
-            setTotalPages(total);
-
-            // Cache with persistence
-            setCache('orders', response, params, true);
-        } catch (error) {
-            console.error('Failed to fetch orders', error);
-            // Only clear orders if we don't have cached data already showing
-            if (
-                !getCache('orders', {
-                    page,
-                    limit,
-                    status: statusFilter,
-                    branchId: branchFilter,
-                    orderNumber: orderNumberFilter,
-                    customerName: customerNameFilter,
-                    startDate: dateFilter
-                        ? `${dateFilter}T00:00:00`
-                        : undefined,
-                    endDate: dateFilter ? `${dateFilter}T23:59:59` : undefined,
-                })
-            ) {
-                setOrders([]);
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
 
     const getLocalizedStatus = (status: string) => {
         if (status === OrderStatus.DRIVER_ASSIGNED) {

@@ -311,6 +311,7 @@
         "storeActive": "Your store is active",
         "storeActiveDescription": "Your store is active on Fadlos. Manage its settings and availability below."
     },
+  "notificationAudio": {"enable": "Enable sound", "blocked": "Sound is blocked. Select Enable sound.", "test": "Test sound", "unread": "Unread notifications: {{count}}"},
   "browserPush": {
   "disabled": "Get alerts while the dashboard is closed.",
   "enabled": "Browser notifications are on.",

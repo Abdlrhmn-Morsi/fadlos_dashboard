@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { componentHarness } from '../../../test-utils/component-harness.mjs';
+
+const wait = () => new Promise(resolve => setTimeout(resolve, 240));
+function fixture() {
+    let user = { id: 'account-one', role: 'store_owner' };
+    let rows = [{ id: 'old', title: 'Old', type: 'order', createdAt: new Date(Date.now() - 60000).toISOString() }];
+    let rejectAudio = false;
+    const calls = [], alerts = [], callbacks = {}, claims = new Set();
+    const navigate = () => {};
+    const language = { language: 'en' };
+    const cache = { setCache() {}, invalidateCache() {} };
+    const t = value => value;
+    const doc = { visibilityState: 'visible' };
+    class Audio {
+        constructor(src) { this.src = src; }
+        play() { calls.push(['audio', this.src]); return rejectAudio ? Promise.reject(new Error('NotAllowedError')) : Promise.resolve(); }
+        pause() { calls.push(['pause']); }
+    }
+    const app = componentHarness(new URL('../context/NotificationContext.tsx', import.meta.url), {
+        '../../../contexts/AuthContext': { useAuth: () => ({ user, hasPermission: () => true }) },
+        '../../../types/user-role': { UserRole: { EMPLOYEE: 'employee' } },
+        '../../../types/permissions': { Permissions: {} },
+        '../../../contexts/CacheContext': { useCache: () => cache },
+        'react-i18next': { useTranslation: () => ({ t, i18n: language }) },
+        'react-router-dom': { useNavigate: () => navigate },
+        '../../../utils/toast': { toast: value => alerts.push(value) },
+        '../live/dashboard-events': { observeDashboardEvents: (event, resync) => { callbacks.event = event; callbacks.resync = resync; return () => calls.push(['stop-stream']); }, notifyOrdersChanged: () => calls.push(['orders']) },
+        '../live/notification-alerts': { claimNotificationAlert: async (account, id) => { const key = account + id; if (claims.has(key)) return false; claims.add(key); return true; } },
+        '../push/dashboard-push': { observeDashboardPush: (_user, event) => { callbacks.push = event; return () => calls.push(['stop-push']); } },
+        '../../../services/api': { default: { get: async (path, config) => { calls.push([path, config]); return path.endsWith('unread-count') ? { data: { data: { unreadCount: rows.length } } } : { data: { data: rows } }; } } },
+    }, [], 'NotificationProvider', { document: doc, Audio });
+    const render = () => app.render({ children: null }).props.value;
+    return { app, render, calls, alerts, callbacks, doc, setRows: value => rows = value, setUser: value => user = value, rejectAudio: value => rejectAudio = value };
+}
+test('initial inbox is quiet; new SSE and FCM arrivals refresh badge/orders and play only once', async () => {
+    const f = fixture(); f.render(); await f.app.effects();
+    assert.equal(f.alerts.length, 0); assert.equal(f.calls.filter(c => c[0] === 'audio').length, 0);
+    f.setRows([{ id: 'new', title: 'New order', type: 'order', createdAt: new Date(Date.now() + 10).toISOString() }]);
+    f.callbacks.event({ kind: 'notification.created', id: 'new' });
+    f.callbacks.push({ data: { eventId: 'new' } }); await wait();
+    assert.deepEqual(f.alerts, ['New order']);
+    assert.equal(f.calls.filter(c => c[0] === 'audio').length, 1);
+    assert.equal(f.render().unreadCount, 1);
+    assert(f.calls.some(c => c[0] === 'orders'));
+    assert(f.calls.filter(c => c[0] === '/notifications').every(c => !c[1].params.markAll));
+    f.callbacks.resync(); await wait(); assert.equal(f.alerts.length, 1);
+    f.app.unmount(); assert(f.calls.some(c => c[0] === 'stop-stream'));
+});
+test('a blocked sound has a working retry gesture independent of browser push permission', async () => {
+    const f = fixture(); f.render(); await f.app.effects(); f.rejectAudio(true);
+    await f.render().enableNotificationSound();
+    assert.equal(f.render().isAudioBlocked, true); assert.equal(f.render().soundEnabled, false);
+    f.rejectAudio(false); await f.render().enableNotificationSound();
+    assert.equal(f.render().isAudioBlocked, false); assert.equal(f.render().soundEnabled, true);
+    f.app.unmount();
+});
+test('account changes close old transports and stale live timers cannot ring another account', async () => {
+    const f = fixture(); f.render(); await f.app.effects();
+    f.setRows([{ id: 'new', title: 'Private old account', type: 'order', createdAt: new Date(Date.now() + 10).toISOString() }]);
+    const stale = f.callbacks.event; stale({ kind: 'notification.created', id: 'new' });
+    f.setUser(null); f.render(); await f.app.effects(); await wait();
+    assert.equal(f.alerts.length, 0); assert.equal(f.render().unreadCount, 0);
+    assert(f.calls.some(c => c[0] === 'stop-stream')); f.app.unmount();
+});
+
+
+test('notification arrival detection uses server timestamps rather than the browser clock', async () => {
+    const f = fixture(); f.setRows([{id:'baseline',title:'Old',type:'order',createdAt:'2020-01-01T00:00:00Z'}]);
+    f.render(); await f.app.effects();
+    f.setRows([{id:'new-server-time',title:'New despite clock difference',type:'order',createdAt:'2020-01-01T00:01:00Z'}]);
+    f.callbacks.event({kind:'notification.created',id:'new-server-time'}); await wait();
+    assert.deepEqual(f.alerts,['New despite clock difference']); f.app.unmount();
+});

@@ -42,6 +42,9 @@ export const NotificationList = () => {
         fetchNotifications,
         activeFilters,
         browserPushState,
+        soundEnabled,
+        isAudioBlocked,
+        enableNotificationSound,
         enableBrowserPush,
         disableBrowserPush,
     } = useNotification();
@@ -122,6 +125,10 @@ export const NotificationList = () => {
                 </button>
             </div>
 
+            <div className="p-4 border-b border-gray-100 dark:border-slate-800">
+                {isAudioBlocked && <p role="status" className="workspace-help-text mb-2">{t('dashboard:notificationAudio.blocked')}</p>}
+                <button type="button" className="workspace-button min-h-11 w-full" onClick={() => void enableNotificationSound()}>{t(soundEnabled ? 'dashboard:notificationAudio.test' : 'dashboard:notificationAudio.enable')}</button>
+            </div>
             {browserPushState !== 'unavailable' && (
                 <div className="p-4 border-b border-gray-100 dark:border-slate-800">
                     <p role="status" className="workspace-help-text mb-2">

@@ -644,3 +644,20 @@ Hide current capacity in history, and omit cash/fee hints and empty order lists
 for offers without committed orders. History cash is a recorded order amount,
 not a statement of outstanding settlement. Keep the English and Arabic wording
 short and equivalent.
+
+### Live orders and notification sound — 18 December 2026
+
+The shared authenticated event connection updates the notification badge, orders
+and status counts without a page reload. Quiet refreshes retain populated rows,
+filters, pagination and keyboard focus; stale account/filter reads cannot replace
+the current view. Initial snapshots do not play old alerts. SSE, push and fallback
+reads share one per-notification sound/toast claim across tabs. Browser push remains
+an independent option for background alerts.
+
+The notification panel offers Enable sound, changing to Test sound after successful
+playback. Keep the same button mounted so keyboard focus survives activation. Show
+one brief blocked-sound hint only after a failed attempt. The bell's blocked-sound
+hint activates audio directly on click. Use the existing 44px button, English/Arabic
+copy, neutral surfaces, and light/dark tokens. A persistent polite status exposes
+the unread count to assistive technology; the visual badge is decorative to avoid
+duplicate announcements. System volume and browser security settings are untouched.

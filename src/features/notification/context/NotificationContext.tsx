@@ -1,3 +1,5 @@
+import { observeDashboardEvents, notifyOrdersChanged } from '../live/dashboard-events';
+import { claimNotificationAlert } from '../live/notification-alerts';
 import {
     observeDashboardPush,
     enableDashboardPush,
@@ -45,7 +47,7 @@ interface NotificationContextType {
         page?: number,
         markSeen?: boolean,
         filters?: any,
-    ) => Promise<void>;
+    ) => Promise<Notification[] | undefined>;
     fetchUnreadCount: (filters?: any) => Promise<void>;
     showNotificationList: boolean;
     setShowNotificationList: (show: boolean) => void;
@@ -53,6 +55,8 @@ interface NotificationContextType {
     enableBrowserPush: () => Promise<void>;
     disableBrowserPush: () => Promise<void>;
     isAudioBlocked: boolean;
+    soundEnabled: boolean;
+    enableNotificationSound: () => Promise<void>;
     activeFilters: any;
 }
 
@@ -68,15 +72,18 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     const [isLoading, setIsLoading] = useState(false);
     const [showNotificationList, setShowNotificationList] = useState(false);
     const [isAudioBlocked, setIsAudioBlocked] = useState(false);
+    const [soundEnabled, setSoundEnabled] = useState(false);
+    const accountRef = useRef<string | undefined>();
+    const inboxRevision = useRef(0);
+    const countRevision = useRef(0);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const [browserPushState, setBrowserPushState] =
         useState<BrowserPushState>('unavailable');
     const navigate = useNavigate();
-    const openRef = useRef(false);
-    openRef.current = showNotificationList;
     const { user: authUser, hasPermission } = useAuth(); // Get user and hasPermission from AuthContext
+    accountRef.current = authUser?.id;
     const { t, i18n } = useTranslation(['dashboard', 'common']);
-    const { getCache, setCache, invalidateCache } = useCache();
+    const { setCache, invalidateCache } = useCache();
 
     const memoizedFilters = useMemo(() => {
         if (authUser?.role !== UserRole.EMPLOYEE) return {};
@@ -122,125 +129,56 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     }, [memoizedFilters]);
 
     const fetchUnreadCount = useCallback(async (filters?: any) => {
-        if (filters?.__none__) {
-            setUnreadCount(0);
-            return;
-        }
+        const account = accountRef.current;
+        const revision = ++countRevision.current;
+        if (!account || filters?.__none__) { setUnreadCount(0); return; }
         try {
-            const params = { ...filters };
-            const response = await api.get('/notifications/unread-count', {
-                params,
-            });
-            const count =
-                response.data.data?.data?.unreadCount ??
-                response.data.data?.unreadCount ??
-                0;
-            setUnreadCount(count);
-        } catch (error) {
-            // Silently handle
-        }
+            const response = await api.get('/notifications/unread-count', { params: { ...filters } });
+            const count = response.data.data?.data?.unreadCount ?? response.data.data?.unreadCount ?? response.data.unreadCount ?? 0;
+            if (accountRef.current === account && revision === countRevision.current) setUnreadCount(Number(count) || 0);
+        } catch { /* Keep the last confirmed count while offline. */ }
     }, []);
 
-    const fetchNotifications = useCallback(
-        async (page = 1, markAll = false, filters?: any) => {
-            if (filters?.__none__) {
-                setNotifications([]);
-                setIsLoading(false);
-                return;
-            }
-            setIsLoading(true);
-            const params: any = { page, limit: 10, ...filters };
-
-            try {
-                // Check cache for first page
-                if (page === 1) {
-                    const cacheKey = 'notifications';
-                    const cachedData = getCache<Notification[]>(
-                        cacheKey,
-                        params,
-                    );
-                    if (cachedData && Array.isArray(cachedData)) {
-                        console.log(
-                            '[Cache] Loading notifications from cache:',
-                            cachedData.length,
-                        );
-                        setNotifications(cachedData);
-                        setIsLoading(false);
-
-                        // If markAll is requested, make a separate API call to mark as seen
-                        if (markAll) {
-                            try {
-                                await api.get('/notifications', {
-                                    params: { ...params, markAll: true },
-                                });
-                                fetchUnreadCount(filters);
-                            } catch (error) {
-                                // Silently handle
-                            }
-                        } else {
-                            fetchUnreadCount(filters);
-                        }
-                        return;
-                    }
-                    console.log('[Cache] No cached notifications found');
-                }
-
-                console.log('[API] Fetching notifications from API');
-
-                // Add markAll to params if needed
-                if (markAll) {
-                    params.markAll = true;
-                }
-
-                const response = await api.get('/notifications', { params });
-                const newNotifications =
-                    response.data.data?.data || response.data.data || [];
-
-                if (page === 1) {
-                    setNotifications(
-                        Array.isArray(newNotifications) ? newNotifications : [],
-                    );
-                    // Always cache first page (without markAll in the cache key)
-                    const cacheParams = { page, limit: 10, ...filters };
-                    setCache('notifications', newNotifications, cacheParams);
-                } else {
-                    setNotifications((prev) => [
-                        ...prev,
-                        ...(Array.isArray(newNotifications)
-                            ? newNotifications
-                            : []),
-                    ]);
-                }
-                fetchUnreadCount(filters);
-            } catch (error) {
-                // Silently handle
-            } finally {
-                setIsLoading(false);
-            }
-        },
-        [fetchUnreadCount, getCache, setCache],
-    );
-
-    const playNotificationSound = (soundPath = '/notification_sound.mp3') => {
+    const fetchNotifications = useCallback(async (page = 1, markAll = false, filters?: any, quiet = false): Promise<Notification[] | undefined> => {
+        const account = accountRef.current;
+        const revision = ++inboxRevision.current;
+        if (!account || filters?.__none__) { setNotifications([]); setIsLoading(false); return []; }
+        if (!quiet) setIsLoading(true);
         try {
-            if (!audioRef.current) {
-                audioRef.current = new Audio(soundPath);
-            } else {
-                audioRef.current.src = soundPath;
-            }
+            // Always ask the inbox for canonical data; a cache hit must never hide a new order.
+            const response = await api.get('/notifications', { params: { page, limit: 10, ...filters, ...(markAll ? { markAll: true } : {}) } });
+            const body = response.data.data?.data ?? response.data.data ?? [];
+            const rows: Notification[] = Array.isArray(body) ? body : [];
+            if (accountRef.current !== account || revision !== inboxRevision.current) return;
+            setNotifications(previous => page === 1 ? rows : [...previous, ...rows.filter(row => !previous.some(item => item.id === row.id))]);
+            if (page === 1) setCache('notifications', rows, { page, limit: 10, ...filters });
+            void fetchUnreadCount(filters);
+            return rows;
+        } catch { /* Keep populated content during transient failures. */ }
+        finally { if (accountRef.current === account && revision === inboxRevision.current) setIsLoading(false); }
+    }, [fetchUnreadCount, setCache]);
 
-            void audioRef.current
-                .play()
-                .then(() => setIsAudioBlocked(false))
-                .catch(() => setIsAudioBlocked(true));
-        } catch (e) {
-            // Silently handle
+    const playNotificationSound = useCallback(async (soundPath = '/notification_sound.mp3') => {
+        const account = accountRef.current;
+        try {
+            if (!audioRef.current) audioRef.current = new Audio(soundPath);
+            else if (!audioRef.current.src.endsWith(soundPath)) audioRef.current.src = soundPath;
+            audioRef.current.currentTime = 0;
+            await audioRef.current.play();
+            if (accountRef.current === account) { setSoundEnabled(true); setIsAudioBlocked(false); }
+        } catch {
+            if (accountRef.current === account) { setSoundEnabled(false); setIsAudioBlocked(true); }
         }
-    };
+    }, []);
+    // Called directly from the visible button/bell gesture, before any asynchronous work.
+    const enableNotificationSound = useCallback(() => playNotificationSound('/notification_sound_order.mp3'), [playNotificationSound]);
 
     const markAsRead = async (id: string) => {
+        const account = accountRef.current;
         try {
             await api.patch(`/notifications/${id}/mark-read`);
+            if (accountRef.current !== account) return;
+            ++countRevision.current;
             setNotifications((prev) =>
                 prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
             );
@@ -253,8 +191,11 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     };
 
     const markAllAsRead = async () => {
+        const account = accountRef.current;
         try {
             await api.patch('/notifications/mark-all-read');
+            if (accountRef.current !== account) return;
+            ++countRevision.current;
             setNotifications((prev) =>
                 prev.map((n) => ({ ...n, isRead: true })),
             );
@@ -266,72 +207,75 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         }
     };
 
-    // Initial Fetch when filters are ready
+    const liveCallbacks = useRef({ fetchNotifications, fetchUnreadCount, invalidateCache, playNotificationSound, t });
+    liveCallbacks.current = { fetchNotifications, fetchUnreadCount, invalidateCache, playNotificationSound, t };
+    const filterKey = JSON.stringify(memoizedFilters);
     useEffect(() => {
-        if (authUser && authUser.id) {
-            fetchUnreadCount(memoizedFilters);
-            fetchNotifications(1, false, memoizedFilters);
-        }
-    }, [authUser?.id, memoizedFilters, fetchUnreadCount, fetchNotifications]);
-
-    useEffect(() => {
-        if (!authUser?.id) {
-            setNotifications([]);
-            setUnreadCount(0);
-        }
-        let refreshTimer: ReturnType<typeof setTimeout> | undefined;
-        const refresh = () => {
-            invalidateCache('notifications');
-            if (refreshTimer) return;
-            refreshTimer = setTimeout(() => {
-                refreshTimer = undefined;
-                if (openRef.current)
-                    void fetchNotifications(1, false, filtersRef.current);
-                else void fetchUnreadCount(filtersRef.current);
-            }, 400);
-        };
-        const stop = observeDashboardPush(
-            authUser?.id
-                ? {
-                      id: authUser.id,
-                      locale: i18n.language.startsWith('ar') ? 'ar' : 'en',
-                  }
-                : null,
-            (payload) => {
-                const data = payload.data;
-                const order =
-                    data?.notificationType === 'order' ||
-                    data?.isOrder === 'true';
-                if (order) {
-                    if (data?.trigger === 'new_order')
-                        toast.success(t('dashboard:newOrderTitle'));
-                    else if (data?.actionType === 'DRIVER_ORDER_REJECTED')
-                        toast.error(t('dashboard:driverRejectedOrder'));
-                    else toast(t('dashboard:orderUpdated'));
+        setNotifications([]); setUnreadCount(0); setIsLoading(false);
+        setSoundEnabled(false); setIsAudioBlocked(false);
+        const userId = authUser?.id;
+        if (!userId) return;
+        let alive = true;
+        let running = false;
+        let again = false;
+        let initialized = false;
+        let watermark = 0;
+        const known = new Set<string>();
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const refresh = async () => {
+            if (!alive || accountRef.current !== userId || document.visibilityState !== 'visible') return;
+            if (running) { again = true; return; }
+            running = true;
+            try {
+                const callbacks = liveCallbacks.current;
+                const rows = await callbacks.fetchNotifications(1, false, filtersRef.current, true);
+                if (!alive || accountRef.current !== userId || !rows) return;
+                const fresh = initialized ? rows.filter(row => !known.has(row.id) && new Date(row.createdAt).getTime() >= watermark) : [];
+                watermark = Math.max(watermark, ...rows.map(row => new Date(row.createdAt).getTime()).filter(Number.isFinite));
+                initialized = true;
+                for (const row of rows) known.add(row.id);
+                while (known.size > 500) known.delete(known.values().next().value!);
+                let audible = false;
+                let orderSound = false;
+                for (const row of fresh) {
+                    if (!alive || accountRef.current !== userId || !(await claimNotificationAlert(userId, row.id)) || !alive || accountRef.current !== userId) continue;
+                    const title = i18n.language.startsWith('ar') ? row.titleAr || row.title : row.title;
+                    toast(title || callbacks.t('common:notifications'));
+                    audible = true; orderSound ||= row.type === 'order';
+                    if (row.type === 'order') notifyOrdersChanged();
                 }
-                playNotificationSound(
-                    order
-                        ? '/notification_sound_order.mp3'
-                        : '/notification_sound.mp3',
-                );
-                refresh();
-            },
-            (path) => navigate(path),
-            setBrowserPushState,
-        );
-        return () => {
-            stop();
-            if (refreshTimer) clearTimeout(refreshTimer);
+                if (audible && alive) void callbacks.playNotificationSound(orderSound ? '/notification_sound_order.mp3' : '/notification_sound.mp3');
+            } finally {
+                running = false;
+                if (again && alive) { again = false; schedule(); }
+            }
         };
-    }, [
-        authUser?.id,
-        i18n.language,
-        navigate,
-        fetchNotifications,
-        fetchUnreadCount,
-        invalidateCache,
-        t,
-    ]);
+        const schedule = () => {
+            if (timer || !alive) return;
+            timer = setTimeout(() => { timer = undefined; void refresh(); }, 200);
+        };
+        const synchronize = () => {
+            if (!alive || accountRef.current !== userId) return;
+            liveCallbacks.current.invalidateCache(['notifications', 'orders', 'order-status-counts']);
+            notifyOrdersChanged(); schedule();
+        };
+        void refresh();
+        const stopEvents = observeDashboardEvents(event => {
+            if (event.kind.startsWith('order.')) {
+                liveCallbacks.current.invalidateCache(['orders', 'order-status-counts']); notifyOrdersChanged();
+            } else {
+                liveCallbacks.current.invalidateCache('notifications'); schedule();
+            }
+        }, synchronize);
+        const stopPush = observeDashboardPush({ id: userId, locale: i18n.language.startsWith('ar') ? 'ar' : 'en' }, () => {
+            synchronize();
+        }, path => navigate(path), setBrowserPushState);
+        return () => {
+            alive = false; ++inboxRevision.current; ++countRevision.current;
+            stopEvents(); stopPush(); if (timer) clearTimeout(timer);
+            audioRef.current?.pause(); audioRef.current = null;
+        };
+    }, [authUser?.id, filterKey, i18n.language, navigate]);
 
     const disableBrowserPush = async () => {
         if (authUser?.id) await stopDashboardPush(authUser.id, true);
@@ -353,6 +297,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
                 enableBrowserPush: enableDashboardPush,
                 disableBrowserPush,
                 isAudioBlocked,
+                soundEnabled,
+                enableNotificationSound,
                 activeFilters: memoizedFilters,
             }}
         >
