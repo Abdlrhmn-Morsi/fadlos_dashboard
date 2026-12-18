@@ -236,8 +236,8 @@
         "tripFilter": "Trip filter",
         "active": "Active",
         "history": "History",
-        "empty": "No trips here yet",
-        "emptyHelp": "Eligible orders appear once preparation has started and dispatch is enabled. History stays available after trips finish.",
+        "empty": "No trips yet",
+        "emptyHelp": "Preparing orders appear when dispatch is on.",
         "pagination": "Trip pages",
         "previous": "Previous",
         "next": "Next",
@@ -292,7 +292,7 @@
             "closed": "Closed"
         },
         "exceptions": {
-            "no_driver": "No eligible driver. Check readiness and coverage or use manual recovery.",
+            "no_driver": "No available driver. Check readiness and delivery areas.",
             "invalid_area": "The order needs a valid destination area.",
             "missed_response": "The driver missed a response deadline.",
             "driver_problem": "The driver reported a problem.",
@@ -310,7 +310,7 @@
         "board": {
             "eyebrow": "DELIVERY OPERATIONS",
             "intro": "A clear view of driver offers, pickups and orders that need you.",
-            "settings": "Timing settings",
+            "settings": "Dispatch settings",
             "running": "Your matching queue is running",
             "paused": "Automatic matching is paused",
             "runningHelp": "Available drivers receive offers for compatible delivery areas. Keep preparing while they respond.",
@@ -337,7 +337,12 @@
                 "offerHelp": "Freelancers accept offers. Store drivers acknowledge assigned trips.",
                 "pickup": "Confirm physical pickup",
                 "pickupHelp": "Mark food ready when packed. The driver confirms which ready bags are collected."
-            }
+            },
+            "queueActive": "New trips are matched automatically.",
+            "queuePaused": "Automatic matching is paused.",
+            "setupRequired": "Complete dispatch settings.",
+            "manualAction": "Choose driver",
+            "historyEmptyHelp": "Completed trips appear here."
         },
         "suggestedTimings": "Suggested values. Save to apply.",
         "fieldHelp": {

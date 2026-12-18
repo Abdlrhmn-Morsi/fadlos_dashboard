@@ -569,8 +569,12 @@ Use shared `--work-*` tokens, logical spacing, Latin numeric runs, 44px controls
 
 `/orders/dispatch` is a compact operational workspace under the assignment permission. Reuse neutral workspace panels, semantic buttons, logical spacing, dark tokens and the existing search/sidebar system. Show saved-area matching without GPS claims; actual preparation, assignment/response, physical pickup and individual delivery are separate events. Active/history filters, capacity, branch, response/pickup deadlines, per-order links and cash collections must remain visible. Salaried store-driver assignment requires acknowledgement; freelancer initial offers and additions require acceptance. Never imply that collections are salary.
 
-The dispatch board leads with a compact operating-state strip and three metrics,
-then full-width trips and compact exception rows on the same aligned edges.
+The dispatch board uses a short page header, one compact overview panel combining
+the operating state and three inline metrics, and one work panel containing trips
+and compact exception rows. Counters use equal columns with dividers, without
+separate metric cards. Omit duplicate running headings and introductory paragraphs.
+Use a Route icon for automatic dispatch in the sidebar; keep the driver and batch
+assignment icons distinct. Keep full-width sections on the same aligned edges.
 Avoid unequal-height sidebars and tall empty placeholders. Manual recovery stays
 with the trip controls. Driver reply, pickup and delivery remain distinct steps.
 Timing controls live in Store Settings → Dispatch timing and controls, accessible

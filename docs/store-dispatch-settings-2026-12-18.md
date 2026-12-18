@@ -76,3 +76,16 @@ selected navigation button.
 Settings navigation is disabled during a settings save to avoid a stale policy
 reload racing the pending write. Final automated scans include the expanded
 custom duration editor as well as the switch and timing inputs.
+
+## Dispatch board and navigation
+
+The board now uses one compact overview panel for operating state and three inline
+counts, plus one work panel for trips and exception rows. Duplicate introduction
+and running-state paragraphs are removed. The sidebar uses Lucide Route for
+Automatic dispatch. Matching, recovery permissions, polling, versions and API
+calls are unchanged. Active, history, populated and all-clear views were reviewed.
+The five-issue English preview has a 143px overview and a 71px empty-trip row.
+Arabic dark mode at 320px has no horizontal overflow and all counter values share
+the same vertical position. The 53 tests, lint, TypeScript and build pass. Axe
+reported zero violations for the Arabic board and Pa11y found no issues for the
+English dark board. These checks retain the manual-testing limitations above.

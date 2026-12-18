@@ -19,6 +19,7 @@ import {
     BriefcaseBusiness,
     Shapes,
     Bike,
+    Route,
     LucideIcon,
     ShieldCheck,
     ListPlus,
@@ -925,7 +926,7 @@ const DashboardLayout: React.FC = () => {
                                     ) && (
                                         <SidebarItem
                                             to="/orders/dispatch"
-                                            icon={Bike}
+                                            icon={Route}
                                             label={t('orders:dispatch.title')}
                                             collapsed={collapsed}
                                         />
