@@ -113,7 +113,7 @@ test('missing timings are suggestions only and saved values always win', async (
     const create = () => componentHarness(new URL('../orders/dispatch/DispatchSettingsPanel.tsx', import.meta.url), {
         'react-i18next': { useTranslation: () => ({ t: key => key }) },
         './dispatch-policy': policy,
-        '../../../components/common/PreparationTimePicker': { default: 'picker' },
+        './DispatchDurationPicker': { default: 'duration-picker' },
     });
     const missing = { ...settings, configured: false, offerTimeoutSeconds: null, ackTimeoutSeconds: null, additionTimeoutSeconds: null, defaultPrepMinutes: null, pickupGraceMinutes: null, maxFoodHoldMinutes: null, maxAttempts: null, searchWindowMinutes: null };
     const f = create();

@@ -220,6 +220,12 @@
         "settingsHelp": "Save to apply changes.",
         "saveSettings": "Save dispatch settings",
         "saving": "Saving…",
+        "duration": {
+            "format": "min:sec",
+            "seconds": "Seconds",
+            "apply": "Apply",
+            "cancel": "Cancel"
+        },
         "seconds": "seconds",
         "minutes": "minutes",
         "attempts": "attempts",

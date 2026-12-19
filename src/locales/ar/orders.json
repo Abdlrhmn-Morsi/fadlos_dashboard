@@ -216,6 +216,12 @@
         "settingsHelp": "احفظ لتطبيق التغييرات.",
         "saveSettings": "حفظ إعدادات التوزيع",
         "saving": "جارٍ الحفظ…",
+        "duration": {
+            "format": "دقائق:ثوانٍ",
+            "seconds": "الثواني",
+            "apply": "تطبيق",
+            "cancel": "إلغاء"
+        },
         "seconds": "ثانية",
         "minutes": "دقيقة",
         "attempts": "محاولة",

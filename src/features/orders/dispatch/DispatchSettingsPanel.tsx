@@ -1,4 +1,4 @@
-import PreparationTimePicker from '../../../components/common/PreparationTimePicker';
+import DispatchDurationPicker from './DispatchDurationPicker';
 import { FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DispatchSettings } from './dispatch.api';
@@ -14,9 +14,12 @@ export default function DispatchSettingsPanel({ value, saving, onSave }: { value
         if (!validSettings(draft) || saving) return;
         void onSave({ enabled: draft.enabled, ...Object.fromEntries(timingFields.map(({ key }) => [key, Number(draft[key])])) });
     };
-    const timing = ({ key, min, max }: typeof timingFields[number]) => key === 'defaultPrepMinutes'
-        ? <PreparationTimePicker key={key} id={`dispatch-${key}`} value={draft[key]} onChange={value => setDraft({ ...draft, [key]: value })} label={t(`dispatch.fields.${key}`)} help={t(`dispatch.fieldHelp.${key}`)} required disabled={saving} />
-        : <div key={key}><label htmlFor={`dispatch-${key}`}>{t(`dispatch.fields.${key}`)}</label><input className="workspace-input" id={`dispatch-${key}`} type="number" inputMode="numeric" dir="ltr" min={min} max={max} step="1" required value={draft[key]} onChange={event => setDraft({ ...draft, [key]: event.target.value })} disabled={saving} aria-describedby={`dispatch-help-${key}`} /><small id={`dispatch-help-${key}`} className="dispatch-muted">{t(`dispatch.fieldHelp.${key}`)} <span className="dispatch-field-range"><bdi>{min}–{max}</bdi> {t(key.endsWith('Seconds') ? 'dispatch.seconds' : 'dispatch.minutes')}</span></small></div>;
+    const timing = ({ key, min, max }: typeof timingFields[number]) => <DispatchDurationPicker
+        key={key} id={`dispatch-${key}`} value={draft[key]} unit={key.endsWith('Seconds') ? 'seconds' : 'minutes'}
+        min={min} max={max} label={t(`dispatch.fields.${key}`)} help={t(`dispatch.fieldHelp.${key}`)}
+        disabled={saving} presets={key === 'defaultPrepMinutes' ? [10, 15, 20, 30, 45] : undefined}
+        onChange={value => setDraft({ ...draft, [key]: value })}
+    />;
     return <section className="workspace-panel dispatch-settings" aria-labelledby="dispatch-settings-heading"><header className="dispatch-settings-heading"><h2 id="dispatch-settings-heading">{t('dispatch.settingsTitle')}</h2><span className="dispatch-state">{t(value.enabled ? 'dispatch.enabled' : 'dispatch.disabled')}</span></header>
         <form onSubmit={submit} className="dispatch-settings-form">
             <p className="dispatch-muted">{t(timingFields.some(({ key }) => value[key] == null) ? 'dispatch.suggestedTimings' : 'dispatch.settingsHelp')}</p>

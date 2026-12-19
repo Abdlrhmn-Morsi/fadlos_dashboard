@@ -1,6 +1,6 @@
 # Fadlos dashboard design
 
-Updated: 18 December 2026
+Updated: 19 December 2026
 
 ## Purpose and audience
 
@@ -686,3 +686,15 @@ driver previously declined, show a short warning and explicit Send offer again
 confirmation; a manual proposal never claims freelancer acceptance. Recheck
 server state when submitting. Keep English/Arabic copy equivalent, keyboard
 focus visible, errors announced, and shared light/dark/RTL styles.
+
+### Dispatch duration fields — 19 December 2026
+
+Store dispatch timings display elapsed `MM:SS` with a short localized minutes/seconds
+label, such as `00:30`, `02:00` or `10:00`. Each flat bordered field opens the shared
+accessible dialog with labeled minute/second selectors and Apply/Cancel actions.
+No clock time, AM/PM or required typing. Response timings retain second precision;
+minute-based rules keep seconds fixed to `00`. Existing limits, saved values and API
+units are preserved. Default preparation retains compact quick choices in the same
+format; other preparation pickers keep their existing hours/minutes controls.
+Keyboard focus is trapped in the dialog and restored on dismissal. Keep descriptions
+to one short sentence and show allowed ranges in the same duration format.
