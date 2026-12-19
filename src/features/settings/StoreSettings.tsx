@@ -1831,7 +1831,7 @@ const StoreSettings = () => {
                                                 className="workspace-label text-[11px] font-semibold text-slate-500   flex items-center gap-2 ps-1"
                                                 htmlFor="field-storesettings-12"
                                             >
-                                                <Truck size={14} />{' '}
+                                                <Truck size={14} aria-hidden="true" className="shrink-0" />{' '}
                                                 {t('maxOrdersPerDriver')}
                                             </label>
                                             <div className="relative">
@@ -1847,11 +1847,15 @@ const StoreSettings = () => {
                                                     disabled={isReadOnly}
                                                     className="workspace-input w-full px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded focus:ring-4 focus:ring-primary/10 focus:border-primary outline-none transition-all font-semibold text-slate-900 dark:text-slate-100 disabled:opacity-70 disabled:cursor-not-allowed"
                                                     id="field-storesettings-12"
+                                                    aria-describedby="field-storesettings-12-help"
                                                     aria-label={String(
                                                         t('maxOrdersPerDriver'),
                                                     )}
                                                 />
                                             </div>
+                                            <p id="field-storesettings-12-help" className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                                                {t('maxOrdersPerDriverDesc')}
+                                            </p>
                                         </div>
 
                                         <div className="space-y-4">
