@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import { componentHarness, elements } from '../../test-utils/component-harness.mjs';
 
-const settings = { enabled: false, configured: true, capacity: 5, offerTimeoutSeconds: 90, ackTimeoutSeconds: 60, additionTimeoutSeconds: 45, defaultPrepMinutes: 25, pickupGraceMinutes: 10, maxFoodHoldMinutes: 30, maxAttempts: 5 };
+const settings = { enabled: false, configured: true, capacity: 5, offerTimeoutSeconds: 90, ackTimeoutSeconds: 60, additionTimeoutSeconds: 45, defaultPrepMinutes: 25, pickupGraceMinutes: 10, maxFoodHoldMinutes: 30, maxAttempts: 5, searchWindowMinutes: 12 };
 const flush = () => new Promise(resolve => setImmediate(resolve));
 function harness(role, api) {
     return componentHarness(new URL('./StoreDispatchSettings.tsx', import.meta.url), {
@@ -115,7 +115,7 @@ test('missing timings are suggestions only and saved values always win', async (
         './dispatch-policy': policy,
         '../../../components/common/PreparationTimePicker': { default: 'picker' },
     });
-    const missing = { ...settings, configured: false, offerTimeoutSeconds: null, ackTimeoutSeconds: null, additionTimeoutSeconds: null, defaultPrepMinutes: null, pickupGraceMinutes: null, maxFoodHoldMinutes: null, maxAttempts: null };
+    const missing = { ...settings, configured: false, offerTimeoutSeconds: null, ackTimeoutSeconds: null, additionTimeoutSeconds: null, defaultPrepMinutes: null, pickupGraceMinutes: null, maxFoodHoldMinutes: null, maxAttempts: null, searchWindowMinutes: null };
     const f = create();
     const props = { value: missing, saving: false, onSave: async value => writes.push(value) };
     let nodes = elements(f.render(props));
@@ -125,7 +125,7 @@ test('missing timings are suggestions only and saved values always win', async (
     assert.equal(f.states[0].defaultPrepMinutes, '15');
     assert.equal(f.states[0].pickupGraceMinutes, '10');
     assert.equal(f.states[0].maxFoodHoldMinutes, '30');
-    assert.equal(f.states[0].maxAttempts, '5');
+    assert.equal(f.states[0].searchWindowMinutes, '10');
     const toggle = nodes.find(n => n.props?.role === 'switch');
     assert.equal(toggle.props['aria-checked'], false);
     toggle.props.onChange({ target: { checked: true } });
@@ -140,5 +140,6 @@ test('missing timings are suggestions only and saved values always win', async (
     nodes = elements(saved.render({ ...props, value: settings }));
     assert.equal(saved.states[0].offerTimeoutSeconds, '90');
     assert.equal(saved.states[0].defaultPrepMinutes, '25');
+    assert.equal(saved.states[0].searchWindowMinutes, '12');
     assert.equal(nodes.some(n => n.props?.children === 'dispatch.suggestedTimings'), false);
 });
