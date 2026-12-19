@@ -5,6 +5,7 @@ import { AlertTriangle, Clock3, Radio, Truck } from 'lucide-react';
 import { dispatchApi, type OrderDispatchStatus as Status } from './dispatch.api';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { formatClock } from '../../../utils/time-format';
+import DispatchSearchActions from './DispatchSearchActions';
 
 export default function OrderDispatchStatus({ orderId, orderStatus, knownTripId, knownDeliveryId, canAssign, onOrderChange }: {
     orderId: string; orderStatus: string; knownTripId?: string | null; knownDeliveryId?: string | null;
@@ -58,12 +59,13 @@ export default function OrderDispatchStatus({ orderId, orderStatus, knownTripId,
     return <section className="order-dispatch-status" data-state={data.state} aria-labelledby={`dispatch-status-${orderId}`}>
         <div className="order-dispatch-status-heading">
             <span className="dispatch-search-visual" data-searching={searching} aria-hidden="true"><span /><span /><Icon size={22} /></span>
-            <div role="status"><h3 id={`dispatch-status-${orderId}`}>{t(`matching.states.${data.state}`)}</h3><p>{t(data.state === 'needs_attention' ? `matching.reasons.${data.reason}` : `matching.help.${data.state}`, { defaultValue: t('matching.reviewHelp') })}</p></div>
+            <div role="status"><h3 id={`dispatch-status-${orderId}`}>{t(data.canSearchAgain ? 'matching.noDriverAccepted' : `matching.states.${data.state}`)}</h3><p>{t(data.state === 'needs_attention' ? `matching.reasons.${data.reason}` : `matching.help.${data.state}`, { defaultValue: t('matching.reviewHelp') })}</p></div>
         </div>
         {waiting && data.responseDeadline && <p className="dispatch-muted">{t('dispatch.responseBy')} <bdi>{formatClock(data.responseDeadline, isRTL ? 'ar-EG' : 'en-US')}</bdi></p>}
         {data.state === 'retrying' && data.retryAt && new Date(data.retryAt).getTime() > Date.now() && <p className="dispatch-muted">{t('matching.nextCheck')} <bdi>{formatClock(data.retryAt, isRTL ? 'ar-EG' : 'en-US')}</bdi></p>}
+        {searching && data.searchDeadline && <p className="dispatch-muted">{t('matching.searchEnds')} <bdi>{formatClock(data.searchDeadline, isRTL ? 'ar-EG' : 'en-US')}</bdi></p>}
         <div className="dispatch-actions">
-            {canAssign && data.canChooseDriver && <Link className="workspace-button workspace-button-secondary" to={`/orders/batch-assign?orderId=${encodeURIComponent(orderId)}`}>{t('matching.chooseDriver')}</Link>}
+            <DispatchSearchActions data={data} canAssign={canAssign} onChanged={next => { if (next) { setData(next); current.current.onOrderChange(); } else setRetry(value => value + 1); }} />
             {canAssign && <Link className="dispatch-text-link" to="/orders/dispatch">{t(data.state === 'off' || data.state === 'unconfigured' ? 'matching.configure' : 'dispatch.openWorkspace')}</Link>}
         </div>
     </section>;

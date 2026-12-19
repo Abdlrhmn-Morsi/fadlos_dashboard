@@ -5,9 +5,9 @@ export interface DispatchSettings {
     offerTimeoutSeconds: number | null; ackTimeoutSeconds: number | null;
     additionTimeoutSeconds: number | null; defaultPrepMinutes: number | null;
     pickupGraceMinutes: number | null; maxFoodHoldMinutes: number | null;
-    maxAttempts: number; capacity: number;
+    maxAttempts: number; searchWindowMinutes: number; capacity: number;
 }
-export type TimingKey = 'offerTimeoutSeconds' | 'ackTimeoutSeconds' | 'additionTimeoutSeconds' | 'defaultPrepMinutes' | 'pickupGraceMinutes' | 'maxFoodHoldMinutes' | 'maxAttempts';
+export type TimingKey = 'offerTimeoutSeconds' | 'ackTimeoutSeconds' | 'additionTimeoutSeconds' | 'defaultPrepMinutes' | 'pickupGraceMinutes' | 'maxFoodHoldMinutes' | 'searchWindowMinutes';
 export type SettingsDraft = Record<TimingKey, string> & { enabled: boolean };
 export interface TripOrder {
     orderId: string; orderNumber: string; status: string; ready: boolean;
@@ -25,7 +25,7 @@ export interface DispatchTrip {
     orders: TripOrder[];
     totals: { cashToCollect: number; earnings: number; commission: number; deliveryFee: number; total: number };
 }
-export interface DispatchException { id: string; orderId: string | null; tripId: string | null; code: string; message: string; createdAt: string; resolvedAt: string | null }
+export interface DispatchException { id: string; orderId: string | null; tripId: string | null; code: string; message: string; createdAt: string; resolvedAt: string | null; matching?: OrderDispatchStatus | null }
 export interface DispatchWorkspace {
     trips: DispatchTrip[]; exceptions: DispatchException[]; settings: DispatchSettings;
     metrics: { activeTrips: number; pendingOffers: number; exceptions: number };
@@ -38,6 +38,7 @@ export interface OrderDispatchStatus {
     orderId: string; orderStatus: string; state: OrderDispatchState; reason: string | null;
     enabled: boolean; configured: boolean; tripId: string | null; deliveryId: string | null;
     responseDeadline: string | null; retryAt: string | null; canChooseDriver: boolean;
+    canSearchAgain: boolean; searchStartedAt: string | null; searchDeadline: string | null; attempts: number;
 }
 export interface DispatchOrderAssignment {
     status?: string;
@@ -57,15 +58,17 @@ export const dispatchApi = {
     prepare: async (id: string, minutes: number) => payload<DispatchPreparationResult>((await api.post(`/dispatch/store/orders/${encodeURIComponent(id)}/prepare`, { minutes })).data),
     preparationEstimate: async (id: string) => payload<PreparationEstimate>((await api.get(`/dispatch/store/orders/${encodeURIComponent(id)}/preparation-estimate`)).data),
     reprepare: async (id: string, minutes: number, reason: string) => payload<DispatchPreparationResult>((await api.post(`/dispatch/store/orders/${encodeURIComponent(id)}/retry`, { minutes, reason: reason.trim() })).data),
-    propose: (orderIds: string[], deliveryId: string) => api.post('/dispatch/store/proposals', { orderIds, deliveryId }),
+    searchAgain: async (id: string, searchStartedAt: string | null) => payload<OrderDispatchStatus>((await api.post(`/dispatch/store/orders/${encodeURIComponent(id)}/search-again`, { searchStartedAt })).data),
+    reviewProposal: async (orderIds: string[], deliveryId: string) => payload<{ declinedOrderIds: string[]; retryAt: string }>((await api.post('/dispatch/store/proposals/review', { orderIds, deliveryId })).data),
+    propose: (orderIds: string[], deliveryId: string, declinedOrderIds: string[] = []) => api.post('/dispatch/store/proposals', { orderIds, deliveryId, ...(declinedOrderIds.length ? { declinedOrderIds } : {}) }),
     retry: (id: string, version: number, reason: string) => api.post(`/dispatch/store/trips/${encodeURIComponent(id)}/retry`, { version, reason }),
     match: () => api.post('/dispatch/store/match'),
 };
 
 /** Recheck server policy at the mutation boundary; an unreadable policy never falls back. */
-export async function proposeStoreOrders(orderIds: string[], deliveryId: string, legacyAssign: (ids: string[], driver: string) => Promise<unknown>): Promise<boolean> {
+export async function proposeStoreOrders(orderIds: string[], deliveryId: string, legacyAssign: (ids: string[], driver: string) => Promise<unknown>, declinedOrderIds: string[] = []): Promise<boolean> {
     const policy = await dispatchApi.settings();
-    if (policy.enabled) await dispatchApi.propose(orderIds, deliveryId);
+    if (policy.enabled) await dispatchApi.propose(orderIds, deliveryId, declinedOrderIds);
     else await legacyAssign(orderIds, deliveryId);
     return policy.enabled;
 }

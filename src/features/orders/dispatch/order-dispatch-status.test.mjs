@@ -19,6 +19,7 @@ for (const language of ['en', 'ar']) {
             '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: language === 'ar' }) },
             '../../../utils/time-format': { formatClock: () => '11:15 PM' },
             './dispatch.api': { dispatchApi: { orderStatus: read } },
+            './DispatchSearchActions': { default: 'search-actions' },
         }, [], 'default', globals);
         return { f, intervals, document };
     }
@@ -29,13 +30,13 @@ for (const language of ['en', 'ar']) {
         f.render(props); await f.effects();
         let nodes = elements(f.render(props));
         assert(nodes.some(node => node.props['data-searching'] === true));
-        assert(nodes.some(node => node.type === 'a' && node.props.to === '/orders/batch-assign?orderId=order'));
+        assert(nodes.some(node => node.type === 'search-actions' && node.props.data.canChooseDriver && node.props.canAssign));
         for (const state of ['off', 'unconfigured', 'awaiting_response', 'assigned', 'needs_attention']) {
             response = { ...fixture, state, canChooseDriver: false, tripId: state === 'awaiting_response' ? 'trip' : null };
             intervals[0](); await new Promise(resolve => setImmediate(resolve));
             nodes = elements(f.render(props));
             assert(!nodes.some(node => node.props['data-searching'] === true), state);
-            assert(!nodes.some(node => node.type === 'a' && node.props.to.startsWith('/orders/batch-assign')), state);
+            assert(!nodes.some(node => node.type === 'search-actions' && node.props.data.canChooseDriver), state);
         }
         f.unmount();
     });

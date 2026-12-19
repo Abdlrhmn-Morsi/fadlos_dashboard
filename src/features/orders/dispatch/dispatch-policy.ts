@@ -11,7 +11,7 @@ export const timingFields: { key: TimingKey; min: number; max: number }[] = [
     { key: 'defaultPrepMinutes', min: 1, max: 240 },
     { key: 'pickupGraceMinutes', min: 1, max: 60 },
     { key: 'maxFoodHoldMinutes', min: 1, max: 60 },
-    { key: 'maxAttempts', min: 1, max: 20 },
+    { key: 'searchWindowMinutes', min: 1, max: 30 },
 ];
 export function settingsDraft(value: DispatchSettings): SettingsDraft {
     return Object.fromEntries([['enabled', value.enabled], ...timingFields.map(({ key }) => [key, value[key] == null ? '' : String(value[key])])]) as SettingsDraft;

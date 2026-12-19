@@ -1,4 +1,5 @@
-import { proposeStoreOrders } from './dispatch/dispatch.api';
+import { dispatchApi, proposeStoreOrders } from './dispatch/dispatch.api';
+import ConfirmationModal from '../../components/ui/ConfirmationModal';
 import './dispatch/dispatch.css';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import React, { useState, useEffect, useRef } from 'react';
@@ -48,6 +49,8 @@ const BatchAssign: React.FC = () => {
         isOpen: false,
         driverId: '',
         driverName: '',
+        orderIds: [] as string[],
+        declinedOrderIds: [] as string[],
     });
     const [statusConfirmModal, setStatusConfirmModal] = useState({
         isOpen: false,
@@ -57,6 +60,8 @@ const BatchAssign: React.FC = () => {
     const [updatingOrderIds, setUpdatingOrderIds] = useState<string[]>([]);
 
     const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
+    const currentSelection = useRef(selectedOrderIds);
+    currentSelection.current = selectedOrderIds;
     const [townFilter, setTownFilter] = useState('');
     const [placeFilter, setPlaceFilter] = useState('');
     const [searchQuery, setSearchQuery] = useState('');
@@ -225,29 +230,40 @@ const BatchAssign: React.FC = () => {
         );
     };
 
-    const handleBatchAssign = (driverId: string, driverName: string) => {
-        if (selectedOrderIds.length === 0) {
-            toast.error(t('orders:selectOrdersToDispatch'));
-            return;
-        }
-        setConfirmModal({ isOpen: true, driverId, driverName });
+    const handleBatchAssign = async (driverId: string, driverName: string) => {
+        if (dispatchBusy.current || !hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)) return;
+        const ids = [...selectedOrderIds];
+        if (!ids.length) { toast.error(t('orders:selectOrdersToDispatch')); return; }
+        dispatchBusy.current = true; setDispatching(true);
+        try {
+            const policy = await dispatchApi.settings();
+            const review = policy.enabled ? await dispatchApi.reviewProposal(ids, driverId) : { declinedOrderIds: [], retryAt: null };
+            if (ids.length !== currentSelection.current.length || ids.some(id => !currentSelection.current.includes(id))) {
+                toast.error(t('orders:matching.selectionChanged')); return;
+            }
+            if (review.retryAt && new Date(review.retryAt).getTime() > Date.now()) {
+                toast.error(t('orders:matching.driverCooldown')); return;
+            }
+            setConfirmModal({ isOpen: true, driverId, driverName, orderIds: ids, declinedOrderIds: review.declinedOrderIds });
+        } catch { toast.error(t('orders:matching.reviewError')); }
+        finally { dispatchBusy.current = false; setDispatching(false); }
     };
 
     const executeBatchAssign = async () => {
-        if (dispatchBusy.current) return;
-        const { driverId, driverName } = confirmModal;
+        if (dispatchBusy.current || !hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)) return;
+        const { driverId, driverName, orderIds, declinedOrderIds } = confirmModal;
         if (!driverId || !driverName) return;
 
         setConfirmModal({ ...confirmModal, isOpen: false });
         dispatchBusy.current = true;
         setDispatching(true);
         try {
-            const proposed = await proposeStoreOrders(selectedOrderIds, driverId, ordersApi.batchAssignDriver);
-            invalidateOrderCycleCaches(invalidateCache, selectedOrderIds);
+            const proposed = await proposeStoreOrders(orderIds, driverId, ordersApi.batchAssignDriver, declinedOrderIds);
+            invalidateOrderCycleCaches(invalidateCache, orderIds);
 
             toast.success(
                 t(proposed ? 'orders:dispatch.proposalSuccess' : 'orders:batchAssignSuccess', {
-                    count: selectedOrderIds.length,
+                    count: orderIds.length,
                     driverName: driverName,
                 }),
             );
@@ -487,13 +503,12 @@ const BatchAssign: React.FC = () => {
                 />
             </div>
             {/* Confirmation Modal */}
-            <ConfirmModal
+            <ConfirmationModal
                 isOpen={confirmModal.isOpen}
-                title={t('orders:batchAssignConfirmTitle')}
-                message={`${t('orders:batchAssignConfirmMessage', {
-                    count: selectedOrderIds.length,
-                    driverName: confirmModal.driverName,
-                })}\n\n${t('orders:batchAssignDriverWarning')}`}
+                title={t(confirmModal.declinedOrderIds.length ? 'orders:matching.resendTitle' : 'orders:batchAssignConfirmTitle')}
+                confirmLabel={t(confirmModal.declinedOrderIds.length ? 'orders:matching.resendOffer' : 'orders:matching.sendOffer')}
+                type={confirmModal.declinedOrderIds.length ? 'warning' : 'info'}
+                message={t(confirmModal.declinedOrderIds.length ? 'orders:matching.declinedWarning' : 'orders:matching.proposalMessage', { driverName: confirmModal.driverName, count: confirmModal.declinedOrderIds.length })}
                 onConfirm={executeBatchAssign}
                 onCancel={() =>
                     setConfirmModal({ ...confirmModal, isOpen: false })

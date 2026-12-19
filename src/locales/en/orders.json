@@ -298,7 +298,8 @@
             "defaultPrepMinutes": "Default preparation time",
             "pickupGraceMinutes": "Pickup grace",
             "maxFoodHoldMinutes": "Maximum ready-food hold",
-            "maxAttempts": "Maximum matching attempts"
+            "maxAttempts": "Maximum matching attempts",
+            "searchWindowMinutes": "Search time per round"
         },
         "metrics": {
             "activeTrips": "Active trips",
@@ -318,7 +319,9 @@
             "driver_problem": "The driver reported a problem.",
             "pickup_cutoff": "The pickup cutoff was reached. Check ready bags.",
             "retry_exhausted": "Matching attempts are exhausted. Review the order manually.",
-            "other": "This trip or order needs attention."
+            "other": "This trip or order needs attention.",
+            "search_ended": "The search time ended. Search again or choose a driver.",
+            "all_drivers_declined": "The available drivers declined this order. Choose a driver or check for others."
         },
         "activeWork": "Committed work",
         "prepareAgain": "Prepare again",
@@ -373,7 +376,8 @@
             "defaultPrepMinutes": "Used if no product or branch time is set.",
             "pickupGraceMinutes": "Extra time after the estimated ready time.",
             "maxFoodHoldMinutes": "Time a ready order can wait for pickup.",
-            "maxAttempts": "Search attempts before manual attention."
+            "maxAttempts": "Search attempts before manual attention.",
+            "searchWindowMinutes": "Try eligible drivers until this time ends."
         }
     },
     "preparation": {
@@ -411,7 +415,7 @@
         "unavailable": "Driver status is temporarily unavailable",
         "unavailableHelp": "Refresh to check the latest offer or assignment.",
         "reviewHelp": "Review this order in the dispatch workspace.",
-        "chooseDriver": "Choose a driver",
+        "chooseDriver": "Choose driver",
         "configure": "Dispatch settings",
         "nextCheck": "Next matching check:",
         "states": {
@@ -432,7 +436,7 @@
             "unconfigured": "A store owner needs to save the timing rules before matching can start.",
             "waiting_preparation": "Accept the order and set its preparation time to join the matching queue.",
             "searching": "The system is matching available drivers for this delivery area. You can wait or choose a driver.",
-            "retrying": "No eligible driver matched yet. We’ll retry automatically; you can keep preparing or choose a driver.",
+            "retrying": "Waiting for an available driver. We’ll check again until this search ends.",
             "awaiting_response": "An offer has been sent. The driver must accept before assignment is confirmed.",
             "awaiting_ack": "The store driver has received the trip and needs to acknowledge it.",
             "assigned": "The driver will collect the order once it is ready. Assignment does not mean pickup.",
@@ -448,7 +452,23 @@
             "response_expired": "The response time has passed. The system is reconciling the offer.",
             "driver_problem": "The driver reported a problem. Review the trip before continuing.",
             "missed_response": "The driver did not respond in time. Review the latest matching attempt.",
-            "ineligible": "This order cannot enter automatic matching in its current state."
-        }
+            "ineligible": "This order cannot enter automatic matching in its current state.",
+            "search_ended": "The search time ended. Search again or choose a driver.",
+            "all_drivers_declined": "The available drivers declined this order. Choose a driver or check for others."
+        },
+        "actions": "Driver search actions",
+        "searchAgain": "Search again",
+        "startingSearch": "Starting search…",
+        "noDriverAccepted": "No driver accepted",
+        "searchEnds": "Search ends:",
+        "searchError": "Could not restart. Refresh and try again.",
+        "driverCooldown": "Wait one minute after the last offer ends before sending another.",
+        "reviewError": "Could not check previous offers. Try again.",
+        "resendTitle": "Send another offer?",
+        "resendOffer": "Send offer again",
+        "sendOffer": "Confirm driver proposal",
+        "declinedWarning": "{{driverName}} previously declined a selected order. Send another offer? The driver must still accept.",
+        "proposalMessage": "Send the selected orders to {{driverName}}? The driver must accept or acknowledge the proposal.",
+        "selectionChanged": "Selection changed. Choose the driver again."
     }
 }

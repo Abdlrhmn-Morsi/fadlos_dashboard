@@ -12,7 +12,7 @@ function load(file, dependencies = {}) {
 }
 const policy = load('./dispatch-policy.ts');
 const configured = { enabled: false, configured: false, capacity: 5, offerTimeoutSeconds: null, ackTimeoutSeconds: null, additionTimeoutSeconds: null, defaultPrepMinutes: null, pickupGraceMinutes: null, maxFoodHoldMinutes: null, maxAttempts: 3 };
-const validDraft = { enabled: true, offerTimeoutSeconds: '60', ackTimeoutSeconds: '60', additionTimeoutSeconds: '30', defaultPrepMinutes: '20', pickupGraceMinutes: '5', maxFoodHoldMinutes: '15', maxAttempts: '3' };
+const validDraft = { enabled: true, offerTimeoutSeconds: '60', ackTimeoutSeconds: '60', additionTimeoutSeconds: '30', defaultPrepMinutes: '20', pickupGraceMinutes: '5', maxFoodHoldMinutes: '15', searchWindowMinutes: '10' };
 
 test('timings require explicit integer input before enabling dispatch, including every boundary', () => {
     assert.equal(policy.validSettings(policy.settingsDraft(configured)), false);
@@ -190,7 +190,7 @@ for (const language of ['en', 'ar']) {
 }
 
 function recoveryWorkspace(role, grants, api = {}) {
-    const result = { data: { trips: [], exceptions: [{ id: 'unassigned', orderId: 'order', tripId: null, code: 'retry_exhausted', createdAt: '2026-12-16T18:00:00Z' }, { id: 'reserved', orderId: 'reserved-order', tripId: 'trip', code: 'pickup_cutoff', createdAt: '2026-12-16T18:00:00Z' }], metrics: { activeTrips: 0, pendingOffers: 0, exceptions: 2 }, settings: configured }, meta: { totalPages: 1 } };
+    const result = { data: { trips: [], exceptions: [{ id: 'unassigned', orderId: 'order', tripId: null, matching: { reason: 'pickup_cutoff' }, code: 'pickup_cutoff', createdAt: '2026-12-16T18:00:00Z' }, { id: 'reserved', orderId: 'reserved-order', tripId: 'trip', code: 'pickup_cutoff', createdAt: '2026-12-16T18:00:00Z' }], metrics: { activeTrips: 0, pendingOffers: 0, exceptions: 2 }, settings: configured }, meta: { totalPages: 1 } };
     return componentHarness(new URL('./DispatchWorkspace.tsx', import.meta.url), {
         'react-i18next': { useTranslation: () => ({ t: key => key }) },
         'react-router-dom': { Link: 'a' },

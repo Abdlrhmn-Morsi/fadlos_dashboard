@@ -599,7 +599,7 @@ on focus/reconnect; cancel stale reads and quietly refresh changed assignments.
 
 Missing timing values are prefilled as unsaved suggestions: 60 seconds for each
 response, 15 minutes preparation, 10 minutes pickup grace, 30 minutes maximum
-food hold and 5 attempts. Preserve every saved value, including a saved disabled
+food hold and a 10-minute search round. Preserve every saved value, including a saved disabled
 policy; never persist suggestions or enable dispatch simply by opening settings.
 Saving dispatch synchronizes the store preparation draft so a later Store Save
 cannot restore a stale preparation value. The dispatch tab uses its own form
@@ -661,3 +661,28 @@ hint activates audio directly on click. Use the existing 44px button, English/Ar
 copy, neutral surfaces, and light/dark tokens. A persistent polite status exposes
 the unread count to assistive technology; the visual badge is decorative to avoid
 duplicate announcements. System volume and browser security settings are untouched.
+
+### Driver search recovery — 19 December 2026
+
+A search round tries eligible, available drivers within the saved search time (1–30
+minutes, default 10), capped by the existing food/pickup deadline. Replace the
+maximum-attempts input with Search time per round. Offer count is informational;
+there is no five-driver cap. Declines exclude that driver for the order across
+rounds. Timeouts allow one further offer per driver per round after a one-minute
+cooldown; try unoffered available drivers first. A stopped round stays stopped
+until the store explicitly requests another search.
+
+For an ended search, show No driver accepted, a primary Search again button with
+a refresh icon and a secondary Choose driver button with a delivery icon. Keep
+both labels visible, with equal 44px minimum heights, compact spacing and wrapping
+on phones. Use the same controls in order logistics and order exception rows;
+list each order once. Permission-gate both actions with driver-assignment access.
+Searching again preserves preparation/Ready status, original ready time, food
+deadline, money and history. Only expired food exposes separate Prepare again
+recovery. Do not show a search pulse on an ended round.
+
+Choose driver reviews previous offers for the exact selected orders. When the
+driver previously declined, show a short warning and explicit Send offer again
+confirmation; a manual proposal never claims freelancer acceptance. Recheck
+server state when submitting. Keep English/Arabic copy equivalent, keyboard
+focus visible, errors announced, and shared light/dark/RTL styles.

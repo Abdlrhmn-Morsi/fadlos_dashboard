@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { DispatchSettings } from './dispatch.api';
 import { settingsDraft, timingFields, validSettings } from './dispatch-policy';
 
-const suggestedTimings = { offerTimeoutSeconds: 60, ackTimeoutSeconds: 60, additionTimeoutSeconds: 60, defaultPrepMinutes: 15, pickupGraceMinutes: 10, maxFoodHoldMinutes: 30, maxAttempts: 5 };
+const suggestedTimings = { offerTimeoutSeconds: 60, ackTimeoutSeconds: 60, additionTimeoutSeconds: 60, defaultPrepMinutes: 15, pickupGraceMinutes: 10, maxFoodHoldMinutes: 30, searchWindowMinutes: 10 };
 
 export default function DispatchSettingsPanel({ value, saving, onSave }: { value: DispatchSettings; saving: boolean; onSave: (draft: Partial<DispatchSettings>) => Promise<void> }) {
     const { t } = useTranslation('orders');
@@ -16,7 +16,7 @@ export default function DispatchSettingsPanel({ value, saving, onSave }: { value
     };
     const timing = ({ key, min, max }: typeof timingFields[number]) => key === 'defaultPrepMinutes'
         ? <PreparationTimePicker key={key} id={`dispatch-${key}`} value={draft[key]} onChange={value => setDraft({ ...draft, [key]: value })} label={t(`dispatch.fields.${key}`)} help={t(`dispatch.fieldHelp.${key}`)} required disabled={saving} />
-        : <div key={key}><label htmlFor={`dispatch-${key}`}>{t(`dispatch.fields.${key}`)}</label><input className="workspace-input" id={`dispatch-${key}`} type="number" inputMode="numeric" dir="ltr" min={min} max={max} step="1" required value={draft[key]} onChange={event => setDraft({ ...draft, [key]: event.target.value })} disabled={saving} aria-describedby={`dispatch-help-${key}`} /><small id={`dispatch-help-${key}`} className="dispatch-muted">{t(`dispatch.fieldHelp.${key}`)} <span className="dispatch-field-range"><bdi>{min}–{max}</bdi> {t(key.endsWith('Seconds') ? 'dispatch.seconds' : key === 'maxAttempts' ? 'dispatch.attempts' : 'dispatch.minutes')}</span></small></div>;
+        : <div key={key}><label htmlFor={`dispatch-${key}`}>{t(`dispatch.fields.${key}`)}</label><input className="workspace-input" id={`dispatch-${key}`} type="number" inputMode="numeric" dir="ltr" min={min} max={max} step="1" required value={draft[key]} onChange={event => setDraft({ ...draft, [key]: event.target.value })} disabled={saving} aria-describedby={`dispatch-help-${key}`} /><small id={`dispatch-help-${key}`} className="dispatch-muted">{t(`dispatch.fieldHelp.${key}`)} <span className="dispatch-field-range"><bdi>{min}–{max}</bdi> {t(key.endsWith('Seconds') ? 'dispatch.seconds' : 'dispatch.minutes')}</span></small></div>;
     return <section className="workspace-panel dispatch-settings" aria-labelledby="dispatch-settings-heading"><header className="dispatch-settings-heading"><h2 id="dispatch-settings-heading">{t('dispatch.settingsTitle')}</h2><span className="dispatch-state">{t(value.enabled ? 'dispatch.enabled' : 'dispatch.disabled')}</span></header>
         <form onSubmit={submit} className="dispatch-settings-form">
             <p className="dispatch-muted">{t(timingFields.some(({ key }) => value[key] == null) ? 'dispatch.suggestedTimings' : 'dispatch.settingsHelp')}</p>

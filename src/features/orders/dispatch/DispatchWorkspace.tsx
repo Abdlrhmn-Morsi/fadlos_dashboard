@@ -10,6 +10,7 @@ import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import { dispatchApi, DispatchPage, DispatchTrip } from './dispatch.api';
 import DispatchTripCard from './DispatchTripCard';
 import RecoverOrderAction from './RecoverOrderAction';
+import DispatchSearchActions from './DispatchSearchActions';
 import { Permissions } from '../../../types/permissions';
 import './dispatch.css';
 
@@ -60,7 +61,7 @@ export default function DispatchWorkspace() {
     const retry = (trip: DispatchTrip, reason: string) => void mutate(() => dispatchApi.retry(trip.id, trip.version, reason));
     const reprepare = (orderId: string, minutes: number, reason: string) => mutate(() => dispatchApi.reprepare(orderId, minutes, reason));
     const data = result?.data;
-    const issues = data?.exceptions.filter(item => !item.resolvedAt) || [];
+    const issues = data?.exceptions.filter((item, index, all) => !item.resolvedAt && (!item.orderId || all.findIndex(other => other.orderId === item.orderId && !other.resolvedAt) === index)) || [];
     const pendingOnPage = data?.trips.filter(trip => trip.state !== 'closed' && (trip.state === 'reserved' || !trip.acknowledged)).length ?? 0;
     return <main className="workspace-page dispatch-page" dir={isRTL ? 'rtl' : 'ltr'}>
         <header className="dispatch-heading">
@@ -110,7 +111,8 @@ export default function DispatchWorkspace() {
                     {issues.length ? <ul>{issues.map(item => <li key={item.id}>
                         <div className="dispatch-exception-copy"><p>{t(`dispatch.exceptions.${item.code}`, { defaultValue: t('dispatch.exceptions.other') })}</p><bdi className="dispatch-muted">{formatTimestamp(item.createdAt, isRTL ? 'ar-EG' : 'en-US')}</bdi></div>
                         {item.orderId && <Link className="dispatch-text-link" to={`/orders/${encodeURIComponent(item.orderId)}`}>{t('dispatch.viewOrder')}<ArrowRight size={14} aria-hidden="true" /></Link>}
-                        {canRecover && item.orderId && !item.tripId && <RecoverOrderAction orderId={item.orderId} exceptionId={item.id} pending={pending} onRecover={reprepare} />}
+                        {item.matching && <DispatchSearchActions data={item.matching} canAssign={user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)} pending={pending} onChanged={() => void load(true)} />}
+                        {canRecover && item.orderId && !item.tripId && item.matching?.reason === 'pickup_cutoff' && <RecoverOrderAction orderId={item.orderId} exceptionId={item.id} pending={pending} onRecover={reprepare} />}
                     </li>)}</ul> : <div className="dispatch-all-clear"><CheckCircle2 size={20} aria-hidden="true" /><p>{t('dispatch.board.clear')}</p></div>}
                 </section>
             </div>

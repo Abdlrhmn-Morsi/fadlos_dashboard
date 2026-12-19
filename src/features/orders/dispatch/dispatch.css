@@ -146,3 +146,12 @@
  .dispatch-settings-grid { grid-template-columns:1fr; }
  .dispatch-settings-grid .preparation-time-picker-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+.dispatch-recovery-actions { display: grid; gap: 8px; min-width: 0; }
+.dispatch-recovery-actions .dispatch-actions { gap: 8px; flex-wrap: wrap; }
+.dispatch-recovery-actions .workspace-button { min-height: 44px; justify-content: center; }
+.dispatch-recovery-actions [role="alert"] { color: var(--dash-ink); font-size: 12px; }
+@media (max-width: 480px) {
+    .dispatch-recovery-actions .dispatch-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dispatch-recovery-actions .workspace-button { white-space: normal; padding-inline: 12px; }
+}
