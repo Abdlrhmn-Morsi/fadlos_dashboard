@@ -191,7 +191,6 @@
         "assignDriverBeforeDispatch": "Assign a driver before starting delivery.",
         "listHint": "Track orders and keep fulfilment moving.",
         "filterOrders": "Filter orders",
-        "clearFilters": "Clear filters",
         "emptyHint": "Try another status or clear the filters to see more orders.",
         "detailTitle": "Order details",
         "advanceTo": "Move to {{status}}"
@@ -588,7 +587,6 @@
     "orderStatusFilter": "Order status",
     "allStatuses": "All statuses",
     "orderDateFilter": "Order date",
-    "clearFilters": "Clear filters",
     "openHelp": "Unfinished orders, including older orders that still need action.",
     "historyHelp": "Delivered, cancelled and returned dispatch orders.",
     "resultsRange": "{{from}}–{{to}} of {{total}} orders",

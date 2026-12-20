@@ -790,7 +790,9 @@ The backend owns the page size (20); do not show a page-size control. Customer-n
 search follows the same order-view permission as customer identity. Filter/count
 on the server before pagination, preserving authenticated store/employee branch.
 Show a compact placed-on date in each order header. Dates select the browser's local calendar day using inclusive start/exclusive end.
-Clear filters without changing the selected view; changing a filter
+Allow filters to be cleared directly in their fields; omit a separate clear button.
+Search text and placeholder start at the right in Arabic and left in English.
+Changing a filter
 or view resets to page one. Debounce typing; keep one existing visible-page
 poll and never query on countdown ticks. Hide stale results immediately when the
 query or account scope changes. If the last page disappears, return to the last

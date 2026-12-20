@@ -349,8 +349,8 @@
 .dispatch-search-field { position:relative; display:block; min-width:0; }
 .dispatch-search-field > svg { position:absolute; inset-inline-start:10px; top:50%; transform:translateY(-50%); color:var(--work-muted); pointer-events:none; }
 .dispatch-order-filter-grid .dispatch-search-field input { padding-inline-start:32px; }
-.dispatch-filter-caption { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px 12px; margin-top:8px; min-height:28px; font-size:11px; color:var(--work-muted); }
-.dispatch-filter-caption p { margin:0; }
+.dispatch-filter-caption { margin:8px 0 0; font-size:11px; color:var(--work-muted); }
+.dispatch-search-field input { text-align:start; }
 .dispatch-order-pager { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px 16px; font-size:11px; color:var(--work-muted); }
 .dispatch-order-pager .workspace-pagination { margin:0; gap:4px; }
 .dispatch-order-pager .workspace-pagination button { width:32px; height:32px; }

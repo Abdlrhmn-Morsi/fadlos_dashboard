@@ -29,7 +29,7 @@ function response(query, total = 41, id = 'sample') {
     const available = Math.max(0, Math.min(20, total - (query.page - 1) * 20));
     return { data: { orders: available ? [{ ...sampleOrder, orderId: id }] : [], settings: {}, serverNow: new Date().toISOString() }, meta: { page: query.page, limit: 20, total, totalPages: Math.ceil(total / 20) } };
 }
-const filterNode = nodes => nodes.find(node => node.props?.onSearch && node.props?.onClear);
+const filterNode = nodes => nodes.find(node => node.props?.onSearch && node.props?.onChange);
 const pagerNode = nodes => nodes.find(node => node.props?.onPageChange && 'count' in node.props);
 
 test('default date is today in local time and page size is left to the backend', () => {
@@ -105,7 +105,7 @@ test('filters reset to page one; History preserves common filters and clears inc
     render(); await f.effects();
     assert.equal(calls.at(-1).status, 'history'); assert.equal(calls.at(-1).page, 1); assert(!('orderStatus' in calls.at(-1))); assert(calls.at(-1).createdFrom);
     assert.equal(pagerNode(render()).props.total, 0);
-    filterNode(render()).props.onClear(); render(); await f.effects();
+    filterNode(render()).props.onChange({ placedOn: '' }); render(); await f.effects();
     assert.equal(calls.at(-1).status, 'history'); assert(!('createdFrom' in calls.at(-1)));
     assert(render().some(node => node.props?.children === 'timeline.emptyHistory'));
     f.unmount();
