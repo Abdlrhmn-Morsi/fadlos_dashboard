@@ -1,33 +1,33 @@
 # Dashboard HTML freshness
 
-Cloudways Vite CSR served `index.html` without an explicit cache policy. Chrome
-could reuse older route HTML and load an old asset bundle after a successful
-deployment. A fresh query string loaded the current bundle, reproducing the
-entry-page cache problem independently of React state.
+The Business and Admin dashboards use Cloudways **Vite → Client-Side Rendering
+(CSR)**, npm, build command `npm run build`, output directory `dist`.
+Keep the existing CDN and security configuration.
 
-The dashboard now has a small Node static server, using Vercel's `serve-handler`:
+Route HTML previously had no explicit freshness policy. Chrome could reuse an
+older entry page after deployment and load an older asset bundle. A fresh query
+string loaded the current bundle, reproducing the entry-page cache issue.
 
-- `npm run build` produces the same Vite `dist` output.
-- `npm start` serves only `dist`, on the platform's `PORT` (default 3000).
-- HTML, route entry pages, and the push worker use
-  `Cache-Control: no-cache, max-age=0, must-revalidate`.
-- Vite's fingerprinted `assets/` keep a one-year immutable cache policy.
-- HTML navigations fall back to `index.html`. Missing assets return 404;
-  directory listing, symlink following and write methods are disabled.
+In each dashboard application, Web Rules → Custom Headers sets:
 
-For the Cloudways Business and Admin apps, select **Other → Server-Side
-Rendering (SSR)**, Node v24, npm, root `./`, build `npm run build`, and
-`scripts/serve-dashboard.mjs` as Entry File, with no persistent folder.
-The local equivalent is `npm start`. This is static serving;
-the dashboard itself remains a client-rendered React application. Keep the
-platform's existing security headers, CDN and access configuration.
+- Action: Set; header: `Expires`.
+- Value: `Thu, 01 Jan 1970 00:00:00 GMT`; Always Apply enabled.
 
-Verify the final HTML response on `/` and `/orders/dispatch` and its script
-asset after each release. The normal URL must load the same current bundle as
-a fresh request. A browser's already stored heuristic cache may require one
-hard reload when this policy is introduced. Do not disable CDN caching or
-clear authentication/session data to update the dashboard.
+Cloudways rejects a custom `Cache-Control` header for this application type.
+The past expiry makes route HTML immediately stale. Fingerprinted Vite assets
+retain the platform's `Cache-Control: public, max-age=31536000`, which takes
+precedence over `Expires`. Verify both responses after every release; do not
+assume a saved hosting rule reached the public response.
 
-Rollback: deploy the previous dashboard commit, restore Vite CSR with
-`npm run build` and output `dist`, then verify the current entry page. The
-database and backend are unchanged by this hosting adjustment.
+After deployment, purge the application's Cloudflare Enterprise cache. Open the
+normal dashboard URL and confirm its script matches the deployed build. Existing
+browser entries cached before this rule may need one hard reload. Do not clear
+session data or disable caching for fingerprinted assets.
+
+A Node static-server hosting experiment was rolled back after the normal URL
+routed to the wrong service despite a successful deployment status. No Node
+runtime or extra serving dependency is required by the retained static setup.
+
+Rollback by deploying the prior dashboard commit with the same Vite CSR build
+settings, then purge and verify the normal URL. This policy requires no backend
+or database changes.
