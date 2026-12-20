@@ -44,17 +44,23 @@ const common = {
 
 test('accepting an existing driver transition invalidates cached My Drivers and dashboard data', async () => {
     const cache = cacheFixture();
+    const request = { id: 'transition', status: 'TRANSITION_OFFER', type: 'TO_FREELANCER', initiatedBy: 'DRIVER', requestedDriverType: 'FREELANCER', requestToken: '11111111-1111-4111-8111-111111111111' };
+    const hiring = {};
+    vm.runInNewContext(ts.transpileModule(readFileSync(new URL('../features/delivery/hiring-request-actions.ts', import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: hiring });
+    let accepted = 0;
     const page = componentHarness(new URL('../features/delivery/pages/DeliveryDriversPage.tsx', import.meta.url), {
         ...common,
         '../../../contexts/CacheContext': { useCache: () => cache },
         '../../../contexts/operational-cache': operationalModule(),
-        '../../../contexts/AuthContext': { useAuth: () => ({ hasPermission: () => false }) },
+        '../../../contexts/AuthContext': { useAuth: () => ({ hasPermission: () => true }) },
         '../../../hooks/useSubscription': { useSubscription: () => ({ usage: null }) },
-        '../../../components/ConfirmModal': { ConfirmModal: 'ConfirmModal' },
-        '../api/delivery-drivers.api': { respondToTransition: async () => ({}), getReceivedHiringRequests: async () => ({ data: [] }), getSentHiringRequests: async () => ({ data: [] }), getPendingCounts: async () => ({}) },
-    }, [false, { requests: [], page: 1, totalPages: 1 }, { requests: [], page: 1, totalPages: 1 }, false, null, null, 'transition', { status: 'TRANSITION_OFFER' }]);
+        '../../../components/ui/ConfirmationModal': { default: 'ConfirmationModal' },
+        '../hiring-request-actions': hiring,
+        '../api/delivery-drivers.api': { respondToTransition: async (id, accept, reason, token) => { assert.equal(id, request.id); assert.equal(accept, true); assert.equal(token, request.requestToken); accepted++; return {}; }, getReceivedHiringRequests: async () => ({ data: [] }), getSentHiringRequests: async () => ({ data: [] }), getPendingCounts: async () => ({}) },
+    }, [false, { requests: [request], page: 1, totalPages: 1 }, { requests: [], page: 1, totalPages: 1 }, false, null, null, request.id, request]);
     const view = page.render();
-    await elements(view).find(element => element.type === 'ConfirmModal' && element.props.isOpen).props.onConfirm();
+    await elements(view).find(element => element.type === 'ConfirmationModal' && element.props.isOpen).props.onConfirm();
+    assert.equal(accepted, 1);
     assert.equal(cache.entries.has('delivery_drivers:{"status":"ACCEPTED"}'), false);
     assert.equal(cache.entries.has('dashboard-stats:{"userId":"owner","storeId":"store"}'), false);
     assert.equal(cache.entries.has('catalogue'), true);

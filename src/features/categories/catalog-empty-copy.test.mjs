@@ -18,6 +18,8 @@ for (const language of ['en', 'ar']) test(`catalog and marketplace empty guidanc
         '../../contexts/CacheContext': { useCache: () => ({ getCache() {}, setCache() {}, invalidateCache() {} }) },
         '../../hooks/useSubscription': { useSubscription: () => ({ usage: null }) },
         '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: language === 'ar' }) },
+        '../../../contexts/AuthContext': { useAuth: () => ({ hasPermission: () => true, user: { role: 'store_owner' } }) },
+        '../../../hooks': { useDebounce: value => value },
         '../../../contexts/CacheContext': { useCache: () => ({}) },
     };
     const expected = language === 'ar' ? 'حاول تعديل معايير البحث.' : 'Try adjusting your search criteria.';

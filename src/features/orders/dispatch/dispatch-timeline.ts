@@ -5,7 +5,9 @@ export function remainingSeconds(deadline: string | null | undefined, now: numbe
 }
 export function durationClock(seconds: number | null): string {
     if (seconds === null || !Number.isFinite(seconds)) return '—';
-    const value = Math.max(0, Math.ceil(seconds));
+    // Remaining time is rounded up in remainingSeconds. A duration must not
+    // gain a second from subsecond database/offer creation timestamps.
+    const value = Math.max(0, Math.floor(seconds));
     return `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`;
 }
 export function responseWindow(start: string, end: string | null): number | null {

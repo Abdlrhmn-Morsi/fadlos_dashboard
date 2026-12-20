@@ -23,6 +23,7 @@ export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRec
     const window = matching.searchStartedAt ? responseWindow(matching.searchStartedAt, matching.searchDeadline) : null;
     const assigned = ['assigned', 'picked_up'].includes(matching.state) || (order.orderStatus === 'delivered' && !!order.currentDriver);
     const queued = matching.state === 'searching' && !matching.searchStartedAt;
+    const terminal = ['cancelled', 'returned', 'delivered'].includes(order.orderStatus);
     const label = queued ? 'timeline.queued' : checking ? 'timeline.checkingResponse' : matching.canSearchAgain ? 'matching.noDriverAccepted' : matching.state === 'complete' ? `timeline.statuses.${order.orderStatus}` : `timeline.states.${matching.state}`;
     const Icon = matching.state === 'needs_attention' ? AlertTriangle : assigned ? CheckCircle2 : Clock3;
     const town = (isRTL ? order.destination.townAr : order.destination.town) || order.destination.town;
@@ -47,7 +48,7 @@ export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRec
             {assigned && <div className="dispatch-fulfilment-strip"><span data-done="true"><CheckCircle2 size={14} aria-hidden="true" />{t('timeline.driverAssigned')}</span><ArrowRight size={12} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /><span data-done={!!order.pickedUpAt}><PackageCheck size={14} aria-hidden="true" />{t(order.pickedUpAt ? 'timeline.pickedUp' : 'timeline.awaitingPickup')}</span><ArrowRight size={12} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /><span data-done={order.orderStatus === 'delivered'}>{t(order.orderStatus === 'delivered' ? 'timeline.delivered' : 'timeline.deliveryPending')}</span></div>}
             <DispatchSearchActions data={matching} canAssign={canAssign} pending={pending} onChanged={onChanged} />
             {canRecover && matching.reason === 'pickup_cutoff' && !matching.tripId && <RecoverOrderAction orderId={order.orderId} exceptionId={order.orderId} pending={pending} onRecover={onReprepare} />}
-            {canAssign && matching.tripId && !order.pickedUpAt && onTripControls && <button type="button" className="workspace-button workspace-button-secondary" onClick={onTripControls}>{t('timeline.managePickup')}</button>}
+            {canAssign && !terminal && matching.state !== 'complete' && matching.tripId && !order.pickedUpAt && onTripControls && <button type="button" className="workspace-button workspace-button-secondary" onClick={onTripControls}>{t('timeline.managePickup')}</button>}
             <Link className="workspace-button workspace-button-secondary dispatch-open-order" to={`/orders/${encodeURIComponent(order.orderId)}`}><ReceiptText size={15} aria-hidden="true" />{t('dispatch.viewOrder')}<ArrowRight size={13} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /></Link>
         </footer>
     </article>;

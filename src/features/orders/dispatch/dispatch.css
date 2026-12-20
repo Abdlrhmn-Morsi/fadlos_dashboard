@@ -343,6 +343,7 @@
 
 /* Server-backed filters and visible paging for both open orders and history. */
 .dispatch-order-filters { padding:12px 16px; min-width:0; }
+.workspace-pages .dispatch-order-filters :is(input.workspace-input,select.workspace-select):focus-visible { outline:3px solid var(--work-action); outline-offset:3px; }
 .dispatch-order-filter-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:end; }
 .dispatch-order-filter-grid label { display:grid; gap:4px; min-width:0; }
 .dispatch-order-filter-grid :is(input,select) { width:100%; min-width:0; padding:9px 10px; }

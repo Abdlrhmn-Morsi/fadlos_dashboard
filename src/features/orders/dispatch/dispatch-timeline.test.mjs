@@ -26,6 +26,24 @@ test('elapsed clocks clamp at zero, preserve response windows and never infer an
     assert.equal(clocks.durationClock(null), '—');
     assert.equal(clocks.responseWindow(attempt.offeredAt, deadline), 120);
 });
+test('subsecond offer creation does not add a second to the response limit', () => {
+    assert.equal(clocks.durationClock(clocks.responseWindow('2026-12-20T10:00:00.196Z', '2026-12-20T10:05:00.300Z')), '05:00');
+    assert.equal(clocks.durationClock(120.104), '02:00');
+    assert.equal(clocks.durationClock(15.104), '00:15');
+    assert.equal(clocks.remainingSeconds(deadline, Date.parse(deadline) - 104), 1);
+    assert.equal(clocks.durationClock(clocks.remainingSeconds(deadline, Date.parse(deadline) - 104)), '00:01');
+});
+for (const status of ['cancelled', 'returned', 'delivered']) {
+    test(`${status} history retains the order link without pickup/reassignment controls`, () => {
+        const f = componentHarness(new URL('./DispatchOrderCard.tsx', import.meta.url), {
+            'react-router-dom': { Link: 'a' }, 'react-i18next': { useTranslation: () => ({ t: key => key }) }, './dispatch-timeline': clocks,
+            '../../../utils/time-format': { formatClock: value => value },
+        });
+        const nodes = elements(f.render({ order: { ...order, orderStatus: status, matching: { ...matching, state: 'complete', tripId: 'retained-history-trip' } }, now, isRTL: false, canAssign: true, onTripControls() {} }));
+        assert(!nodes.some(n => n.type === 'button' && n.props.children === 'timeline.managePickup'));
+        assert(nodes.some(n => n.type === 'a' && n.props.to === '/orders/order'));
+    });
+}
 test('driver connectors preserve completed attempts and use elapsed response time without inventing a response', () => {
     const app = componentHarness(new URL('./DispatchDriverTimeline.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t: key => key }) }, './dispatch-timeline': clocks, '../../../utils/time-format': { formatClock: value => value } });
     const props = { order: { ...order, attempts: [{ ...attempt, id: 'declined', outcome: 'declined', current: false }, attempt] }, now, isRTL: false };
