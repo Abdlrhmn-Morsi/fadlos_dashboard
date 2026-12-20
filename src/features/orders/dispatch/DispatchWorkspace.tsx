@@ -1,3 +1,4 @@
+import DispatchOrderWorkspace from './DispatchOrderWorkspace';
 import { formatTimestamp } from '../../../utils/time-format';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -14,7 +15,7 @@ import DispatchSearchActions from './DispatchSearchActions';
 import { Permissions } from '../../../types/permissions';
 import './dispatch.css';
 
-export default function DispatchWorkspace() {
+export function DispatchTripsWorkspace({ onOrders }: { onOrders?: () => void } = {}) {
     const { t } = useTranslation('orders');
     const { user, hasPermission } = useAuth();
     const canRecover = user?.role === UserRole.STORE_OWNER || (hasPermission(Permissions.ORDERS_UPDATE) && hasPermission(Permissions.ORDERS_ASSIGN_DRIVER));
@@ -67,6 +68,7 @@ export default function DispatchWorkspace() {
         <header className="dispatch-heading">
             <h1 className="workspace-page-title">{t('dispatch.title')}</h1>
             <div className="dispatch-actions">
+                {onOrders && <button type="button" className="workspace-button workspace-button-secondary" onClick={onOrders}>{t('timeline.backToOrders')}</button>}
                 {user?.role === UserRole.STORE_OWNER && <Link className="workspace-button workspace-button-secondary" to="/store-settings?tab=dispatch"><Settings2 size={16} aria-hidden="true" />{t('dispatch.board.settings')}</Link>}
                 <button type="button" className="workspace-button workspace-button-secondary" disabled={pending || loading} onClick={() => void load()}><RefreshCw size={16} aria-hidden="true" />{t('dispatch.refresh')}</button>
             </div>
@@ -125,4 +127,9 @@ export default function DispatchWorkspace() {
             </section>
         </>}
     </main>;
+}
+
+export default function DispatchWorkspace() {
+    const [view, setView] = useState('orders');
+    return view === 'orders' ? <DispatchOrderWorkspace onTrips={() => setView('trips')} /> : <DispatchTripsWorkspace onOrders={() => setView('orders')} />;
 }

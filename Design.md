@@ -698,3 +698,32 @@ units are preserved. Default preparation retains compact quick choices in the sa
 format; other preparation pickers keep their existing hours/minutes controls.
 Keyboard focus is trapped in the dialog and restored on dismissal. Keep descriptions
 to one short sentence and show allowed ranges in the same duration format.
+
+
+### Order dispatch timeline — 20 December 2026
+
+The default dispatch view is order-first. Each compact, full-width order card shows
+its branch, destination area, food state and authoritative matching state. A driver
+stepper preserves sent offers in chronological order: awaiting reply, accepted,
+confirmed store assignment, declined, no response, withdrawn or unknown legacy
+response. Show the latest four attempts initially with an explicit Show all action;
+older searches remain in the returned history. Keep named next candidates visually
+dashed and label them non-binding: availability is checked again before sending.
+Never attribute a withdrawn system offer to a driver declining or cancelling.
+
+The response timer and the whole search-round timer are separate, displayed as
+MM:SS with their actual recorded windows. Zero means waiting for server confirmation,
+not a locally inferred timeout. Server time anchors the clock. Search Again and
+Choose driver keep the existing permission and safe-recovery rules. Assigned orders
+show pickup and delivery separately; a closed or cancelled order is never assumed
+delivered. Trip-level pickup/release controls remain under Trips & pickup controls.
+Accepted orders keep their pickup deadline visible. A passed pickup cutoff adds an explicit review warning and a per-order Pickup & reassignment control, without implying that the driver collected the food or caused the delay.
+Remove the undifferentiated historical alert pile from the default view; explain
+current blockers on their orders instead. Counters identify page-scoped values.
+
+Use compact horizontal steps on desktop and connected vertical steps on phones.
+New steps fade in gently and timer bars transition; reduced motion removes both.
+One visible-page poll refreshes twenty orders every five seconds; one local timer
+ticks the page without making network calls. Shared order-change events also refresh
+the page. Hidden tabs stop refresh/ticks, and errors retain content with a visible
+stale-state warning. Keyboard focus stays stable during background refreshes.

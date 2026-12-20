@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import { componentHarness, elements } from '../../../test-utils/component-harness.mjs';
+function load(path, deps = {}) {
+    const exports = {};
+    vm.runInNewContext(ts.transpileModule(readFileSync(new URL(path, import.meta.url), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports, require: id => deps[id] });
+    return exports;
+}
+const clocks = load('./dispatch-timeline.ts');
+const deadline = '2026-12-20T10:02:00Z';
+const now = Date.parse('2026-12-20T10:01:30Z');
+const matching = { state: 'awaiting_response', orderId: 'order', searchStartedAt: '2026-12-20T10:00:00Z', searchDeadline: '2026-12-20T10:10:00Z' };
+const attempt = { id: 'offer', driver: { id: 'driver', name: 'QA Driver', avatarUrl: null }, driverType: 'FREELANCER', offeredAt: '2026-12-20T10:00:00Z', deadline, respondedAt: null, outcome: 'pending', current: true };
+const order = { orderId: 'order', orderNumber: 'ORD-01', orderStatus: 'preparing', destination: {}, matching, attempts: [attempt], nextCandidate: null, currentDriver: null, branch: null };
+
+test('elapsed clocks clamp at zero, preserve response windows and never infer an outcome', () => {
+    assert.equal(clocks.remainingSeconds(deadline, now), 30);
+    assert.equal(clocks.remainingSeconds(deadline, now + 120000), 0);
+    assert.equal(clocks.remainingSeconds('bad', now), null);
+    assert.equal(clocks.durationClock(600), '10:00');
+    assert.equal(clocks.durationClock(30), '00:30');
+    assert.equal(clocks.durationClock(null), '—');
+    assert.equal(clocks.responseWindow(attempt.offeredAt, deadline), 120);
+});
+for (const lang of ['en', 'ar']) {
+    const strings = JSON.parse(readFileSync(new URL(`../../../locales/${lang}/orders.json`, import.meta.url)));
+    const t = (key, values = {}) => {
+        let value = key.split('.').reduce((x, k) => x?.[k], strings) || values.defaultValue || key;
+        for (const [k, v] of Object.entries(values)) value = value.replaceAll(`{{${k}}}`, v);
+        return value;
+    };
+    test(`driver timeline retains declines, timeout and withdrawal with a server-confirmed current countdown (${lang})`, () => {
+        const f = componentHarness(new URL('./DispatchDriverTimeline.tsx', import.meta.url), {
+            'react-i18next': { useTranslation: () => ({ t }) }, './dispatch-timeline': clocks,
+            '../../../utils/time-format': { formatClock: value => value },
+        });
+        const history = [
+            { ...attempt, id: 'declined', outcome: 'declined', current: false },
+            { ...attempt, id: 'expired', outcome: 'timed_out', current: false },
+            { ...attempt, id: 'withdrawn', outcome: 'withdrawn', current: false }, attempt,
+        ];
+        let nodes = elements(f.render({ order: { ...order, attempts: history }, now, isRTL: lang === 'ar' }));
+        for (const status of ['declined', 'timed_out', 'withdrawn', 'pending']) assert(nodes.some(n => n.props?.['data-outcome'] === status));
+        assert(nodes.some(n => n.props?.role === 'timer' && n.props.children === '00:30'));
+        assert.equal(nodes.filter(n => n.props?.['aria-current'] === 'step').length, 1);
+        nodes = elements(f.render({ order, now: now + 120000, isRTL: false }));
+        assert(nodes.some(n => n.props?.children === strings.timeline.checkingResponse));
+        assert(nodes.some(n => n.props?.['data-outcome'] === 'pending'));
+        assert(!nodes.some(n => n.props?.['data-outcome'] === 'timed_out'));
+    });
+    test(`older attempts expand without losing recorded drivers (${lang})`, () => {
+        const f = componentHarness(new URL('./DispatchDriverTimeline.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) }, './dispatch-timeline': clocks, '../../../utils/time-format': { formatClock: value => value } });
+        const props = { order: { ...order, attempts: Array.from({ length: 8 }, (_, i) => ({ ...attempt, id: String(i), current: i === 7 })) }, now, isRTL: false };
+        let nodes = elements(f.render(props));
+        assert.equal(nodes.filter(n => n.props?.['data-outcome']).length, 4);
+        nodes.find(n => n.type === 'button' && n.props['aria-expanded'] === false).props.onClick();
+        nodes = elements(f.render(props));
+        assert.equal(nodes.filter(n => n.props?.['data-outcome']).length, 8);
+    });
+    test(`overdue accepted pickup stays distinct from delivery and exposes its controls (${lang})`, () => {
+        let opened = 0;
+        const f = componentHarness(new URL('./DispatchOrderCard.tsx', import.meta.url), {
+            'react-router-dom': { Link: 'a' }, 'react-i18next': { useTranslation: () => ({ t }) }, './dispatch-timeline': clocks,
+            '../../../utils/time-format': { formatClock: value => value },
+        });
+        const nodes = elements(f.render({ order: { ...order, pickupOverdue: true, pickupCutoff: deadline, matching: { ...matching, state: 'assigned', tripId: 'trip' } }, now, isRTL: false, canAssign: true, onTripControls: () => opened++ }));
+        assert(nodes.some(n => n.props?.children === strings.timeline.pickupOverdue));
+        nodes.find(n => n.type === 'button' && n.props.children === strings.timeline.managePickup).props.onClick();
+        assert.equal(opened, 1);
+        assert(!nodes.some(n => n.props?.children === strings.timeline.delivered));
+    });
+    test(`cancelled orders never imply driver confirmation or completed delivery (${lang})`, () => {
+        const f = componentHarness(new URL('./DispatchOrderCard.tsx', import.meta.url), {
+            'react-router-dom': { Link: 'a' }, 'react-i18next': { useTranslation: () => ({ t }) }, './dispatch-timeline': clocks,
+        });
+        const nodes = elements(f.render({ order: { ...order, orderStatus: 'cancelled', matching: { ...matching, state: 'complete' } }, now, isRTL: false, canAssign: false }));
+        assert(!nodes.some(n => n.props?.className === 'dispatch-fulfilment-strip'));
+    });
+}
+test('one visible-page poll supplies all cards; ticks do not request data, and cleanup cancels updates', async () => {
+    const intervals = new Map(), handlers = new Map(); let reads = 0;
+    const result = { data: { orders: [order], settings: { enabled: true, configured: true }, serverNow: new Date(now).toISOString() }, meta: { page: 1, total: 1, totalPages: 1 } };
+    const document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} };
+    const f = componentHarness(new URL('./DispatchOrderWorkspace.tsx', import.meta.url), {
+        'react-i18next': { useTranslation: () => ({ t: key => key }) }, 'react-router-dom': { Link: 'a' },
+        '../../../contexts/AuthContext': { useAuth: () => ({ user: { role: 'store_owner' }, hasPermission: () => true }) },
+        '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: false }) },
+        '../../../types/user-role': { UserRole: { STORE_OWNER: 'store_owner' } }, '../../../types/permissions': { Permissions: {} },
+        '../../notification/live/dashboard-events': { ORDERS_CHANGED_EVENT: 'orders-changed' },
+        './dispatch.api': { dispatchApi: { orderTimeline: async () => { reads++; return result; } } },
+    }, [], 'default', { AbortController, document, window: { setInterval: (fn, ms) => { intervals.set(ms, fn); return ms; }, clearInterval: id => intervals.delete(id), addEventListener: (n, fn) => handlers.set(n, fn), removeEventListener: n => handlers.delete(n) } });
+    f.render({ onTrips() {} }); await f.effects();
+    assert.equal(reads, 1);
+    intervals.get(1000)(); assert.equal(reads, 1);
+    document.visibilityState = 'hidden'; intervals.get(5000)(); assert.equal(reads, 1);
+    document.visibilityState = 'visible'; handlers.get('orders-changed')(); await new Promise(resolve => setImmediate(resolve)); assert.equal(reads, 2);
+    const nodes = elements(f.render({ onTrips() {} }));
+    assert(nodes.some(n => n.props?.order?.orderId === 'order'));
+    f.unmount(); assert.equal(intervals.size, 0); assert.equal(handlers.size, 0);
+});
+test('order timeline requests are paginated and preserve abort signals', async () => {
+    const calls = []; const signal = {};
+    const { dispatchApi } = load('./dispatch.api.ts', { '../../../services/api': { default: { get: async (...args) => { calls.push(args); return { data: { data: { orders: [] }, meta: { total: 0 } } }; } } } });
+    const page = await dispatchApi.orderTimeline(2, 'history', signal);
+    assert.equal(calls[0][0], '/dispatch/store/orders'); assert.equal(calls[0][1].params.page, 2); assert.equal(calls[0][1].params.limit, 20); assert.equal(calls[0][1].params.status, 'history'); assert.equal(calls[0][1].signal, signal); assert.equal(page.meta.total, 0);
+});
+
+test('an account or branch change hides the old timeline before the next response arrives', async () => {
+    let user = { id: 'one', storeId: 'store-one', role: 'store_owner', branchId: 'branch-one' };
+    let next = { ...order, orderId: 'old-order' };
+    const f = componentHarness(new URL('./DispatchOrderWorkspace.tsx', import.meta.url), {
+        'react-i18next': { useTranslation: () => ({ t: key => key }) }, 'react-router-dom': { Link: 'a' },
+        '../../../contexts/AuthContext': { useAuth: () => ({ user, hasPermission: () => true }) },
+        '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: false }) },
+        '../../../types/user-role': { UserRole: { STORE_OWNER: 'store_owner' } }, '../../../types/permissions': { Permissions: {} },
+        '../../notification/live/dashboard-events': { ORDERS_CHANGED_EVENT: 'orders-changed' },
+        './dispatch.api': { dispatchApi: { orderTimeline: async () => ({ data: { orders: [next], settings: {}, serverNow: new Date().toISOString() }, meta: { page: 1, total: 1, totalPages: 1 } }) } },
+    }, [], 'default', { AbortController, document: { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} }, window: { setInterval: () => 1, clearInterval() {}, addEventListener() {}, removeEventListener() {} } });
+    f.render({ onTrips() {} }); await f.effects();
+    assert(elements(f.render({ onTrips() {} })).some(n => n.props?.order?.orderId === 'old-order'));
+    user = { ...user, branchId: 'branch-two' }; next = { ...order, orderId: 'new-order' };
+    assert(!elements(f.render({ onTrips() {} })).some(n => n.props?.order?.orderId === 'old-order'));
+    await f.effects();
+    assert(elements(f.render({ onTrips() {} })).some(n => n.props?.order?.orderId === 'new-order'));
+    f.unmount();
+});

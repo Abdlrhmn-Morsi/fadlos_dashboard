@@ -130,7 +130,7 @@ test('workspace loads canonical trip data and recovers conflict state without re
         '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: false }) },
         '../../../types/user-role': { UserRole: { STORE_OWNER: 'store_owner' } },
         './dispatch.api': { dispatchApi: { trips: async () => { reads++; return { data: workspace, meta: { totalPages: 1 } }; }, match: async () => { matches++; throw { response: { status: 409 } }; } } },
-    }, [], 'default', { window: { setInterval: () => 1, clearInterval() {}, addEventListener() {}, removeEventListener() {} }, document: { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} } });
+    }, [], 'DispatchTripsWorkspace', { window: { setInterval: () => 1, clearInterval() {}, addEventListener() {}, removeEventListener() {} }, document: { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} } });
     f.render(); await f.effects();
     let nodes = elements(f.render());
     assert.equal(reads, 1);
@@ -200,7 +200,7 @@ function recoveryWorkspace(role, grants, api = {}) {
         '../../../types/permissions': { Permissions: { ORDERS_UPDATE: 'orders.update', ORDERS_ASSIGN_DRIVER: 'orders.assign_driver' } },
         './RecoverOrderAction': { default: 'recovery' },
         './dispatch.api': { dispatchApi: api },
-    }, [result, false]);
+    }, [result, false], 'DispatchTripsWorkspace');
 }
 
 test('only owners or staff with both permissions can reprepare unreserved exception orders', () => {

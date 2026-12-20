@@ -46,8 +46,32 @@ export interface DispatchOrderAssignment {
     dispatchTripId?: string | null;
     dispatch?: { assigned: boolean; pickedUp: boolean; phase: 'reserved' | 'pickup_open' | 'delivering' | 'closed' };
 }
+export interface DispatchDriverIdentity { id: string; name: string | null; avatarUrl: string | null; driverType: string }
+export interface DispatchAttempt {
+    id: string; tripId: string; kind: string; driver: DispatchDriverIdentity | null; driverType: string;
+    outcome: string; offeredAt: string; deadline: string | null; respondedAt: string | null;
+    current: boolean; problem: string | null; released: boolean;
+}
+export interface DispatchOrderTimeline {
+    orderId: string; orderNumber: string; orderStatus: string;
+    branch: { id: string; name: string; nameAr?: string } | null;
+    destination: { town: string | null; townAr: string | null; place: string | null; placeAr: string | null };
+    matching: OrderDispatchStatus; attempts: DispatchAttempt[];
+    currentDriver: DispatchDriverIdentity | null; nextCandidate: DispatchDriverIdentity | null;
+    pickupCutoff: string | null; pickupOverdue: boolean;
+    searchEndedAt: string | null;
+    estimatedReadyAt: string | null; pickedUpAt: string | null;
+}
+export interface DispatchTimelinePage {
+    data: { orders: DispatchOrderTimeline[]; settings: DispatchSettings; serverNow: string };
+    meta: { page: number; total: number; totalPages: number };
+}
 const payload = <T,>(body: T | { data: T }): T => body && typeof body === 'object' && 'data' in body ? body.data : body;
 export const dispatchApi = {
+    orderTimeline: async (page = 1, status = 'active', signal?: AbortSignal): Promise<DispatchTimelinePage> => {
+        const body = (await api.get('/dispatch/store/orders', { params: { page, limit: 20, status }, signal })).data;
+        return { data: payload<DispatchTimelinePage['data']>(body), meta: body.meta };
+    },
     orderStatus: async (id: string, signal?: AbortSignal) => payload<OrderDispatchStatus>((await api.get(`/dispatch/store/orders/${encodeURIComponent(id)}/status`, { signal })).data),
     settings: async () => payload<DispatchSettings>((await api.get('/dispatch/store/settings')).data),
     saveSettings: async (settings: Partial<Omit<DispatchSettings, 'configured' | 'capacity'>>) => payload<DispatchSettings>((await api.patch('/dispatch/store/settings', settings)).data),

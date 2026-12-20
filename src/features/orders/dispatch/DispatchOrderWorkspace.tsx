@@ -1,0 +1,94 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { RefreshCw, Settings2, Route, Truck, Clock3, AlertTriangle, ListOrdered } from 'lucide-react';
+import { useAuth } from '../../../contexts/AuthContext';
+import { useLanguage } from '../../../contexts/LanguageContext';
+import { UserRole } from '../../../types/user-role';
+import { Permissions } from '../../../types/permissions';
+import { ORDERS_CHANGED_EVENT } from '../../notification/live/dashboard-events';
+import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
+import { dispatchApi, type DispatchTimelinePage } from './dispatch.api';
+import DispatchOrderCard from './DispatchOrderCard';
+import './dispatch.css';
+
+export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => void }) {
+    const { t } = useTranslation('orders');
+    const { user, hasPermission } = useAuth();
+    const { isRTL } = useLanguage();
+    const scopeKey = [user?.id, user?.storeId, user?.branchId].join(':');
+    const resultScope = useRef(scopeKey);
+    const canAssign = user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.ORDERS_ASSIGN_DRIVER);
+    const canRecover = canAssign && (user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.ORDERS_UPDATE));
+    const [result, setResult] = useState<DispatchTimelinePage | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
+    const [pending, setPending] = useState(false);
+    const [page, setPage] = useState(1);
+    const [status, setStatus] = useState('active');
+    const [now, setNow] = useState(Date.now());
+    const offset = useRef(0);
+    const busy = useRef(false);
+    const refreshRef = useRef<() => void>(() => {});
+    useEffect(() => {
+        let active = true;
+        let reading = false;
+        const controller = new AbortController();
+        const load = async (quiet = false) => {
+            if (reading || !active) return;
+            reading = true;
+            if (!quiet) setLoading(true);
+            try {
+                const next = await dispatchApi.orderTimeline(page, status, controller.signal);
+                if (!active) return;
+                offset.current = Date.parse(next.data.serverNow) - Date.now();
+                setNow(Date.now() + offset.current);
+                resultScope.current = scopeKey;
+                setResult(next); setError('');
+            } catch { if (active) setError(t('timeline.refreshError')); }
+            finally { reading = false; if (active) setLoading(false); }
+        };
+        setResult(null); setError('');
+        refreshRef.current = () => void load(true);
+        void load();
+        const refresh = () => { if (document.visibilityState === 'visible' && !busy.current) void load(true); };
+        const poll = window.setInterval(refresh, 5000);
+        const tick = window.setInterval(() => { if (document.visibilityState === 'visible') setNow(Date.now() + offset.current); }, 1000);
+        window.addEventListener('focus', refresh);
+        window.addEventListener('online', refresh);
+        window.addEventListener(ORDERS_CHANGED_EVENT, refresh);
+        document.addEventListener('visibilitychange', refresh);
+        return () => { active = false; controller.abort(); window.clearInterval(poll); window.clearInterval(tick); window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh); window.removeEventListener(ORDERS_CHANGED_EVENT, refresh); document.removeEventListener('visibilitychange', refresh); };
+    }, [page, status, t, scopeKey]);
+    const mutate = useCallback(async (action: () => Promise<unknown>) => {
+        if (busy.current) return;
+        busy.current = true; setPending(true); setError(''); setNotice('');
+        try { await action(); setNotice(t('dispatch.updated')); }
+        catch { setError(t('dispatch.actionError')); }
+        finally { busy.current = false; setPending(false); refreshRef.current(); }
+    }, [t]);
+    const data = resultScope.current === scopeKey ? result?.data : null;
+    const waiting = data?.orders.filter(order => order.attempts.some(attempt => attempt.current)).length || 0;
+    const attention = data?.orders.filter(order => order.pickupOverdue || (order.matching.state === 'needs_attention' && !(order.matching.reason === 'response_expired' && order.attempts.some(attempt => attempt.current)))).length || 0;
+    return <main className="workspace-page dispatch-page dispatch-order-workspace" dir={isRTL ? 'rtl' : 'ltr'}>
+        <header className="dispatch-heading"><div><h1 className="workspace-page-title">{t('dispatch.title')}</h1><p className="dispatch-muted">{t('timeline.subtitle')}</p></div><div className="dispatch-actions">
+            {user?.role === UserRole.STORE_OWNER && <Link className="workspace-button workspace-button-secondary" to="/store-settings?tab=dispatch"><Settings2 size={16} aria-hidden="true" />{t('dispatch.board.settings')}</Link>}
+            <button type="button" className="workspace-button workspace-button-secondary" disabled={pending || loading} onClick={() => refreshRef.current()}><RefreshCw size={16} aria-hidden="true" />{t('dispatch.refresh')}</button>
+        </div></header>
+        {error && <p role="alert" className="dispatch-warning">{error}</p>}
+        {notice && <p role="status" className="dispatch-notice">{notice}</p>}
+        {result && data && <>
+            <section className="workspace-panel dispatch-overview" aria-label={t('dispatch.summary')}>
+                <div className="dispatch-control-strip"><div className="dispatch-running-summary"><Route size={20} aria-hidden="true" /><span className="dispatch-state">{t(data.settings.enabled ? 'dispatch.enabled' : 'dispatch.disabled')}</span><span className="dispatch-muted">{t('timeline.serverUpdates')}</span></div><button type="button" className="workspace-button workspace-button-primary" disabled={!canAssign || pending || !data.settings.enabled || !data.settings.configured} onClick={() => void mutate(() => dispatchApi.match())}>{t('dispatch.matchNow')}</button></div>
+                <div className="dispatch-metrics">{[{ key: 'orders', count: result.meta.total, Icon: ListOrdered }, { key: 'waiting', count: waiting, Icon: Clock3 }, { key: 'attention', count: attention, Icon: AlertTriangle }].map(({ key, count, Icon }) => <div key={key}><Icon size={20} aria-hidden="true" /><span className="dispatch-metric-label">{t(`timeline.metrics.${key}`)}{key !== 'orders' && <small className="dispatch-muted">{t('dispatch.board.thisPage')}</small>}</span><strong><bdi>{count}</bdi></strong></div>)}</div>
+            </section>
+        </>}
+        <div className="dispatch-list-heading"><div role="group" aria-label={t('timeline.orderFilter')} className="dispatch-filter">{['active', 'history'].map(value => <button type="button" key={value} aria-pressed={status === value} disabled={pending || loading} onClick={() => { setStatus(value); setPage(1); }}>{t(`timeline.filters.${value}`)}</button>)}</div><button type="button" className="workspace-button workspace-button-secondary" onClick={onTrips}><Truck size={16} aria-hidden="true" />{t('timeline.tripControls')}</button></div>
+        {loading ? <LoadingSkeleton /> : result && data && <>
+            <div className="dispatch-orders-board">{data.orders.map(order => <DispatchOrderCard key={order.orderId} order={order} onTripControls={onTrips} searchWindowMinutes={data.settings.searchWindowMinutes} now={now} isRTL={isRTL} canAssign={canAssign} canRecover={canRecover} pending={pending} onChanged={() => refreshRef.current()} onReprepare={(id, minutes, reason) => mutate(() => dispatchApi.reprepare(id, minutes, reason))} />)}</div>
+            {!data.orders.length && <div className="workspace-panel dispatch-empty"><Route size={22} aria-hidden="true" /><div><h2>{t('timeline.empty')}</h2><p className="dispatch-muted">{t('timeline.emptyHelp')}</p></div></div>}
+            {result.meta.totalPages > 1 && <nav className="dispatch-pagination" aria-label={t('dispatch.pagination')}><button type="button" className="workspace-button workspace-button-secondary" disabled={page <= 1 || pending} onClick={() => setPage(value => value - 1)}>{t('dispatch.previous')}</button><bdi>{page} / {result.meta.totalPages}</bdi><button type="button" className="workspace-button workspace-button-secondary" disabled={page >= result.meta.totalPages || pending} onClick={() => setPage(value => value + 1)}>{t('dispatch.next')}</button></nav>}
+        </>}
+    </main>;
+}
