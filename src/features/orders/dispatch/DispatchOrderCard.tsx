@@ -9,9 +9,9 @@ import DispatchCustomerSummary from './DispatchCustomerSummary';
 import DispatchSearchActions from './DispatchSearchActions';
 import RecoverOrderAction from './RecoverOrderAction';
 
-export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRecover, pending, onChanged, onReprepare, searchWindowMinutes, onTripControls, canViewCustomer = false }: {
+export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRecover, pending, onChanged, onReprepare, searchWindowMinutes, onTripControls, canViewCustomer = false, canViewCustomerDetails = false, canViewDriverDetails = false }: {
     order: DispatchOrderTimeline; now: number; isRTL: boolean; canAssign: boolean; canRecover: boolean;
-    searchWindowMinutes?: number; onTripControls?: () => void; canViewCustomer?: boolean;
+    searchWindowMinutes?: number; onTripControls?: () => void; canViewCustomer?: boolean; canViewCustomerDetails?: boolean; canViewDriverDetails?: boolean;
     pending: boolean; onChanged: () => void;
     onReprepare: (id: string, minutes: number, reason: string) => Promise<void>;
 }) {
@@ -31,7 +31,7 @@ export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRec
     return <article className="workspace-panel dispatch-order-card" data-state={matching.state} aria-labelledby={`dispatch-order-${order.orderId}`}>
         <header className="dispatch-order-heading">
             <div className="dispatch-order-reference"><h2 id={`dispatch-order-${order.orderId}`}><ReceiptText size={16} aria-hidden="true" /><Link to={`/orders/${encodeURIComponent(order.orderId)}`}><bdi>{order.orderNumber}</bdi></Link></h2><div className="dispatch-order-context" dir={isRTL ? 'rtl' : 'ltr'}>{order.branch && <span><Store size={12} aria-hidden="true" />{isRTL ? order.branch.nameAr || order.branch.name : order.branch.name}</span>}{(town || place) && <span><MapPin size={12} aria-hidden="true" />{[town, place].filter(Boolean).join(' · ')}</span>}<span className="dispatch-food-state"><PackageCheck size={12} aria-hidden="true" />{t(`timeline.statuses.${order.orderStatus}`, { defaultValue: order.orderStatus })}</span></div></div>
-            <DispatchCustomerSummary customer={order.customer} canView={canViewCustomer} isRTL={isRTL} />
+            <DispatchCustomerSummary customer={order.customer} canView={canViewCustomer} canOpenDetails={canViewCustomerDetails} isRTL={isRTL} />
             <div className="dispatch-order-live" dir={isRTL ? 'rtl' : 'ltr'}>
                 <span className="dispatch-order-state" role="status" aria-atomic="true"><Icon size={13} aria-hidden="true" />{t(label)}<span className="sr-only"> {order.attempts.find(attempt => attempt.current)?.driver?.name || order.currentDriver?.name || ''}</span></span>
                 {searching && matching.searchDeadline && <div className="dispatch-round-clock"><span>{t(remaining === 0 ? 'timeline.searchDeadlineReached' : 'timeline.searchEndsIn')}</span><bdi role="timer" aria-label={t('timeline.searchEndsIn')}>{durationClock(remaining)}</bdi><small title={t('timeline.searchWindow')}>/ <bdi>{durationClock(window)}</bdi><span className="sr-only"> {t('timeline.searchWindow')}</span></small>{window && remaining !== null ? <span className="dispatch-inline-progress" role="progressbar" aria-label={t('timeline.searchEndsIn')} aria-valuemin={0} aria-valuemax={window} aria-valuenow={Math.min(window, remaining)}><span style={{ transform: `scaleX(${Math.min(1, remaining / window)})` }} /></span> : null}</div>}
@@ -42,13 +42,13 @@ export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRec
         </header>
         {explain && <p className="dispatch-order-hint"><Icon size={13} aria-hidden="true" />{queued ? t('timeline.queuedHelp') : checking ? t('timeline.checkingHint') : t(matching.state === 'needs_attention' ? `matching.reasons.${matching.reason}` : `timeline.help.${matching.state}`, { defaultValue: t('matching.reviewHelp') })}</p>}
         {order.pickupOverdue && <p role="status" className="dispatch-pickup-alert"><AlertTriangle size={15} aria-hidden="true" /><strong>{t('timeline.pickupOverdue')}</strong>{t('timeline.pickupReview')}</p>}
-        <DispatchDriverTimeline order={order} now={now} isRTL={isRTL} />
+        <DispatchDriverTimeline canViewDriverDetails={canViewDriverDetails} order={order} now={now} isRTL={isRTL} />
         <footer className="dispatch-order-actions">
             {assigned && <div className="dispatch-fulfilment-strip"><span data-done="true"><CheckCircle2 size={14} aria-hidden="true" />{t('timeline.driverAssigned')}</span><ArrowRight size={12} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /><span data-done={!!order.pickedUpAt}><PackageCheck size={14} aria-hidden="true" />{t(order.pickedUpAt ? 'timeline.pickedUp' : 'timeline.awaitingPickup')}</span><ArrowRight size={12} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /><span data-done={order.orderStatus === 'delivered'}>{t(order.orderStatus === 'delivered' ? 'timeline.delivered' : 'timeline.deliveryPending')}</span></div>}
             <DispatchSearchActions data={matching} canAssign={canAssign} pending={pending} onChanged={onChanged} />
             {canRecover && matching.reason === 'pickup_cutoff' && !matching.tripId && <RecoverOrderAction orderId={order.orderId} exceptionId={order.orderId} pending={pending} onRecover={onReprepare} />}
             {canAssign && matching.tripId && !order.pickedUpAt && onTripControls && <button type="button" className="workspace-button workspace-button-secondary" onClick={onTripControls}>{t('timeline.managePickup')}</button>}
-            <Link className="dispatch-text-link" to={`/orders/${encodeURIComponent(order.orderId)}`}>{t('dispatch.viewOrder')}<ArrowRight size={13} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /></Link>
+            <Link className="workspace-button workspace-button-secondary dispatch-open-order" to={`/orders/${encodeURIComponent(order.orderId)}`}><ReceiptText size={15} aria-hidden="true" />{t('dispatch.viewOrder')}<ArrowRight size={13} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /></Link>
         </footer>
     </article>;
 }

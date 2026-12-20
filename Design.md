@@ -721,8 +721,8 @@ Accepted orders keep their pickup deadline visible. A passed pickup cutoff adds 
 Remove the undifferentiated historical alert pile from the default view; explain
 current blockers on their orders instead. Counters identify page-scoped values.
 
-Use compact horizontal steps on desktop and connected vertical steps on phones.
-New steps fade in gently and timer bars transition; reduced motion removes both.
+Use compact horizontal steps with contained scrolling on phones.
+New steps enter with small transform transitions; reduced motion removes motion.
 One visible-page poll refreshes twenty orders every five seconds; one local timer
 ticks the page without making network calls. Shared order-change events also refresh
 the page. Hidden tabs stop refresh/ticks, and errors retain content with a visible
@@ -731,11 +731,11 @@ stale-state warning. Keyboard focus stays stable during background refreshes.
 ### Compact driver rail and customer context — 20 December 2026
 
 Keep the order reference physically left-aligned in English and Arabic. Align the
-customer snapshot name/phone in the middle and status/search clock at the trailing
+customer snapshot name/avatar in the middle and status/search clock at the trailing
 edge of a three-column equal-width header grid. Align the reference, customer
-name and status to the same top row; align the status and clock to the right edge. Customer contacts follow the existing order-view
+name and status to the same top row; align the status and clock to the right edge. Customer identity follows the existing order-view
 permission; assignment-only staff see a restricted indication. Use snapshot data,
-not a newly fetched mutable customer profile, and never expose customer email/PIN.
+with a minimal batched public-avatar lookup; never expose customer phone/email/PIN.
 
 Each driver is a compact connected node, not a tall nested card. Use a 28px avatar
 (photo or initials), a name/type line, a semantic outcome chip and one short time
@@ -745,7 +745,7 @@ previous responses and the non-binding next candidate. On narrow screens the rai
 scrolls horizontally with visible keyboard focus; new active offers align at the
 logical start within the rail without scrolling the page. Group equal 180px driver
 slots at the row start (right in Arabic, left in English), with start-aligned
-contents and short connecting bars. Do not stretch a few drivers across the row.
+contents, 48px gaps (32px on phones) and longer connecting bars. Do not stretch a few drivers across the row.
 Header geometry and equal driver slots create symmetry without large empty surfaces.
 
 Use green/mint for acceptance, soft red for decline, amber for missed responses,
@@ -757,3 +757,19 @@ attempts and fill with elapsed response time for the current offer; a full bar
 never infers acceptance or timeout without a server result. Countdown bars animate
 scaleX without changing layout. Reduced motion removes the motion and smooth scrolling; local
 clock updates still make no network requests.
+
+
+### Dispatch detail navigation — 20 December 2026
+
+Customer summary shows only an avatar and snapshot name as one compact identity.
+Use the real public avatar when available, with initials after missing/broken images.
+Customer identities link to the existing client detail page only with CLIENTS_VIEW;
+driver avatar/name rows link to the existing driver page only with
+DELIVERY_DRIVERS_VIEW. Store owners retain access. Unknown identities or missing
+IDs stay plain text; view restrictions never become misleading clickable controls.
+Driver detail links preserve the dispatch workspace as the return location.
+
+Open order uses a compact 36px secondary button with a receipt icon and directional
+arrow, consistent rounded corners, subtle hover and a 2px keyboard focus outline.
+Keep the action in the footer without changing the three equal header columns or
+the start-aligned driver rail.

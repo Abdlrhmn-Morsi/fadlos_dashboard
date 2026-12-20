@@ -576,6 +576,8 @@
     "notSent": "لم يُرسل بعد",
     "candidateShortHint": "يُراجع التوفر",
     "customerRestricted": "بيانات العميل مقيّدة",
-    "customerUnavailable": "بيانات العميل غير متاحة"
+    "customerUnavailable": "بيانات العميل غير متاحة",
+    "viewDriverDetails": "عرض تفاصيل المندوب {{name}}",
+    "viewCustomerDetails": "عرض تفاصيل العميل {{name}}"
 }
 }

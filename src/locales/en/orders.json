@@ -580,6 +580,8 @@
     "notSent": "Not sent",
     "candidateShortHint": "Availability rechecked",
     "customerRestricted": "Customer details restricted",
-    "customerUnavailable": "Customer details unavailable"
+    "customerUnavailable": "Customer details unavailable",
+    "viewDriverDetails": "View driver {{name}}",
+    "viewCustomerDetails": "View customer {{name}}"
 }
 }

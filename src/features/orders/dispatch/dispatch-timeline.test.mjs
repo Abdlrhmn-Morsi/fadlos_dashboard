@@ -144,16 +144,41 @@ test('an account or branch change hides the old timeline before the next respons
 for (const lang of ['en', 'ar']) {
     const strings = JSON.parse(readFileSync(new URL(`../../../locales/${lang}/orders.json`, import.meta.url)));
     const t = key => key.split('.').reduce((value, part) => value?.[part], strings) || key;
-    test(`customer summary respects permission and uses a callable snapshot phone (${lang})`, () => {
-        const app = componentHarness(new URL('./DispatchCustomerSummary.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) } });
-        const props = { customer: { name: 'Snapshot Customer', phone: '+20 100 000 0000' }, canView: true, isRTL: lang === 'ar' };
+    test(`customer summary links one avatar/name identity, hides phone and respects both permissions (${lang})`, () => {
+        const app = componentHarness(new URL('./DispatchCustomerSummary.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) }, 'react-router-dom': { Link: 'a' } });
+        const props = { customer: { id: 'customer/id', name: 'Snapshot Customer', avatarUrl: '/customer.png', phone: '+20 100 000 0000' }, canView: true, canOpenDetails: true, isRTL: lang === 'ar' };
         let nodes = elements(app.render(props));
         assert(nodes.some(node => node.props?.children === 'Snapshot Customer'));
-        assert.equal(nodes.find(node => node.type === 'a').props.href, 'tel:+201000000000');
+        assert.equal(nodes.find(node => node.type === 'a').props.to, '/clients/customer%2Fid');
+        assert(!nodes.some(node => node.props?.href?.startsWith('tel:')));
+        assert(!nodes.some(node => node.props?.children === props.customer.phone));
+        const image = nodes.find(node => node.type === 'img');
+        assert.equal(image.props.src, '/customer.png');
+        image.props.onError();
+        nodes = elements(app.render(props));
+        assert(!nodes.some(node => node.type === 'img'));
+        assert(nodes.some(node => node.props?.children === 'SC'));
+        nodes = elements(app.render({ ...props, canOpenDetails: false }));
+        assert(!nodes.some(node => node.type === 'a'));
+        assert(nodes.some(node => node.props?.children === 'Snapshot Customer'));
         nodes = elements(app.render({ ...props, canView: false }));
         assert(!nodes.some(node => node.props?.children === 'Snapshot Customer'));
         assert(!nodes.some(node => node.type === 'a'));
         assert(nodes.some(node => node.props?.children === strings.timeline.customerRestricted));
+        nodes = elements(app.render({ ...props, customer: { ...props.customer, id: null } }));
+        assert(!nodes.some(node => node.type === 'a'));
+    });
+    test(`driver identities navigate with the dispatch return route only when permitted (${lang})`, () => {
+        const app = componentHarness(new URL('./DispatchDriverTimeline.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) }, 'react-router-dom': { Link: 'a' } }, [], 'DriverIdentity');
+        const props = { driver: { ...attempt.driver, id: 'driver/id' }, subtitle: 'Freelancer', canViewDetails: true };
+        let nodes = elements(app.render(props));
+        const link = nodes.find(node => node.type === 'a');
+        assert.equal(link.props.to, '/delivery-drivers/driver%2Fid');
+        assert.equal(link.props.state.from, '/orders/dispatch');
+        nodes = elements(app.render({ ...props, canViewDetails: false }));
+        assert(!nodes.some(node => node.type === 'a'));
+        nodes = elements(app.render({ ...props, driver: null }));
+        assert(!nodes.some(node => node.type === 'a'));
     });
     test(`offer detail disclosure keeps timestamps separate from compact driver outcomes (${lang})`, () => {
         const app = componentHarness(new URL('./DispatchDriverTimeline.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) }, './dispatch-timeline': clocks, '../../../utils/time-format': { formatClock: value => value } });

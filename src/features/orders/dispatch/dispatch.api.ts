@@ -54,7 +54,7 @@ export interface DispatchAttempt {
 }
 export interface DispatchOrderTimeline {
     orderId: string; orderNumber: string; orderStatus: string;
-    customer?: { name: string | null; phone: string | null } | null;
+    customer?: { id: string | null; name: string | null; avatarUrl: string | null } | null;
     branch: { id: string; name: string; nameAr?: string } | null;
     destination: { town: string | null; townAr: string | null; place: string | null; placeAr: string | null };
     matching: OrderDispatchStatus; attempts: DispatchAttempt[];

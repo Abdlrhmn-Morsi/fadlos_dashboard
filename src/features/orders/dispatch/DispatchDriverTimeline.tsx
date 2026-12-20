@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, Clock3, X, UserRound, ArrowRight, AlertTriangle, ChevronDown, ListFilter } from 'lucide-react';
 import type { DispatchOrderTimeline, DispatchDriverIdentity } from './dispatch.api';
@@ -10,7 +12,13 @@ function DriverAvatar({ driver }: { driver: DispatchDriverIdentity | null }) {
     const initials = driver?.name?.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase();
     return <span className="dispatch-attempt-avatar" aria-hidden="true">{driver?.avatarUrl && !failed ? <img src={driver.avatarUrl} alt="" onError={() => setFailed(true)} /> : initials ? <span>{initials}</span> : <UserRound size={16} />}</span>;
 }
-export default function DispatchDriverTimeline({ order, now, isRTL }: { order: DispatchOrderTimeline; now: number; isRTL: boolean }) {
+export function DriverIdentity({ driver, subtitle, result, canViewDetails, fallbackName }: { driver: DispatchDriverIdentity | null; subtitle: string; result?: ReactNode; canViewDetails: boolean; fallbackName?: string }) {
+    const { t } = useTranslation('orders');
+    const name = driver?.name || fallbackName || t('timeline.unknownDriver');
+    const identity = <><span className="dispatch-attempt-symbol"><DriverAvatar driver={driver} />{result}</span><div><strong title={driver?.name || undefined}>{name}</strong><small>{subtitle}</small></div></>;
+    return driver?.id && canViewDetails ? <Link className="dispatch-attempt-identity dispatch-identity-link" to={`/delivery-drivers/${encodeURIComponent(driver.id)}`} state={{ from: '/orders/dispatch' }} aria-label={t('timeline.viewDriverDetails', { name })}>{identity}</Link> : <div className="dispatch-attempt-identity">{identity}</div>;
+}
+export default function DispatchDriverTimeline({ order, now, isRTL, canViewDriverDetails = false }: { order: DispatchOrderTimeline; now: number; isRTL: boolean; canViewDriverDetails?: boolean }) {
     const { t } = useTranslation('orders');
     const rail = useRef<HTMLOListElement>(null);
     const activeId = order.attempts.find(attempt => attempt.current)?.id || order.attempts.at(-1)?.id;
@@ -56,7 +64,7 @@ export default function DispatchDriverTimeline({ order, now, isRTL }: { order: D
                 const outcome = attempt.kind === 'assignment' && pending ? 'timeline.awaitingConfirmation' : attempt.kind === 'assignment' && attempt.outcome === 'withdrawn' ? 'timeline.assignmentWithdrawn' : `timeline.outcomes.${attempt.outcome}`;
                 return <li key={attempt.id} data-outcome={attempt.outcome} data-current={attempt.current} aria-current={attempt.current ? 'step' : undefined}>
                     {(index < attempts.length - 1 || searching) && <span className="dispatch-driver-connector" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></span>}
-                    <div className="dispatch-attempt-identity"><span className="dispatch-attempt-symbol"><DriverAvatar driver={attempt.driver} /><span className="dispatch-attempt-result" key={attempt.outcome}><Icon size={10} aria-hidden="true" /></span></span><div><strong title={attempt.driver?.name || undefined}>{attempt.driver?.name || t('timeline.unknownDriver')}</strong><small>{t(attempt.driverType === 'STORE_DRIVER' ? 'dispatch.storeDriver' : 'dispatch.freelancer')}</small></div></div>
+                    <DriverIdentity driver={attempt.driver} canViewDetails={canViewDriverDetails} subtitle={t(attempt.driverType === 'STORE_DRIVER' ? 'dispatch.storeDriver' : 'dispatch.freelancer')} result={<span className="dispatch-attempt-result" key={attempt.outcome}><Icon size={10} aria-hidden="true" /></span>} />
                     <span className="dispatch-attempt-outcome" key={`outcome-${attempt.outcome}`}><Icon size={12} aria-hidden="true" />{t(outcome, { defaultValue: t('timeline.outcomes.closed') })}</span>
                     {attempt.current && pending ? <div className="dispatch-response-clock">
                         <span className="sr-only">{t(seconds === 0 ? 'timeline.checkingResponse' : 'timeline.responseRemaining')}</span>
@@ -69,7 +77,7 @@ export default function DispatchDriverTimeline({ order, now, isRTL }: { order: D
                 </li>;
             })}
             {searching && <li className="dispatch-next-candidate">
-                <div className="dispatch-attempt-identity"><span className="dispatch-attempt-symbol"><DriverAvatar driver={order.nextCandidate} /></span><div><strong>{order.nextCandidate?.name || t('timeline.recheckingDrivers')}</strong><small>{t('timeline.nextCandidate')}</small></div></div>
+                <DriverIdentity driver={order.nextCandidate} fallbackName={t('timeline.recheckingDrivers')} canViewDetails={canViewDriverDetails} subtitle={t('timeline.nextCandidate')} />
                 <span className="dispatch-attempt-outcome"><ArrowRight size={12} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" />{t('timeline.notSent')}</span>
                 <small className="dispatch-attempt-time">{t('timeline.candidateShortHint')}</small>
             </li>}
