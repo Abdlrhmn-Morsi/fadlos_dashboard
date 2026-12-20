@@ -3,7 +3,7 @@ import test from 'node:test';
 import { componentHarness } from '../../../test-utils/component-harness.mjs';
 
 const wait = () => new Promise(resolve => setTimeout(resolve, 240));
-function fixture() {
+function fixture(storage = new Map()) {
     let user = { id: 'account-one', role: 'store_owner' };
     let rows = [{ id: 'old', title: 'Old', type: 'order', createdAt: new Date(Date.now() - 60000).toISOString() }];
     let rejectAudio = false;
@@ -30,7 +30,7 @@ function fixture() {
         '../live/notification-alerts': { claimNotificationAlert: async (account, id) => { const key = account + id; if (claims.has(key)) return false; claims.add(key); return true; } },
         '../push/dashboard-push': { observeDashboardPush: (_user, event) => { callbacks.push = event; return () => calls.push(['stop-push']); } },
         '../../../services/api': { default: { get: async (path, config) => { calls.push([path, config]); return path.endsWith('unread-count') ? { data: { data: { unreadCount: rows.length } } } : { data: { data: rows } }; } } },
-    }, [], 'NotificationProvider', { document: doc, Audio });
+    }, [], 'NotificationProvider', { document: doc, Audio, localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) } });
     const render = () => app.render({ children: null }).props.value;
     return { app, render, calls, alerts, callbacks, doc, setRows: value => rows = value, setUser: value => user = value, rejectAudio: value => rejectAudio = value };
 }
@@ -72,4 +72,36 @@ test('notification arrival detection uses server timestamps rather than the brow
     f.setRows([{id:'new-server-time',title:'New despite clock difference',type:'order',createdAt:'2020-01-01T00:01:00Z'}]);
     f.callbacks.event({kind:'notification.created',id:'new-server-time'}); await wait();
     assert.deepEqual(f.alerts,['New despite clock difference']); f.app.unmount();
+});
+
+test('turning sound off survives new arrivals and reloads, while inbox updates continue', async () => {
+    const storage = new Map();
+    const f = fixture(storage); f.render(); await f.app.effects();
+    await f.render().enableNotificationSound();
+    f.render().disableNotificationSound();
+    assert.equal(f.render().soundEnabled, false);
+    const plays = f.calls.filter(c => c[0] === 'audio').length;
+    f.setRows([{ id: 'muted-new', title: 'Muted order', type: 'order', createdAt: new Date(Date.now() + 10).toISOString() }]);
+    f.callbacks.event({ kind: 'notification.created', id: 'muted-new' }); await wait();
+    assert.deepEqual(f.alerts, ['Muted order']);
+    assert.equal(f.calls.filter(c => c[0] === 'audio').length, plays);
+    assert.equal(f.render().unreadCount, 1);
+    f.app.unmount();
+    const reloaded = fixture(storage); reloaded.render(); await reloaded.app.effects();
+    reloaded.setRows([{ id: 'after-reload', title: 'Still muted', createdAt: new Date(Date.now() + 10).toISOString() }]);
+    reloaded.callbacks.push(); await wait();
+    assert.equal(reloaded.calls.filter(c => c[0] === 'audio').length, 0);
+    await reloaded.render().enableNotificationSound();
+    assert.equal(reloaded.render().soundEnabled, true);
+    assert.equal(storage.size, 0);
+    reloaded.app.unmount();
+});
+test('a late playback result cannot turn sound back on after muting', async () => {
+    const f = fixture(); f.render(); await f.app.effects();
+    const playback = f.render().enableNotificationSound();
+    f.render().disableNotificationSound();
+    await playback;
+    assert.equal(f.render().soundEnabled, false);
+    assert.equal(f.render().isAudioBlocked, false);
+    f.app.unmount();
 });

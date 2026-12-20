@@ -57,6 +57,7 @@ interface NotificationContextType {
     isAudioBlocked: boolean;
     soundEnabled: boolean;
     enableNotificationSound: () => Promise<void>;
+    disableNotificationSound: () => void;
     activeFilters: any;
 }
 
@@ -77,6 +78,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     const inboxRevision = useRef(0);
     const countRevision = useRef(0);
     const audioRef = useRef<HTMLAudioElement | null>(null);
+    const soundMuted = useRef(false);
+    const audioRevision = useRef(0);
     const [browserPushState, setBrowserPushState] =
         useState<BrowserPushState>('unavailable');
     const navigate = useNavigate();
@@ -159,19 +162,33 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     }, [fetchUnreadCount, setCache]);
 
     const playNotificationSound = useCallback(async (soundPath = '/notification_sound.mp3') => {
+        if (soundMuted.current) return;
         const account = accountRef.current;
+        const revision = ++audioRevision.current;
         try {
             if (!audioRef.current) audioRef.current = new Audio(soundPath);
             else if (!audioRef.current.src.endsWith(soundPath)) audioRef.current.src = soundPath;
             audioRef.current.currentTime = 0;
             await audioRef.current.play();
-            if (accountRef.current === account) { setSoundEnabled(true); setIsAudioBlocked(false); }
+            if (accountRef.current === account && revision === audioRevision.current && !soundMuted.current) { setSoundEnabled(true); setIsAudioBlocked(false); }
         } catch {
-            if (accountRef.current === account) { setSoundEnabled(false); setIsAudioBlocked(true); }
+            if (accountRef.current === account && revision === audioRevision.current && !soundMuted.current) { setSoundEnabled(false); setIsAudioBlocked(true); }
         }
     }, []);
-    // Called directly from the visible button/bell gesture, before any asynchronous work.
-    const enableNotificationSound = useCallback(() => playNotificationSound('/notification_sound_order.mp3'), [playNotificationSound]);
+    // Keep playback in the switch/test gesture so browsers can unlock audio.
+    const enableNotificationSound = useCallback(() => {
+        soundMuted.current = false;
+        try { localStorage.removeItem(`fadlos.sound.muted.${accountRef.current}`); } catch { /* Session-only when storage is unavailable. */ }
+        return playNotificationSound('/notification_sound_order.mp3');
+    }, [playNotificationSound]);
+    const disableNotificationSound = useCallback(() => {
+        soundMuted.current = true;
+        ++audioRevision.current;
+        audioRef.current?.pause();
+        setSoundEnabled(false);
+        setIsAudioBlocked(false);
+        try { localStorage.setItem(`fadlos.sound.muted.${accountRef.current}`, 'true'); } catch { /* Keep the current session muted. */ }
+    }, []);
 
     const markAsRead = async (id: string) => {
         const account = accountRef.current;
@@ -214,6 +231,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         setNotifications([]); setUnreadCount(0); setIsLoading(false);
         setSoundEnabled(false); setIsAudioBlocked(false);
         const userId = authUser?.id;
+        try { soundMuted.current = !!userId && localStorage.getItem(`fadlos.sound.muted.${userId}`) === 'true'; } catch { soundMuted.current = false; }
         if (!userId) return;
         let alive = true;
         let running = false;
@@ -273,6 +291,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         return () => {
             alive = false; ++inboxRevision.current; ++countRevision.current;
             stopEvents(); stopPush(); if (timer) clearTimeout(timer);
+            ++audioRevision.current;
             audioRef.current?.pause(); audioRef.current = null;
         };
     }, [authUser?.id, filterKey, i18n.language, navigate]);
@@ -299,6 +318,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
                 isAudioBlocked,
                 soundEnabled,
                 enableNotificationSound,
+                disableNotificationSound,
                 activeFilters: memoizedFilters,
             }}
         >

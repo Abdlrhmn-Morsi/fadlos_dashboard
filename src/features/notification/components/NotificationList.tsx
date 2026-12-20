@@ -12,6 +12,9 @@ import {
     UserPlus,
     Info,
     BellOff,
+    Bell,
+    Volume2,
+    Play,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useNavigate } from 'react-router-dom';
@@ -45,6 +48,7 @@ export const NotificationList = () => {
         soundEnabled,
         isAudioBlocked,
         enableNotificationSound,
+        disableNotificationSound,
         enableBrowserPush,
         disableBrowserPush,
     } = useNotification();
@@ -125,35 +129,29 @@ export const NotificationList = () => {
                 </button>
             </div>
 
-            <div className="p-4 border-b border-gray-100 dark:border-slate-800">
-                {isAudioBlocked && <p role="status" className="workspace-help-text mb-2">{t('dashboard:notificationAudio.blocked')}</p>}
-                <button type="button" className="workspace-button min-h-11 w-full" onClick={() => void enableNotificationSound()}>{t(soundEnabled ? 'dashboard:notificationAudio.test' : 'dashboard:notificationAudio.enable')}</button>
-            </div>
-            {browserPushState !== 'unavailable' && (
-                <div className="p-4 border-b border-gray-100 dark:border-slate-800">
-                    <p role="status" className="workspace-help-text mb-2">
-                        {t(`dashboard:browserPush.${browserPushState}`)}
-                    </p>
-                    {browserPushState !== 'blocked' && (
-                        <button
-                            type="button"
-                            className="workspace-button min-h-11 w-full"
-                            disabled={browserPushState === 'pending'}
-                            onClick={() =>
-                                void (browserPushState === 'enabled'
-                                    ? disableBrowserPush()
-                                    : enableBrowserPush())
-                            }
-                        >
-                            {t(
-                                browserPushState === 'enabled'
-                                    ? 'dashboard:browserPush.disable'
-                                    : 'dashboard:browserPush.enable',
-                            )}
-                        </button>
-                    )}
+            <div className="dashboard-notification-controls">
+                <div className="dashboard-notification-setting">
+                    <Volume2 size={17} aria-hidden="true" />
+                    <span id="notification-sound-label">{t('dashboard:notificationControls.sound')}</span>
+                    <button type="button" className="dashboard-notification-test" disabled={!soundEnabled} onClick={() => void enableNotificationSound()} aria-label={t('dashboard:notificationAudio.test')} title={t('dashboard:notificationAudio.test')}>
+                        <Play size={14} aria-hidden="true" />
+                    </button>
+                    <button type="button" role="switch" aria-checked={soundEnabled} aria-labelledby="notification-sound-label" aria-describedby={isAudioBlocked ? 'notification-sound-help' : undefined} className="dashboard-notification-switch" onClick={() => soundEnabled ? disableNotificationSound() : void enableNotificationSound()}>
+                        <span className="dashboard-notification-switch-state">{t(`dashboard:notificationControls.${soundEnabled ? 'on' : 'off'}`)}</span>
+                        <span className="dashboard-notification-switch-track" aria-hidden="true"><span /></span>
+                    </button>
                 </div>
-            )}
+                {isAudioBlocked && <p id="notification-sound-help" role="status" className="dashboard-notification-help">{t('dashboard:notificationControls.soundBlocked')}</p>}
+                <div className="dashboard-notification-setting">
+                    <Bell size={17} aria-hidden="true" />
+                    <span id="notification-browser-label">{t('dashboard:notificationControls.browser')}</span>
+                    <button type="button" role="switch" aria-checked={browserPushState === 'enabled'} aria-labelledby="notification-browser-label" aria-describedby={['blocked', 'failed', 'unavailable'].includes(browserPushState) ? 'notification-browser-help' : undefined} disabled={['pending', 'blocked', 'unavailable'].includes(browserPushState)} className="dashboard-notification-switch" onClick={() => void (browserPushState === 'enabled' ? disableBrowserPush() : enableBrowserPush())}>
+                        <span className="dashboard-notification-switch-state">{t(`dashboard:notificationControls.${browserPushState === 'enabled' ? 'on' : browserPushState === 'pending' ? 'pending' : 'off'}`)}</span>
+                        <span className="dashboard-notification-switch-track" aria-hidden="true"><span /></span>
+                    </button>
+                </div>
+                {['blocked', 'failed', 'unavailable'].includes(browserPushState) && <p id="notification-browser-help" role="status" className="dashboard-notification-help">{t(`dashboard:notificationControls.${browserPushState}`)}</p>}
+            </div>
 
             <div className="max-h-96 overflow-y-auto">
                 {isLoading && displayNotifications.length === 0 ? (

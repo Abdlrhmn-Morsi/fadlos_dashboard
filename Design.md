@@ -1,6 +1,6 @@
 # Fadlos dashboard design
 
-Updated: 19 December 2026
+Updated: 20 December 2026
 
 ## Purpose and audience
 
@@ -57,7 +57,7 @@ Collapsed navigation icons are centered in their buttons and aligned with the ra
 
 Premium/locked buttons share the same start-aligned label column and vertical centering as ordinary navigation links. Their crown sits in the trailing grid column, centered vertically; RTL mirrors this arrangement. In the collapsed rail, the crown and label are hidden while the main icon remains centered. Locked actions continue to open the subscription page.
 
-Notifications use the same neutral surfaces and accent language. The dropdown has a visible close action, an unread count, a meaningful empty state, and Escape/outside-click dismissal. On small screens it spans the available viewport width. The sign-out dialog uses a concise explanation and clear cancel/confirm choices.
+Notifications use the same neutral surfaces and accent language. Sound and browser alerts use compact labeled switches with explicit On/Off states. A small test-sound action sits next to the sound switch. Turning sound off pauses playback and remembers the choice for that account in this browser. Off, blocked or unavailable alert states appear beside the bell as a slim, single-line status chip that opens the panel. When both are off, use “Alerts off” with the detailed states in its accessible label and tooltip; below 360px retain the crossed-out icon and accessible label. Avoid stacked labels and an enclosing warning box; opening the panel does not enable alerts. Blocked browser permission points to site settings. The dropdown has a visible close action, an unread count, a meaningful empty state, and Escape/outside-click dismissal. On small screens it spans the available viewport width. The sign-out dialog uses a concise explanation and clear cancel/confirm choices.
 
 Confirmation/status symbols are horizontally centered in the shared dialog body. Logout uses a native dialog centered on both viewport axes, with a centered red logout symbol, centered “Log out?” title and explicit account-logout message, a neutral Cancel action, and a red Log out action. Arabic carries the same meaning. The cancel action receives initial focus; native focus trapping and Escape dismissal remain available. Portrait/landscape layouts retain viewport margins and 44px action targets. Layout changes do not submit plan updates or change the logout endpoint.
 

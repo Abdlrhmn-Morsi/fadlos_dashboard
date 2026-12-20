@@ -320,5 +320,22 @@
   "failed": "Notifications could not be enabled. Please try again.",
   "enable": "Enable browser notifications",
   "disable": "Turn off browser notifications"
+},
+  "notificationControls": {
+    "alertsOff": "Alerts off",
+    "sound": "Sound",
+    "browser": "Browser notifications",
+    "on": "On",
+    "off": "Off",
+    "pending": "Enabling…",
+    "soundOff": "Sound off",
+    "notificationsOff": "Notifications off",
+    "notificationsBlocked": "Notifications blocked",
+    "notificationsUnavailable": "Notifications unavailable",
+    "openSettings": "Open notification settings",
+    "soundBlocked": "Sound is blocked. Turn it on to retry.",
+    "blocked": "Allow notifications in your browser’s site settings.",
+    "failed": "Could not enable notifications. Try again.",
+    "unavailable": "Browser notifications are unavailable here."
 }
 }

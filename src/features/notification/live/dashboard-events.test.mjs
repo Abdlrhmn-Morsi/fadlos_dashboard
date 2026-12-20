@@ -63,7 +63,51 @@ for (const lang of ['en', 'ar']) {
             '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: lang === 'ar' }) },
             'react-i18next': { useTranslation: () => ({ t: key => key.replace('dashboard:', '').split('.').reduce((o, k) => o?.[k], translations) || key }) },
         }, [], 'NotificationList');
-        const button = elements(app.render()).find(n => n.type === 'button' && n.props.children === translations.notificationAudio.enable);
+        const button = elements(app.render()).find(n => n.type === 'button' && n.props.role === 'switch' && n.props['aria-labelledby'] === 'notification-sound-label');
         assert(button); button.props.onClick(); assert.equal(enabled, 1);
+    });
+}
+
+for (const lang of ['en', 'ar']) {
+    const translations = JSON.parse(readFileSync(new URL(`../../../locales/${lang}/dashboard.json`, import.meta.url), 'utf8'));
+    const t = key => key.replace('dashboard:', '').split('.').reduce((o, k) => o?.[k], translations) || key;
+    test(`off indicators open settings without enabling anything (${lang})`, () => {
+        const opens = [];
+        const state = { unreadCount: 6, soundEnabled: false, browserPushState: 'blocked', showNotificationList: false, setShowNotificationList: value => opens.push(value) };
+        const app = componentHarness(new URL('../components/NotificationBadge.tsx', import.meta.url), {
+            '../context/NotificationContext': { useNotification: () => state },
+            'react-i18next': { useTranslation: () => ({ t }) },
+        }, [], 'NotificationBadge');
+        let nodes = elements(app.render());
+        const warning = nodes.find(n => n.type === 'button' && n.props.className === 'dashboard-notification-warning');
+        assert(warning); warning.props.onClick(); assert.deepEqual(opens, [true]);
+        assert(warning.props['aria-label'].includes(translations.notificationControls.soundOff));
+        assert(warning.props['aria-label'].includes(translations.notificationControls.notificationsBlocked));
+        assert(nodes.some(n => n.props?.children === translations.notificationControls.alertsOff));
+        state.soundEnabled = true; state.browserPushState = 'enabled';
+        nodes = elements(app.render());
+        assert(!nodes.some(n => n.props?.className === 'dashboard-notification-warning'));
+        assert(nodes.some(n => n.props?.id === 'dashboard-unread-count'));
+    });
+    test(`switches turn alerts off and blocked permission remains explained (${lang})`, () => {
+        let muted = 0, disabled = 0;
+        const state = { notifications: [], showNotificationList: true, soundEnabled: true, browserPushState: 'enabled', disableNotificationSound: () => muted++, disableBrowserPush: () => disabled++ };
+        const app = componentHarness(new URL('../components/NotificationList.tsx', import.meta.url), {
+            'react-router-dom': { useNavigate: () => () => {} },
+            '../context/NotificationContext': { useNotification: () => state },
+            '../../../contexts/AuthContext': { useAuth: () => ({ hasPermission: () => false }) },
+            '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: lang === 'ar' }) },
+            'react-i18next': { useTranslation: () => ({ t }) },
+        }, [], 'NotificationList');
+        let switches = elements(app.render()).filter(n => n.props?.role === 'switch');
+        assert.equal(switches.length, 2);
+        assert(switches.every(n => n.props['aria-checked']));
+        switches.forEach(n => n.props.onClick()); assert.equal(muted, 1); assert.equal(disabled, 1);
+        state.browserPushState = 'blocked';
+        switches = elements(app.render()).filter(n => n.props?.role === 'switch');
+        assert(switches[1].props.disabled); assert.equal(switches[1].props['aria-checked'], false);
+        assert(elements(app.render()).some(n => n.props?.id === switches[1].props['aria-describedby'] && n.props.children === translations.notificationControls.blocked));
+        state.browserPushState = 'pending';
+        assert(elements(app.render()).find(n => n.props?.['aria-labelledby'] === 'notification-browser-label').props.disabled);
     });
 }

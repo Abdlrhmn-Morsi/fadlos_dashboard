@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell } from 'lucide-react';
+import { Bell, BellOff, VolumeX } from 'lucide-react';
 import { useNotification } from '../context/NotificationContext';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
@@ -9,38 +9,36 @@ export const NotificationBadge = () => {
         unreadCount,
         showNotificationList,
         setShowNotificationList,
-        isAudioBlocked,
-        enableNotificationSound,
+        soundEnabled,
+        browserPushState,
     } = useNotification();
+    const browserWarning = ['disabled', 'blocked', 'failed', 'unavailable'].includes(browserPushState);
+    const browserLabel = browserPushState === 'blocked' ? 'notificationsBlocked' : browserPushState === 'unavailable' ? 'notificationsUnavailable' : 'notificationsOff';
     const { t } = useTranslation(['common', 'dashboard']);
 
+    const details = [!soundEnabled && t('dashboard:notificationControls.soundOff'), browserWarning && t(`dashboard:notificationControls.${browserLabel}`)].filter(Boolean).join(' · ');
+    const statusLabel = !soundEnabled && browserWarning ? 'alertsOff' : browserWarning ? browserLabel : 'soundOff';
+    const StatusIcon = browserWarning ? BellOff : VolumeX;
+
     return (
-        <div className="relative">
+        <div className="dashboard-notification-toolbar">
             <button
                 type="button"
                 className={
                     'workspace-button ' +
                     (clsx(
                         'dashboard-notification-trigger relative p-2 text-slate-600 dark:text-slate-500 hover:text-primary transition-colors',
-                        isAudioBlocked && 'text-primary',
                     ) || '')
                 }
-                onClick={() => { if (isAudioBlocked) void enableNotificationSound(); setShowNotificationList(!showNotificationList); }}
-                title={
-                    isAudioBlocked
-                        ? t('dashboard:workspace.notificationSounds')
-                        : t('notifications')
-                }
+                onClick={() => setShowNotificationList(!showNotificationList)}
+                title={t('notifications')}
                 aria-describedby="dashboard-unread-count"
                 aria-expanded={showNotificationList}
                 aria-controls="dashboard-notifications"
             >
                 <span className="sr-only">{t('notifications')}</span>
                 <Bell
-                    className={clsx(
-                        'h-[18px] w-[18px]',
-                        isAudioBlocked && 'text-red-500',
-                    )}
+                    className="h-[18px] w-[18px]"
                     aria-hidden="true"
                 />
                 {unreadCount > 0 && (
@@ -55,6 +53,22 @@ export const NotificationBadge = () => {
                     </span>
                 )}
             </button>
+            {(!soundEnabled || browserWarning) && (
+                <button
+                    type="button"
+                    className="dashboard-notification-warning"
+                    aria-controls="dashboard-notifications"
+                    aria-expanded={showNotificationList}
+                    aria-label={`${t('dashboard:notificationControls.openSettings')}: ${details}`}
+                    onClick={() => setShowNotificationList(true)}
+                    title={details}
+                >
+                    <span className="dashboard-notification-warning-content" aria-hidden="true">
+                        <StatusIcon size={13} />
+                        <span className="dashboard-notification-warning-label">{t(`dashboard:notificationControls.${statusLabel}`)}</span>
+                    </span>
+                </button>
+            )}
             <span id="dashboard-unread-count" className="sr-only" role="status" aria-live="polite" aria-atomic="true">{unreadCount > 0 ? t('dashboard:notificationAudio.unread', { count: unreadCount }) : ''}</span>
         </div>
     );
