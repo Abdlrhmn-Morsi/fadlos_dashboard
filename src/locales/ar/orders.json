@@ -570,6 +570,12 @@
     "pickupOverdue": "انتهى موعد الاستلام.",
     "pickupReview": "راجع التحضير والاستلام.",
     "managePickup": "الاستلام وإعادة الإسناد",
-    "driverAssigned": "المندوب المُسند"
+    "driverAssigned": "المندوب المُسند",
+    "emptyHistoryHelp": "تظهر هنا سجلات التوزيع السابقة.",
+    "details": "تفاصيل العروض",
+    "notSent": "لم يُرسل بعد",
+    "candidateShortHint": "يُراجع التوفر",
+    "customerRestricted": "بيانات العميل مقيّدة",
+    "customerUnavailable": "بيانات العميل غير متاحة"
 }
 }

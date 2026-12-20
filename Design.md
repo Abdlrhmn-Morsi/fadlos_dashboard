@@ -727,3 +727,33 @@ One visible-page poll refreshes twenty orders every five seconds; one local time
 ticks the page without making network calls. Shared order-change events also refresh
 the page. Hidden tabs stop refresh/ticks, and errors retain content with a visible
 stale-state warning. Keyboard focus stays stable during background refreshes.
+
+### Compact driver rail and customer context — 20 December 2026
+
+Keep the order reference physically left-aligned in English and Arabic. Align the
+customer snapshot name/phone in the middle and status/search clock at the trailing
+edge of a three-column equal-width header grid. Align the reference, customer
+name and status to the same top row; align the status and clock to the right edge. Customer contacts follow the existing order-view
+permission; assignment-only staff see a restricted indication. Use snapshot data,
+not a newly fetched mutable customer profile, and never expose customer email/PIN.
+
+Each driver is a compact connected node, not a tall nested card. Use a 28px avatar
+(photo or initials), a name/type line, a semantic outcome chip and one short time
+line. The current driver keeps MM:SS remaining / actual maximum beneath the name.
+Show detailed sent/recorded timestamps in an explicit Offer details section. Keep
+previous responses and the non-binding next candidate. On narrow screens the rail
+scrolls horizontally with visible keyboard focus; new active offers align at the
+logical start within the rail without scrolling the page. Group equal 180px driver
+slots at the row start (right in Arabic, left in English), with start-aligned
+contents and short connecting bars. Do not stretch a few drivers across the row.
+Header geometry and equal driver slots create symmetry without large empty surfaces.
+
+Use green/mint for acceptance, soft red for decline, amber for missed responses,
+and cobalt for the active offer; text/icons always carry the same meaning. Keep
+illustration to the empty state. Compact inline metrics replace the tall overview.
+Use 220–260ms transform transitions for new nodes, outcome changes and details,
+with one decorative active-driver beacon. Connecting bars retain completed
+attempts and fill with elapsed response time for the current offer; a full bar
+never infers acceptance or timeout without a server result. Countdown bars animate
+scaleX without changing layout. Reduced motion removes the motion and smooth scrolling; local
+clock updates still make no network requests.

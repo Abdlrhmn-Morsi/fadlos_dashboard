@@ -19,6 +19,7 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
     const scopeKey = [user?.id, user?.storeId, user?.branchId].join(':');
     const resultScope = useRef(scopeKey);
     const canAssign = user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.ORDERS_ASSIGN_DRIVER);
+    const canViewCustomer = user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.ORDERS_VIEW);
     const canRecover = canAssign && (user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.ORDERS_UPDATE));
     const [result, setResult] = useState<DispatchTimelinePage | null>(null);
     const [loading, setLoading] = useState(true);
@@ -72,7 +73,7 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
     const waiting = data?.orders.filter(order => order.attempts.some(attempt => attempt.current)).length || 0;
     const attention = data?.orders.filter(order => order.pickupOverdue || (order.matching.state === 'needs_attention' && !(order.matching.reason === 'response_expired' && order.attempts.some(attempt => attempt.current)))).length || 0;
     return <main className="workspace-page dispatch-page dispatch-order-workspace" dir={isRTL ? 'rtl' : 'ltr'}>
-        <header className="dispatch-heading"><div><h1 className="workspace-page-title">{t('dispatch.title')}</h1><p className="dispatch-muted">{t('timeline.subtitle')}</p></div><div className="dispatch-actions">
+        <header className="dispatch-heading"><div><h1 className="workspace-page-title">{t('dispatch.title')}</h1></div><div className="dispatch-actions">
             {user?.role === UserRole.STORE_OWNER && <Link className="workspace-button workspace-button-secondary" to="/store-settings?tab=dispatch"><Settings2 size={16} aria-hidden="true" />{t('dispatch.board.settings')}</Link>}
             <button type="button" className="workspace-button workspace-button-secondary" disabled={pending || loading} onClick={() => refreshRef.current()}><RefreshCw size={16} aria-hidden="true" />{t('dispatch.refresh')}</button>
         </div></header>
@@ -86,8 +87,8 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
         </>}
         <div className="dispatch-list-heading"><div role="group" aria-label={t('timeline.orderFilter')} className="dispatch-filter">{['active', 'history'].map(value => <button type="button" key={value} aria-pressed={status === value} disabled={pending || loading} onClick={() => { setStatus(value); setPage(1); }}>{t(`timeline.filters.${value}`)}</button>)}</div><button type="button" className="workspace-button workspace-button-secondary" onClick={onTrips}><Truck size={16} aria-hidden="true" />{t('timeline.tripControls')}</button></div>
         {loading ? <LoadingSkeleton /> : result && data && <>
-            <div className="dispatch-orders-board">{data.orders.map(order => <DispatchOrderCard key={order.orderId} order={order} onTripControls={onTrips} searchWindowMinutes={data.settings.searchWindowMinutes} now={now} isRTL={isRTL} canAssign={canAssign} canRecover={canRecover} pending={pending} onChanged={() => refreshRef.current()} onReprepare={(id, minutes, reason) => mutate(() => dispatchApi.reprepare(id, minutes, reason))} />)}</div>
-            {!data.orders.length && <div className="workspace-panel dispatch-empty"><Route size={22} aria-hidden="true" /><div><h2>{t('timeline.empty')}</h2><p className="dispatch-muted">{t('timeline.emptyHelp')}</p></div></div>}
+            <div className="dispatch-orders-board">{data.orders.map(order => <DispatchOrderCard key={order.orderId} order={order} canViewCustomer={canViewCustomer} onTripControls={onTrips} searchWindowMinutes={data.settings.searchWindowMinutes} now={now} isRTL={isRTL} canAssign={canAssign} canRecover={canRecover} pending={pending} onChanged={() => refreshRef.current()} onReprepare={(id, minutes, reason) => mutate(() => dispatchApi.reprepare(id, minutes, reason))} />)}</div>
+            {!data.orders.length && <div className="workspace-panel dispatch-empty"><svg className="dispatch-empty-illustration" viewBox="0 0 160 64" aria-hidden="true"><path d="M24 32H72Q96 32 96 20T136 20" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5"/><circle cx="24" cy="32" r="14"/><path d="M18 35v-9h12v9m-9 0v-5h6v5" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="96" cy="20" r="5"/><circle cx="136" cy="20" r="12"/><path d="m131 20 4 4 7-8" fill="none" stroke="currentColor" strokeWidth="2"/></svg><div><h2>{t('timeline.empty')}</h2><p className="dispatch-muted">{t(status === 'history' ? 'timeline.emptyHistoryHelp' : 'timeline.emptyHelp')}</p></div></div>}
             {result.meta.totalPages > 1 && <nav className="dispatch-pagination" aria-label={t('dispatch.pagination')}><button type="button" className="workspace-button workspace-button-secondary" disabled={page <= 1 || pending} onClick={() => setPage(value => value - 1)}>{t('dispatch.previous')}</button><bdi>{page} / {result.meta.totalPages}</bdi><button type="button" className="workspace-button workspace-button-secondary" disabled={page >= result.meta.totalPages || pending} onClick={() => setPage(value => value + 1)}>{t('dispatch.next')}</button></nav>}
         </>}
     </main>;

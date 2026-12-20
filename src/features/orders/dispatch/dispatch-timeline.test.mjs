@@ -25,6 +25,19 @@ test('elapsed clocks clamp at zero, preserve response windows and never infer an
     assert.equal(clocks.durationClock(null), '—');
     assert.equal(clocks.responseWindow(attempt.offeredAt, deadline), 120);
 });
+test('driver connectors preserve completed attempts and use elapsed response time without inventing a response', () => {
+    const app = componentHarness(new URL('./DispatchDriverTimeline.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t: key => key }) }, './dispatch-timeline': clocks, '../../../utils/time-format': { formatClock: value => value } });
+    const props = { order: { ...order, attempts: [{ ...attempt, id: 'declined', outcome: 'declined', current: false }, attempt] }, now, isRTL: false };
+    let nodes = elements(app.render(props));
+    let bars = nodes.filter(node => node.props?.className === 'dispatch-driver-connector');
+    assert.equal(bars.length, 2);
+    assert.equal(bars[0].props.children.props.style.transform, 'scaleX(1)');
+    assert.equal(bars[1].props.children.props.style.transform, 'scaleX(0.75)');
+    nodes = elements(app.render({ ...props, now: now + 120000 }));
+    bars = nodes.filter(node => node.props?.className === 'dispatch-driver-connector');
+    assert.equal(bars[1].props.children.props.style.transform, 'scaleX(1)');
+    assert(nodes.some(node => node.props?.['data-outcome'] === 'pending'));
+});
 for (const lang of ['en', 'ar']) {
     const strings = JSON.parse(readFileSync(new URL(`../../../locales/${lang}/orders.json`, import.meta.url)));
     const t = (key, values = {}) => {
@@ -127,3 +140,30 @@ test('an account or branch change hides the old timeline before the next respons
     assert(elements(f.render({ onTrips() {} })).some(n => n.props?.order?.orderId === 'new-order'));
     f.unmount();
 });
+
+for (const lang of ['en', 'ar']) {
+    const strings = JSON.parse(readFileSync(new URL(`../../../locales/${lang}/orders.json`, import.meta.url)));
+    const t = key => key.split('.').reduce((value, part) => value?.[part], strings) || key;
+    test(`customer summary respects permission and uses a callable snapshot phone (${lang})`, () => {
+        const app = componentHarness(new URL('./DispatchCustomerSummary.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) } });
+        const props = { customer: { name: 'Snapshot Customer', phone: '+20 100 000 0000' }, canView: true, isRTL: lang === 'ar' };
+        let nodes = elements(app.render(props));
+        assert(nodes.some(node => node.props?.children === 'Snapshot Customer'));
+        assert.equal(nodes.find(node => node.type === 'a').props.href, 'tel:+201000000000');
+        nodes = elements(app.render({ ...props, canView: false }));
+        assert(!nodes.some(node => node.props?.children === 'Snapshot Customer'));
+        assert(!nodes.some(node => node.type === 'a'));
+        assert(nodes.some(node => node.props?.children === strings.timeline.customerRestricted));
+    });
+    test(`offer detail disclosure keeps timestamps separate from compact driver outcomes (${lang})`, () => {
+        const app = componentHarness(new URL('./DispatchDriverTimeline.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) }, './dispatch-timeline': clocks, '../../../utils/time-format': { formatClock: value => value } });
+        const props = { order, now, isRTL: lang === 'ar' };
+        let nodes = elements(app.render(props));
+        const toggle = nodes.find(node => node.type === 'button' && node.props['aria-controls']?.startsWith('dispatch-response-details'));
+        assert.equal(toggle.props['aria-expanded'], false);
+        toggle.props.onClick();
+        nodes = elements(app.render(props));
+        assert.equal(nodes.find(node => node.props?.id === toggle.props['aria-controls']).props['aria-hidden'], false);
+        assert(nodes.some(node => node.props?.role === 'timer' && node.props.children === '00:30'));
+    });
+}

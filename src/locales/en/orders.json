@@ -521,6 +521,7 @@
     "deliveryPending": "Delivery pending",
     "empty": "No orders here",
     "emptyHelp": "Confirmed orders appear here before matching starts.",
+    "emptyHistoryHelp": "Past dispatch records appear here.",
     "outcomes": {
         "pending": "Awaiting reply",
         "accepted": "Accepted",
@@ -574,6 +575,11 @@
     "pickupOverdue": "Pickup deadline passed.",
     "pickupReview": "Review preparation and pickup.",
     "managePickup": "Pickup & reassignment",
-    "driverAssigned": "Assigned driver"
+    "driverAssigned": "Assigned driver",
+    "details": "Offer details",
+    "notSent": "Not sent",
+    "candidateShortHint": "Availability rechecked",
+    "customerRestricted": "Customer details restricted",
+    "customerUnavailable": "Customer details unavailable"
 }
 }
