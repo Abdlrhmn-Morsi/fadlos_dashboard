@@ -480,7 +480,7 @@
   "timeline": {
     "subtitle": "See every offer and driver response, order by order.",
     "serverUpdates": "Updates automatically",
-    "refreshError": "Updates are unavailable. Showing the last received state; refresh to retry.",
+    "refreshError": "Could not refresh orders. Try again.",
     "metrics": {
         "orders": "Orders",
         "waiting": "Awaiting a reply",
@@ -488,7 +488,7 @@
     },
     "orderFilter": "Filter dispatch orders",
     "filters": {
-        "active": "Active",
+        "active": "Open orders",
         "history": "History"
     },
     "backToOrders": "Order timeline",
@@ -520,8 +520,8 @@
     "delivered": "Delivered",
     "deliveryPending": "Delivery pending",
     "empty": "No orders here",
-    "emptyHelp": "Confirmed orders appear here before matching starts.",
-    "emptyHistoryHelp": "Past dispatch records appear here.",
+    "emptyHelp": "Unfinished orders appear here.",
+    "emptyHistoryHelp": "Finished dispatch orders appear here.",
     "outcomes": {
         "pending": "Awaiting reply",
         "accepted": "Accepted",
@@ -581,6 +581,22 @@
     "candidateShortHint": "Availability rechecked",
     "customerRestricted": "Customer details restricted",
     "customerUnavailable": "Customer details unavailable",
+    "searchFilters": "Dispatch order filters",
+    "searchLabel": "Search",
+    "searchCustomer": "Order ID or customer",
+    "searchOrder": "Order ID",
+    "orderStatusFilter": "Order status",
+    "allStatuses": "All statuses",
+    "orderDateFilter": "Order date",
+    "clearFilters": "Clear filters",
+    "openHelp": "Unfinished orders, including older orders that still need action.",
+    "historyHelp": "Delivered, cancelled and returned dispatch orders.",
+    "resultsRange": "{{from}}–{{to}} of {{total}} orders",
+    "pageCount": "Page {{page}} of {{pages}}",
+    "bottomPages": "Order pages below results",
+    "emptyFiltered": "No matching orders",
+    "emptyFilteredHelp": "Change or clear the filters.",
+    "emptyHistory": "No dispatch history yet",
     "viewDriverDetails": "View driver {{name}}",
     "viewCustomerDetails": "View customer {{name}}"
 }

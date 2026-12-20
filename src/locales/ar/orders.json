@@ -476,7 +476,7 @@
   "timeline": {
     "subtitle": "تابع كل عرض وردّ المندوب لكل طلب.",
     "serverUpdates": "تُحدّث تلقائيًا",
-    "refreshError": "التحديثات غير متاحة. نعرض آخر حالة وصلتنا؛ حدّث للمحاولة مجددًا.",
+    "refreshError": "تعذّر تحديث الطلبات. حاول مجددًا.",
     "metrics": {
         "orders": "الطلبات",
         "waiting": "بانتظار الرد",
@@ -484,7 +484,7 @@
     },
     "orderFilter": "تصفية طلبات التوزيع",
     "filters": {
-        "active": "النشطة",
+        "active": "الطلبات المفتوحة",
         "history": "السجل"
     },
     "backToOrders": "تتبّع الطلبات",
@@ -516,7 +516,7 @@
     "delivered": "تم التوصيل",
     "deliveryPending": "التوصيل لم يكتمل",
     "empty": "لا توجد طلبات هنا",
-    "emptyHelp": "تظهر الطلبات المؤكدة هنا قبل بدء المطابقة.",
+    "emptyHelp": "تظهر هنا الطلبات التي لم تنتهِ بعد.",
     "outcomes": {
         "pending": "بانتظار الرد",
         "accepted": "قَبِل العرض",
@@ -571,12 +571,28 @@
     "pickupReview": "راجع التحضير والاستلام.",
     "managePickup": "الاستلام وإعادة الإسناد",
     "driverAssigned": "المندوب المُسند",
-    "emptyHistoryHelp": "تظهر هنا سجلات التوزيع السابقة.",
+    "emptyHistoryHelp": "تظهر هنا طلبات التوزيع المنتهية.",
     "details": "تفاصيل العروض",
     "notSent": "لم يُرسل بعد",
     "candidateShortHint": "يُراجع التوفر",
     "customerRestricted": "بيانات العميل مقيّدة",
     "customerUnavailable": "بيانات العميل غير متاحة",
+    "searchFilters": "تصفية طلبات التوزيع",
+    "searchLabel": "بحث",
+    "searchCustomer": "رقم الطلب أو اسم العميل",
+    "searchOrder": "رقم الطلب",
+    "orderStatusFilter": "حالة الطلب",
+    "allStatuses": "كل الحالات",
+    "orderDateFilter": "تاريخ الطلب",
+    "clearFilters": "مسح التصفية",
+    "openHelp": "طلبات لم تنتهِ بعد، بما فيها الطلبات السابقة التي تحتاج متابعة.",
+    "historyHelp": "طلبات التوزيع المسلّمة والملغاة والمرتجعة.",
+    "resultsRange": "{{from}}–{{to}} من {{total}} طلب",
+    "pageCount": "الصفحة {{page}} من {{pages}}",
+    "bottomPages": "صفحات الطلبات أسفل النتائج",
+    "emptyFiltered": "لا توجد طلبات مطابقة",
+    "emptyFilteredHelp": "عدّل التصفية أو امسحها.",
+    "emptyHistory": "لا يوجد سجل توزيع بعد",
     "viewDriverDetails": "عرض تفاصيل المندوب {{name}}",
     "viewCustomerDetails": "عرض تفاصيل العميل {{name}}"
 }

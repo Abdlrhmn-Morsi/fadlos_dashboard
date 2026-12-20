@@ -10,6 +10,9 @@ import { ORDERS_CHANGED_EVENT } from '../../notification/live/dashboard-events';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import { dispatchApi, type DispatchTimelinePage } from './dispatch.api';
 import DispatchOrderCard from './DispatchOrderCard';
+import DispatchOrderFilters from './DispatchOrderFilters';
+import DispatchOrderPager from './DispatchOrderPager';
+import { defaultOrderFilters, timelineQuery, type DispatchOrderFilters as Filters } from './dispatch-order-filters';
 import './dispatch.css';
 
 export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => void }) {
@@ -17,7 +20,6 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
     const { user, hasPermission } = useAuth();
     const { isRTL } = useLanguage();
     const scopeKey = [user?.id, user?.storeId, user?.branchId].join(':');
-    const resultScope = useRef(scopeKey);
     const canAssign = user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.ORDERS_ASSIGN_DRIVER);
     const canViewDriverDetails = user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.DELIVERY_DRIVERS_VIEW);
     const canViewCustomerDetails = user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.CLIENTS_VIEW);
@@ -28,12 +30,20 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
     const [pending, setPending] = useState(false);
-    const [page, setPage] = useState(1);
-    const [status, setStatus] = useState('active');
+    const [query, setQuery] = useState<Filters>(defaultOrderFilters);
+    const [search, setSearch] = useState('');
+    const { page, status } = query;
+    const readKey = JSON.stringify([scopeKey, query]);
+    const resultScope = useRef(readKey);
     const [now, setNow] = useState(Date.now());
     const offset = useRef(0);
     const busy = useRef(false);
     const refreshRef = useRef<() => void>(() => {});
+    useEffect(() => {
+        if (search.trim() === query.search) return;
+        const timer = window.setTimeout(() => setQuery(previous => ({ ...previous, page: 1, search: search.trim() })), 350);
+        return () => window.clearTimeout(timer);
+    }, [search, query.search]);
     useEffect(() => {
         let active = true;
         let reading = false;
@@ -43,11 +53,16 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
             reading = true;
             if (!quiet) setLoading(true);
             try {
-                const next = await dispatchApi.orderTimeline(page, status, controller.signal);
+                const next = await dispatchApi.orderTimeline(timelineQuery(query), controller.signal);
                 if (!active) return;
+                const lastPage = Math.max(1, next.meta.totalPages);
+                if (page > lastPage) {
+                    setQuery(previous => previous === query ? { ...previous, page: lastPage } : previous);
+                    return;
+                }
                 offset.current = Date.parse(next.data.serverNow) - Date.now();
                 setNow(Date.now() + offset.current);
-                resultScope.current = scopeKey;
+                resultScope.current = readKey;
                 setResult(next); setError('');
             } catch { if (active) setError(t('timeline.refreshError')); }
             finally { reading = false; if (active) setLoading(false); }
@@ -63,7 +78,7 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
         window.addEventListener(ORDERS_CHANGED_EVENT, refresh);
         document.addEventListener('visibilitychange', refresh);
         return () => { active = false; controller.abort(); window.clearInterval(poll); window.clearInterval(tick); window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh); window.removeEventListener(ORDERS_CHANGED_EVENT, refresh); document.removeEventListener('visibilitychange', refresh); };
-    }, [page, status, t, scopeKey]);
+    }, [query, t, scopeKey, readKey, page]);
     const mutate = useCallback(async (action: () => Promise<unknown>) => {
         if (busy.current) return;
         busy.current = true; setPending(true); setError(''); setNotice('');
@@ -71,7 +86,11 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
         catch { setError(t('dispatch.actionError')); }
         finally { busy.current = false; setPending(false); refreshRef.current(); }
     }, [t]);
-    const data = resultScope.current === scopeKey ? result?.data : null;
+    const data = resultScope.current === readKey ? result?.data : null;
+    const changeFilters = (patch: Partial<Filters>) => setQuery(previous => ({ ...previous, ...patch, page: 1 }));
+    const changePage = (next: number) => { if (data && result && next !== page && next >= 1 && next <= Math.max(1, result.meta.totalPages)) setQuery(previous => ({ ...previous, page: next })); };
+    const filtered = Boolean(query.search || query.orderStatus || query.placedOn);
+    const pager = result && data ? <DispatchOrderPager page={page} limit={result.meta.limit ?? 20} total={result.meta.total} totalPages={result.meta.totalPages} count={data.orders.length} disabled={pending || loading} onPageChange={changePage} /> : null;
     const waiting = data?.orders.filter(order => order.attempts.some(attempt => attempt.current)).length || 0;
     const attention = data?.orders.filter(order => order.pickupOverdue || (order.matching.state === 'needs_attention' && !(order.matching.reason === 'response_expired' && order.attempts.some(attempt => attempt.current)))).length || 0;
     return <main className="workspace-page dispatch-page dispatch-order-workspace" dir={isRTL ? 'rtl' : 'ltr'}>
@@ -87,11 +106,12 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
                 <div className="dispatch-metrics">{[{ key: 'orders', count: result.meta.total, Icon: ListOrdered }, { key: 'waiting', count: waiting, Icon: Clock3 }, { key: 'attention', count: attention, Icon: AlertTriangle }].map(({ key, count, Icon }) => <div key={key}><Icon size={20} aria-hidden="true" /><span className="dispatch-metric-label">{t(`timeline.metrics.${key}`)}{key !== 'orders' && <small className="dispatch-muted">{t('dispatch.board.thisPage')}</small>}</span><strong><bdi>{count}</bdi></strong></div>)}</div>
             </section>
         </>}
-        <div className="dispatch-list-heading"><div role="group" aria-label={t('timeline.orderFilter')} className="dispatch-filter">{['active', 'history'].map(value => <button type="button" key={value} aria-pressed={status === value} disabled={pending || loading} onClick={() => { setStatus(value); setPage(1); }}>{t(`timeline.filters.${value}`)}</button>)}</div><button type="button" className="workspace-button workspace-button-secondary" onClick={onTrips}><Truck size={16} aria-hidden="true" />{t('timeline.tripControls')}</button></div>
+        <div className="dispatch-list-heading"><div role="group" aria-label={t('timeline.orderFilter')} className="dispatch-filter">{['active', 'history'].map(value => <button type="button" key={value} aria-pressed={status === value} disabled={pending} onClick={() => changeFilters({ status: value as Filters['status'], orderStatus: '' })}>{t(`timeline.filters.${value}`)}</button>)}</div><button type="button" className="workspace-button workspace-button-secondary" onClick={onTrips}><Truck size={16} aria-hidden="true" />{t('timeline.tripControls')}</button></div>
+        <DispatchOrderFilters filters={query} search={search} canSearchCustomer={canViewCustomer} disabled={pending} onSearch={setSearch} onChange={changeFilters} onClear={() => { setSearch(''); changeFilters({ search: '', orderStatus: '', placedOn: '' }); }} />
         {loading ? <LoadingSkeleton /> : result && data && <>
             <div className="dispatch-orders-board">{data.orders.map(order => <DispatchOrderCard key={order.orderId} order={order} canViewCustomer={canViewCustomer} canViewCustomerDetails={canViewCustomerDetails} canViewDriverDetails={canViewDriverDetails} onTripControls={onTrips} searchWindowMinutes={data.settings.searchWindowMinutes} now={now} isRTL={isRTL} canAssign={canAssign} canRecover={canRecover} pending={pending} onChanged={() => refreshRef.current()} onReprepare={(id, minutes, reason) => mutate(() => dispatchApi.reprepare(id, minutes, reason))} />)}</div>
-            {!data.orders.length && <div className="workspace-panel dispatch-empty"><svg className="dispatch-empty-illustration" viewBox="0 0 160 64" aria-hidden="true"><path d="M24 32H72Q96 32 96 20T136 20" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5"/><circle cx="24" cy="32" r="14"/><path d="M18 35v-9h12v9m-9 0v-5h6v5" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="96" cy="20" r="5"/><circle cx="136" cy="20" r="12"/><path d="m131 20 4 4 7-8" fill="none" stroke="currentColor" strokeWidth="2"/></svg><div><h2>{t('timeline.empty')}</h2><p className="dispatch-muted">{t(status === 'history' ? 'timeline.emptyHistoryHelp' : 'timeline.emptyHelp')}</p></div></div>}
-            {result.meta.totalPages > 1 && <nav className="dispatch-pagination" aria-label={t('dispatch.pagination')}><button type="button" className="workspace-button workspace-button-secondary" disabled={page <= 1 || pending} onClick={() => setPage(value => value - 1)}>{t('dispatch.previous')}</button><bdi>{page} / {result.meta.totalPages}</bdi><button type="button" className="workspace-button workspace-button-secondary" disabled={page >= result.meta.totalPages || pending} onClick={() => setPage(value => value + 1)}>{t('dispatch.next')}</button></nav>}
+            {!data.orders.length && <div className="workspace-panel dispatch-empty"><svg className="dispatch-empty-illustration" viewBox="0 0 160 64" aria-hidden="true"><path d="M24 32H72Q96 32 96 20T136 20" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5"/><circle cx="24" cy="32" r="14"/><path d="M18 35v-9h12v9m-9 0v-5h6v5" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="96" cy="20" r="5"/><circle cx="136" cy="20" r="12"/><path d="m131 20 4 4 7-8" fill="none" stroke="currentColor" strokeWidth="2"/></svg><div><h2>{t(filtered ? 'timeline.emptyFiltered' : status === 'history' ? 'timeline.emptyHistory' : 'timeline.empty')}</h2><p className="dispatch-muted">{t(filtered ? 'timeline.emptyFilteredHelp' : status === 'history' ? 'timeline.emptyHistoryHelp' : 'timeline.emptyHelp')}</p></div></div>}
+            {pager}
         </>}
     </main>;
 }

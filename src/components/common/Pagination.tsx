@@ -11,16 +11,21 @@ interface PaginationProps {
     totalPages: number;
     onPageChange: (page: number) => void;
     isLoading?: boolean;
+    alwaysVisible?: boolean;
+    ariaLabel?: string;
 }
 export function Pagination({
     currentPage,
     totalPages,
     onPageChange,
     isLoading = false,
+    alwaysVisible = false,
+    ariaLabel,
 }: PaginationProps) {
     const { isRTL } = useLanguage();
     const { t } = useTranslation('common');
-    if (totalPages <= 1) return null;
+    if (totalPages <= 1 && !alwaysVisible) return null;
+    totalPages = Math.max(1, totalPages);
     const count = Math.min(5, totalPages);
     const start = Math.max(
         1,
@@ -33,7 +38,7 @@ export function Pagination({
     return (
         <nav
             className="workspace-pagination"
-            aria-label={t('workspace.pagination')}
+            aria-label={ariaLabel || t('workspace.pagination')}
         >
             <button
                 type="button"

@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Clock3, MapPin, Store, CheckCircle2, AlertTriangle, PackageCheck, ReceiptText, ArrowRight } from 'lucide-react';
+import { Clock3, MapPin, Store, CheckCircle2, AlertTriangle, PackageCheck, ReceiptText, ArrowRight, CalendarDays } from 'lucide-react';
 import type { DispatchOrderTimeline } from './dispatch.api';
 import { durationClock, remainingSeconds, responseWindow, searchingStates } from './dispatch-timeline';
-import { formatClock } from '../../../utils/time-format';
+import { formatClock, formatTimestamp } from '../../../utils/time-format';
 import DispatchDriverTimeline from './DispatchDriverTimeline';
 import DispatchCustomerSummary from './DispatchCustomerSummary';
 import DispatchSearchActions from './DispatchSearchActions';
@@ -30,7 +30,7 @@ export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRec
     const explain = queued || ['needs_attention', 'off', 'unconfigured', 'waiting_preparation'].includes(matching.state);
     return <article className="workspace-panel dispatch-order-card" data-state={matching.state} aria-labelledby={`dispatch-order-${order.orderId}`}>
         <header className="dispatch-order-heading">
-            <div className="dispatch-order-reference"><h2 id={`dispatch-order-${order.orderId}`}><ReceiptText size={16} aria-hidden="true" /><Link to={`/orders/${encodeURIComponent(order.orderId)}`}><bdi>{order.orderNumber}</bdi></Link></h2><div className="dispatch-order-context" dir={isRTL ? 'rtl' : 'ltr'}>{order.branch && <span><Store size={12} aria-hidden="true" />{isRTL ? order.branch.nameAr || order.branch.name : order.branch.name}</span>}{(town || place) && <span><MapPin size={12} aria-hidden="true" />{[town, place].filter(Boolean).join(' · ')}</span>}<span className="dispatch-food-state"><PackageCheck size={12} aria-hidden="true" />{t(`timeline.statuses.${order.orderStatus}`, { defaultValue: order.orderStatus })}</span></div></div>
+            <div className="dispatch-order-reference"><h2 id={`dispatch-order-${order.orderId}`}><ReceiptText size={16} aria-hidden="true" /><Link to={`/orders/${encodeURIComponent(order.orderId)}`}><bdi>{order.orderNumber}</bdi></Link></h2><div className="dispatch-order-context" dir={isRTL ? 'rtl' : 'ltr'}>{order.createdAt && <span title={t('timeline.orderDateFilter')}><CalendarDays size={12} aria-hidden="true" /><time dateTime={order.createdAt}>{formatTimestamp(order.createdAt, isRTL ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</time></span>}{order.branch && <span><Store size={12} aria-hidden="true" />{isRTL ? order.branch.nameAr || order.branch.name : order.branch.name}</span>}{(town || place) && <span><MapPin size={12} aria-hidden="true" />{[town, place].filter(Boolean).join(' · ')}</span>}<span className="dispatch-food-state"><PackageCheck size={12} aria-hidden="true" />{t(`timeline.statuses.${order.orderStatus}`, { defaultValue: order.orderStatus })}</span></div></div>
             <DispatchCustomerSummary customer={order.customer} canView={canViewCustomer} canOpenDetails={canViewCustomerDetails} isRTL={isRTL} />
             <div className="dispatch-order-live" dir={isRTL ? 'rtl' : 'ltr'}>
                 <span className="dispatch-order-state" role="status" aria-atomic="true"><Icon size={13} aria-hidden="true" />{t(label)}<span className="sr-only"> {order.attempts.find(attempt => attempt.current)?.driver?.name || order.currentDriver?.name || ''}</span></span>

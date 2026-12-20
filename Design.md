@@ -773,3 +773,31 @@ Open order uses a compact 36px secondary button with a receipt icon and directio
 arrow, consistent rounded corners, subtle hover and a 2px keyboard focus outline.
 Keep the action in the footer without changing the three equal header columns or
 the start-aligned driver rail.
+
+
+### Dispatch filters and pagination — 20 December 2026
+
+Label the operational tab Open orders: it includes every unfinished dispatch order,
+including older orders that still need attention. History contains delivered,
+cancelled and returned orders with dispatch provenance. Old driver responses remain
+inside either order's timeline and do not move an unfinished order into History.
+Keep one short explanation of the selected view beside the filters.
+
+Use three equal filter columns for order/customer search, order status and local
+order date. On narrow screens, search spans the row above status and date.
+Default the date to today in the browser’s local time; it can be changed or cleared.
+The backend owns the page size (20); do not show a page-size control. Customer-name
+search follows the same order-view permission as customer identity. Filter/count
+on the server before pagination, preserving authenticated store/employee branch.
+Show a compact placed-on date in each order header. Dates select the browser's local calendar day using inclusive start/exclusive end.
+Clear filters without changing the selected view; changing a filter
+or view resets to page one. Debounce typing; keep one existing visible-page
+poll and never query on countdown ticks. Hide stale results immediately when the
+query or account scope changes. If the last page disappears, return to the last
+available page.
+
+Show matching result range, page count and page controls only below the orders,
+even for a single page or zero results (page one of one, navigation disabled).
+Use the shared pager with an opt-in always-visible mode; other screens retain their
+existing behavior. History has its own status options and empty message. A filtered
+empty result explains that filters can be cleared rather than claiming no history.

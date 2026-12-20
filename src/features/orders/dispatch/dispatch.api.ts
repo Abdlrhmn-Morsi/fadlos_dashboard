@@ -53,7 +53,7 @@ export interface DispatchAttempt {
     current: boolean; problem: string | null; released: boolean;
 }
 export interface DispatchOrderTimeline {
-    orderId: string; orderNumber: string; orderStatus: string;
+    orderId: string; orderNumber: string; orderStatus: string; createdAt?: string;
     customer?: { id: string | null; name: string | null; avatarUrl: string | null } | null;
     branch: { id: string; name: string; nameAr?: string } | null;
     destination: { town: string | null; townAr: string | null; place: string | null; placeAr: string | null };
@@ -65,12 +65,16 @@ export interface DispatchOrderTimeline {
 }
 export interface DispatchTimelinePage {
     data: { orders: DispatchOrderTimeline[]; settings: DispatchSettings; serverNow: string };
-    meta: { page: number; total: number; totalPages: number };
+    meta: { page: number; limit?: number; total: number; totalPages: number };
+}
+export interface DispatchTimelineQuery {
+    page?: number; status?: 'active' | 'history'; search?: string;
+    orderStatus?: string; createdFrom?: string; createdTo?: string;
 }
 const payload = <T,>(body: T | { data: T }): T => body && typeof body === 'object' && 'data' in body ? body.data : body;
 export const dispatchApi = {
-    orderTimeline: async (page = 1, status = 'active', signal?: AbortSignal): Promise<DispatchTimelinePage> => {
-        const body = (await api.get('/dispatch/store/orders', { params: { page, limit: 20, status }, signal })).data;
+    orderTimeline: async (query: DispatchTimelineQuery = {}, signal?: AbortSignal): Promise<DispatchTimelinePage> => {
+        const body = (await api.get('/dispatch/store/orders', { params: { ...query, page: query.page ?? 1, status: query.status ?? 'active' }, signal })).data;
         return { data: payload<DispatchTimelinePage['data']>(body), meta: body.meta };
     },
     orderStatus: async (id: string, signal?: AbortSignal) => payload<OrderDispatchStatus>((await api.get(`/dispatch/store/orders/${encodeURIComponent(id)}/status`, { signal })).data),

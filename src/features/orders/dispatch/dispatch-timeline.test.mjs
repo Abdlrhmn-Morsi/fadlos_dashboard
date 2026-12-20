@@ -10,6 +10,7 @@ function load(path, deps = {}) {
     return exports;
 }
 const clocks = load('./dispatch-timeline.ts');
+const orderFilters = load('./dispatch-order-filters.ts');
 const deadline = '2026-12-20T10:02:00Z';
 const now = Date.parse('2026-12-20T10:01:30Z');
 const matching = { state: 'awaiting_response', orderId: 'order', searchStartedAt: '2026-12-20T10:00:00Z', searchDeadline: '2026-12-20T10:10:00Z' };
@@ -99,6 +100,7 @@ test('one visible-page poll supplies all cards; ticks do not request data, and c
     const document = { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} };
     const f = componentHarness(new URL('./DispatchOrderWorkspace.tsx', import.meta.url), {
         'react-i18next': { useTranslation: () => ({ t: key => key }) }, 'react-router-dom': { Link: 'a' },
+        './dispatch-order-filters': orderFilters,
         '../../../contexts/AuthContext': { useAuth: () => ({ user: { role: 'store_owner' }, hasPermission: () => true }) },
         '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: false }) },
         '../../../types/user-role': { UserRole: { STORE_OWNER: 'store_owner' } }, '../../../types/permissions': { Permissions: {} },
@@ -117,8 +119,9 @@ test('one visible-page poll supplies all cards; ticks do not request data, and c
 test('order timeline requests are paginated and preserve abort signals', async () => {
     const calls = []; const signal = {};
     const { dispatchApi } = load('./dispatch.api.ts', { '../../../services/api': { default: { get: async (...args) => { calls.push(args); return { data: { data: { orders: [] }, meta: { total: 0 } } }; } } } });
-    const page = await dispatchApi.orderTimeline(2, 'history', signal);
-    assert.equal(calls[0][0], '/dispatch/store/orders'); assert.equal(calls[0][1].params.page, 2); assert.equal(calls[0][1].params.limit, 20); assert.equal(calls[0][1].params.status, 'history'); assert.equal(calls[0][1].signal, signal); assert.equal(page.meta.total, 0);
+    const page = await dispatchApi.orderTimeline({ page: 2, status: 'history', search: 'QA', orderStatus: 'delivered', createdFrom: '2026-12-20T00:00:00Z', createdTo: '2026-12-21T00:00:00Z' }, signal);
+    assert.equal(calls[0][1].params.search, 'QA'); assert.equal(calls[0][1].params.orderStatus, 'delivered'); assert.equal(calls[0][1].params.createdTo, '2026-12-21T00:00:00Z');
+    assert.equal(calls[0][0], '/dispatch/store/orders'); assert.equal(calls[0][1].params.page, 2); assert.equal(calls[0][1].params.limit, undefined); assert.equal(calls[0][1].params.status, 'history'); assert.equal(calls[0][1].signal, signal); assert.equal(page.meta.total, 0);
 });
 
 test('an account or branch change hides the old timeline before the next response arrives', async () => {
@@ -126,6 +129,7 @@ test('an account or branch change hides the old timeline before the next respons
     let next = { ...order, orderId: 'old-order' };
     const f = componentHarness(new URL('./DispatchOrderWorkspace.tsx', import.meta.url), {
         'react-i18next': { useTranslation: () => ({ t: key => key }) }, 'react-router-dom': { Link: 'a' },
+        './dispatch-order-filters': orderFilters,
         '../../../contexts/AuthContext': { useAuth: () => ({ user, hasPermission: () => true }) },
         '../../../contexts/LanguageContext': { useLanguage: () => ({ isRTL: false }) },
         '../../../types/user-role': { UserRole: { STORE_OWNER: 'store_owner' } }, '../../../types/permissions': { Permissions: {} },
