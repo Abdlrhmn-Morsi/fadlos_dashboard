@@ -203,34 +203,12 @@ function recoveryWorkspace(role, grants, api = {}) {
     }, [result, false], 'DispatchTripsWorkspace');
 }
 
-test('only owners or staff with both permissions can reprepare unreserved exception orders', () => {
-    for (const grants of [[], ['orders.update'], ['orders.assign_driver']]) {
-        assert.equal(elements(recoveryWorkspace('employee', grants).render()).filter(node => node.type === 'recovery').length, 0);
-    }
-    for (const [role, grants] of [['store_owner', []], ['employee', ['orders.update', 'orders.assign_driver']]]) {
+test('dispatch exception views omit preparation editors for owners and staff', () => {
+    for (const [role, grants] of [['store_owner', []], ['employee', []], ['employee', ['orders.update', 'orders.assign_driver']]]) {
         const nodes = elements(recoveryWorkspace(role, grants).render());
-        const actions = nodes.filter(node => node.type === 'recovery');
-        assert.equal(actions.length, 1);
-        assert.equal(actions[0].props.orderId, 'order');
+        assert(!nodes.some(node => node.type === 'recovery'));
     }
 });
-
-test('fresh-preparation conflicts refresh canonical state once and show a review message', async () => {
-    let writes = 0;
-    let reads = 0;
-    const f = recoveryWorkspace('store_owner', [], {
-        reprepare: async () => { writes++; throw { response: { status: 409 } }; },
-        trips: async () => { reads++; return { data: { trips: [], exceptions: [], metrics: { activeTrips: 0, pendingOffers: 0, exceptions: 0 }, settings: configured } }; },
-    });
-    const action = elements(f.render()).find(node => node.type === 'recovery');
-    await assert.rejects(action.props.onRecover('order', 20, 'Fresh food needed'));
-    const nodes = elements(f.render());
-    assert.equal(writes, 1);
-    assert.equal(reads, 1);
-    assert(nodes.some(node => node.props.children === 'dispatch.conflict'));
-    assert(!nodes.some(node => node.type === 'recovery'));
-});
-
 
 test('closed dispatch outcomes require acceptance, pickup and the full original delivery roster', () => {
     const order = { orderId: 'one', status: 'delivered', collected: true };

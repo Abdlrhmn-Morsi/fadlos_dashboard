@@ -264,11 +264,12 @@ for (const lang of ['en', 'ar']) {
     });
 }
 
-test('order card exposes only server-eligible kitchen actions to permitted users', () => {
-    const app = componentHarness(new URL('./DispatchOrderCard.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t: key => key }) }, 'react-router-dom': { Link: 'a' }, './dispatch-timeline': clocks, './RecoverOrderAction': { default:'preparation-actions' } });
-    const props = {order:{...order,matching:{...matching,canUpdatePreparation:true,canPrepareFreshFood:false}},now,isRTL:false,canAssign:true,canRecover:true,onUpdatePreparation(){},onReprepare(){}};
-    let nodes=elements(app.render(props)); const action=nodes.find(n=>n.type==='preparation-actions');
-    assert.equal(action.props.canUpdatePreparation,true); assert.equal(action.props.canPrepareFreshFood,false);
-    assert(!elements(app.render({...props,canRecover:false})).some(n=>n.type==='preparation-actions'));
-    assert(!elements(app.render({...props,order:{...order,matching}})).some(n=>n.type==='preparation-actions'));
+test('order card keeps search recovery without preparation editors', () => {
+    const app = componentHarness(new URL('./DispatchOrderCard.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t: key => key }) }, 'react-router-dom': { Link: 'a' }, './dispatch-timeline': clocks, './RecoverOrderAction': { default:'preparation-actions' }, './DispatchSearchActions': {default:'search-actions'} });
+    const ended = {...matching,state:'needs_attention',reason:'search_ended',canSearchAgain:true,canUpdatePreparation:true,canPrepareFreshFood:true};
+    const nodes=elements(app.render({order:{...order,matching:ended},now,isRTL:true,canAssign:true}));
+    assert(!nodes.some(n=>n.type==='preparation-actions' || n.type==='form'));
+    const search=nodes.find(n=>n.type==='search-actions');
+    assert.equal(search.props.data,ended);
+    assert.equal(search.props.canAssign,true);
 });

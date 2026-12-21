@@ -850,3 +850,11 @@ Offer-detail headers and cells share the same inherited table direction and
 logical start alignment. Wrap numeric durations and clock times inside isolated
 LTR text, rather than making the grid cell itself LTR. This keeps Arabic values
 aligned under their headers without mixing columns.
+
+
+### Dispatch footer actions — 21 December 2026
+
+Order dispatch and trip exception views omit Update preparation time and Prepare
+fresh food buttons and forms. Keep Search again and Choose driver under the existing
+server eligibility and assignment permissions. Retain Open order and relevant
+trip pickup/reassignment navigation. Preparation remains in the normal order workflow.

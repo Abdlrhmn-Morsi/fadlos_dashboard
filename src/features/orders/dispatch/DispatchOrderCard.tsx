@@ -8,14 +8,11 @@ import DispatchDriverTimeline from './DispatchDriverTimeline';
 import DispatchSearchActivity from './DispatchSearchActivity';
 import DispatchCustomerSummary from './DispatchCustomerSummary';
 import DispatchSearchActions from './DispatchSearchActions';
-import RecoverOrderAction from './RecoverOrderAction';
 
-export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRecover, pending, onChanged, onReprepare, onUpdatePreparation, searchWindowMinutes, onTripControls, canViewCustomer = false, canViewCustomerDetails = false, canViewDriverDetails = false }: {
-    order: DispatchOrderTimeline; now: number; isRTL: boolean; canAssign: boolean; canRecover: boolean;
+export default function DispatchOrderCard({ order, now, isRTL, canAssign, pending, onChanged, searchWindowMinutes, onTripControls, canViewCustomer = false, canViewCustomerDetails = false, canViewDriverDetails = false }: {
+    order: DispatchOrderTimeline; now: number; isRTL: boolean; canAssign: boolean;
     searchWindowMinutes?: number; onTripControls?: () => void; canViewCustomer?: boolean; canViewCustomerDetails?: boolean; canViewDriverDetails?: boolean;
     pending: boolean; onChanged: () => void;
-    onReprepare: (id: string, minutes: number, reason: string) => Promise<void>;
-    onUpdatePreparation?: (id: string, minutes: number) => Promise<void>;
 }) {
     const { t } = useTranslation('orders');
     const matching = order.matching;
@@ -50,7 +47,6 @@ export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRec
         <footer className="dispatch-order-actions">
             {assigned && <div className="dispatch-fulfilment-strip"><span data-done="true"><CheckCircle2 size={14} aria-hidden="true" />{t('timeline.driverAssigned')}</span><ArrowRight size={12} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /><span data-done={!!order.pickedUpAt}><PackageCheck size={14} aria-hidden="true" />{t(order.pickedUpAt ? 'timeline.pickedUp' : 'timeline.awaitingPickup')}</span><ArrowRight size={12} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /><span data-done={order.orderStatus === 'delivered'}>{t(order.orderStatus === 'delivered' ? 'timeline.delivered' : 'timeline.deliveryPending')}</span></div>}
             <DispatchSearchActions data={matching} canAssign={canAssign} pending={pending} onChanged={onChanged} />
-            {canRecover && (matching.canUpdatePreparation || matching.canPrepareFreshFood) && <RecoverOrderAction orderId={order.orderId} exceptionId={order.orderId} pending={pending} canUpdatePreparation={matching.canUpdatePreparation === true} canPrepareFreshFood={matching.canPrepareFreshFood === true} onRecover={onReprepare} onUpdatePreparation={onUpdatePreparation} />}
             {canAssign && !terminal && matching.state !== 'complete' && matching.tripId && !order.pickedUpAt && onTripControls && <button type="button" className="workspace-button workspace-button-secondary" onClick={onTripControls}>{t('timeline.managePickup')}</button>}
             <Link className="workspace-button workspace-button-secondary dispatch-open-order" to={`/orders/${encodeURIComponent(order.orderId)}`}><ReceiptText size={15} aria-hidden="true" />{t('dispatch.viewOrder')}<ArrowRight size={13} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" /></Link>
         </footer>
