@@ -245,3 +245,21 @@ for (const lang of ['en', 'ar']) {
         assert(!nodes.some(n => n.props?.className === 'dispatch-search-activity'));
     });
 }
+
+for (const lang of ['en', 'ar']) {
+    test(`order cards show the original placement date and 12-hour time (${lang})`, () => {
+        const format = load('../../../utils/time-format.ts');
+        const app = componentHarness(new URL('./DispatchOrderCard.tsx', import.meta.url), {
+            'react-i18next': { useTranslation: () => ({ t: key => key }) },
+            'react-router-dom': { Link: 'a' }, './dispatch-timeline': clocks,
+            '../../../utils/time-format': format,
+        });
+        const createdAt = '2026-12-21T14:39:33.000Z';
+        const nodes = elements(app.render({ order: { ...order, createdAt }, now, isRTL: lang === 'ar', canAssign: false }));
+        const time = nodes.find(n => n.type === 'time');
+        assert.equal(time.props.dateTime, createdAt);
+        const locale = lang === 'ar' ? 'ar-EG' : 'en-US';
+        assert.equal(time.props.children, new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true, numberingSystem: 'latn' }).format(new Date(createdAt)));
+        assert.match(time.props.children, lang === 'ar' ? /[صم]/ : /AM|PM/);
+    });
+}
