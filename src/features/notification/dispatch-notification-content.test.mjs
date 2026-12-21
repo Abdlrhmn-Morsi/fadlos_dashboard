@@ -25,3 +25,23 @@ for (const lang of ['en', 'ar']) {
         ]) assert.equal(dispatchNotificationContent(notice, t), notice);
     });
 }
+
+for (const lang of ['en', 'ar']) {
+    const strings = JSON.parse(readFileSync(new URL(`../../locales/${lang}/common.json`, import.meta.url)));
+    const t = key => key.replace('common:', '').split('.').reduce((v, k) => v[k], strings);
+    test(`historical terminal and configuration alerts show their recorded reason (${lang})`, () => {
+        for (const [message, key] of [
+            ['The pickup window has passed. Review the food before continuing.', 'pickup'],
+            ['No driver accepted before the search ended. Search again or choose a driver.', 'searchEnded'],
+            ['The available drivers declined this order. Search again or choose a driver.', 'declined'],
+            ['Saved destination area must be corrected before automatic dispatch.', 'area'],
+            ['Set a preparation time before searching for a driver.', 'preparation'],
+        ]) {
+            const notice = { id: 'legacy', data: { type: 'DISPATCH_EXCEPTION' }, message };
+            const result = dispatchNotificationContent(notice, t);
+            assert.equal(result.title, strings.dispatchAlerts[key].title);
+            assert.equal(result.messageAr, strings.dispatchAlerts[key].body);
+            assert.equal(notice.message, message);
+        }
+    });
+}

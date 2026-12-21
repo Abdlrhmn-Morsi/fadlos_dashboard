@@ -792,6 +792,22 @@
         "pickup": {
             "title": "Pickup deadline passed",
             "body": "Review the food, preparation and pickup in automatic dispatch."
+        },
+        "searchEnded": {
+            "title": "Driver search ended",
+            "body": "No driver accepted during that search. Open automatic dispatch for the current order status."
+        },
+        "declined": {
+            "title": "Drivers declined the order",
+            "body": "The available drivers declined during that search. Open automatic dispatch for the current order status."
+        },
+        "area": {
+            "title": "Delivery area needs review",
+            "body": "The saved delivery area prevented automatic dispatch. Review the order’s destination and pickup branch."
+        },
+        "preparation": {
+            "title": "Preparation time missing",
+            "body": "A preparation time was missing at this check. Open automatic dispatch to review the order."
         }
     }
 }
