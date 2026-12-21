@@ -114,6 +114,7 @@ export const NotificationList = () => {
             role="region"
             aria-label={t('notifications')}
             ref={wrapperRef}
+            dir={isRTL ? 'rtl' : 'ltr'}
             className={clsx(
                 'dashboard-notification-list absolute mt-3 w-80 md:w-96 bg-white dark:bg-slate-900 z-50 overflow-hidden',
                 isRTL ? 'left-0' : 'right-0',
@@ -173,13 +174,13 @@ export const NotificationList = () => {
                             <li
                                 key={notification.id}
                                 className={clsx(
-                                    'p-4 border-b border-gray-100 dark:border-slate-800 last:border-0 hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer relative group',
-                                    !notification.isRead ? 'bg-primary/5' : '',
+                                    'dashboard-notification-entry',
+                                    !notification.isRead && 'is-unread',
                                 )}
                             >
                                 <button
                                     type="button"
-                                    className="workspace-button w-full text-start"
+                                    className="dashboard-notification-entry-button"
                                     onClick={() => {
                                         markAsRead(notification.id);
                                         const path = dispatchNotificationRoute(notification, hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)) || driverNotificationRoute(
@@ -194,57 +195,18 @@ export const NotificationList = () => {
                                         }
                                     }}
                                 >
-                                    <div className="flex items-start space-x-3 rtl:space-x-reverse">
-                                        <div className="flex-shrink-0 mt-1">
-                                            {notification.imageUrl ? (
-                                                <img
-                                                    src={notification.imageUrl}
-                                                    alt="Image"
-                                                    aria-hidden="true"
-                                                    className="h-8 w-8 rounded-full object-cover"
-                                                />
-                                            ) : (
-                                                getIcon(
-                                                    notification.data?.type === 'DISPATCH_EXCEPTION' ? 'dispatch' : notification.type?.toLowerCase() || 'info',
-                                                )
-                                            )}
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <p
-                                                className={clsx(
-                                                    'text-sm font-medium text-gray-900 dark:text-white',
-                                                    !notification.isRead &&
-                                                        'font-semibold',
-                                                )}
-                                            >
-                                                {isRTL && notification.titleAr
-                                                    ? notification.titleAr
-                                                    : notification.title}
-                                            </p>
-                                            <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2">
-                                                {isRTL && notification.messageAr
-                                                    ? notification.messageAr
-                                                    : notification.message}
-                                            </p>
-                                            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                                                {new Date(
-                                                    notification.createdAt,
-                                                ).toLocaleDateString(
-                                                    isRTL ? 'ar-EG' : 'en-US',
-                                                    { numberingSystem: 'latn' },
-                                                )}{' '}
-                                                {formatClock(
-                                                    notification.createdAt,
-                                                    isRTL ? 'ar-EG' : 'en-US',
-                                                )}
-                                            </p>
-                                        </div>
-                                        {!notification.isRead && (
-                                            <div className="flex-shrink-0 self-center">
-                                                <div className="h-2 w-2 bg-primary rounded-full"></div>
-                                            </div>
-                                        )}
-                                    </div>
+                                    <span className="dashboard-notification-entry-icon" data-kind={notification.data?.type === 'DISPATCH_EXCEPTION' ? 'dispatch' : notification.type?.toLowerCase()} aria-hidden="true">
+                                        {notification.imageUrl ? <img src={notification.imageUrl} alt="" /> : getIcon(notification.data?.type === 'DISPATCH_EXCEPTION' ? 'dispatch' : notification.type?.toLowerCase() || 'info')}
+                                    </span>
+                                    <span className="dashboard-notification-entry-copy">
+                                        <span className="dashboard-notification-entry-title">{isRTL && notification.titleAr ? notification.titleAr : notification.title}</span>
+                                        <span className="dashboard-notification-entry-message">{isRTL && notification.messageAr ? notification.messageAr : notification.message}</span>
+                                        <time className="dashboard-notification-entry-time" dateTime={notification.createdAt}>
+                                            <bdi>{new Date(notification.createdAt).toLocaleDateString(isRTL ? 'ar-EG' : 'en-US', { day: 'numeric', month: 'short', numberingSystem: 'latn' })}</bdi>
+                                            <span aria-hidden="true">·</span><bdi dir="ltr">{formatClock(notification.createdAt, isRTL ? 'ar-EG' : 'en-US')}</bdi>
+                                        </time>
+                                    </span>
+                                    {!notification.isRead && <span className="dashboard-notification-entry-dot" aria-hidden="true" />}
                                 </button>
                             </li>
                         ))}

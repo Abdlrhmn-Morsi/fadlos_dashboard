@@ -84,9 +84,9 @@ export default function DispatchDriverTimeline({ order, now, isRTL, canViewDrive
             </li>}
         </ol>
         <div id={detailsId} className="dispatch-attempt-details" data-open={details} aria-hidden={!details}>
-            <div><div className="dispatch-attempt-details-table" role="table" aria-label={t('timeline.details')}>
+            <div><div className="dispatch-attempt-details-table" dir={isRTL ? 'rtl' : 'ltr'} role="table" aria-label={t('timeline.details')}>
                 <div role="row" className="dispatch-detail-head"><span role="columnheader">{t('driver')}</span><span role="columnheader">{t('timeline.offeredAt')}</span><span role="columnheader">{t('timeline.responseWindow')}</span><span role="columnheader">{t('timeline.recordedAt')}</span></div>
-                {attempts.map(attempt => <div key={attempt.id} role="row"><strong role="cell">{attempt.driver?.name || t('timeline.unknownDriver')}{attempt.kind === 'addition' && <small>{t('timeline.additionOffer')}</small>}</strong><bdi role="cell">{formatClock(attempt.offeredAt, locale)}</bdi><bdi role="cell">{durationClock(responseWindow(attempt.offeredAt, attempt.deadline))}</bdi><bdi role="cell">{attempt.respondedAt ? formatClock(attempt.respondedAt, locale) : '—'}</bdi></div>)}
+                {attempts.map(attempt => <div key={attempt.id} role="row"><strong role="cell">{attempt.driver?.name || t('timeline.unknownDriver')}{attempt.kind === 'addition' && <small>{t('timeline.additionOffer')}</small>}</strong><span role="cell"><bdi dir="ltr">{formatClock(attempt.offeredAt, locale)}</bdi></span><span role="cell"><bdi dir="ltr">{durationClock(responseWindow(attempt.offeredAt, attempt.deadline))}</bdi></span><span role="cell"><bdi dir="ltr">{attempt.respondedAt ? formatClock(attempt.respondedAt, locale) : '—'}</bdi></span></div>)}
             </div></div>
         </div>
         {!order.attempts.length && !searching && <p className="dispatch-muted">{t('timeline.noOffers')}</p>}

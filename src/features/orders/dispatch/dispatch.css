@@ -257,6 +257,8 @@
 .dispatch-attempt-details > div { overflow:hidden; }
 .dispatch-attempt-details-table { display:grid; margin-top:8px; border-top:1px solid var(--work-line); font-size:10px; color:var(--work-muted); }
 .dispatch-attempt-details-table [role=row] { display:grid; grid-template-columns:minmax(120px,1.5fr) repeat(3,minmax(72px,1fr)); gap:8px; align-items:center; min-height:32px; padding:6px 8px; border-bottom:1px solid var(--work-line); }
+.dispatch-attempt-details-table [role=row] > * { min-width:0; text-align:start; overflow-wrap:anywhere; }
+.dispatch-attempt-details-table bdi { display:inline-block; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .dispatch-attempt-details-table strong { font-size:10px; font-weight:500; color:var(--work-ink); }
 .dispatch-attempt-details-table strong small { display:block; font-size:10px; color:var(--work-muted); }
 .dispatch-detail-head { background:var(--work-bg); font-weight:600; }

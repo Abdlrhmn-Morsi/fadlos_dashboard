@@ -836,3 +836,17 @@ sound help. Activating that action retries through the user's click without
 changing browser notification permissions. Only explicitly switching sound off
 marks it Off and stops playback. Account changes dispose the old audio session
 and restore the new account's own preference.
+
+
+### Notification panel and offer-detail alignment — 21 December 2026
+
+Notification rows use a start-aligned 36px icon and a flexible text column. Keep
+titles at 13px semibold, body text at 12px normal weight, and compact 10px date/time
+metadata. The entire row remains a keyboard-accessible button; preserve read-state,
+routing, sound and browser-push controls. Use dashboard light/dark tokens and
+logical spacing in Arabic. Keep the panel within the mobile viewport.
+
+Offer-detail headers and cells share the same inherited table direction and
+logical start alignment. Wrap numeric durations and clock times inside isolated
+LTR text, rather than making the grid cell itself LTR. This keeps Arabic values
+aligned under their headers without mixing columns.
