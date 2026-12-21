@@ -858,3 +858,22 @@ Order dispatch and trip exception views omit Update preparation time and Prepare
 fresh food buttons and forms. Keep Search again and Choose driver under the existing
 server eligibility and assignment permissions. Retain Open order and relevant
 trip pickup/reassignment navigation. Preparation remains in the normal order workflow.
+
+
+### Driver profile detail — 21 December 2026
+
+Use a compact start-aligned identity header: fixed 80px photo or initials, wrapping
+name and isolated LTR username, and separate verification, work-mode and membership
+badges. Use the shared verification badge; hiring acceptance never implies identity
+verification. Align permitted work actions at the opposite edge on desktop and on
+a full-width row on phones. Join date and clickable phone form one metadata group;
+keep the pay explanation quiet and distinct.
+
+Use one divided statistics strip, followed by paired equal-width work/readiness and
+contact sections, then vehicle and service-area sections. Stack in reading order on
+phones. Readiness, store shift and active work retain their separate meaning and
+permissions. Identity documents stay in a full-width native disclosure and load
+only when opened. Keep headings, label/value rows, whitespace and section edges
+consistent in Arabic/English and both themes. No decorative metric watermarks or
+moving informational rows. Preserve existing confirmations, action guards and back
+navigation.

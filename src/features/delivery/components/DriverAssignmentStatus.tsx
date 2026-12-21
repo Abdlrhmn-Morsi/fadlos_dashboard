@@ -1,3 +1,4 @@
+import { CheckCircle, PauseCircle, Package } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ResignationOverview } from './DriverResignationPanel';
 
@@ -50,8 +51,15 @@ export default function DriverAssignmentStatus({
                     <strong>{t('handover.driverReadiness')}</strong>
                     <p>{t('handover.driverReadinessHelp')}</p>
                 </div>
-                <span className="driver-state-pill">
-                    {t(ready ? 'handover.ready' : 'handover.paused')}
+                <span className="driver-state-pill" data-ready={ready}>
+                    {ready ? (
+                        <CheckCircle size={15} aria-hidden="true" />
+                    ) : (
+                        <PauseCircle size={15} aria-hidden="true" />
+                    )}
+                    <span>
+                        {t(ready ? 'handover.ready' : 'handover.paused')}
+                    </span>
                 </span>
             </div>
             <div className="driver-status-line">
@@ -60,8 +68,13 @@ export default function DriverAssignmentStatus({
                     <p>{t('handover.capacityHelp')}</p>
                 </div>
                 <span className="driver-state-pill">
-                    <bdi>{activeOrders}</bdi> ·{' '}
-                    {t(busy || activeOrders > 0 ? 'handover.activeWork' : 'handover.noDeliveries')}
+                    <Package size={15} aria-hidden="true" />
+                    <bdi>{activeOrders}</bdi>
+                    {t(
+                        busy || activeOrders > 0
+                            ? 'handover.activeWork'
+                            : 'handover.noDeliveries',
+                    )}
                 </span>
             </div>
             {handover && (
