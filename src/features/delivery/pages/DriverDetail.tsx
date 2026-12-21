@@ -195,15 +195,7 @@ const DriverDetail: React.FC = () => {
     };
 
     const handleTransition = async () => {
-        if (
-            !id ||
-            !actionModal.type ||
-            transitionInFlight.current ||
-            !hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) ||
-            (actionModal.type === 'CONVERT_TO_STORE_DRIVER' &&
-                driver?.pendingTransition)
-        )
-            return;
+        if (!id || !actionModal.type || transitionInFlight.current || !hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) || (actionModal.type === 'CONVERT_TO_STORE_DRIVER' && driver?.pendingTransition)) return;
         transitionInFlight.current = true;
         ++detailRequest.current;
         setTransitioning(true);
@@ -273,38 +265,19 @@ const DriverDetail: React.FC = () => {
         }
     };
 
-    const canCancelPendingInvite = () =>
-        hasPermission(Permissions.DELIVERY_DRIVERS_CREATE) &&
-        storeHiringActions({
-            id: driver?.storeDriverRequestId,
-            status: driver?.storeDriverStatus,
-            senderRole: driver?.storeDriverRequestSenderRole,
-            requestedDriverType: driver?.storeDriverRequestedDriverType,
-            requestToken: driver?.storeDriverRequestToken,
-        }).cancel;
+    const canCancelPendingInvite = () => hasPermission(Permissions.DELIVERY_DRIVERS_CREATE) && storeHiringActions({ id: driver?.storeDriverRequestId, status: driver?.storeDriverStatus, senderRole: driver?.storeDriverRequestSenderRole, requestedDriverType: driver?.storeDriverRequestedDriverType, requestToken: driver?.storeDriverRequestToken }).cancel;
 
-    const cancelRequestRef = useRef<{ id: string; token?: string } | null>(
-        null,
-    );
+    const cancelRequestRef = useRef<{ id: string; token?: string } | null>(null);
 
     const handleCancelHiringRequest = async () => {
         if (!canCancelPendingInvite() || !driver?.storeDriverRequestId) return;
-        cancelRequestRef.current = {
-            id: driver.storeDriverRequestId,
-            token: driver.storeDriverRequestToken ?? undefined,
-        };
+        cancelRequestRef.current = { id: driver.storeDriverRequestId, token: driver.storeDriverRequestToken ?? undefined };
         setIsCancelModalOpen(true);
     };
 
     const confirmCancelHiring = async () => {
         const request = cancelRequestRef.current;
-        if (
-            !request ||
-            !canCancelPendingInvite() ||
-            request.id !== driver.storeDriverRequestId ||
-            request.token !== (driver.storeDriverRequestToken ?? undefined)
-        )
-            return;
+        if (!request || !canCancelPendingInvite() || request.id !== driver.storeDriverRequestId || request.token !== (driver.storeDriverRequestToken ?? undefined)) return;
         cancelRequestRef.current = null;
         setIsCancelModalOpen(false);
         setCancelling(true);
@@ -1116,169 +1089,164 @@ const DriverDetail: React.FC = () => {
                 />
             )}
 
-            {actionModal.isOpen &&
-                hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) && (
-                    <WorkspaceDialog
-                        isOpen={true}
-                        onClose={() =>
-                            setActionModal({ isOpen: false, type: null })
-                        }
-                        title={
-                            <>
-                                <ArrowRightLeft
-                                    size={16}
-                                    className="text-primary"
+            {actionModal.isOpen && hasPermission(Permissions.DELIVERY_DRIVERS_UPDATE) && (
+                <WorkspaceDialog
+                    isOpen={true}
+                    onClose={() =>
+                        setActionModal({ isOpen: false, type: null })
+                    }
+                    title={
+                        <>
+                            <ArrowRightLeft
+                                size={16}
+                                className="text-primary"
+                            />
+                            {actionModal.type?.includes('RESIGNATION')
+                                ? t(
+                                      'delivery:drivers.resignation.title',
+                                      'Resignation Action',
+                                  )
+                                : t(
+                                      'delivery:drivers.transition.title',
+                                      'Transition Action',
+                                  )}
+                        </>
+                    }
+                    width="448px"
+                >
+                    <div className="p-6">
+                        <p className="text-xs text-slate-500 dark:text-slate-500 font-medium mb-4 leading-relaxed">
+                            {actionModal.type === 'CONVERT_TO_STORE_DRIVER' &&
+                                t(
+                                    'delivery:drivers.transition.make_store_driver_confirm',
+                                    'Are you sure you want to invite this driver to become a Store Driver? They will be exclusive to your store once they accept.',
+                                )}
+                            {actionModal.type === 'CONVERT_TO_FREELANCER' &&
+                                t(
+                                    'delivery:drivers.transition.convert_to_freelancer_confirm',
+                                    'Are you sure you want to transition this store driver to freelancer status? They will be able to work with other stores.',
+                                )}
+                            {actionModal.type === 'APPROVE_RESIGNATION' &&
+                                t('delivery:handover.approveConfirm')}
+                            {actionModal.type === 'REJECT_RESIGNATION' &&
+                                t(
+                                    'delivery:drivers.drivers.reject_resignation_confirm',
+                                )}
+                        </p>
+
+                        {(actionModal.type === 'CONVERT_TO_STORE_DRIVER' ||
+                            actionModal.type === 'CONVERT_TO_FREELANCER') && (
+                            <div className="space-y-2 mb-6">
+                                <label
+                                    className="workspace-label text-[11px] font-semibold   text-slate-500 flex items-center gap-2"
+                                    htmlFor="field-driverdetail-1"
+                                >
+                                    <MessageSquare size={12} />{' '}
+                                    {t('fields.notes', 'Notes')}
+                                </label>
+                                <textarea
+                                    className="workspace-textarea w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary/20 outline-none transition-all placeholder:text-slate-500"
+                                    rows={3}
+                                    placeholder={t(
+                                        'fields.notes_placeholder',
+                                        'Add any additional notes...',
+                                    )}
+                                    onChange={(e) =>
+                                        setActionModal((prev) => ({
+                                            ...prev,
+                                            notes: e.target.value,
+                                        }))
+                                    }
+                                    id="field-driverdetail-1"
+                                    aria-label={String(
+                                        t('fields.notes', 'Notes'),
+                                    )}
                                 />
-                                {actionModal.type?.includes('RESIGNATION')
-                                    ? t(
-                                          'delivery:drivers.resignation.title',
-                                          'Resignation Action',
-                                      )
-                                    : t(
-                                          'delivery:drivers.transition.title',
-                                          'Transition Action',
-                                      )}
-                            </>
-                        }
-                        width="448px"
-                    >
-                        <div className="p-6">
-                            <p className="text-xs text-slate-500 dark:text-slate-500 font-medium mb-4 leading-relaxed">
-                                {actionModal.type ===
-                                    'CONVERT_TO_STORE_DRIVER' &&
-                                    t(
-                                        'delivery:drivers.transition.make_store_driver_confirm',
-                                        'Are you sure you want to invite this driver to become a Store Driver? They will be exclusive to your store once they accept.',
-                                    )}
-                                {actionModal.type === 'CONVERT_TO_FREELANCER' &&
-                                    t(
-                                        'delivery:drivers.transition.convert_to_freelancer_confirm',
-                                        'Are you sure you want to transition this store driver to freelancer status? They will be able to work with other stores.',
-                                    )}
-                                {actionModal.type === 'APPROVE_RESIGNATION' &&
-                                    t('delivery:handover.approveConfirm')}
-                                {actionModal.type === 'REJECT_RESIGNATION' &&
-                                    t(
-                                        'delivery:drivers.drivers.reject_resignation_confirm',
-                                    )}
-                            </p>
+                            </div>
+                        )}
 
-                            {(actionModal.type === 'CONVERT_TO_STORE_DRIVER' ||
-                                actionModal.type ===
-                                    'CONVERT_TO_FREELANCER') && (
-                                <div className="space-y-2 mb-6">
-                                    <label
-                                        className="workspace-label text-[11px] font-semibold   text-slate-500 flex items-center gap-2"
-                                        htmlFor="field-driverdetail-1"
-                                    >
-                                        <MessageSquare size={12} />{' '}
-                                        {t('fields.notes', 'Notes')}
-                                    </label>
-                                    <textarea
-                                        className="workspace-textarea w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary/20 outline-none transition-all placeholder:text-slate-500"
-                                        rows={3}
-                                        placeholder={t(
-                                            'fields.notes_placeholder',
-                                            'Add any additional notes...',
-                                        )}
-                                        onChange={(e) =>
-                                            setActionModal((prev) => ({
-                                                ...prev,
-                                                notes: e.target.value,
-                                            }))
-                                        }
-                                        id="field-driverdetail-1"
-                                        aria-label={String(
-                                            t('fields.notes', 'Notes'),
-                                        )}
-                                    />
-                                </div>
-                            )}
-
-                            {actionModal.type === 'REJECT_RESIGNATION' && (
-                                <div className="space-y-2 mb-6">
-                                    <label
-                                        className="workspace-label text-[11px] font-semibold   text-slate-500 flex items-center gap-2"
-                                        htmlFor="field-driverdetail-2"
-                                    >
-                                        <MessageSquare size={12} />{' '}
-                                        {t(
+                        {actionModal.type === 'REJECT_RESIGNATION' && (
+                            <div className="space-y-2 mb-6">
+                                <label
+                                    className="workspace-label text-[11px] font-semibold   text-slate-500 flex items-center gap-2"
+                                    htmlFor="field-driverdetail-2"
+                                >
+                                    <MessageSquare size={12} />{' '}
+                                    {t(
+                                        'rejection_reason',
+                                        'Reason for rejection',
+                                    )}{' '}
+                                    <span className="text-rose-500">*</span>
+                                </label>
+                                <textarea
+                                    className="workspace-textarea w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none transition-all placeholder:text-slate-500"
+                                    rows={3}
+                                    placeholder={t(
+                                        'rejection_reason_placeholder',
+                                        'Please provide a reason...',
+                                    )}
+                                    value={actionModal.rejectionReason || ''}
+                                    onChange={(e) =>
+                                        setActionModal((prev) => ({
+                                            ...prev,
+                                            rejectionReason: e.target.value,
+                                        }))
+                                    }
+                                    id="field-driverdetail-2"
+                                    aria-label={String(
+                                        t(
                                             'rejection_reason',
                                             'Reason for rejection',
-                                        )}{' '}
-                                        <span className="text-rose-500">*</span>
-                                    </label>
-                                    <textarea
-                                        className="workspace-textarea w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 outline-none transition-all placeholder:text-slate-500"
-                                        rows={3}
-                                        placeholder={t(
-                                            'rejection_reason_placeholder',
-                                            'Please provide a reason...',
-                                        )}
-                                        value={
-                                            actionModal.rejectionReason || ''
-                                        }
-                                        onChange={(e) =>
-                                            setActionModal((prev) => ({
-                                                ...prev,
-                                                rejectionReason: e.target.value,
-                                            }))
-                                        }
-                                        id="field-driverdetail-2"
-                                        aria-label={String(
-                                            t(
-                                                'rejection_reason',
-                                                'Reason for rejection',
-                                            ),
-                                        )}
-                                    />
-                                </div>
-                            )}
-
-                            <div className="flex items-center gap-3 mt-8">
-                                <button
-                                    onClick={() =>
-                                        setActionModal({
-                                            isOpen: false,
-                                            type: null,
-                                        })
-                                    }
-                                    className="workspace-button flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-500 rounded-lg font-semibold   text-xs transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95"
-                                    aria-label={String(t('common.cancel'))}
-                                >
-                                    {t('common.cancel')}
-                                </button>
-                                <button
-                                    onClick={handleTransition}
-                                    disabled={
-                                        transitioning ||
-                                        (actionModal.type ===
-                                            'REJECT_RESIGNATION' &&
-                                            !actionModal.rejectionReason)
-                                    }
-                                    className={
-                                        'workspace-button ' +
-                                        (clsx(
-                                            'flex-[2] py-3 px-4 text-white rounded-lg font-semibold   text-xs transition-all shadow-none shadow-none disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 flex items-center justify-center gap-2',
-                                            actionModal.type?.includes('REJECT')
-                                                ? 'bg-rose-600 hover:bg-rose-700'
-                                                : 'bg-primary hover:bg-primary',
-                                        ) || '')
-                                    }
-                                >
-                                    {transitioning ? (
-                                        <LoadingSpinner
-                                            size="sm"
-                                            fullHeight={false}
-                                        />
-                                    ) : (
-                                        t('common:confirm')
+                                        ),
                                     )}
-                                </button>
+                                />
                             </div>
+                        )}
+
+                        <div className="flex items-center gap-3 mt-8">
+                            <button
+                                onClick={() =>
+                                    setActionModal({
+                                        isOpen: false,
+                                        type: null,
+                                    })
+                                }
+                                className="workspace-button flex-1 py-3 px-4 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-500 rounded-lg font-semibold   text-xs transition-colors hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95"
+                                aria-label={String(t('common.cancel'))}
+                            >
+                                {t('common.cancel')}
+                            </button>
+                            <button
+                                onClick={handleTransition}
+                                disabled={
+                                    transitioning ||
+                                    (actionModal.type ===
+                                        'REJECT_RESIGNATION' &&
+                                        !actionModal.rejectionReason)
+                                }
+                                className={
+                                    'workspace-button ' +
+                                    (clsx(
+                                        'flex-[2] py-3 px-4 text-white rounded-lg font-semibold   text-xs transition-all shadow-none shadow-none disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 flex items-center justify-center gap-2',
+                                        actionModal.type?.includes('REJECT')
+                                            ? 'bg-rose-600 hover:bg-rose-700'
+                                            : 'bg-primary hover:bg-primary',
+                                    ) || '')
+                                }
+                            >
+                                {transitioning ? (
+                                    <LoadingSpinner
+                                        size="sm"
+                                        fullHeight={false}
+                                    />
+                                ) : (
+                                    t('common:confirm')
+                                )}
+                            </button>
                         </div>
-                    </WorkspaceDialog>
-                )}
+                    </div>
+                </WorkspaceDialog>
+            )}
 
             {/* Verification Modal */}
             {verificationModal.isOpen && (
