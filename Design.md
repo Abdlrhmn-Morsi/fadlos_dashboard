@@ -821,3 +821,18 @@ outlines the whole card. Preserve route return state. Removal stays an independe
 states. Resignation controls remain independently operable. No nested interactive
 elements or JavaScript-only navigation. Mirror identity order and the footer arrow
 in Arabic. Retain theme tokens, initials on missing/broken photos, and reduced motion.
+
+
+### Notification sound preference — 21 December 2026
+
+Restore each account's sound On/Off preference on the first dashboard render.
+The existing per-account muted key remains compatible; unmuted accounts keep On
+after refresh, language changes and transport reconnects. Reloading never replays
+the existing inbox. Pausing/unmounting audio must not overwrite the preference.
+
+Browser playback readiness is separate from the sound switch. A rejected playback
+keeps the switch On and shows a localized Activate sound action and concise test
+sound help. Activating that action retries through the user's click without
+changing browser notification permissions. Only explicitly switching sound off
+marks it Off and stops playback. Account changes dispose the old audio session
+and restore the new account's own preference.

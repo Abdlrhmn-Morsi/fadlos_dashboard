@@ -32,7 +32,7 @@ function fixture(storage = new Map()) {
         '../../../services/api': { default: { get: async (path, config) => { calls.push([path, config]); return path.endsWith('unread-count') ? { data: { data: { unreadCount: rows.length } } } : { data: { data: rows } }; } } },
     }, [], 'NotificationProvider', { document: doc, Audio, localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) } });
     const render = () => app.render({ children: null }).props.value;
-    return { app, render, calls, alerts, callbacks, doc, setRows: value => rows = value, setUser: value => user = value, rejectAudio: value => rejectAudio = value };
+    return { app, render, calls, alerts, callbacks, doc, setRows: value => rows = value, setUser: value => user = value, setLanguage: value => language.language = value, rejectAudio: value => rejectAudio = value };
 }
 test('initial inbox is quiet; new SSE and FCM arrivals refresh badge/orders and play only once', async () => {
     const f = fixture(); f.render(); await f.app.effects();
@@ -51,7 +51,7 @@ test('initial inbox is quiet; new SSE and FCM arrivals refresh badge/orders and 
 test('a blocked sound has a working retry gesture independent of browser push permission', async () => {
     const f = fixture(); f.render(); await f.app.effects(); f.rejectAudio(true);
     await f.render().enableNotificationSound();
-    assert.equal(f.render().isAudioBlocked, true); assert.equal(f.render().soundEnabled, false);
+    assert.equal(f.render().isAudioBlocked, true); assert.equal(f.render().soundEnabled, true, 'browser blocking must not change the saved On preference');
     f.rejectAudio(false); await f.render().enableNotificationSound();
     assert.equal(f.render().isAudioBlocked, false); assert.equal(f.render().soundEnabled, true);
     f.app.unmount();
@@ -103,5 +103,55 @@ test('a late playback result cannot turn sound back on after muting', async () =
     await playback;
     assert.equal(f.render().soundEnabled, false);
     assert.equal(f.render().isAudioBlocked, false);
+    f.app.unmount();
+});
+
+
+test('enabled sound is restored on first render after refresh without ringing old notifications', async () => {
+    const storage = new Map([['fadlos.sound.muted.account-one', 'true']]);
+    const f = fixture(storage); f.render(); await f.app.effects();
+    await f.render().enableNotificationSound();
+    f.app.unmount();
+    const reloaded = fixture(storage);
+    assert.equal(reloaded.render().soundEnabled, true, 'no misleading Sound off flash');
+    await reloaded.app.effects();
+    assert.equal(reloaded.render().soundEnabled, true);
+    assert.equal(reloaded.calls.filter(c => c[0] === 'audio').length, 0, 'reload stays silent');
+    reloaded.setRows([{ id: 'after-refresh', title: 'New order', type: 'order', createdAt: new Date(Date.now() + 10).toISOString() }]);
+    reloaded.callbacks.event({ kind: 'notification.created' }); await wait();
+    assert.equal(reloaded.calls.filter(c => c[0] === 'audio').length, 1);
+    reloaded.app.unmount();
+});
+
+test('browser blocking preserves On across reloads and a genuine Off remains muted', async () => {
+    const storage = new Map();
+    const f = fixture(storage); f.render(); await f.app.effects(); f.rejectAudio(true);
+    await f.render().enableNotificationSound();
+    assert.equal(f.render().soundEnabled, true);
+    assert.equal(f.render().isAudioBlocked, true);
+    f.app.unmount();
+    const reloaded = fixture(storage); reloaded.render(); await reloaded.app.effects();
+    assert.equal(reloaded.render().soundEnabled, true);
+    reloaded.render().disableNotificationSound(); reloaded.app.unmount();
+    const muted = fixture(storage); muted.render(); await muted.app.effects();
+    assert.equal(muted.render().soundEnabled, false);
+    assert.equal(muted.render().isAudioBlocked, false);
+    muted.app.unmount();
+});
+
+test('changing language keeps the enabled audio session, while account changes restore their own preference', async () => {
+    const storage = new Map([['fadlos.sound.muted.account-two', 'true']]);
+    const f = fixture(storage); f.render(); await f.app.effects(); await f.render().enableNotificationSound();
+    const pauses = f.calls.filter(c => c[0] === 'pause').length;
+    f.setLanguage('ar'); f.render(); await f.app.effects();
+    assert.equal(f.render().soundEnabled, true);
+    assert.equal(f.calls.filter(c => c[0] === 'pause').length, pauses, 'language change must not reset audio');
+    f.setUser({ id: 'account-two', role: 'store_owner' }); f.render(); await f.app.effects();
+    assert.equal(f.render().soundEnabled, false);
+    assert(f.calls.filter(c => c[0] === 'pause').length > pauses);
+    f.setUser(null); f.render(); await f.app.effects();
+    await f.render().enableNotificationSound();
+    assert.equal(f.render().soundEnabled, false, 'signed-out callbacks cannot enable audio');
+    assert.equal(storage.get('fadlos.sound.muted.account-two'), 'true');
     f.app.unmount();
 });

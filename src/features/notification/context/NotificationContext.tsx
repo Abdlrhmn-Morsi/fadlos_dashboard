@@ -61,6 +61,12 @@ interface NotificationContextType {
     activeFilters: any;
 }
 
+function isSoundMuted(accountId?: string): boolean {
+    if (!accountId) return true;
+    try { return localStorage.getItem(`fadlos.sound.muted.${accountId}`) === 'true'; }
+    catch { return false; }
+}
+
 const NotificationContext = createContext<NotificationContextType | undefined>(
     undefined,
 );
@@ -68,22 +74,22 @@ const NotificationContext = createContext<NotificationContextType | undefined>(
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     children,
 }) => {
+    const { user: authUser, hasPermission } = useAuth();
     const [unreadCount, setUnreadCount] = useState(0);
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [showNotificationList, setShowNotificationList] = useState(false);
     const [isAudioBlocked, setIsAudioBlocked] = useState(false);
-    const [soundEnabled, setSoundEnabled] = useState(false);
+    const [soundEnabled, setSoundEnabled] = useState(() => !isSoundMuted(authUser?.id));
     const accountRef = useRef<string | undefined>();
     const inboxRevision = useRef(0);
     const countRevision = useRef(0);
     const audioRef = useRef<HTMLAudioElement | null>(null);
-    const soundMuted = useRef(false);
+    const soundMuted = useRef(!soundEnabled);
     const audioRevision = useRef(0);
     const [browserPushState, setBrowserPushState] =
         useState<BrowserPushState>('unavailable');
     const navigate = useNavigate();
-    const { user: authUser, hasPermission } = useAuth(); // Get user and hasPermission from AuthContext
     accountRef.current = authUser?.id;
     const { t, i18n } = useTranslation(['dashboard', 'common']);
     const { setCache, invalidateCache } = useCache();
@@ -162,22 +168,24 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     }, [fetchUnreadCount, setCache]);
 
     const playNotificationSound = useCallback(async (soundPath = '/notification_sound.mp3') => {
-        if (soundMuted.current) return;
         const account = accountRef.current;
+        if (!account || soundMuted.current) return;
         const revision = ++audioRevision.current;
         try {
             if (!audioRef.current) audioRef.current = new Audio(soundPath);
             else if (!audioRef.current.src.endsWith(soundPath)) audioRef.current.src = soundPath;
             audioRef.current.currentTime = 0;
             await audioRef.current.play();
-            if (accountRef.current === account && revision === audioRevision.current && !soundMuted.current) { setSoundEnabled(true); setIsAudioBlocked(false); }
+            if (accountRef.current === account && revision === audioRevision.current && !soundMuted.current) { setIsAudioBlocked(false); }
         } catch {
-            if (accountRef.current === account && revision === audioRevision.current && !soundMuted.current) { setSoundEnabled(false); setIsAudioBlocked(true); }
+            if (accountRef.current === account && revision === audioRevision.current && !soundMuted.current) { setIsAudioBlocked(true); }
         }
     }, []);
     // Keep playback in the switch/test gesture so browsers can unlock audio.
     const enableNotificationSound = useCallback(() => {
+        if (!accountRef.current) return Promise.resolve();
         soundMuted.current = false;
+        setSoundEnabled(true);
         try { localStorage.removeItem(`fadlos.sound.muted.${accountRef.current}`); } catch { /* Session-only when storage is unavailable. */ }
         return playNotificationSound('/notification_sound_order.mp3');
     }, [playNotificationSound]);
@@ -189,6 +197,19 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsAudioBlocked(false);
         try { localStorage.setItem(`fadlos.sound.muted.${accountRef.current}`, 'true'); } catch { /* Keep the current session muted. */ }
     }, []);
+
+    // The preference belongs to the account; playback readiness belongs to this page.
+    // Reloads, language changes and reconnects must not turn an enabled preference off.
+    useEffect(() => {
+        soundMuted.current = isSoundMuted(authUser?.id);
+        setSoundEnabled(!soundMuted.current);
+        setIsAudioBlocked(false);
+        return () => {
+            ++audioRevision.current;
+            audioRef.current?.pause();
+            audioRef.current = null;
+        };
+    }, [authUser?.id]);
 
     const markAsRead = async (id: string) => {
         const account = accountRef.current;
@@ -229,9 +250,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     const filterKey = JSON.stringify(memoizedFilters);
     useEffect(() => {
         setNotifications([]); setUnreadCount(0); setIsLoading(false);
-        setSoundEnabled(false); setIsAudioBlocked(false);
         const userId = authUser?.id;
-        try { soundMuted.current = !!userId && localStorage.getItem(`fadlos.sound.muted.${userId}`) === 'true'; } catch { soundMuted.current = false; }
         if (!userId) return;
         let alive = true;
         let running = false;
@@ -291,8 +310,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
         return () => {
             alive = false; ++inboxRevision.current; ++countRevision.current;
             stopEvents(); stopPush(); if (timer) clearTimeout(timer);
-            ++audioRevision.current;
-            audioRef.current?.pause(); audioRef.current = null;
         };
     }, [authUser?.id, filterKey, i18n.language, navigate]);
 

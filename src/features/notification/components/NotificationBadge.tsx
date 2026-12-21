@@ -10,14 +10,18 @@ export const NotificationBadge = () => {
         showNotificationList,
         setShowNotificationList,
         soundEnabled,
+        isAudioBlocked,
+        enableNotificationSound,
         browserPushState,
     } = useNotification();
     const browserWarning = ['disabled', 'blocked', 'failed', 'unavailable'].includes(browserPushState);
     const browserLabel = browserPushState === 'blocked' ? 'notificationsBlocked' : browserPushState === 'unavailable' ? 'notificationsUnavailable' : 'notificationsOff';
     const { t } = useTranslation(['common', 'dashboard']);
 
-    const details = [!soundEnabled && t('dashboard:notificationControls.soundOff'), browserWarning && t(`dashboard:notificationControls.${browserLabel}`)].filter(Boolean).join(' · ');
-    const statusLabel = !soundEnabled && browserWarning ? 'alertsOff' : browserWarning ? browserLabel : 'soundOff';
+    const soundWarning = !soundEnabled || isAudioBlocked;
+    const soundLabel = soundEnabled && isAudioBlocked ? 'soundNeedsActivation' : 'soundOff';
+    const details = [soundWarning && t(`dashboard:notificationControls.${soundLabel}`), browserWarning && t(`dashboard:notificationControls.${browserLabel}`)].filter(Boolean).join(' · ');
+    const statusLabel = !soundEnabled && browserWarning ? 'alertsOff' : browserWarning ? browserLabel : soundLabel;
     const StatusIcon = browserWarning ? BellOff : VolumeX;
 
     return (
@@ -53,14 +57,17 @@ export const NotificationBadge = () => {
                     </span>
                 )}
             </button>
-            {(!soundEnabled || browserWarning) && (
+            {(soundWarning || browserWarning) && (
                 <button
                     type="button"
                     className="dashboard-notification-warning"
                     aria-controls="dashboard-notifications"
                     aria-expanded={showNotificationList}
                     aria-label={`${t('dashboard:notificationControls.openSettings')}: ${details}`}
-                    onClick={() => setShowNotificationList(true)}
+                    onClick={() => {
+                        setShowNotificationList(true);
+                        if (soundEnabled && isAudioBlocked) void enableNotificationSound();
+                    }}
                     title={details}
                 >
                     <span className="dashboard-notification-warning-content" aria-hidden="true">

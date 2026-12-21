@@ -111,3 +111,23 @@ for (const lang of ['en', 'ar']) {
         assert(elements(app.render()).find(n => n.props?.['aria-labelledby'] === 'notification-browser-label').props.disabled);
     });
 }
+
+
+for (const lang of ['en', 'ar']) {
+    test(`blocked playback is distinguished from Sound off and can be activated directly (${lang})`, () => {
+        const translations = JSON.parse(readFileSync(new URL(`../../../locales/${lang}/dashboard.json`, import.meta.url)));
+        const t = key => key.replace('dashboard:', '').split('.').reduce((o, k) => o?.[k], translations) || key;
+        let opened = false, activated = 0;
+        const app = componentHarness(new URL('../components/NotificationBadge.tsx', import.meta.url), {
+            '../context/NotificationContext': { useNotification: () => ({ unreadCount: 0, soundEnabled: true, isAudioBlocked: true, browserPushState: 'enabled', setShowNotificationList: value => opened = value, enableNotificationSound: () => activated++ }) },
+            'react-i18next': { useTranslation: () => ({ t }) },
+        }, [], 'NotificationBadge');
+        const nodes = elements(app.render());
+        const warning = nodes.find(n => n.props?.className === 'dashboard-notification-warning');
+        assert(warning);
+        assert(nodes.some(n => n.props?.children === translations.notificationControls.soundNeedsActivation));
+        assert(!warning.props['aria-label'].includes(translations.notificationControls.soundOff));
+        warning.props.onClick();
+        assert.equal(opened, true); assert.equal(activated, 1);
+    });
+}

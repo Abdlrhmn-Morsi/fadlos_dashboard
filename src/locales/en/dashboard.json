@@ -333,7 +333,8 @@
     "notificationsBlocked": "Notifications blocked",
     "notificationsUnavailable": "Notifications unavailable",
     "openSettings": "Open notification settings",
-    "soundBlocked": "Sound is blocked. Turn it on to retry.",
+    "soundBlocked": "Sound is on. Tap Test sound to activate playback.",
+    "soundNeedsActivation": "Activate sound",
     "blocked": "Allow notifications in your browser’s site settings.",
     "failed": "Could not enable notifications. Try again.",
     "unavailable": "Browser notifications are unavailable here."
