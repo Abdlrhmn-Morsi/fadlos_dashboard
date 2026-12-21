@@ -1,9 +1,23 @@
 import { Link } from 'react-router-dom';
-import { Package, UserMinus } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CirclePause, Package, Truck, UserMinus } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
 import DriverResignationPanel from './DriverResignationPanel';
 import DriverVerificationBadge from './DriverVerificationBadge';
+
+function DriverAvatar({ name, src }: { name: string; src?: string }) {
+    const [failed, setFailed] = useState<string>();
+    const initials = name.trim().split(/\s+/).slice(0, 2)
+        .map((word) => Array.from(word)[0]).join('').toLocaleUpperCase();
+    return (
+        <span className="driver-roster-avatar" aria-hidden="true">
+            {src && src !== failed ? (
+                <img src={src} alt="" loading="lazy" onError={() => setFailed(src)} />
+            ) : <span>{initials || '—'}</span>}
+        </span>
+    );
+}
 
 export default function DriverRosterCards({
     drivers,
@@ -38,55 +52,38 @@ export default function DriverRosterCards({
             {drivers.map((driver) => {
                 const dedicated =
                     driver.deliveryProfile?.driverType === 'STORE_DRIVER';
+                const name = driver.name || t('drivers.unknown_driver');
+                const ready = driver.storeShiftEnabled !== false &&
+                    driver.deliveryProfile?.isAvailableForWork &&
+                    driver.isAvailableForCurrentStore !== false;
+                const StatusIcon = ready ? CheckCircle2 : CirclePause;
                 return (
                     <article
                         key={driver.id}
                         className="workspace-panel driver-roster-card"
                     >
-                        <header>
-                            <div className="driver-roster-avatar">
-                                {driver.deliveryProfile?.avatarUrl ? (
-                                    <img
-                                        src={driver.deliveryProfile.avatarUrl}
-                                        alt=""
-                                    />
-                                ) : (
-                                    <span>{driver.name?.charAt(0) || '—'}</span>
-                                )}
-                            </div>
+                        <header className="driver-roster-heading">
+                            <DriverAvatar name={name} src={driver.deliveryProfile?.avatarUrl} />
                             <div className="driver-roster-identity">
                                 <h3>
                                     <Link
+                                        className="driver-roster-link"
                                         to={`/delivery-drivers/${driver.id}`}
                                         state={{ from }}
+                                        aria-label={`${t('handover.viewProfile')} · ${name}`}
                                     >
-                                        {driver.name ||
-                                            t('drivers.unknown_driver')}
+                                        {name}
                                     </Link>
                                 </h3>
-                                {driver.username && (
-                                    <p>
-                                        <bdi>@{driver.username}</bdi>
-                                    </p>
-                                )}
-                                <DriverVerificationBadge status={driver.deliveryProfile?.verificationStatus} />
+                                {driver.username && <p><bdi>@{driver.username}</bdi></p>}
                             </div>
                         </header>
-                        <div className="driver-roster-mode">
-                            <span className="driver-state-pill">
-                                {t(
-                                    dedicated
-                                        ? 'workflow.dedicated'
-                                        : 'workflow.freelancer',
-                                )}
+                        <div className="driver-roster-badges">
+                            <span className="driver-state-pill driver-roster-mode">
+                                <Truck size={14} aria-hidden="true" />
+                                {t(dedicated ? 'workflow.dedicated' : 'workflow.freelancer')}
                             </span>
-                            <p>
-                                {t(
-                                    dedicated
-                                        ? 'handover.salary'
-                                        : 'handover.freelancerPay',
-                                )}
-                            </p>
+                            <DriverVerificationBadge status={driver.deliveryProfile?.verificationStatus} />
                         </div>
                         {driver.resignation ? (
                             <DriverResignationPanel
@@ -101,43 +98,31 @@ export default function DriverRosterCards({
                             />
                         ) : (
                             <div className="driver-roster-work">
-                                <Package size={18} aria-hidden="true" />
-                                <span>{t('common:fields.active_orders')}</span>
-                                <strong>
-                                    <bdi>
-                                        {driver.activeDeliveriesCount || 0}
-                                    </bdi>
-                                </strong>
-                                <span className="driver-state-pill">
-                                    {t(
-                                        driver.storeShiftEnabled !== false &&
-                                            driver.deliveryProfile
-                                                ?.isAvailableForWork &&
-                                            driver.isAvailableForCurrentStore !==
-                                                false
-                                            ? 'handover.ready'
-                                            : 'handover.paused',
-                                    )}
+                                <div className="driver-roster-orders">
+                                    <Package size={18} aria-hidden="true" />
+                                    <span>{t('common:fields.active_orders')}</span>
+                                    <strong><bdi>{driver.activeDeliveriesCount || 0}</bdi></strong>
+                                </div>
+                                <span className="driver-roster-availability" data-ready={Boolean(ready)}>
+                                    <StatusIcon size={15} aria-hidden="true" />
+                                    {t(ready ? 'handover.ready' : 'handover.paused')}
                                 </span>
                             </div>
                         )}
-                        <footer>
-                            <Link
-                                className="workspace-button"
-                                to={`/delivery-drivers/${driver.id}`}
-                                state={{ from }}
-                            >
+                        <footer className="driver-roster-footer">
+                            <span className="driver-roster-open" aria-hidden="true">
                                 {t('handover.viewProfile')}
-                            </Link>
+                                <ArrowRight size={16} />
+                            </span>
                             {canRemove && !driver.resignation && (
                                 <button
                                     type="button"
-                                    className="workspace-icon-button"
+                                    className="workspace-icon-button driver-roster-remove"
                                     disabled={pending}
                                     onClick={() => onRemove(driver.id)}
                                     aria-label={t('drivers.remove_title')}
                                 >
-                                    <UserMinus size={18} />
+                                    <UserMinus size={18} aria-hidden="true" />
                                 </button>
                             )}
                         </footer>

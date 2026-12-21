@@ -803,3 +803,21 @@ even for a single page or zero results (page one of one, navigation disabled).
 Use the shared pager with an opt-in always-visible mode; other screens retain their
 existing behavior. History has its own status options and empty message. A filtered
 empty result explains that filters can be cleared rather than claiming no history.
+
+
+### Compact store driver cards — 21 December 2026
+
+Roster cards use a 56px nonshrinking avatar, a name/username identity row, and
+compact work-mode/verification badges. This roster-specific avatar size supersedes
+the older 80px card guidance; full profile photos retain their existing size.
+Keep active-order count and explicit Ready/Paused state together in one quiet row.
+Long pay explanations belong in driver details. Use equal card padding and footer
+alignment in the two-column desktop grid, stacking on narrow screens.
+
+One native name link extends across the card, including the photo and blank space.
+Its accessible name identifies both the driver and destination; keyboard focus
+outlines the whole card. Preserve route return state. Removal stays an independent
+44px action above the link, with existing permissions, confirmation and pending
+states. Resignation controls remain independently operable. No nested interactive
+elements or JavaScript-only navigation. Mirror identity order and the footer arrow
+in Arabic. Retain theme tokens, initials on missing/broken photos, and reduced motion.

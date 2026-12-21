@@ -9,11 +9,20 @@
   gap: 16px;
 }
 .driver-roster-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   padding: 20px;
   min-width: 0;
   animation: driver-arrive 180ms ease-out both;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
-.driver-roster-card header {
+.workspace-pages .driver-roster-card:hover {
+  border-color: var(--work-action);
+}
+.driver-roster-heading {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -24,7 +33,10 @@
   border-radius: 50%;
   flex-shrink: 0;
   overflow: hidden;
-  background: var(--work-bg);
+  background: var(--work-soft);
+  color: var(--work-action);
+  font-size: 16px;
+  font-weight: 650;
   display: grid;
   place-items: center;
 }
@@ -41,45 +53,108 @@
 .driver-roster-identity h3 {
   font-weight: 650;
   font-size: 16px;
+  line-height: 1.5;
 }
-.driver-roster-identity p,
-.driver-roster-mode p {
+.driver-roster-identity p {
   color: var(--work-muted);
   font-size: 12px;
   margin-top: 4px;
 }
-.driver-roster-mode {
+/* One native link covers the card; independent actions remain above it. */
+.driver-roster-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+}
+.driver-roster .driver-roster-link:focus-visible {
+  outline: none;
+}
+.driver-roster-link:focus-visible::after {
+  outline: 3px solid var(--work-action);
+  outline-offset: 3px;
+}
+.driver-roster-card:hover .driver-roster-link {
+  color: var(--work-action);
+}
+.driver-roster-badges {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-block: 16px;
+}
+.driver-roster-badges .driver-verification-badge {
+  margin: 0;
+}
+.driver-roster-mode {
+  color: var(--work-muted);
+  line-height: 1.6;
 }
 .driver-roster-work {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--work-bg);
+}
+.driver-roster-orders {
+  display: flex;
+  align-items: center;
   gap: 8px;
-  font-size: 13px;
-  padding-block: 12px;
-  border-block: 1px solid var(--work-line);
+  color: var(--work-muted);
 }
-.driver-roster-work strong {
-  margin-inline-start: auto;
+.driver-roster-orders strong {
+  color: var(--work-ink);
+  font-size: 20px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
-.driver-roster-card footer {
+.driver-roster-availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--work-muted);
+  font-weight: 600;
+}
+.driver-roster-availability[data-ready='true'] {
+  color: #326447;
+}
+.dark .driver-roster-availability[data-ready='true'] {
+  color: #bfdfcb;
+}
+.driver-roster-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
-}
-.driver-roster-card footer a {
-  color: var(--work-action);
-  font-weight: 600;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--work-line);
   min-height: 44px;
+}
+.driver-roster-open {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+  color: var(--work-action);
+  font-size: 12px;
+  font-weight: 600;
+}
+[dir='rtl'] .driver-roster-open svg {
+  transform: rotate(180deg);
+}
+.driver-roster-remove,
+.driver-roster-card .driver-handover :is(a, button, input, summary) {
+  position: relative;
+  z-index: 2;
+}
+.driver-roster-remove {
+  flex-shrink: 0;
 }
 .driver-roster-empty {
   display: grid;
@@ -296,6 +371,7 @@
 @media (prefers-reduced-motion: reduce) {
   .driver-roster-card {
     animation: none;
+    transition: none;
   }
   .driver-switch span {
     transition: none;
