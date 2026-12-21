@@ -46,7 +46,7 @@ for (const status of ['cancelled', 'returned', 'delivered']) {
 }
 test('driver connectors preserve completed attempts and use elapsed response time without inventing a response', () => {
     const app = componentHarness(new URL('./DispatchDriverTimeline.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t: key => key }) }, './dispatch-timeline': clocks, '../../../utils/time-format': { formatClock: value => value } });
-    const props = { order: { ...order, attempts: [{ ...attempt, id: 'declined', outcome: 'declined', current: false }, attempt] }, now, isRTL: false };
+    const props = { order: { ...order, nextCandidate: { id: 'next', name: 'Next Driver' }, attempts: [{ ...attempt, id: 'declined', outcome: 'declined', current: false }, attempt] }, now, isRTL: false };
     let nodes = elements(app.render(props));
     let bars = nodes.filter(node => node.props?.className === 'dispatch-driver-connector');
     assert.equal(bars.length, 2);
@@ -212,5 +212,36 @@ for (const lang of ['en', 'ar']) {
         nodes = elements(app.render(props));
         assert.equal(nodes.find(node => node.props?.id === toggle.props['aria-controls']).props['aria-hidden'], false);
         assert(nodes.some(node => node.props?.role === 'timer' && node.props.children === '00:30'));
+    });
+}
+
+for (const nextCandidate of [null, { id: 'next', name: 'Next Driver' }]) {
+    test(`a next-driver step exists only for a real candidate: ${!!nextCandidate}`, () => {
+        const app = componentHarness(new URL('./DispatchDriverTimeline.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t: key => key }) }, './dispatch-timeline': clocks, '../../../utils/time-format': { formatClock: value => value } });
+        const props = { order: { ...order, nextCandidate }, now, isRTL: true };
+        let nodes = elements(app.render(props));
+        assert.equal(nodes.filter(n => n.props?.className === 'dispatch-next-candidate').length, nextCandidate ? 1 : 0);
+        assert.equal(nodes.filter(n => n.props?.className === 'dispatch-driver-connector').length, nextCandidate ? 1 : 0);
+        nodes = elements(app.render({ ...props, now: now + 600000 }));
+        assert(!nodes.some(n => n.props?.className === 'dispatch-next-candidate'));
+    });
+}
+for (const lang of ['en', 'ar']) {
+    const strings = JSON.parse(readFileSync(new URL(`../../../locales/${lang}/orders.json`, import.meta.url)));
+    const t = key => key.split('.').reduce((v, k) => v?.[k], strings) || key;
+    test(`availability, cooldown and exhausted drivers are explained without inventing progress (${lang})`, () => {
+        const app = componentHarness(new URL('./DispatchSearchActivity.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) }, './dispatch-timeline': clocks });
+        for (const kind of ['waiting_availability', 'cooldown', 'waiting_new_driver']) {
+            const props = { order: { ...order, attempts: [], matching: { ...matching, state: 'retrying' }, searchActivity: { kind, nextCheckAt: new Date(now + 15000).toISOString(), nextEligibleAt: new Date(now + 45000).toISOString() } }, now };
+            let nodes = elements(app.render(props));
+            assert(nodes.some(n => n.props?.children === strings.timeline.activity[kind].title));
+            assert(nodes.some(n => n.props?.children === '00:15'));
+            nodes = elements(app.render({ ...props, now: now + 20000 }));
+            assert(nodes.some(n => Array.isArray(n.props?.children) && n.props.children.includes(strings.timeline.activity.waitingUpdate)));
+            nodes = elements(app.render({ ...props, now: now + 600000 }));
+            assert(nodes.some(n => n.props?.children === strings.timeline.activity.confirming_end.title));
+        }
+        const nodes = elements(app.render({ order: { ...order, matching: { ...matching, state: 'needs_attention', reason: 'search_ended' }, attempts: [] }, now }));
+        assert(!nodes.some(n => n.props?.className === 'dispatch-search-activity'));
     });
 }

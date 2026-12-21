@@ -477,6 +477,43 @@
         "selectionChanged": "Selection changed. Choose the driver again."
     },
   "timeline": {
+    "activity": {
+        "awaiting_response": {
+            "title": "Waiting for the driver’s response",
+            "body": "The offer is open. If the driver declines or does not respond, the search checks for another eligible driver."
+        },
+        "candidate_ready": {
+            "title": "A candidate is available",
+            "body": "Availability is checked again before sending the next offer. A candidate is not assigned until they accept or confirm."
+        },
+        "cooldown": {
+            "title": "Waiting before offering again",
+            "body": "An available driver did not respond. A retry can be sent after the cooldown, if the driver remains eligible."
+        },
+        "waiting_new_driver": {
+            "title": "Waiting for another available driver",
+            "body": "Drivers who already received two offers will not receive more in this search. We keep checking for another eligible driver until the search window ends."
+        },
+        "waiting_availability": {
+            "title": "No eligible driver available now",
+            "body": "We check again while the search window is open. If nobody becomes available, the search ends and you can search again or choose a driver."
+        },
+        "checking": {
+            "title": "Waiting for a search update",
+            "body": "The search window is open. The next driver has not been confirmed yet."
+        },
+        "checking_response": {
+            "title": "Confirming the driver’s response",
+            "body": "The response timer ended. Waiting for the server to confirm the outcome and the next step."
+        },
+        "confirming_end": {
+            "title": "Confirming the end of this search",
+            "body": "The search window has ended. Waiting for the server’s final status; no new offer is shown as sent."
+        },
+        "nextCheck": "Next scheduled check in",
+        "retryEligible": "Retry eligible in",
+        "waitingUpdate": "Waiting for the server’s next update"
+    },
     "subtitle": "See every offer and driver response, order by order.",
     "serverUpdates": "Updates automatically",
     "refreshError": "Could not refresh orders. Try again.",
@@ -510,7 +547,7 @@
     "checkingResponse": "Checking response",
     "checkingHint": "The response deadline passed. Waiting for server confirmation.",
     "driverProblem": "Driver reported a problem",
-    "searchEndsIn": "Search ends in",
+    "searchEndsIn": "Search window remaining",
     "searchDeadlineReached": "Search deadline reached",
     "searchWindow": "Search window",
     "searchEndedAt": "Search ended",

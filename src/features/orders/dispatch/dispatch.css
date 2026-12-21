@@ -364,3 +364,13 @@
   .dispatch-order-pager .workspace-pagination { grid-column:1/-1; grid-row:2; }
   .dispatch-order-pager .dispatch-page-count { grid-column:2; grid-row:1; }
 }
+
+.dispatch-search-activity { display:flex; align-items:flex-start; gap:10px; margin-top:16px; padding:12px 14px; border:1px solid var(--work-line); border-radius:10px; background:var(--work-soft); color:var(--work-muted); }
+.dispatch-search-activity > svg { flex:none; margin-top:2px; color:var(--work-action); }
+.dispatch-search-explanation { flex:1; min-width:0; font-size:12px; line-height:1.6; }
+.dispatch-search-explanation strong { color:var(--work-ink); font-size:13px; }
+.dispatch-search-explanation p { margin:3px 0 0; }
+.dispatch-search-checks { display:flex; flex-direction:column; gap:6px; flex:none; font-size:11px; padding-top:2px; }
+.dispatch-search-checks span { display:flex; align-items:center; gap:6px; }
+.dispatch-search-checks bdi { color:var(--work-ink); font-weight:600; font-variant-numeric:tabular-nums; }
+@media (max-width:640px) { .dispatch-search-activity { flex-wrap:wrap; } .dispatch-search-checks { width:100%; padding-inline-start:27px; } }

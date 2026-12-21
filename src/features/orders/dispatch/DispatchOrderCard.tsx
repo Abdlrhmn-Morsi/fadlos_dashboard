@@ -5,6 +5,7 @@ import type { DispatchOrderTimeline } from './dispatch.api';
 import { durationClock, remainingSeconds, responseWindow, searchingStates } from './dispatch-timeline';
 import { formatClock, formatTimestamp } from '../../../utils/time-format';
 import DispatchDriverTimeline from './DispatchDriverTimeline';
+import DispatchSearchActivity from './DispatchSearchActivity';
 import DispatchCustomerSummary from './DispatchCustomerSummary';
 import DispatchSearchActions from './DispatchSearchActions';
 import RecoverOrderAction from './RecoverOrderAction';
@@ -42,6 +43,7 @@ export default function DispatchOrderCard({ order, now, isRTL, canAssign, canRec
             </div>
         </header>
         {explain && <p className="dispatch-order-hint"><Icon size={13} aria-hidden="true" />{queued ? t('timeline.queuedHelp') : checking ? t('timeline.checkingHint') : t(matching.state === 'needs_attention' ? `matching.reasons.${matching.reason}` : `timeline.help.${matching.state}`, { defaultValue: t('matching.reviewHelp') })}</p>}
+        <DispatchSearchActivity order={order} now={now} />
         {order.pickupOverdue && <p role="status" className="dispatch-pickup-alert"><AlertTriangle size={15} aria-hidden="true" /><strong>{t('timeline.pickupOverdue')}</strong>{t('timeline.pickupReview')}</p>}
         <DispatchDriverTimeline canViewDriverDetails={canViewDriverDetails} order={order} now={now} isRTL={isRTL} />
         <footer className="dispatch-order-actions">

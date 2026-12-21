@@ -775,5 +775,23 @@
     "noMatchingPermissions": "No permissions match this search.",
     "clearSearch": "Clear search",
     "saving": "Saving…",
-    "Driver Account Security": "Driver Account Security"
+    "Driver Account Security": "Driver Account Security",
+    "dispatchAlerts": {
+        "availability": {
+            "title": "Driver availability check",
+            "body": "No eligible driver was available at this check. Open automatic dispatch for the current search status."
+        },
+        "timeout": {
+            "title": "Driver did not respond",
+            "body": "A driver missed the response deadline. Open automatic dispatch to see the next step."
+        },
+        "assignment": {
+            "title": "Driver assignment ended",
+            "body": "The response deadline ended or driver eligibility changed. Open automatic dispatch for the current status."
+        },
+        "pickup": {
+            "title": "Pickup deadline passed",
+            "body": "Review the food, preparation and pickup in automatic dispatch."
+        }
+    }
 }

@@ -52,7 +52,13 @@ export interface DispatchAttempt {
     outcome: string; offeredAt: string; deadline: string | null; respondedAt: string | null;
     current: boolean; problem: string | null; released: boolean;
 }
+export interface DispatchSearchActivity {
+    kind: 'queued' | 'awaiting_response' | 'candidate_ready' | 'cooldown' | 'waiting_new_driver' | 'waiting_availability';
+    eligibleDrivers: number; cooldownDrivers: number; exhaustedDrivers: number;
+    nextEligibleAt: string | null; nextCheckAt: string | null;
+}
 export interface DispatchOrderTimeline {
+    searchActivity?: DispatchSearchActivity | null;
     orderId: string; orderNumber: string; orderStatus: string; createdAt?: string;
     customer?: { id: string | null; name: string | null; avatarUrl: string | null } | null;
     branch: { id: string; name: string; nameAr?: string } | null;

@@ -43,6 +43,7 @@ export default function DispatchDriverTimeline({ order, now, isRTL, canViewDrive
     const attempts = expanded ? order.attempts : order.attempts.slice(-4);
     const locale = isRTL ? 'ar-EG' : 'en-US';
     const searching = searchingStates.includes(order.matching.state) || order.attempts.some(attempt => attempt.current);
+    const showNextCandidate = searching && !!order.nextCandidate && remainingSeconds(order.matching.searchDeadline, now) !== 0;
     const detailsId = `dispatch-response-details-${order.orderId}`;
     return <div className="dispatch-driver-history">
         <div className="dispatch-timeline-label">
@@ -63,7 +64,7 @@ export default function DispatchDriverTimeline({ order, now, isRTL, canViewDrive
                 const Icon = accepted ? Check : ['declined', 'withdrawn'].includes(attempt.outcome) ? X : Clock3;
                 const outcome = attempt.kind === 'assignment' && pending ? 'timeline.awaitingConfirmation' : attempt.kind === 'assignment' && attempt.outcome === 'withdrawn' ? 'timeline.assignmentWithdrawn' : `timeline.outcomes.${attempt.outcome}`;
                 return <li key={attempt.id} data-outcome={attempt.outcome} data-current={attempt.current} aria-current={attempt.current ? 'step' : undefined}>
-                    {(index < attempts.length - 1 || searching) && <span className="dispatch-driver-connector" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></span>}
+                    {(index < attempts.length - 1 || showNextCandidate) && <span className="dispatch-driver-connector" aria-hidden="true"><span style={{ transform: `scaleX(${progress})` }} /></span>}
                     <DriverIdentity driver={attempt.driver} canViewDetails={canViewDriverDetails} subtitle={t(attempt.driverType === 'STORE_DRIVER' ? 'dispatch.storeDriver' : 'dispatch.freelancer')} result={<span className="dispatch-attempt-result" key={attempt.outcome}><Icon size={10} aria-hidden="true" /></span>} />
                     <span className="dispatch-attempt-outcome" key={`outcome-${attempt.outcome}`}><Icon size={12} aria-hidden="true" />{t(outcome, { defaultValue: t('timeline.outcomes.closed') })}</span>
                     {attempt.current && pending ? <div className="dispatch-response-clock">
@@ -76,7 +77,7 @@ export default function DispatchDriverTimeline({ order, now, isRTL, canViewDrive
                     {attempt.released && <small className="dispatch-attempt-note">{t('timeline.assignmentEnded')}</small>}
                 </li>;
             })}
-            {searching && <li className="dispatch-next-candidate">
+            {showNextCandidate && <li className="dispatch-next-candidate">
                 <DriverIdentity driver={order.nextCandidate} fallbackName={t('timeline.recheckingDrivers')} canViewDetails={canViewDriverDetails} subtitle={t('timeline.nextCandidate')} />
                 <span className="dispatch-attempt-outcome"><ArrowRight size={12} className={isRTL ? 'rotate-180' : ''} aria-hidden="true" />{t('timeline.notSent')}</span>
                 <small className="dispatch-attempt-time">{t('timeline.candidateShortHint')}</small>

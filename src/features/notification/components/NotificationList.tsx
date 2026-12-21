@@ -1,3 +1,4 @@
+import { dispatchNotificationContent } from '../dispatch-notification-content';
 import { driverNotificationRoute, dispatchNotificationRoute } from '../driver-notification-route';
 import { useAuth } from '../../../contexts/AuthContext';
 import { Permissions } from '../../../types/permissions';
@@ -7,6 +8,7 @@ import { useCallback, useRef, useEffect } from 'react';
 import { useNotification } from '../context/NotificationContext';
 import {
     X,
+    Route,
     FileText,
     ShoppingBag,
     UserPlus,
@@ -24,6 +26,8 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 // Icons mapping based on type
 const getIcon = (type: string) => {
     switch (type) {
+        case 'dispatch':
+            return <Route className="h-5 w-5 text-primary" aria-hidden="true" />;
         case 'order':
             return <ShoppingBag className="h-5 w-5 text-primary" />;
         case 'review':
@@ -65,7 +69,7 @@ export const NotificationList = () => {
             )
             ?.focus();
     }, [setShowNotificationList]);
-    const displayNotifications = notifications;
+    const displayNotifications = notifications.map(notice => dispatchNotificationContent(notice, t));
 
     const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -201,8 +205,7 @@ export const NotificationList = () => {
                                                 />
                                             ) : (
                                                 getIcon(
-                                                    notification.type?.toLowerCase() ||
-                                                        'info',
+                                                    notification.data?.type === 'DISPATCH_EXCEPTION' ? 'dispatch' : notification.type?.toLowerCase() || 'info',
                                                 )
                                             )}
                                         </div>
@@ -227,7 +230,7 @@ export const NotificationList = () => {
                                                 {new Date(
                                                     notification.createdAt,
                                                 ).toLocaleDateString(
-                                                    undefined,
+                                                    isRTL ? 'ar-EG' : 'en-US',
                                                     { numberingSystem: 'latn' },
                                                 )}{' '}
                                                 {formatClock(

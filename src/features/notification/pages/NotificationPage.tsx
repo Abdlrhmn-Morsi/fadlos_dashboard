@@ -1,3 +1,4 @@
+import { dispatchNotificationContent } from '../dispatch-notification-content';
 import { driverNotificationRoute, dispatchNotificationRoute } from '../driver-notification-route';
 import { formatClock } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
@@ -27,7 +28,7 @@ export const NotificationPage = () => {
     const { isRTL } = useLanguage();
     const { t } = useTranslation('common');
 
-    const displayNotifications = notifications;
+    const displayNotifications = notifications.map(notice => dispatchNotificationContent(notice, t));
 
     useEffect(() => {
         fetchNotifications(1, true, activeFilters);
@@ -161,7 +162,7 @@ export const NotificationPage = () => {
                                         <span className="text-xs text-slate-500 dark:text-slate-500 whitespace-nowrap ml-2">
                                             {new Date(
                                                 notification.createdAt,
-                                            ).toLocaleDateString(undefined, {
+                                            ).toLocaleDateString(isRTL ? 'ar-EG' : 'en-US', {
                                                 numberingSystem: 'latn',
                                             })}{' '}
                                             {formatClock(

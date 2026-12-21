@@ -7,8 +7,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import i18next from 'i18next';
 import { componentHarness, elements } from '../test-utils/component-harness.mjs';
 
-function formatters() {
-    const file = new URL('./time-format.ts', import.meta.url);
+function formatters(path = './time-format.ts') {
+    const file = new URL(path, import.meta.url);
     if (!existsSync(file)) return {};
     const exports = {};
     vm.runInNewContext(ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports });
@@ -107,6 +107,7 @@ for (const language of ['en', 'ar']) {
             '../../../contexts/LanguageContext': deps['../../contexts/LanguageContext'],
             '../../../contexts/AuthContext': deps['../../contexts/AuthContext'],
             '../../../utils/time-format': formatters(),
+            '../dispatch-notification-content': formatters('../features/notification/dispatch-notification-content.ts'),
             '../context/NotificationContext': { useNotification: () => ({ notifications: [{ id: 'n', title: 'QA', message: 'QA', createdAt: timestamp }], loading: false, markAsRead() {}, fetchNotifications() {} }) },
         }, [], 'NotificationPage');
         const html = renderToStaticMarkup(page.render());
