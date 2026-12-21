@@ -79,11 +79,11 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
         document.addEventListener('visibilitychange', refresh);
         return () => { active = false; controller.abort(); window.clearInterval(poll); window.clearInterval(tick); window.removeEventListener('focus', refresh); window.removeEventListener('online', refresh); window.removeEventListener(ORDERS_CHANGED_EVENT, refresh); document.removeEventListener('visibilitychange', refresh); };
     }, [query, t, scopeKey, readKey, page]);
-    const mutate = useCallback(async (action: () => Promise<unknown>) => {
+    const mutate = useCallback(async (action: () => Promise<unknown>, propagate = false) => {
         if (busy.current) return;
         busy.current = true; setPending(true); setError(''); setNotice('');
         try { await action(); setNotice(t('dispatch.updated')); }
-        catch { setError(t('dispatch.actionError')); }
+        catch (failure) { setError(t('dispatch.actionError')); if (propagate) throw failure; }
         finally { busy.current = false; setPending(false); refreshRef.current(); }
     }, [t]);
     const data = resultScope.current === readKey ? result?.data : null;
@@ -109,7 +109,7 @@ export default function DispatchOrderWorkspace({ onTrips }: { onTrips: () => voi
         <div className="dispatch-list-heading"><div role="group" aria-label={t('timeline.orderFilter')} className="dispatch-filter">{['active', 'history'].map(value => <button type="button" key={value} aria-pressed={status === value} disabled={pending} onClick={() => changeFilters({ status: value as Filters['status'], orderStatus: '' })}>{t(`timeline.filters.${value}`)}</button>)}</div><button type="button" className="workspace-button workspace-button-secondary" onClick={onTrips}><Truck size={16} aria-hidden="true" />{t('timeline.tripControls')}</button></div>
         <DispatchOrderFilters filters={query} search={search} canSearchCustomer={canViewCustomer} disabled={pending} onSearch={setSearch} onChange={changeFilters} />
         {loading ? <LoadingSkeleton /> : result && data && <>
-            <div className="dispatch-orders-board">{data.orders.map(order => <DispatchOrderCard key={order.orderId} order={order} canViewCustomer={canViewCustomer} canViewCustomerDetails={canViewCustomerDetails} canViewDriverDetails={canViewDriverDetails} onTripControls={onTrips} searchWindowMinutes={data.settings.searchWindowMinutes} now={now} isRTL={isRTL} canAssign={canAssign} canRecover={canRecover} pending={pending} onChanged={() => refreshRef.current()} onReprepare={(id, minutes, reason) => mutate(() => dispatchApi.reprepare(id, minutes, reason))} />)}</div>
+            <div className="dispatch-orders-board">{data.orders.map(order => <DispatchOrderCard key={order.orderId} order={order} canViewCustomer={canViewCustomer} canViewCustomerDetails={canViewCustomerDetails} canViewDriverDetails={canViewDriverDetails} onTripControls={onTrips} searchWindowMinutes={data.settings.searchWindowMinutes} now={now} isRTL={isRTL} canAssign={canAssign} canRecover={canRecover} pending={pending} onChanged={() => refreshRef.current()} onReprepare={(id, minutes, reason) => mutate(() => dispatchApi.reprepare(id, minutes, reason), true)} onUpdatePreparation={(id, minutes) => mutate(() => dispatchApi.prepare(id, minutes), true)} />)}</div>
             {!data.orders.length && <div className="workspace-panel dispatch-empty"><svg className="dispatch-empty-illustration" viewBox="0 0 160 64" aria-hidden="true"><path d="M24 32H72Q96 32 96 20T136 20" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 5"/><circle cx="24" cy="32" r="14"/><path d="M18 35v-9h12v9m-9 0v-5h6v5" fill="none" stroke="currentColor" strokeWidth="1.5"/><circle cx="96" cy="20" r="5"/><circle cx="136" cy="20" r="12"/><path d="m131 20 4 4 7-8" fill="none" stroke="currentColor" strokeWidth="2"/></svg><div><h2>{t(filtered ? 'timeline.emptyFiltered' : status === 'history' ? 'timeline.emptyHistory' : 'timeline.empty')}</h2><p className="dispatch-muted">{t(filtered ? 'timeline.emptyFilteredHelp' : status === 'history' ? 'timeline.emptyHistoryHelp' : 'timeline.emptyHelp')}</p></div></div>}
             {pager}
         </>}

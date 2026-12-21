@@ -35,6 +35,7 @@ export interface DispatchPreparationResult { orderId: string; status: 'preparing
 export interface PreparationEstimate { suggestedMinutes: number | null; source: 'store' | 'branch' | 'products' | 'remaining' | 'unconfigured'; currentReadyAt: string | null }
 export type OrderDispatchState = 'off' | 'unconfigured' | 'waiting_preparation' | 'searching' | 'retrying' | 'awaiting_response' | 'awaiting_ack' | 'assigned' | 'picked_up' | 'needs_attention' | 'complete';
 export interface OrderDispatchStatus {
+    canUpdatePreparation?: boolean; canPrepareFreshFood?: boolean;
     orderId: string; orderStatus: string; state: OrderDispatchState; reason: string | null;
     enabled: boolean; configured: boolean; tripId: string | null; deliveryId: string | null;
     responseDeadline: string | null; retryAt: string | null; canChooseDriver: boolean;

@@ -165,7 +165,7 @@ for (const language of ['en', 'ar']) {
         const opener = nodes.find(node => node.type === 'button');
         assert.equal(opener.props.children, strings.dispatch.prepareAgain);
         assert.equal(opener.props['aria-expanded'], false);
-        opener.props.onClick();
+        opener.props.onClick({ currentTarget: { focus() {} } });
         nodes = elements(f.render(props));
         assert(nodes.some(node => node.props?.children === strings.dispatch.recoverHelp));
         for (const [minutes, reason] of [['', 'Fresh food'], ['0', 'Fresh food'], ['241', 'Fresh food'], ['1.2', 'Fresh food'], ['20', '  x '], ['20', 'x'.repeat(501)]]) {
@@ -190,7 +190,7 @@ for (const language of ['en', 'ar']) {
 }
 
 function recoveryWorkspace(role, grants, api = {}) {
-    const result = { data: { trips: [], exceptions: [{ id: 'unassigned', orderId: 'order', tripId: null, matching: { reason: 'pickup_cutoff' }, code: 'pickup_cutoff', createdAt: '2026-12-16T18:00:00Z' }, { id: 'reserved', orderId: 'reserved-order', tripId: 'trip', code: 'pickup_cutoff', createdAt: '2026-12-16T18:00:00Z' }], metrics: { activeTrips: 0, pendingOffers: 0, exceptions: 2 }, settings: configured }, meta: { totalPages: 1 } };
+    const result = { data: { trips: [], exceptions: [{ id: 'unassigned', orderId: 'order', tripId: null, matching: { reason: 'pickup_cutoff', canPrepareFreshFood: true }, code: 'pickup_cutoff', createdAt: '2026-12-16T18:00:00Z' }, { id: 'reserved', orderId: 'reserved-order', tripId: 'trip', code: 'pickup_cutoff', createdAt: '2026-12-16T18:00:00Z' }], metrics: { activeTrips: 0, pendingOffers: 0, exceptions: 2 }, settings: configured }, meta: { totalPages: 1 } };
     return componentHarness(new URL('./DispatchWorkspace.tsx', import.meta.url), {
         'react-i18next': { useTranslation: () => ({ t: key => key }) },
         'react-router-dom': { Link: 'a' },
@@ -223,7 +223,7 @@ test('fresh-preparation conflicts refresh canonical state once and show a review
         trips: async () => { reads++; return { data: { trips: [], exceptions: [], metrics: { activeTrips: 0, pendingOffers: 0, exceptions: 0 }, settings: configured } }; },
     });
     const action = elements(f.render()).find(node => node.type === 'recovery');
-    await action.props.onRecover('order', 20, 'Fresh food needed');
+    await assert.rejects(action.props.onRecover('order', 20, 'Fresh food needed'));
     const nodes = elements(f.render());
     assert.equal(writes, 1);
     assert.equal(reads, 1);
@@ -277,5 +277,52 @@ for (const language of ['en', 'ar']) {
         assert(nodes.some(n => n.props.children === strings.dispatch.outcomes.delivered.label));
         assert(nodes.some(n => n.props.className === 'dispatch-cash' && n.props.children[0] === strings.dispatch.historyCash));
         assert(!nodes.some(n => n.props.children === strings.dispatch.capacity));
+    });
+}
+
+for (const language of ['en', 'ar']) {
+    const strings = JSON.parse(readFileSync(new URL(`../../../locales/${language}/orders.json`, import.meta.url)));
+    const t = key => key.split('.').reduce((value, part) => value?.[part], strings) ?? key;
+    test(`preparation-time updates and fresh food are separate collapsed actions (${language})`, async () => {
+        const calls = [];
+        let focus = 0;
+        const props = { orderId: 'order', exceptionId: 'exception', pending: false, canUpdatePreparation: true, canPrepareFreshFood: true, onUpdatePreparation: async (...args) => { calls.push(['update', ...args]); }, onRecover: async (...args) => { calls.push(['fresh', ...args]); } };
+        const app = componentHarness(new URL('./RecoverOrderAction.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) } });
+        let nodes = elements(app.render(props));
+        await app.effects();
+        assert(!nodes.some(n => n.type === 'form'));
+        const update = nodes.find(n => n.type === 'button' && n.props.children === strings.dispatch.updatePreparation);
+        update.props.onClick({ currentTarget: { focus() { focus++; } } });
+        nodes = elements(app.render(props));
+        await app.effects();
+        assert(!nodes.some(n => n.type === 'textarea'));
+        assert(nodes.some(n => n.props?.children === strings.dispatch.updatePreparationHelp));
+        nodes.find(n => n.props?.id?.endsWith('-minutes')).props.onChange('15');
+        nodes = elements(app.render(props));
+        await nodes.find(n => n.type === 'form').props.onSubmit({ preventDefault() {} });
+        assert.equal(calls[0].join('|'), 'update|order|15');
+        nodes = elements(app.render(props));
+        await app.effects();
+        assert.equal(focus, 1);
+        assert(!nodes.some(n => n.type === 'form'));
+        nodes.find(n => n.type === 'button' && n.props.children === strings.dispatch.prepareAgain).props.onClick({ currentTarget: { focus() {} } });
+        nodes = elements(app.render(props));
+        assert(nodes.some(n => n.type === 'textarea' && n.props.required));
+        assert(nodes.some(n => n.props?.children === strings.dispatch.recoverHelp));
+        nodes.find(n => n.type === 'button' && n.props.children === strings.dispatch.cancelPreparationEdit).props.onClick();
+        assert(!elements(app.render(props)).some(n => n.type === 'form'));
+        assert.equal(calls.length, 1);
+        assert(!elements(app.render({ ...props, canUpdatePreparation: false, canPrepareFreshFood: false })).some(n => n.type === 'button'));
+    });
+    test(`failed preparation updates retain the form and show an error (${language})`, async () => {
+        const props = { orderId:'order', exceptionId:'issue', pending:false, canUpdatePreparation:true, canPrepareFreshFood:false, onUpdatePreparation:async()=>{throw new Error('conflict');}, onRecover:async()=>{} };
+        const app = componentHarness(new URL('./RecoverOrderAction.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t }) } });
+        let nodes = elements(app.render(props));
+        nodes.find(n=>n.type==='button').props.onClick({currentTarget:{focus(){}}});
+        nodes = elements(app.render(props)); nodes.find(n=>n.props?.id?.endsWith('-minutes')).props.onChange('20');
+        nodes = elements(app.render(props)); await nodes.find(n=>n.type==='form').props.onSubmit({preventDefault(){}});
+        nodes = elements(app.render(props));
+        assert(nodes.some(n=>n.props?.role==='alert' && n.props.children===strings.dispatch.prepareError));
+        assert(nodes.some(n=>n.type==='form'));
     });
 }

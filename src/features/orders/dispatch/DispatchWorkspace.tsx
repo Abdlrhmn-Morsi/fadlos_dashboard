@@ -49,7 +49,7 @@ export function DispatchTripsWorkspace({ onOrders }: { onOrders?: () => void } =
         document.addEventListener('visibilitychange', refresh);
         return () => { mounted.current = false; ++generation.current; window.clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh); };
     }, [load]);
-    const mutate = async (action: () => Promise<unknown>) => {
+    const mutate = async (action: () => Promise<unknown>, propagate = false) => {
         if (busy.current) return;
         busy.current = true; setPending(true); setError(''); setNotice('');
         try { await action(); if (mounted.current) setNotice(t('dispatch.updated')); await load(true); }
@@ -57,10 +57,12 @@ export function DispatchTripsWorkspace({ onOrders }: { onOrders?: () => void } =
             const code = (failure as { response?: { status?: number } }).response?.status;
             if (mounted.current) setError(t(code === 409 ? 'dispatch.conflict' : 'dispatch.actionError'));
             if (code === 409) { await load(true); if (mounted.current) setError(t('dispatch.conflict')); }
+            if (propagate) throw failure;
         } finally { busy.current = false; if (mounted.current) setPending(false); }
     };
     const retry = (trip: DispatchTrip, reason: string) => void mutate(() => dispatchApi.retry(trip.id, trip.version, reason));
-    const reprepare = (orderId: string, minutes: number, reason: string) => mutate(() => dispatchApi.reprepare(orderId, minutes, reason));
+    const reprepare = (orderId: string, minutes: number, reason: string) => mutate(() => dispatchApi.reprepare(orderId, minutes, reason), true);
+    const updatePreparation = (orderId: string, minutes: number) => mutate(() => dispatchApi.prepare(orderId, minutes), true);
     const data = result?.data;
     const issues = data?.exceptions.filter((item, index, all) => !item.resolvedAt && (!item.orderId || all.findIndex(other => other.orderId === item.orderId && !other.resolvedAt) === index)) || [];
     const pendingOnPage = data?.trips.filter(trip => trip.state !== 'closed' && (trip.state === 'reserved' || !trip.acknowledged)).length ?? 0;
@@ -114,7 +116,7 @@ export function DispatchTripsWorkspace({ onOrders }: { onOrders?: () => void } =
                         <div className="dispatch-exception-copy"><p>{t(`dispatch.exceptions.${item.code}`, { defaultValue: t('dispatch.exceptions.other') })}</p><bdi className="dispatch-muted">{formatTimestamp(item.createdAt, isRTL ? 'ar-EG' : 'en-US')}</bdi></div>
                         {item.orderId && <Link className="dispatch-text-link" to={`/orders/${encodeURIComponent(item.orderId)}`}>{t('dispatch.viewOrder')}<ArrowRight size={14} aria-hidden="true" /></Link>}
                         {item.matching && <DispatchSearchActions data={item.matching} canAssign={user?.role === UserRole.STORE_OWNER || hasPermission(Permissions.ORDERS_ASSIGN_DRIVER)} pending={pending} onChanged={() => void load(true)} />}
-                        {canRecover && item.orderId && !item.tripId && item.matching?.reason === 'pickup_cutoff' && <RecoverOrderAction orderId={item.orderId} exceptionId={item.id} pending={pending} onRecover={reprepare} />}
+                        {canRecover && item.orderId && !item.tripId && (item.matching?.canUpdatePreparation || item.matching?.canPrepareFreshFood) && <RecoverOrderAction orderId={item.orderId} exceptionId={item.id} pending={pending} canUpdatePreparation={item.matching.canUpdatePreparation === true} canPrepareFreshFood={item.matching.canPrepareFreshFood === true} onRecover={reprepare} onUpdatePreparation={updatePreparation} />}
                     </li>)}</ul> : <div className="dispatch-all-clear"><CheckCircle2 size={20} aria-hidden="true" /><p>{t('dispatch.board.clear')}</p></div>}
                 </section>
             </div>

@@ -263,3 +263,12 @@ for (const lang of ['en', 'ar']) {
         assert.match(time.props.children, lang === 'ar' ? /[صم]/ : /AM|PM/);
     });
 }
+
+test('order card exposes only server-eligible kitchen actions to permitted users', () => {
+    const app = componentHarness(new URL('./DispatchOrderCard.tsx', import.meta.url), { 'react-i18next': { useTranslation: () => ({ t: key => key }) }, 'react-router-dom': { Link: 'a' }, './dispatch-timeline': clocks, './RecoverOrderAction': { default:'preparation-actions' } });
+    const props = {order:{...order,matching:{...matching,canUpdatePreparation:true,canPrepareFreshFood:false}},now,isRTL:false,canAssign:true,canRecover:true,onUpdatePreparation(){},onReprepare(){}};
+    let nodes=elements(app.render(props)); const action=nodes.find(n=>n.type==='preparation-actions');
+    assert.equal(action.props.canUpdatePreparation,true); assert.equal(action.props.canPrepareFreshFood,false);
+    assert(!elements(app.render({...props,canRecover:false})).some(n=>n.type==='preparation-actions'));
+    assert(!elements(app.render({...props,order:{...order,matching}})).some(n=>n.type==='preparation-actions'));
+});

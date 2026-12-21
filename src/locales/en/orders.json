@@ -199,6 +199,11 @@
     "itemsCount_other": "{{count}} items",
     "deletedDriverAccount": "Deleted driver account",
     "dispatch": {
+        "cancelPreparationEdit": "Cancel",
+        "savePreparation": "Save preparation time",
+        "updatePreparationHelp": "Change when the food should be ready. Driver-search history is kept. If the search has ended, use Search again after saving.",
+        "updatePreparation": "Update preparation time",
+        "preparationActions": "Preparation actions",
         "title": "Automatic dispatch",
         "intro": "Prepare food, let the queue find a suitable driver, and confirm pickup separately.",
         "noTracking": "Saved work areas · no live tracking",
@@ -329,8 +334,8 @@
             "all_drivers_declined": "The available drivers declined this order. Choose a driver or check for others."
         },
         "activeWork": "Committed work",
-        "prepareAgain": "Prepare again",
-        "recoverHelp": "Prepare fresh food again. Enter a reason and a new preparation time, then mark the order Ready only when the new food is ready. This restarts matching attempts; it does not extend the old pickup cutoff. Existing order history and amounts are preserved.",
+        "prepareAgain": "Prepare fresh food",
+        "recoverHelp": "Use this only when remaking the food. Enter the new preparation time and a reason. Previous driver responses are kept.",
         "confirmReprepare": "Confirm fresh preparation",
         "recoverError": "Could not restart preparation. Refresh the order and try again.",
         "waitingDriverResponse": "Waiting for the driver to respond to the offer.",

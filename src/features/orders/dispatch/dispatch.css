@@ -269,7 +269,7 @@
 .dispatch-open-order > svg { flex:none; }
 .dispatch-page .dispatch-open-order:focus-visible { outline:2px solid var(--work-action); outline-offset:3px; }
 .dispatch-order-actions .dispatch-order-recovery { flex:1 1 100%; }
-.dispatch-order-actions .dispatch-order-recovery form { max-width:none; }
+.dispatch-order-actions .dispatch-order-recovery form { max-width:38rem; }
 .dispatch-order-workspace .dispatch-overview { display:flex; align-items:stretch; }
 .dispatch-order-workspace .dispatch-control-strip { flex:1.4; border:0; padding:12px 16px; gap:12px; }
 .dispatch-order-workspace .dispatch-running-summary { gap:8px; }
@@ -374,3 +374,6 @@
 .dispatch-search-checks span { display:flex; align-items:center; gap:6px; }
 .dispatch-search-checks bdi { color:var(--work-ink); font-weight:600; font-variant-numeric:tabular-nums; }
 @media (max-width:640px) { .dispatch-search-activity { flex-wrap:wrap; } .dispatch-search-checks { width:100%; padding-inline-start:27px; } }
+
+.dispatch-preparation-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.dispatch-order-recovery form > .dispatch-preparation-buttons { display:flex; }
