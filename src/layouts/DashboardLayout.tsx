@@ -52,6 +52,8 @@ import { Permissions } from '../types/permissions';
 import { AdminPermissions } from '../types/admin-permissions';
 import { useSubscription } from '../hooks/useSubscription';
 import { PlanFeature } from '../types/plan-feature';
+import StorePlanBadge from '../features/subscriptions/components/StorePlanBadge';
+import { isStorePlan } from '../features/subscriptions/plan-tier';
 
 interface SidebarItemProps {
     to: string;
@@ -295,6 +297,10 @@ const DashboardLayout: React.FC = () => {
     };
     const isAdmin =
         user?.role === UserRole.SUPER_ADMIN || user?.role === UserRole.ADMIN;
+    const storePlan = user?.subscription?.plan;
+    const showStorePlan = !!user?.store &&
+        (user.role === UserRole.STORE_OWNER || user.role === UserRole.EMPLOYEE) &&
+        isStorePlan(storePlan);
     const storeName = (isRTL
         ? user?.store?.nameAr || user?.store?.name
         : user?.store?.name || user?.store?.nameAr) || t('adminConsole');
@@ -1363,6 +1369,7 @@ const DashboardLayout: React.FC = () => {
                                 <CircleCheck size={18} aria-hidden="true" />
                             </span>
                         )}
+                        {showStorePlan && <StorePlanBadge plan={storePlan!} canManage={user?.role === UserRole.STORE_OWNER} />}
                     </div>
                     <DashboardSearch navigation={navigationRef} />
                     <div className="dashboard-topbar-tools flex items-center gap-3">
