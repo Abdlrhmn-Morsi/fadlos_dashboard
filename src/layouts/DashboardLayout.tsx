@@ -52,6 +52,7 @@ import { Permissions } from '../types/permissions';
 import { AdminPermissions } from '../types/admin-permissions';
 import { useSubscription } from '../hooks/useSubscription';
 import { PlanFeature } from '../types/plan-feature';
+import AccountMenu from '../pwa/AccountMenu';
 import StorePlanBadge from '../features/subscriptions/components/StorePlanBadge';
 import { isStorePlan } from '../features/subscriptions/plan-tier';
 
@@ -1375,19 +1376,7 @@ const DashboardLayout: React.FC = () => {
                     <div className="dashboard-topbar-tools flex items-center gap-3">
                         <LanguageSwitcher />
                         <ThemeToggle />
-                        <button
-                            type="button"
-                            aria-label={t('dashboard:workspace.account')}
-                            className={clsx(
-                                'flex items-center gap-3 transition-all duration-200',
-                                (user?.role === UserRole.STORE_OWNER ||
-                                    user?.role === UserRole.EMPLOYEE) &&
-                                    'cursor-pointer hover:opacity-80 active:scale-95',
-                            )}
-                            onClick={() => {
-                                navigate('/profile-settings');
-                            }}
-                        >
+                        <AccountMenu>
                             <div className="dashboard-account-label flex flex-col mx-1 text-start">
                                 <span className="text-xs font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-tight leading-none mb-1">
                                     {user?.name}
@@ -1409,7 +1398,7 @@ const DashboardLayout: React.FC = () => {
                                         .toUpperCase() || 'AD'
                                 )}
                             </div>
-                        </button>
+                        </AccountMenu>
                         {(user?.role === UserRole.SUPER_ADMIN ||
                             user?.role === UserRole.ADMIN ||
                             user?.role === UserRole.STORE_OWNER ||

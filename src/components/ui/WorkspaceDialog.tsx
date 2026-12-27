@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useRef, type ReactNode } from 'react';
 import {
     Dialog,
     DialogBackdrop,
@@ -20,6 +20,7 @@ export interface WorkspaceDialogProps {
     footer?: ReactNode;
     className?: string;
     placement?: 'center' | 'end';
+    focusClose?: boolean;
     description?: ReactNode;
     leading?: ReactNode;
 }
@@ -36,12 +37,15 @@ export default function WorkspaceDialog({
     placement = 'center',
     description,
     leading,
+    focusClose = false,
 }: WorkspaceDialogProps) {
+    const closeRef = useRef<HTMLButtonElement>(null);
     const { t } = useTranslation('common');
     const { isRTL } = useLanguage();
     return (
         <Transition appear show={isOpen} as={Fragment}>
             <Dialog
+                initialFocus={focusClose ? closeRef : undefined}
                 onClose={() => {
                     if (!busy) onClose();
                 }}
@@ -69,6 +73,7 @@ export default function WorkspaceDialog({
                                 {description && <p>{description}</p>}
                             </div>
                             <button
+                                ref={closeRef}
                                 type="button"
                                 className="workspace-icon-button"
                                 onClick={onClose}

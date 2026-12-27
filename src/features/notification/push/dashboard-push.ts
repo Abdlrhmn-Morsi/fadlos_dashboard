@@ -17,6 +17,13 @@ export type BrowserPushState =
     | 'blocked'
     | 'pending'
     | 'failed';
+let workerRegistration: Promise<ServiceWorkerRegistration> | undefined;
+export function registerDashboardWorker(): Promise<ServiceWorkerRegistration> {
+    if (!workerRegistration) workerRegistration = navigator.serviceWorker.register(
+        pushWorkerUrl, { type: 'module', scope: '/', updateViaCache: 'none' },
+    ).catch((error) => { workerRegistration = undefined; throw error; });
+    return workerRegistration;
+}
 const receiptKey = 'fadlos.push.receipt';
 const installationKey = 'fadlos.push.installation';
 const preferenceKey = 'fadlos.push.enabled';
@@ -243,10 +250,7 @@ export async function synchronizeDashboardPush(): Promise<void> {
                 }
                 onState?.('pending');
                 lastRegisterAttempt = Date.now();
-                const worker = await navigator.serviceWorker.register(
-                    pushWorkerUrl,
-                    { type: 'module', scope: '/', updateViaCache: 'none' },
-                );
+                const worker = await registerDashboardWorker();
                 const { register } = await import('firebase/messaging');
                 await register(sdk, {
                     vapidKey: import.meta.env.VITE_FIREBASE_VAPID_KEY,

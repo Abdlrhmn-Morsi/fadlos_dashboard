@@ -6,6 +6,7 @@ import ts from 'typescript';
 const id = '8cabaa54-1ba8-4cc1-a883-780806bc884d',
     bindingId = 'de7975a5-49e2-4899-b917-3699c608d993';
 function fixture(permission = 'default') {
+    const workerRegistrations = { count: 0 };
     const storage = new Map(),
         calls = [],
         callbacks = {},
@@ -89,7 +90,7 @@ function fixture(permission = 'default') {
         navigator: {
             locks: { request: async (_key, options, cb) => (cb || options)() },
             serviceWorker: {
-                register: async () => ({}),
+                register: async () => { workerRegistrations.count++; return {}; },
                 addEventListener: () => {},
             },
         },
@@ -104,7 +105,7 @@ function fixture(permission = 'default') {
         clearTimeout,
         location: { origin: 'http://fixture.invalid' },
     });
-    return { ...exports, calls, callbacks, storage, notification };
+    return { ...exports, calls, callbacks, storage, notification, workerRegistrations };
 }
 const settle = () => new Promise((r) => setTimeout(r, 10));
 test('login never prompts; an explicit enable gesture registers and uploads the canonical account', async () => {
@@ -177,4 +178,15 @@ test('foreground alerts reject other bindings and suppress duplicate event IDs',
     app.callbacks.message({ data });
     await settle();
     assert.equal(shown, 1);
+});
+
+test('PWA startup and notification setup share a single root worker registration', async () => {
+    const app = fixture('granted');
+    const first = app.registerDashboardWorker();
+    const second = app.registerDashboardWorker();
+    assert.equal(first, second);
+    await first;
+    app.observeDashboardPush({ id, locale: 'en' }, () => {}, () => {}, () => {});
+    await settle();
+    assert.equal(app.workerRegistrations.count, 1);
 });

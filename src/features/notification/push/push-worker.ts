@@ -3,8 +3,10 @@ import { initializeApp } from 'firebase/app';
 import { getMessaging, onBackgroundMessage } from 'firebase/messaging/sw';
 import firebaseConfig from '../config/firebase-config.json';
 import { isUuid } from './push-policy';
+import { setupOfflineNavigation } from '../../../pwa/offline-navigation';
 
 declare const self: ServiceWorkerGlobalScope;
+setupOfflineNavigation(self);
 // Register before Firebase's click handler. Never navigate to a payload-supplied URL.
 self.addEventListener('notificationclick', (event) => {
     const data = event.notification.data?.FCM_MSG?.data;

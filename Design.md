@@ -901,3 +901,29 @@ on phones to keep the toolbar simple; My Plan remains available in navigation.
 Keep every app-bar control on one line, using compact branding at small widths.
 Use only the icon and text, with no border, box, background fill, or hover underline. Preserve
 visible focus and a 44px owner-link target on desktop.
+
+
+### Installable dashboard — 27 December 2026
+
+Both dashboard origins install as Fadlos Dashboard, including the iPhone Home
+Screen name. Icons use the brand yellow logo on the brand blue background, with
+safe padding for maskable launchers. Both origins use a standalone manifest.
+The account avatar opens an accessible menu containing Profile settings and Install
+app. Installation is user initiated; native browser prompts are used only when
+available. iPhone/iPad, Safari Mac and other browsers get localized instructions
+in the shared dialog. Standalone mode shows App installed. No extra app-bar icon.
+
+One root module service worker is shared with Firebase notifications. Register once
+on page load, independently of notification permission. Keep notification consent
+separate and never prompt automatically. The worker adds only a bilingual offline
+navigation response; no private responses, HTML, API results or mutations are
+cached or queued. Network navigations retain HTTP error responses. No periodic
+requests or new backend service. Updates claim clients immediately because no
+versioned app-shell cache or asset replacement is involved.
+
+Native launch screens use blue with the yellow mark and Fadlos Dashboard name.
+Android derives the splash from the manifest; iPhone/iPad receive size-matched
+portrait/landscape PNG startup images. No artificial loading delay or overlay.
+The offline response is a centered branded screen with saved language/theme,
+Arabic/English switching, a clear retry action and embedded art. It needs no
+external assets, live API calls, or automatic retry loop.

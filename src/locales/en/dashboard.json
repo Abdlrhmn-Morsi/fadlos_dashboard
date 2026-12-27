@@ -338,5 +338,23 @@
     "blocked": "Allow notifications in your browser’s site settings.",
     "failed": "Could not enable notifications. Try again.",
     "unavailable": "Browser notifications are unavailable here."
-}
+},
+    "pwa": {
+        "profile": "Profile settings",
+        "install": "Install app",
+        "installed": "App installed",
+        "installing": "Opening install…",
+        "intro": "Keep Fadlos on your device for quick access to your workspace.",
+        "ios1": "Open this dashboard in Safari on your iPhone or iPad.",
+        "ios2": "Open Share and choose Add to Home Screen.",
+        "ios3": "Keep Open as Web App enabled if shown, then tap Add.",
+        "mac1": "Open this dashboard in Safari on your Mac.",
+        "mac2": "Choose File → Add to Dock.",
+        "mac3": "Confirm the name and select Add.",
+        "browser1": "Open your browser’s menu or the install icon in the address bar.",
+        "browser2": "Choose Install app or Add to Home screen, then confirm.",
+        "browser3": "If the option is missing, use an up-to-date Chrome or Edge browser and try again.",
+        "online": "An internet connection is required for current orders and dashboard actions.",
+        "notifications": "Installation does not enable notifications. Open the installed app and enable notifications separately if you want alerts."
+    }
 }
