@@ -899,4 +899,5 @@ read-only label; administrators and accounts without a store do not show it. Kee
 the icon and name visible on desktop in both languages and themes. Hide the badge
 on phones to keep the toolbar simple; My Plan remains available in navigation.
 Keep every app-bar control on one line, using compact branding at small widths.
-Preserve visible focus and a 44px owner-link target on desktop.
+Use only the icon and text, with no border, box, background fill, or hover underline. Preserve
+visible focus and a 44px owner-link target on desktop.

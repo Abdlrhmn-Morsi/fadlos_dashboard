@@ -2053,17 +2053,15 @@ a.dashboard-ranked-item:hover strong {
   gap: 6px;
   min-height: 44px;
   padding: 6px 10px;
-  border: 1px solid var(--plan-line);
-  border-radius: 8px;
   color: var(--plan-ink);
-  background: var(--plan-soft);
+  background: transparent;
   font-size: 12px;
   font-weight: 650;
   line-height: 1.5;
   white-space: nowrap;
   text-decoration: none;
 }
-a.dashboard-plan-badge:hover { border-color: var(--plan-accent); }
+a.dashboard-plan-badge:hover { text-decoration: none; }
 .dashboard-plan-badge:focus-visible {
   outline: 2px solid var(--dash-accent);
   outline-offset: 3px;
