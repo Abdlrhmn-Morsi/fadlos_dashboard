@@ -14,8 +14,8 @@ export const NotificationBadge = () => {
         enableNotificationSound,
         browserPushState,
     } = useNotification();
-    const browserWarning = ['disabled', 'blocked', 'failed', 'unavailable'].includes(browserPushState);
-    const browserLabel = browserPushState === 'blocked' ? 'notificationsBlocked' : browserPushState === 'unavailable' ? 'notificationsUnavailable' : 'notificationsOff';
+    const browserWarning = ['disabled', 'blocked', 'failed', 'unavailable', 'install-required'].includes(browserPushState);
+    const browserLabel = browserPushState === 'install-required' ? 'installForNotifications' : browserPushState === 'blocked' ? 'notificationsBlocked' : browserPushState === 'unavailable' ? 'notificationsUnavailable' : 'notificationsOff';
     const { t } = useTranslation(['common', 'dashboard']);
 
     const soundWarning = !soundEnabled || isAudioBlocked;
@@ -35,10 +35,11 @@ export const NotificationBadge = () => {
                     ) || '')
                 }
                 onClick={() => setShowNotificationList(!showNotificationList)}
-                title={t('notifications')}
-                aria-describedby="dashboard-unread-count"
+                title={[t('notifications'), details].filter(Boolean).join(' · ')}
+                data-needs-attention={soundWarning || browserWarning || undefined}
+                aria-describedby="dashboard-unread-count dashboard-alert-state"
                 aria-expanded={showNotificationList}
-                aria-controls="dashboard-notifications"
+                aria-controls={showNotificationList ? 'dashboard-notifications' : undefined}
             >
                 <span className="sr-only">{t('notifications')}</span>
                 <Bell
@@ -61,7 +62,7 @@ export const NotificationBadge = () => {
                 <button
                     type="button"
                     className="dashboard-notification-warning"
-                    aria-controls="dashboard-notifications"
+                    aria-controls={showNotificationList ? 'dashboard-notifications' : undefined}
                     aria-expanded={showNotificationList}
                     aria-label={`${t('dashboard:notificationControls.openSettings')}: ${details}`}
                     onClick={() => {
@@ -77,6 +78,7 @@ export const NotificationBadge = () => {
                 </button>
             )}
             <span id="dashboard-unread-count" className="sr-only" role="status" aria-live="polite" aria-atomic="true">{unreadCount > 0 ? t('dashboard:notificationAudio.unread', { count: unreadCount }) : ''}</span>
+            <span id="dashboard-alert-state" className="sr-only">{details}</span>
         </div>
     );
 };

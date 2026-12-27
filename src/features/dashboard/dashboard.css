@@ -2111,3 +2111,28 @@ a.dashboard-plan-badge:hover { text-decoration: none; }
 .pwa-install-copy > p + p, .pwa-install-steps { margin-block-start: 16px; }
 .pwa-install-steps { list-style: decimal; padding-inline-start: 24px; margin-block-end: 16px; }
 .pwa-install-steps > li + li { margin-block-start: 10px; }
+
+/* Keep phone and tablet utility controls within one row, even when alerts are off. */
+.dashboard-account-menu > .dashboard-account-mobile-item { display: none; }
+.dashboard-notification-install { min-height: 44px; color: var(--dash-accent); font-size: 12px; font-weight: 600; text-align: start; }
+@media (max-width: 1023px) {
+  .dashboard-topbar-tools > .dashboard-desktop-preference { display: none; }
+  .dashboard-account-menu > .dashboard-account-mobile-item { display: flex; }
+  .dashboard-topbar-identity, .dashboard-topbar-tools { flex-shrink: 0; }
+  .dashboard-search-trigger { flex: 0 0 44px; width: 44px; min-height: 44px; padding: 10px; margin-inline-start: auto; margin-inline-end: 0; justify-content: center; background: transparent; border: 0; }
+  .dashboard-search-trigger > span, .dashboard-search-trigger kbd { display: none; }
+  .dashboard-notification-warning { display: none; }
+  .dashboard-notification-trigger[data-needs-attention='true']::after { content: ''; position: absolute; width: 6px; height: 6px; inset-block-end: 6px; inset-inline-end: 5px; background: var(--dash-accent); border-radius: 50%; }
+  .dashboard-notification-trigger { width: 44px; }
+  .dashboard-mobile-brand { flex: 0 0 auto; }
+  .dashboard-topbar-identity > button { flex: 0 0 44px; width: 44px; height: 44px; margin: 0; }
+}
+@media (max-width: 767px) {
+  .dashboard-mobile-brand { display: inline-flex; }
+  .dashboard-topbar-identity { gap: 4px; }
+  .dashboard-topbar-tools { gap: 4px; }
+  .dashboard-account-trigger { min-width: 44px; justify-content: center; }
+  .dashboard-notification-list { inset-block-start: 64px; max-height: calc(100dvh - 152px - env(safe-area-inset-bottom)); overflow-y: auto; }
+  .dashboard-notification-setting { flex-wrap: wrap; }
+  .dashboard-notification-setting > span { min-width: 0; overflow-wrap: anywhere; }
+}

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import ts from 'typescript';
 const id = '8cabaa54-1ba8-4cc1-a883-780806bc884d',
     bindingId = 'de7975a5-49e2-4899-b917-3699c608d993';
-function fixture(permission = 'default') {
+function fixture(permission = 'default', platform = {}) {
     const workerRegistrations = { count: 0 };
     const storage = new Map(),
         calls = [],
@@ -32,7 +32,10 @@ function fixture(permission = 'default') {
             return {};
         },
     };
+    const capability = {};
+    vm.runInNewContext(compile('./push-capability.ts'), { exports: capability });
     const dependencies = {
+        './push-capability': capability,
         './push-worker?worker&url': { default: '/push-worker.js' },
         axios: { default: { create: () => transport } },
         'firebase/app': { initializeApp: () => ({}) },
@@ -72,7 +75,11 @@ function fixture(permission = 'default') {
         },
         removeEventListener: () => {},
         Notification: notification,
+        PushManager: function () {},
+        isSecureContext: true,
+        matchMedia: () => ({ matches: !!platform.standalone }),
     };
+    if (platform.notifications === false) delete browser.Notification;
     vm.runInNewContext(compile('./dashboard-push.ts'), {
         exports,
         require: (name) => dependencies[name],
@@ -88,6 +95,8 @@ function fixture(permission = 'default') {
             removeEventListener: () => {},
         },
         navigator: {
+            userAgent: platform.agent || '',
+            maxTouchPoints: platform.touchPoints || 0,
             locks: { request: async (_key, options, cb) => (cb || options)() },
             serviceWorker: {
                 register: async () => { workerRegistrations.count++; return {}; },
@@ -108,6 +117,24 @@ function fixture(permission = 'default') {
     return { ...exports, calls, callbacks, storage, notification, workerRegistrations };
 }
 const settle = () => new Promise((r) => setTimeout(r, 10));
+test('iPhone browser explains Home Screen installation without prompting or registering', async () => {
+    const app = fixture('default', { agent: 'iPhone', notifications: false });
+    const states = [];
+    app.observeDashboardPush({ id, locale: 'ar' }, () => {}, () => {}, value => states.push(value));
+    await settle();
+    assert.equal(states.at(-1), 'install-required');
+    await app.enableDashboardPush();
+    assert.equal(app.calls.length, 0);
+});
+test('installed iPhone app can request permission from the enable gesture', async () => {
+    const app = fixture('default', { agent: 'iPhone', standalone: true });
+    const states = [];
+    app.observeDashboardPush({ id, locale: 'ar' }, () => {}, () => {}, value => states.push(value));
+    await settle();
+    assert.equal(states.at(-1), 'disabled');
+    await app.enableDashboardPush();
+    assert.deepEqual(app.calls.map(call => call[0]), ['permission', 'register']);
+});
 test('login never prompts; an explicit enable gesture registers and uploads the canonical account', async () => {
     const app = fixture();
     const states = [];

@@ -3,6 +3,7 @@ import axios from 'axios';
 import type { Messaging, MessagePayload } from 'firebase/messaging';
 import api from '../../../services/api';
 import firebaseConfig from '../config/firebase-config.json';
+import { pushCapability } from './push-capability';
 import {
     belongsToAccount,
     isUuid,
@@ -11,6 +12,7 @@ import {
 } from './push-policy';
 
 export type BrowserPushState =
+    | 'install-required'
     | 'unavailable'
     | 'disabled'
     | 'enabled'
@@ -62,6 +64,12 @@ const configured = () =>
     import.meta.env.VITE_PUSH_ENABLED === 'true' &&
     !!import.meta.env.VITE_FIREBASE_VAPID_KEY;
 const enabled = () => localStorage.getItem(preferenceKey) !== 'false';
+const capability = () => pushCapability({
+    agent: navigator.userAgent, touchPoints: navigator.maxTouchPoints,
+    standalone: window.matchMedia('(display-mode: standalone)').matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone),
+    secure: window.isSecureContext, notifications: 'Notification' in window,
+    pushManager: 'PushManager' in window, serviceWorker: 'serviceWorker' in navigator, locks: !!navigator.locks,
+});
 async function exclusive<T>(action: () => Promise<T>): Promise<T> {
     return await navigator.locks.request(
         lockName,
@@ -215,6 +223,11 @@ export async function synchronizeDashboardPush(): Promise<void> {
         onState?.('unavailable');
         return;
     }
+    const unavailable = capability();
+    if (unavailable) {
+        onState?.(unavailable);
+        return;
+    }
     if (!enabled()) {
         onState?.('disabled');
         return;
@@ -264,7 +277,9 @@ export async function synchronizeDashboardPush(): Promise<void> {
 }
 /** Must be called directly from a user gesture. No permission prompt at login. */
 export async function enableDashboardPush(): Promise<void> {
-    if (!owner || !configured() || !('Notification' in window)) return;
+    if (!owner || !configured()) return;
+    const unavailable = capability();
+    if (unavailable) { onState?.(unavailable); return; }
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
         onState?.(permission === 'denied' ? 'blocked' : 'disabled');

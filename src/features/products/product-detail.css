@@ -2,6 +2,10 @@
 .product-list-row { cursor: pointer; }
 .product-list-row:focus-within { background: var(--work-soft); }
 .product-list-link { display: inline-flex; align-items: center; min-height: 44px; }
+.product-list-table th:first-child, .product-list-table td:first-child { min-width: 300px; }
+.product-list-identity { display: grid; grid-template-columns: 64px minmax(160px, 1fr); align-items: center; gap: 16px; max-width: 360px; }
+.product-list-identity > div { min-width: 0; }
+.product-list-identity h3, .product-list-identity a { overflow-wrap: anywhere; }
 .product-detail { display: grid; gap: 24px; min-width: 0; color: var(--work-ink); }
 .product-detail-header, .product-detail-heading, .product-detail-actions { display: flex; align-items: center; gap: 16px; }
 .product-detail-header { justify-content: space-between; }

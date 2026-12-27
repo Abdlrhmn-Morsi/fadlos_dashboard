@@ -337,6 +337,8 @@
     "soundNeedsActivation": "Activate sound",
     "blocked": "Allow notifications in your browser’s site settings.",
     "failed": "Could not enable notifications. Try again.",
+    "installForNotifications": "Install for alerts",
+    "install-required": "On iPhone or iPad, add Fadlos Dashboard to your Home Screen, open it from its icon, then enable notifications here. Notifications inside the open dashboard still work.",
     "unavailable": "Browser notifications are unavailable here."
 },
     "pwa": {

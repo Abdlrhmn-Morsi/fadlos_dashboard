@@ -4,7 +4,8 @@ import { useAuth } from '../../../contexts/AuthContext';
 import { Permissions } from '../../../types/permissions';
 import { formatClock } from '../../../utils/time-format';
 import LoadingSkeleton from '../../../components/common/LoadingSkeleton';
-import { useCallback, useRef, useEffect } from 'react';
+import { useCallback, useRef, useEffect, useState } from 'react';
+import InstallHelp from '../../../pwa/InstallHelp';
 import { useNotification } from '../context/NotificationContext';
 import {
     X,
@@ -60,6 +61,7 @@ export const NotificationList = () => {
     const { hasPermission } = useAuth();
     const { t } = useTranslation(['common', 'dashboard']);
     const { isRTL } = useLanguage();
+    const [installHelp, setInstallHelp] = useState(false);
 
     const closeList = useCallback(() => {
         setShowNotificationList(false);
@@ -76,6 +78,7 @@ export const NotificationList = () => {
     // Close on click outside
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
+            if (installHelp) return;
             if (
                 wrapperRef.current &&
                 !wrapperRef.current.contains(event.target as Node) &&
@@ -87,7 +90,7 @@ export const NotificationList = () => {
             }
         }
         const onEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') closeList();
+            if (event.key === 'Escape' && !installHelp) closeList();
         };
         if (showNotificationList) {
             document.addEventListener('keydown', onEscape);
@@ -97,7 +100,7 @@ export const NotificationList = () => {
             document.removeEventListener('mousedown', handleClickOutside);
             document.removeEventListener('keydown', onEscape);
         };
-    }, [showNotificationList, setShowNotificationList, closeList]);
+    }, [showNotificationList, setShowNotificationList, closeList, installHelp]);
 
     useEffect(() => {
         if (showNotificationList) {
@@ -109,7 +112,7 @@ export const NotificationList = () => {
     if (!showNotificationList) return null;
 
     return (
-        <div
+        <><div
             id="dashboard-notifications"
             role="region"
             aria-label={t('notifications')}
@@ -150,12 +153,12 @@ export const NotificationList = () => {
                 <div className="dashboard-notification-setting">
                     <Bell size={17} aria-hidden="true" />
                     <span id="notification-browser-label">{t('dashboard:notificationControls.browser')}</span>
-                    <button type="button" role="switch" aria-checked={browserPushState === 'enabled'} aria-labelledby="notification-browser-label" aria-describedby={['blocked', 'failed', 'unavailable'].includes(browserPushState) ? 'notification-browser-help' : undefined} disabled={['pending', 'blocked', 'unavailable'].includes(browserPushState)} className="dashboard-notification-switch" onClick={() => void (browserPushState === 'enabled' ? disableBrowserPush() : enableBrowserPush())}>
+                    {browserPushState === 'install-required' ? <button type="button" className="dashboard-notification-install" onClick={() => setInstallHelp(true)}>{t('dashboard:pwa.install')}</button> : <button type="button" role="switch" aria-checked={browserPushState === 'enabled'} aria-labelledby="notification-browser-label" aria-describedby={['blocked', 'failed', 'unavailable', 'install-required'].includes(browserPushState) ? 'notification-browser-help' : undefined} disabled={['pending', 'blocked', 'unavailable'].includes(browserPushState)} className="dashboard-notification-switch" onClick={() => void (browserPushState === 'enabled' ? disableBrowserPush() : enableBrowserPush())}>
                         <span className="dashboard-notification-switch-state">{t(`dashboard:notificationControls.${browserPushState === 'enabled' ? 'on' : browserPushState === 'pending' ? 'pending' : 'off'}`)}</span>
                         <span className="dashboard-notification-switch-track" aria-hidden="true"><span /></span>
-                    </button>
+                    </button>}
                 </div>
-                {['blocked', 'failed', 'unavailable'].includes(browserPushState) && <p id="notification-browser-help" role="status" className="dashboard-notification-help">{t(`dashboard:notificationControls.${browserPushState}`)}</p>}
+                {['blocked', 'failed', 'unavailable', 'install-required'].includes(browserPushState) && <p id="notification-browser-help" role="status" className="dashboard-notification-help">{t(`dashboard:notificationControls.${browserPushState}`)}</p>}
             </div>
 
             <div className="max-h-96 overflow-y-auto">
@@ -241,6 +244,6 @@ export const NotificationList = () => {
                     {t('viewAllNotifications')}
                 </button>
             </div>
-        </div>
+        </div><InstallHelp isOpen={installHelp} onClose={() => setInstallHelp(false)} /></>
     );
 };

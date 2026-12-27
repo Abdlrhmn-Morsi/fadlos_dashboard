@@ -1374,8 +1374,8 @@ const DashboardLayout: React.FC = () => {
                     </div>
                     <DashboardSearch navigation={navigationRef} />
                     <div className="dashboard-topbar-tools flex items-center gap-3">
-                        <LanguageSwitcher />
-                        <ThemeToggle />
+                        <LanguageSwitcher className="dashboard-desktop-preference" />
+                        <ThemeToggle className="dashboard-desktop-preference" />
                         <AccountMenu>
                             <div className="dashboard-account-label flex flex-col mx-1 text-start">
                                 <span className="text-xs font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-tight leading-none mb-1">

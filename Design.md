@@ -929,3 +929,19 @@ portrait/landscape PNG startup images. No artificial loading delay or overlay.
 The offline response is a centered branded screen with saved language/theme,
 Arabic/English switching, a clear retry action and embedded art. It needs no
 external assets, live API calls, or automatic retry loop.
+
+### Phone dashboard spacing and push guidance — 27 December 2026
+
+Below 1024px keep the menu, compact brand, search, account and notification bell
+on one app-bar row. Language and theme move into the account menu. Notification
+status remains available in the panel and the bell's accessible description;
+use a small attention indicator instead of a second status chip on phones.
+The panel must fit above bottom navigation and scroll when space is limited.
+Product identity columns retain space for the photo and wrapping name inside the
+existing horizontally scrollable table; text must never cross into adjacent cells.
+
+An ordinary iPhone/iPad browser tab explains the Home Screen requirement and offers
+installation instructions instead of a disabled notification toggle. In the
+installed app, capability detection and an explicit enable gesture retain the
+existing permission and account-binding flow. Never present in-app inbox/SSE
+updates as unavailable just because background OS push needs installation.

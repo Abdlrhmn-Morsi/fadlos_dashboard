@@ -461,7 +461,7 @@ const ProductList = () => {
                 <WorkspaceTableScroll className="overflow-x-auto">
                     <table
                         className={
-                            'workspace-table ' +
+                            'workspace-table product-list-table ' +
                             (clsx(
                                 'w-full border-collapse',
                                 isRTL ? 'text-right' : 'text-left',
@@ -550,7 +550,7 @@ const ProductList = () => {
                                         }}
                                     >
                                         <td className="px-6 py-4">
-                                            <div className="flex items-center gap-4">
+                                            <div className="product-list-identity">
                                                 <div className="relative flex-shrink-0">
                                                     {product.coverImage ? (
                                                         <ImageWithFallback
@@ -599,7 +599,7 @@ const ProductList = () => {
                                                 </div>
                                                 <div>
                                                     <div className="flex flex-col">
-                                                        <h3 className="workspace-card-title">
+                                                        <h2 className="workspace-card-title">
                                                             <Link
                                                                 to={detailPath('products', product)}
                                                                 className="product-list-link font-semibold text-slate-800 dark:text-white hover:text-primary dark:hover:text-primary transition-colors"
@@ -609,7 +609,7 @@ const ProductList = () => {
                                                                       product.name
                                                                     : product.name}
                                                             </Link>
-                                                        </h3>
+                                                        </h2>
                                                         {(product as any)
                                                             .isOverLimit && (
                                                             <div className="mt-1 flex items-center gap-1.5 text-amber-600 dark:text-amber-400 text-xs font-medium bg-amber-50 dark:bg-amber-900/20 px-3 py-1.5 rounded-lg w-fit">
