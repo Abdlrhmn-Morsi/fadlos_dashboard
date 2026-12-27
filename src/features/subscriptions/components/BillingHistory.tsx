@@ -24,6 +24,8 @@ interface BillingItem {
     status: string;
     createdAt: string;
     paddleTransactionId?: string;
+    paytabsTransactionId?: string;
+    paymentEnvironment?: 'test' | null;
     billingCycle?: string;
     periodStart?: string;
     periodEnd?: string;
@@ -78,16 +80,24 @@ const BillingHistory: React.FC = () => {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
         });
-    if (loading && !history.length) return <LoadingSkeleton variant="section" />;
+    if (loading && !history.length)
+        return <LoadingSkeleton variant="section" />;
     return (
         <div className="workspace-page operations-page billing-page">
             <header className="operations-heading">
                 <div>
-                    <p className="operations-eyebrow">{t('usage.subscriptionEyebrow')}</p>
-                    <h1 className="workspace-page-title">{t('billingHistory.title')}</h1>
+                    <p className="operations-eyebrow">
+                        {t('usage.subscriptionEyebrow')}
+                    </p>
+                    <h1 className="workspace-page-title">
+                        {t('billingHistory.title')}
+                    </h1>
                     <p>{t('billingHistory.description')}</p>
                 </div>
-                <Link to="/subscription" className="workspace-button workspace-button-secondary">
+                <Link
+                    to="/subscription"
+                    className="workspace-button workspace-button-secondary"
+                >
                     {t('billingHistory.managePlan')}
                 </Link>
             </header>
@@ -100,7 +110,10 @@ const BillingHistory: React.FC = () => {
                     </button>
                 </div>
             ) : (
-                <section className="workspace-panel billing-ledger" aria-busy={loading}>
+                <section
+                    className="workspace-panel billing-ledger"
+                    aria-busy={loading}
+                >
                     <div className="operations-section-heading">
                         <div>
                             <h2>{t('billingHistory.transactions')}</h2>
@@ -115,7 +128,11 @@ const BillingHistory: React.FC = () => {
                     <div className="billing-records">
                         {history.map((item) => {
                             const status = item.status.toLowerCase();
-                            const codeFunded = item.paddleTransactionId?.startsWith('code:');
+                            const codeFunded =
+                                item.paddleTransactionId?.startsWith('code:');
+                            const reference =
+                                item.paytabsTransactionId ||
+                                item.paddleTransactionId;
                             const Icon =
                                 status === 'completed' || status === 'paid'
                                     ? CheckCircle2
@@ -125,15 +142,25 @@ const BillingHistory: React.FC = () => {
                                         ? RefreshCcw
                                         : Clock;
                             return (
-                                <article key={item.id} className="billing-record">
+                                <article
+                                    key={item.id}
+                                    className="billing-record"
+                                >
                                     <div className="billing-record-top">
                                         <div className="billing-plan">
-                                            <ReceiptText size={19} aria-hidden="true" />
+                                            <ReceiptText
+                                                size={19}
+                                                aria-hidden="true"
+                                            />
                                             <div>
                                                 <h3>
-                                                    {t(`plans.${item.plan.toLowerCase()}.name`, {
-                                                        defaultValue: item.plan,
-                                                    })}
+                                                    {t(
+                                                        `plans.${item.plan.toLowerCase()}.name`,
+                                                        {
+                                                            defaultValue:
+                                                                item.plan,
+                                                        },
+                                                    )}
                                                 </h3>
                                                 <p>
                                                     {item.billingCycle
@@ -153,33 +180,64 @@ const BillingHistory: React.FC = () => {
                                         </div>
                                         <div className="billing-amount">
                                             {codeFunded ? (
-                                                <strong>{t('billingHistory.amountFree')}</strong>
+                                                <strong>
+                                                    {t(
+                                                        'billingHistory.amountFree',
+                                                    )}
+                                                </strong>
                                             ) : (
                                                 <>
-                                                    <strong>{number(item.amount)}</strong>
+                                                    <strong>
+                                                        {number(item.amount)}
+                                                    </strong>
                                                     <span>
-                                                        {item.currency || t('currencySymbol')}
+                                                        {item.currency ||
+                                                            t('currencySymbol')}
                                                     </span>
                                                 </>
                                             )}
                                         </div>
                                     </div>
+                                    {item.paymentEnvironment === 'test' && (
+                                        <p className="billing-funding">
+                                            {t('testPayment')}
+                                        </p>
+                                    )}
                                     <dl>
                                         <div>
                                             <dt>{t('billingHistory.date')}</dt>
                                             <dd>
                                                 {date(item.createdAt)}
-                                                <small>{formatClock(item.createdAt, locale)}</small>
+                                                <small>
+                                                    {formatClock(
+                                                        item.createdAt,
+                                                        locale,
+                                                    )}
+                                                </small>
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt>{t('billingHistory.period')}</dt>
+                                            <dt>
+                                                {t('billingHistory.period')}
+                                            </dt>
                                             <dd>
-                                                {item.periodStart && item.periodEnd ? (
+                                                {item.periodStart &&
+                                                item.periodEnd ? (
                                                     <>
-                                                        <span>{date(item.periodStart)}</span>
-                                                        <span aria-hidden="true"> – </span>
-                                                        <span>{date(item.periodEnd)}</span>
+                                                        <span>
+                                                            {date(
+                                                                item.periodStart,
+                                                            )}
+                                                        </span>
+                                                        <span aria-hidden="true">
+                                                            {' '}
+                                                            –{' '}
+                                                        </span>
+                                                        <span>
+                                                            {date(
+                                                                item.periodEnd,
+                                                            )}
+                                                        </span>
                                                     </>
                                                 ) : (
                                                     '—'
@@ -187,20 +245,29 @@ const BillingHistory: React.FC = () => {
                                             </dd>
                                         </div>
                                         <div>
-                                            <dt>{t('billingHistory.status')}</dt>
+                                            <dt>
+                                                {t('billingHistory.status')}
+                                            </dt>
                                             <dd>
                                                 <span
                                                     className={`operations-badge ${status === 'completed' || status === 'paid' ? 'is-success' : status === 'failed' ? 'is-danger' : ''}`}
                                                 >
-                                                    <Icon size={13} aria-hidden="true" />
-                                                    {t(`billingHistory.status_${status}`, {
-                                                        defaultValue:
-                                                            status === 'paid'
-                                                                ? t(
-                                                                      'billingHistory.status_completed',
-                                                                  )
-                                                                : item.status,
-                                                    })}
+                                                    <Icon
+                                                        size={13}
+                                                        aria-hidden="true"
+                                                    />
+                                                    {t(
+                                                        `billingHistory.status_${status}`,
+                                                        {
+                                                            defaultValue:
+                                                                status ===
+                                                                'paid'
+                                                                    ? t(
+                                                                          'billingHistory.status_completed',
+                                                                      )
+                                                                    : item.status,
+                                                        },
+                                                    )}
                                                 </span>
                                             </dd>
                                         </div>
@@ -210,10 +277,14 @@ const BillingHistory: React.FC = () => {
                                             {t('billingHistory.promoCode')}
                                         </p>
                                     ) : (
-                                        item.paddleTransactionId && (
+                                        reference && (
                                             <details className="billing-reference">
-                                                <summary>{t('billingHistory.reference')}</summary>
-                                                <bdi dir="ltr">{item.paddleTransactionId}</bdi>
+                                                <summary>
+                                                    {t(
+                                                        'billingHistory.reference',
+                                                    )}
+                                                </summary>
+                                                <bdi dir="ltr">{reference}</bdi>
                                             </details>
                                         )
                                     )}
@@ -239,14 +310,20 @@ const BillingHistory: React.FC = () => {
                                 onClick={() => setPage((p) => p - 1)}
                             >
                                 {isRTL ? (
-                                    <ChevronRight size={16} aria-hidden="true" />
+                                    <ChevronRight
+                                        size={16}
+                                        aria-hidden="true"
+                                    />
                                 ) : (
                                     <ChevronLeft size={16} aria-hidden="true" />
                                 )}
                                 {t('billingHistory.previous')}
                             </button>
                             <span>
-                                {t('billingHistory.pageOf', { page, total: meta.totalPages })}
+                                {t('billingHistory.pageOf', {
+                                    page,
+                                    total: meta.totalPages,
+                                })}
                             </span>
                             <button
                                 type="button"
@@ -258,7 +335,10 @@ const BillingHistory: React.FC = () => {
                                 {isRTL ? (
                                     <ChevronLeft size={16} aria-hidden="true" />
                                 ) : (
-                                    <ChevronRight size={16} aria-hidden="true" />
+                                    <ChevronRight
+                                        size={16}
+                                        aria-hidden="true"
+                                    />
                                 )}
                             </button>
                         </nav>

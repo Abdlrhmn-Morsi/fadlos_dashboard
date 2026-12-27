@@ -1,5 +1,5 @@
 {
-    "currencySymbol": "USD",
+    "currencySymbol": "EGP",
     "title": "الاشتراك",
     "upgradeTo": "رقي إلى",
     "premium": "فضلوس بريميوم",
@@ -157,9 +157,7 @@
             "promotion_ads_per_month": "إشعارات ترويجية شهريًا"
         },
         "currency": "العملة",
-        "paddlePriceIdMonthly": "معرّف السعر الشهري في Paddle",
-        "paddlePriceIdYearly": "معرّف السعر السنوي في Paddle",
-        "priceBindingHelp": "يجب أن تتطابق الأسعار والعملة مع الأسعار المحددة في Paddle. تحتفظ الاشتراكات الحالية بارتباطاتها بالأسعار السابقة.",
+        "priceBindingHelp": "يستخدم PayTabs هذه الأسعار بالجنيه المصري. العملة ثابتة على الجنيه المصري.",
         "invalidPrice": "أدخل أسعارًا صحيحة ورمز عملة من ثلاثة أحرف.",
         "selectPlan": "اختر الباقة التي تريد تعديلها",
         "editorDescription": "اضبط الأسعار والميزات المتاحة وحدود الموارد.",
@@ -441,10 +439,6 @@
             "subscriptionCodeButton": "كود الاشتراك",
             "redeeming": "جاري الاستخدام...",
             "success": "تم استخدام الكود بنجاح! خطة {{plan}} الخاصة بك نشطة الآن لمدة {{duration}} أشهر.",
-            "paddleWarningTitle": "تم اكتشاف اشتراك نشط",
-            "paddleWarningMessage": "لديك اشتراك نشط. استخدام هذا الكود سيلغي اشتراكك الحالي ويستبدله بخطة الكود. هل أنت متأكد؟",
-            "paddleWarningConfirm": "نعم، استبدل اشتراكي",
-            "paddleWarningCancel": "تراجع",
             "errors": {
                 "invalidSubscriptionCode": "كود الاشتراك غير صالح.",
                 "subscriptionCodeExpired": "انتهت صلاحية هذا الكود.",
@@ -452,7 +446,7 @@
                 "subscriptionCodeFullyUsed": "وصل هذا الكود إلى حد الاستخدام الأقصى.",
                 "storeAlreadyUsedThisCode": "لقد استخدم متجرك هذا الكود بالفعل.",
                 "activeCodeSubscriptionExists": "لديك اشتراك نشط بالفعل عبر كود.",
-                "paddleCancellationFailed": "فشل إلغاء اشتراك Paddle الحالي. يرجى التواصل مع الدعم."
+                "cancelPaidSubscriptionBeforeRedeemingCode": "ألغِ التجديد التلقائي قبل استخدام كود الاشتراك."
             }
         },
         "transition": {
@@ -470,7 +464,7 @@
             "waitForExpiry": "الانتظار حتى انتهاء الصلاحية"
         }
     },
-    "cancellationScheduled": "تمت جدولة الإلغاء",
+    "cancellationScheduled": "تم جدولة الإلغاء",
     "pendingCancellationNotice": "إلغاء الاشتراك لدى مزود الدفع قيد الانتظار. زامن الاشتراك لإعادة المحاولة قبل بدء عملية دفع جديدة.",
     "cancellationScheduledNotice": "تمت جدولة الإلغاء. ستتاح عملية دفع جديدة بعد انتهاء الاشتراك الحالي.",
     "activeSubscriptionNotice": "يجب أن ينتهي اشتراكك الحالي قبل شراء باقة أخرى.",
@@ -478,12 +472,11 @@
     "confirmingPayment": "جارٍ تأكيد الدفع…",
     "checkoutPending": "عملية الدفع بانتظار التأكيد. حدّث الحالة بعد إتمام الدفع.",
     "checkoutLink": {
-        "title": "دفع آمن",
-        "description": "أكمل دفع اشتراك فضلوس بأمان عبر Paddle.",
-        "instruction": "تفتح نافذة الدفع الآمنة عبر Paddle. يتم تحديث اشتراكك بعد تأكيد الدفع.",
-        "invalid": "افتح رابط الدفع كاملاً من بريدك الإلكتروني أو بوابة الأعمال.",
-        "unavailable": "تعذّر تحميل نافذة الدفع. حدّث الصفحة للمحاولة مرة أخرى.",
-        "return": "العودة إلى بوابة الأعمال"
+        "title": "العودة من PayTabs",
+        "description": "تحقق من دفعة اشتراكك في فضلوس.",
+        "instruction": "تابع إلى صفحة اشتراكك للتحقق من الدفع بأمان. سجّل الدخول إذا طُلب منك ذلك. العودة من PayTabs لا تعني تأكيد الدفع.",
+        "invalid": "رابط العودة من الدفع مفقود أو غير صالح. افتح صفحة اشتراكك للتحقق من حالة الدفع.",
+        "return": "التحقق من حالة الاشتراك"
     },
     "comparison": {
         "title": "قارن مزايا الباقات",
@@ -493,5 +486,12 @@
         "notIncluded": "غير متاح",
         "billingCycle": "دورة الفوترة"
     },
-    "periodEndsOn": "تنتهي الفترة الحالية في {{date}}"
+    "periodEndsOn": "تنتهي الفترة الحالية في {{date}}",
+    "testPayment": "دفعة تجريبية — لم يتم خصم أموال حقيقية.",
+    "continuePayment": "متابعة الدفع عبر PayTabs",
+    "legacySubscriptionNotice": "يحتاج اشتراكك السابق إلى مراجعة الدعم قبل الانتقال إلى PayTabs.",
+    "prepaidPeriodNotice": "يستمر وصولك المدفوع حتى نهاية الفترة. لا يوجد تجديد تلقائي مجدول.",
+    "paytabsPrepaidNotice": "ادفع بأمان عبر PayTabs بالجنيه المصري. تمنحك كل دفعة اشتراكًا لشهر أو لسنة؛ التجديد التلقائي متوقف حاليًا.",
+    "paytabsAutoRenewNotice": "ادفع بأمان عبر PayTabs بالجنيه المصري. تتضمن هذه الدفعة تجديدًا تلقائيًا.",
+    "paidUntilPeriodEnd": "مدفوع حتى نهاية الفترة"
 }

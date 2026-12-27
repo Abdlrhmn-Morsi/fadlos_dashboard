@@ -23,7 +23,10 @@ export interface Plan {
 export interface SubscriptionUsage {
     plan: string;
     purchasedPlan: string;
-    source: 'free' | 'code' | 'paddle';
+    source: 'free' | 'code' | 'paytabs' | 'paddle';
+    provider: 'paytabs' | null;
+    providerSubscriptionId: string | null;
+    paymentEnvironment: 'test' | null;
     pendingPaddleCancellation: boolean;
     status: string;
     daysUntilExpiry: number;
@@ -41,7 +44,14 @@ export interface SubscriptionUsage {
 
 export const getPlans = async (): Promise<Plan[]> => {
     const response = await api.get('/subscriptions/plans');
-    return response.data.data.plans;
+    const plans: Plan[] = response.data.data.plans;
+    if (
+        !Array.isArray(plans) ||
+        plans.some((plan) => plan.currency !== 'EGP')
+    ) {
+        throw new Error('egpCatalogMigrationRequired');
+    }
+    return plans;
 };
 
 export const getMySubscriptionUsage = async (): Promise<SubscriptionUsage> => {
@@ -49,9 +59,25 @@ export const getMySubscriptionUsage = async (): Promise<SubscriptionUsage> => {
     return response.data.data || response.data;
 };
 
-export const createCheckoutSession = async (plan: string, billingCycle: 'monthly' | 'yearly'): Promise<{ checkoutUrl: string; checkoutId: string }> => {
-    const response = await api.post('/subscriptions/create', { plan, billingCycle });
-    return response.data.data; // Unwrap: axios.data -> backend wrapper .data -> { checkoutUrl, checkoutId }
+export interface PaytabsCheckoutSession {
+    provider: 'paytabs';
+    environment: 'test';
+    checkoutId: string;
+    checkoutUrl: string | null;
+    status: 'creating' | 'ready' | 'completed' | 'cancelled';
+    autoRenew: boolean;
+    confirmed?: boolean;
+}
+
+export const createCheckoutSession = async (
+    plan: string,
+    billingCycle: 'monthly' | 'yearly',
+): Promise<PaytabsCheckoutSession> => {
+    const response = await api.post('/subscriptions/create', {
+        plan,
+        billingCycle,
+    });
+    return response.data.data;
 };
 
 export const cancelSubscription = async (): Promise<void> => {
@@ -63,38 +89,73 @@ export const syncSubscription = async (): Promise<SubscriptionUsage> => {
     return getMySubscriptionUsage();
 };
 
-export const getBillingHistory = async (page = 1, limit = 10): Promise<{ data: any[]; meta: any }> => {
-    const response = await api.get(`/subscriptions/billing-history?page=${page}&limit=${limit}`);
+export const getBillingHistory = async (
+    page = 1,
+    limit = 10,
+): Promise<{ data: any[]; meta: any }> => {
+    const response = await api.get(
+        `/subscriptions/billing-history?page=${page}&limit=${limit}`,
+    );
     return response.data;
 };
 
-export const reconcileCheckout = async (transactionId: string): Promise<void> => {
-    await api.post('/subscriptions/checkout/reconcile', { transactionId });
+export const reconcileCheckout = async (
+    checkoutId: string,
+): Promise<PaytabsCheckoutSession> => {
+    const response = await api.post('/subscriptions/checkout/reconcile', {
+        checkoutId,
+    });
+    return response.data.data;
 };
 
 export const confirmCheckout = async (
-    transactionId: string,
-    wait: (milliseconds: number) => Promise<void> = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
-): Promise<{ confirmed: boolean; usage: SubscriptionUsage }> => {
+    checkoutId: string,
+    wait: (milliseconds: number) => Promise<void> = (milliseconds) =>
+        new Promise((resolve) => setTimeout(resolve, milliseconds)),
+): Promise<{
+    confirmed: boolean;
+    usage: SubscriptionUsage;
+    checkout: PaytabsCheckoutSession | null;
+}> => {
     let latestUsage: SubscriptionUsage | null = null;
     let latestError: unknown;
-    // Checkout completion can precede provider subscription creation and the webhook.
+    let latestReceipt: PaytabsCheckoutSession | null = null;
     for (const delay of [0, 1000, 2000, 4000, 8000]) {
         if (delay) await wait(delay);
+        let receipt: PaytabsCheckoutSession | null = null;
         try {
-            await reconcileCheckout(transactionId);
+            receipt = await reconcileCheckout(checkoutId);
+            latestReceipt = receipt;
         } catch (error) {
+            const status = (error as { response?: { status?: number } })
+                ?.response?.status;
+            if (status === 403 || status === 404) throw error;
             latestError = error;
         }
         try {
             latestUsage = await getMySubscriptionUsage();
-            if (latestUsage.source === 'paddle' && latestUsage.paddleSubscriptionId && latestUsage.plan !== 'free') {
-                return { confirmed: true, usage: latestUsage };
+            if (
+                receipt?.confirmed === true &&
+                receipt.checkoutId === checkoutId &&
+                receipt.provider === 'paytabs' &&
+                receipt.environment === 'test' &&
+                latestUsage.source === 'paytabs' &&
+                latestUsage.provider === 'paytabs' &&
+                latestUsage.providerSubscriptionId === checkoutId &&
+                latestUsage.paymentEnvironment === 'test' &&
+                latestUsage.plan !== 'free'
+            ) {
+                return {
+                    confirmed: true,
+                    usage: latestUsage,
+                    checkout: receipt,
+                };
             }
         } catch (error) {
             latestError = error;
         }
     }
-    if (!latestUsage) throw latestError ?? new Error('Could not refresh subscription');
-    return { confirmed: false, usage: latestUsage };
+    if (!latestUsage)
+        throw latestError ?? new Error('Could not refresh subscription');
+    return { confirmed: false, usage: latestUsage, checkout: latestReceipt };
 };

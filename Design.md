@@ -404,7 +404,7 @@ Free uses mint with a leaf mark, Pro uses cobalt with a lightning mark, and Prem
 
 The merchant subscription page begins with a compact current-plan summary and billing-cycle radios. Equal pricing cards show the monthly equivalent and explicit annual charge when yearly billing is selected. Resource limits and included tools share one semantic comparison table below, rather than repeating long feature lists inside every card. The table scrolls locally on phones; hidden accessibility labels are contained by its positioned scroll region. Existing checkout, cancellation, redemption and eligibility policies remain authoritative. Period-end copy describes the current period without implying that code-funded access auto-renews.
 
-Plan management uses three tier-colored native radio selectors and one editor. All draft data stays in the page state when changing the selected tier. Pricing, features and resource limits are separate fieldsets; provider bindings remain available in a disclosure. Resource fields use two columns on phones and three in wider containers. Features stack on phones. Numeric fields and their currency/infinity suffixes share a left-to-right wrapper, including within Arabic layouts. Updates retain the existing confirmation and partial-update API contract.
+Plan management uses three tier-colored native radio selectors and one editor. All draft data stays in the page state when changing the selected tier. Pricing, features and resource limits are separate fieldsets; PayTabs uses the saved EGP amounts, currency is read-only, and retired Paddle bindings are omitted. Resource fields use two columns on phones and three in wider containers. Features stack on phones. Numeric fields and their currency/infinity suffixes share a left-to-right wrapper, including within Arabic layouts. Updates retain the existing confirmation and partial-update API contract.
 
 
 ## Order-cycle feedback and analytics — 9 December 2026
@@ -877,3 +877,8 @@ only when opened. Keep headings, label/value rows, whitespace and section edges
 consistent in Arabic/English and both themes. No decorative metric watermarks or
 moving informational rows. Preserve existing confirmations, action guards and back
 navigation.
+
+
+## PayTabs subscription checkout — 27 December 2026
+
+Subscriptions use PayTabs hosted checkout and EGP prices. The browser retains a store-scoped opaque checkout UUID to recover after reload. Return pages describe verification as pending; only authenticated backend reconciliation can show payment success. Test receipts are explicitly labelled, prepaid access is described as paid until period end, and automatic renewal remains off by default. English and Arabic retain the approved tier cards, monthly equivalents with explicit annual totals, billing-cycle radios and shared dialog behavior. Plan editing keeps EGP read-only and omits provider price IDs. Existing receipts retain their recorded currencies.

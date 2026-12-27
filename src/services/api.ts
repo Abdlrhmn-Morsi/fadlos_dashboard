@@ -31,7 +31,7 @@ let refreshPromise: Promise<any> | null = null;
 
 function redirectToLoginWhenRequired() {
     const path = window.location.pathname.replace(/\/+$/, '');
-    // Paddle payment links must survive an anonymous auth bootstrap. API
+    // Payment return pages must survive an anonymous auth bootstrap. API
     // failures still reject normally; protected routes keep their login guard.
     if (path !== '/login' && path !== '/checkout') {
         window.location.href = '/login';

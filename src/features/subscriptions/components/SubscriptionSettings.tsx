@@ -4,7 +4,7 @@ import SubscriptionPlanCard from './SubscriptionPlanCard';
 import PlanComparison from './PlanComparison';
 import PlanTierLabel from './PlanTierLabel';
 import '../../../styles/plans.css';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     getPlans,
@@ -16,32 +16,31 @@ import {
     syncSubscription,
     confirmCheckout,
 } from '../api/subscriptions.api';
-import {
-    Shield,
-    X,
-    Clock,
-    RefreshCw,
-    AlertTriangle,
-    Ticket,
-} from 'lucide-react';
+import { Shield, Clock, RefreshCw, AlertTriangle, Ticket } from 'lucide-react';
 import { toast } from '../../../utils/toast';
 import LoadingSpinner from '../../../components/common/LoadingSpinner';
 import Modal from '../../../components/common/Modal';
-import StatusModal from '../../../components/common/StatusModal';
 import CountdownTimer from '../../../components/common/CountdownTimer';
-import { usePaddle } from '../../../hooks/usePaddle';
+import { useLocation, useNavigate } from 'react-router-dom';
+import {
+    checkoutIdFromSearch,
+    paytabsCheckoutUrl,
+    readPendingCheckout,
+    rememberCheckout,
+    clearPendingCheckout,
+} from '../checkout-link';
 import { useLanguage } from '../../../contexts/LanguageContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import { subscriptionAction } from '../api/subscription-policy';
-import {
-    redeemSubscriptionCode,
-    confirmRedeemSubscriptionCode,
-} from '../../subscriptions-admin/api/subscription-codes.api';
+import { redeemSubscriptionCode } from '../../subscriptions-admin/api/subscription-codes.api';
 
 const SubscriptionSettings = () => {
     const { t } = useTranslation(['common', 'stores', 'subscriptions']);
     const { isRTL } = useLanguage();
-    const { refreshProfile } = useAuth();
+    const { user, refreshProfile } = useAuth();
+    const storeId = user?.storeId || user?.store?.id;
+    const { search } = useLocation();
+    const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [plans, setPlans] = useState<Plan[]>([]);
     const [usage, setUsage] = useState<SubscriptionUsage | null>(null);
@@ -51,53 +50,69 @@ const SubscriptionSettings = () => {
     const [processingId, setProcessingId] = useState<string | null>(null);
     const [syncLoading, setSyncLoading] = useState(false);
     const [cancelModalOpen, setCancelModalOpen] = useState(false);
-    const [checkoutTransactionId, setCheckoutTransactionId] = useState<
-        string | null
-    >(null);
+    const [checkoutId, setCheckoutId] = useState<string | null>(null);
     const [confirmingCheckout, setConfirmingCheckout] = useState(false);
     const confirmationRef = useRef<Promise<void> | null>(null);
-    const { openCheckout } = usePaddle((transactionId) =>
-        refreshCheckout(transactionId),
-    );
+    const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
+    const [autoRenew, setAutoRenew] = useState(false);
 
-    const refreshCheckout = (transactionId: string): Promise<void> => {
-        if (confirmationRef.current) return confirmationRef.current;
-        setCheckoutTransactionId(transactionId);
-        setConfirmingCheckout(true);
-        const confirmation = (async () => {
-            try {
-                const result = await confirmCheckout(transactionId);
-                setUsage(result.usage);
-                await refreshProfile();
-                if (result.confirmed) {
-                    setCheckoutTransactionId(null);
-                    toast.success(t('subscriptions:syncSuccess'));
-                } else {
+    const refreshCheckout = useCallback(
+        (id: string): Promise<void> => {
+            if (confirmationRef.current) return confirmationRef.current;
+            setCheckoutId(id);
+            setConfirmingCheckout(true);
+            const confirmation = (async () => {
+                try {
+                    const result = await confirmCheckout(id);
+                    setUsage(result.usage);
+                    await refreshProfile();
+                    if (result.confirmed) {
+                        if (storeId) clearPendingCheckout(storeId, id);
+                        setCheckoutId(null);
+                        setCheckoutUrl(null);
+                        if (checkoutIdFromSearch(search))
+                            navigate('/subscription', { replace: true });
+                        toast.success(t('subscriptions:syncSuccess'));
+                    } else {
+                        if (
+                            result.checkout?.status === 'ready' &&
+                            result.checkout.checkoutUrl
+                        ) {
+                            setCheckoutUrl(
+                                paytabsCheckoutUrl(result.checkout.checkoutUrl),
+                            );
+                        }
+                        toast.error(t('subscriptions:reconcileError'));
+                    }
+                } catch (error) {
+                    const status = (error as { response?: { status?: number } })
+                        ?.response?.status;
+                    if (status === 403 || status === 404) {
+                        if (storeId) clearPendingCheckout(storeId, id);
+                        setCheckoutId(null);
+                        setCheckoutUrl(null);
+                        if (checkoutIdFromSearch(search))
+                            navigate('/subscription', { replace: true });
+                    }
+                    console.error('Checkout confirmation failed:', error);
                     toast.error(t('subscriptions:reconcileError'));
+                } finally {
+                    setConfirmingCheckout(false);
+                    confirmationRef.current = null;
                 }
-            } catch (error) {
-                console.error('Checkout confirmation failed:', error);
-                toast.error(t('subscriptions:reconcileError'));
-            } finally {
-                setConfirmingCheckout(false);
-                confirmationRef.current = null;
-            }
-        })();
-        confirmationRef.current = confirmation;
-        return confirmation;
-    };
+            })();
+            confirmationRef.current = confirmation;
+            return confirmation;
+        },
+        [navigate, refreshProfile, search, storeId, t],
+    );
 
     // Redeem Code State
     const [redeemModalOpen, setRedeemModalOpen] = useState(false);
     const [redeemCodeValue, setRedeemCodeValue] = useState('');
     const [redeemingState, setRedeemingState] = useState(false);
-    const [paddleWarningOpen, setPaddleWarningOpen] = useState(false);
 
-    useEffect(() => {
-        fetchSubscriptionData();
-    }, []);
-
-    const fetchSubscriptionData = async () => {
+    const fetchSubscriptionData = useCallback(async () => {
         try {
             setLoading(true);
             const [plansData, usageData] = await Promise.all([
@@ -117,7 +132,18 @@ const SubscriptionSettings = () => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [refreshProfile, t]);
+
+    useEffect(() => {
+        fetchSubscriptionData();
+        if (!storeId) return;
+        const pending =
+            checkoutIdFromSearch(search) || readPendingCheckout(storeId);
+        if (pending) {
+            setCheckoutId(pending);
+            void refreshCheckout(pending);
+        }
+    }, [storeId, search, fetchSubscriptionData, refreshCheckout]);
 
     const handleSubscribe = async (planId: string) => {
         const action = subscriptionAction(usage, planId);
@@ -125,7 +151,7 @@ const SubscriptionSettings = () => {
             setCancelModalOpen(true);
             return;
         }
-        if (action !== 'checkout') return;
+        if (action !== 'checkout' || checkoutId) return;
 
         await executeCheckout(planId);
     };
@@ -135,15 +161,24 @@ const SubscriptionSettings = () => {
         try {
             const session = await createCheckoutSession(planId, billingCycle);
 
-            if (session.checkoutId) {
-                setCheckoutTransactionId(session.checkoutId);
-                await openCheckout(session.checkoutId);
+            if (
+                session.provider !== 'paytabs' ||
+                session.environment !== 'test' ||
+                !storeId
+            ) {
+                throw new Error('invalidPaytabsCheckout');
+            }
+            rememberCheckout(storeId, session.checkoutId);
+            setCheckoutId(session.checkoutId);
+            setAutoRenew(session.autoRenew);
+            if (session.status === 'completed') {
+                await refreshCheckout(session.checkoutId);
+            } else if (session.status === 'ready' && session.checkoutUrl) {
+                const url = paytabsCheckoutUrl(session.checkoutUrl);
+                setCheckoutUrl(url);
+                window.location.assign(url);
             } else {
-                toast.error(
-                    t('subscriptions:checkoutError', {
-                        defaultValue: 'Failed to initialize checkout session',
-                    }),
-                );
+                toast.error(t('subscriptions:checkoutPending'));
             }
         } catch (error) {
             console.error('Checkout error:', error);
@@ -181,12 +216,11 @@ const SubscriptionSettings = () => {
     };
 
     const handleSync = async () => {
-        if (checkoutTransactionId)
-            return refreshCheckout(checkoutTransactionId);
+        if (checkoutId) return refreshCheckout(checkoutId);
         try {
             setSyncLoading(true);
             const updatedUsage =
-                usage?.paddleSubscriptionId || usage?.pendingPaddleCancellation
+                usage?.provider === 'paytabs'
                     ? await syncSubscription()
                     : await getMySubscriptionUsage();
             setUsage(updatedUsage);
@@ -203,25 +237,11 @@ const SubscriptionSettings = () => {
         }
     };
 
-    const submitRedeemCode = async (confirm: boolean = false) => {
+    const submitRedeemCode = async () => {
         if (!redeemCodeValue.trim()) return;
         setRedeemingState(true);
         try {
-            let result;
-            if (confirm) {
-                result = await confirmRedeemSubscriptionCode(
-                    redeemCodeValue.trim(),
-                );
-                setPaddleWarningOpen(false);
-            } else {
-                result = await redeemSubscriptionCode(redeemCodeValue.trim());
-            }
-
-            if (result.requiresConfirmation) {
-                setPaddleWarningOpen(true);
-                return;
-            }
-
+            const result = await redeemSubscriptionCode(redeemCodeValue.trim());
             setRedeemModalOpen(false);
             setRedeemCodeValue('');
 
@@ -245,16 +265,15 @@ const SubscriptionSettings = () => {
                 error?.response?.data?.message || 'invalidSubscriptionCode';
             let translatedError = '';
 
-            if (rawErrorCode === 'requiresConfirmation') {
-                setPaddleWarningOpen(true);
-                return;
-            }
-
-            if (rawErrorCode === 'paddleCancellationFailed') {
+            if (rawErrorCode === 'cancelPaidSubscriptionBeforeRedeemingCode') {
                 translatedError = t(
-                    'subscriptions:codes.redeem.errors.paddleCancellationFailed',
+                    'subscriptions:codes.redeem.errors.cancelPaidSubscriptionBeforeRedeemingCode',
                 );
-                setPaddleWarningOpen(false); // Make sure warning clears
+            } else if (
+                rawErrorCode ===
+                'legacySubscriptionRequiresManualReconciliation'
+            ) {
+                translatedError = t('subscriptions:legacySubscriptionNotice');
             } else if (rawErrorCode === 'invalidSubscriptionCode') {
                 translatedError = t(
                     'subscriptions:codes.redeem.errors.invalidSubscriptionCode',
@@ -354,50 +373,54 @@ const SubscriptionSettings = () => {
                     {t('subscriptions:syncStatus')}
                 </button>
             </section>
-            {checkoutTransactionId && (
+            {checkoutId && (
                 <div
                     role="status"
-                    className="p-4 rounded-lg bg-primary/10 text-slate-900 dark:text-slate-100 flex items-center justify-between gap-4"
+                    className="p-4 rounded-lg bg-primary/10 text-slate-900 dark:text-slate-100 flex flex-wrap items-center justify-between gap-4"
                 >
                     <span>
                         {confirmingCheckout
                             ? t('subscriptions:confirmingPayment')
                             : t('subscriptions:checkoutPending')}
                     </span>
+                    {checkoutUrl && !confirmingCheckout && (
+                        <a
+                            href={checkoutUrl}
+                            className="workspace-button workspace-button-secondary"
+                        >
+                            {t('subscriptions:continuePayment')}
+                        </a>
+                    )}
                     <button
+                        type="button"
                         className="workspace-button px-4 py-2 rounded-lg border"
                         disabled={confirmingCheckout}
-                        onClick={() => refreshCheckout(checkoutTransactionId)}
+                        onClick={() => refreshCheckout(checkoutId)}
                     >
                         {t('subscriptions:syncStatus')}
                     </button>
                 </div>
             )}
-            {(usage?.pendingPaddleCancellation ||
-                usage?.cancelAtPeriodEnd ||
-                (usage?.source === 'code' && usage?.plan !== 'free') ||
-                (usage?.paddleSubscriptionId &&
-                    usage?.status !== 'cancelled')) && (
-                <div
-                    role="status"
-                    className="p-4 rounded-lg bg-amber-50 text-amber-900 dark:bg-amber-900/20 dark:text-amber-200"
-                >
-                    {usage?.pendingPaddleCancellation
-                        ? t('subscriptions:pendingCancellationNotice', {
-                              defaultValue:
-                                  'Provider cancellation is pending. Sync the subscription to retry before starting another checkout.',
-                          })
-                        : usage?.cancelAtPeriodEnd
-                          ? t('subscriptions:cancellationScheduledNotice', {
-                                defaultValue:
-                                    'Cancellation is scheduled. A new checkout will be available after the current subscription ends.',
-                            })
-                          : t('subscriptions:activeSubscriptionNotice', {
-                                defaultValue:
-                                    'Your current subscription must end before purchasing another plan.',
-                            })}
-                </div>
+            {usage?.paymentEnvironment === 'test' && (
+                <p role="status" className="plan-field-help">
+                    {t('subscriptions:testPayment')}
+                </p>
             )}
+            {usage?.pendingPaddleCancellation ||
+            usage?.source === 'paddle' ||
+            usage?.paddleSubscriptionId ? (
+                <p role="status" className="plan-field-help">
+                    {t('subscriptions:legacySubscriptionNotice')}
+                </p>
+            ) : usage?.provider === 'paytabs' && usage?.plan !== 'free' ? (
+                <p className="plan-field-help">
+                    {t(
+                        usage.cancelAtPeriodEnd
+                            ? 'subscriptions:prepaidPeriodNotice'
+                            : 'subscriptions:activeSubscriptionNotice',
+                    )}
+                </p>
+            ) : null}
             {usage?.isGracePeriod ? (
                 <div className="mt-4 p-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg flex items-start gap-3">
                     <div className="mt-0.5 text-amber-600 dark:text-amber-400">
@@ -428,7 +451,9 @@ const SubscriptionSettings = () => {
                         </p>
                     </div>
                 </div>
-            ) : usage?.cancelAtPeriodEnd && usage?.currentPeriodEnd ? (
+            ) : usage?.cancelAtPeriodEnd &&
+              usage?.currentPeriodEnd &&
+              usage?.source !== 'paytabs' ? (
                 <div className="mt-4 p-4 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 rounded-lg flex items-start gap-3">
                     <div className="mt-0.5 text-red-600 dark:text-red-400">
                         <Shield size={20} />
@@ -442,7 +467,13 @@ const SubscriptionSettings = () => {
                                 date: formatTimestamp(
                                     usage.currentPeriodEnd,
                                     isRTL ? 'ar-EG' : 'en-US',
-                                    { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: 'numeric' },
+                                    {
+                                        day: 'numeric',
+                                        month: 'short',
+                                        year: 'numeric',
+                                        hour: 'numeric',
+                                        minute: 'numeric',
+                                    },
                                 ),
                             })}
                         </p>
@@ -450,6 +481,13 @@ const SubscriptionSettings = () => {
                 </div>
             ) : null}
 
+            <p className="plan-field-help">
+                {t(
+                    autoRenew
+                        ? 'subscriptions:paytabsAutoRenewNotice'
+                        : 'subscriptions:paytabsPrepaidNotice',
+                )}
+            </p>
             <fieldset className="plan-cycle-switch">
                 <legend className="sr-only">
                     {t('subscriptions:comparison.billingCycle')}
@@ -477,7 +515,9 @@ const SubscriptionSettings = () => {
                                 usage={usage}
                                 billingCycle={billingCycle}
                                 processingId={processingId}
-                                confirmingCheckout={confirmingCheckout}
+                                confirmingCheckout={
+                                    confirmingCheckout || Boolean(checkoutId)
+                                }
                                 onSubscribe={handleSubscribe}
                             />
                         ))}
@@ -561,7 +601,7 @@ const SubscriptionSettings = () => {
                             {t('common:cancel', { defaultValue: 'Cancel' })}
                         </button>
                         <button
-                            onClick={() => submitRedeemCode(false)}
+                            onClick={() => submitRedeemCode()}
                             disabled={!redeemCodeValue.trim() || redeemingState}
                             className="workspace-button btn btn-primary"
                         >
@@ -587,20 +627,6 @@ const SubscriptionSettings = () => {
                     </div>
                 </div>
             </Modal>
-
-            {/* Paddle Conflict Warning */}
-            <StatusModal
-                isOpen={paddleWarningOpen}
-                onClose={() => setPaddleWarningOpen(false)}
-                type="confirm"
-                title={t('subscriptions:codes.redeem.paddleWarningTitle')}
-                message={t('subscriptions:codes.redeem.paddleWarningMessage')}
-                onConfirm={() => submitRedeemCode(true)}
-                confirmText={t(
-                    'subscriptions:codes.redeem.paddleWarningConfirm',
-                )}
-                isLoading={redeemingState}
-            />
         </div>
     );
 };

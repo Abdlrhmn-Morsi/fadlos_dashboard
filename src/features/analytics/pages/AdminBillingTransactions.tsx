@@ -491,7 +491,7 @@ const AdminBillingTransactions: React.FC<AdminBillingTransactionsProps> = ({
                                                     {Number(
                                                         item.amount,
                                                     ).toFixed(2)}{' '}
-                                                    {t('common:systemCurrency')}
+                                                    {item.currency || 'EGP'}
                                                 </>
                                             )}
                                         </td>

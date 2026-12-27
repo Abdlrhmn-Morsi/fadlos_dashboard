@@ -65,8 +65,8 @@ const plan = {
     id: 'pro',
     name: 'Pro',
     description: '',
-    currency: 'USD',
-    pricing: { monthly: 5, yearly: 49.8 },
+    currency: 'EGP',
+    pricing: { monthly: 270, yearly: 2690 },
     features: [],
     limits: {},
 };
@@ -85,8 +85,8 @@ test('yearly cards preserve the monthly equivalent and actual annual charge in b
             usage: free,
             billingCycle: 'yearly',
         });
-        assert.match(html, /4\.15/);
-        assert.match(html, /49\.8 USD/);
+        assert.match(html, /224\.17/);
+        assert.match(html, /2690 EGP/);
         assert.match(html, /data-plan="pro"/);
         assert(!html.includes('disabled=""'));
     }
@@ -115,4 +115,13 @@ test('an active code subscription keeps other purchases blocked and current-plan
     });
     assert.match(scheduled, /disabled=""/);
     assert.match(scheduled, /Cancellation scheduled/);
+});
+
+
+test('prepaid PayTabs access is paid until period end without suggesting automatic renewal', () => {
+    for (const language of ['en','ar']) {
+        const html=card(language,{plan,usage:{...free,plan:'pro',purchasedPlan:'pro',source:'paytabs',provider:'paytabs',providerSubscriptionId:'11111111-1111-4111-8111-111111111111',cancelAtPeriodEnd:true},billingCycle:'monthly'});
+        assert.match(html,language==='en'?/Paid until period end/:/مدفوع حتى نهاية الفترة/);
+        assert.match(html,/270/);assert.match(html,/EGP/);assert.match(html,/disabled=""/);
+    }
 });

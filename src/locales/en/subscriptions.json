@@ -1,5 +1,5 @@
 {
-    "currencySymbol": "USD",
+    "currencySymbol": "EGP",
     "title": "Subscription",
     "upgradeTo": "Upgrade to",
     "premium": "Fadlos Premium",
@@ -157,9 +157,7 @@
             "promotion_ads_per_month": "Promotional notification sends per month"
         },
         "currency": "Currency",
-        "paddlePriceIdMonthly": "Paddle monthly price ID",
-        "paddlePriceIdYearly": "Paddle yearly price ID",
-        "priceBindingHelp": "Prices and currency must match the selected Paddle prices. Existing subscriptions keep their historical price bindings.",
+        "priceBindingHelp": "PayTabs checkout uses these EGP amounts. Currency is fixed to Egyptian pounds.",
         "invalidPrice": "Enter valid prices and a three-letter currency code.",
         "selectPlan": "Choose a plan to edit",
         "editorDescription": "Configure pricing, included features and resource limits.",
@@ -441,10 +439,6 @@
             "subscriptionCodeButton": "Subscription Code",
             "redeeming": "Using...",
             "success": "Code used successfully! Your {{plan}} plan is now active for {{duration}} months.",
-            "paddleWarningTitle": "Active Subscription Detected",
-            "paddleWarningMessage": "You have an active subscription. Using this code will cancel your current Paddle subscription and replace it with the code-based plan. Are you sure?",
-            "paddleWarningConfirm": "Yes, Replace My Subscription",
-            "paddleWarningCancel": "Cancel",
             "errors": {
                 "invalidSubscriptionCode": "Invalid subscription code.",
                 "subscriptionCodeExpired": "This code has expired.",
@@ -452,7 +446,7 @@
                 "subscriptionCodeFullyUsed": "This code has reached its usage limit.",
                 "storeAlreadyUsedThisCode": "Your store has already used this code.",
                 "activeCodeSubscriptionExists": "You already have an active subscription from a code.",
-                "paddleCancellationFailed": "Failed to cancel your current Paddle subscription. Please contact support."
+                "cancelPaidSubscriptionBeforeRedeemingCode": "Cancel automatic renewal before redeeming a subscription code."
             }
         },
         "transition": {
@@ -480,12 +474,11 @@
     "confirmingPayment": "Confirming payment…",
     "checkoutPending": "Checkout is awaiting confirmation. Refresh after completing payment.",
     "checkoutLink": {
-        "title": "Secure payment",
-        "description": "Complete your Fadlos subscription payment with Paddle.",
-        "instruction": "Your payment form opens securely with Paddle. Your subscription updates after payment is confirmed.",
-        "invalid": "Open the complete payment link from your email or business portal.",
-        "unavailable": "The payment form could not load. Refresh this page to try again.",
-        "return": "Return to the business portal"
+        "title": "Return from PayTabs",
+        "description": "Check your Fadlos subscription payment.",
+        "instruction": "Continue to your subscription page to verify this payment securely. Sign in if asked. Returning from PayTabs does not confirm payment.",
+        "invalid": "This payment return link is missing or invalid. Open your subscription page to check payment status.",
+        "return": "Check subscription status"
     },
     "comparison": {
         "title": "Compare plan benefits",
@@ -495,5 +488,12 @@
         "notIncluded": "Not included",
         "billingCycle": "Billing cycle"
     },
-    "periodEndsOn": "Current period ends {{date}}"
+    "periodEndsOn": "Current period ends {{date}}",
+    "testPayment": "Test payment — no real money was charged.",
+    "continuePayment": "Continue to PayTabs",
+    "legacySubscriptionNotice": "Your previous subscription needs support review before switching to PayTabs.",
+    "prepaidPeriodNotice": "Your paid access continues until the period end. No automatic renewal is scheduled.",
+    "paytabsPrepaidNotice": "Pay securely with PayTabs in EGP. Each payment buys one month or one year of access; automatic renewal is currently off.",
+    "paytabsAutoRenewNotice": "Pay securely with PayTabs in EGP. This checkout includes automatic renewal.",
+    "paidUntilPeriodEnd": "Paid until period end"
 }

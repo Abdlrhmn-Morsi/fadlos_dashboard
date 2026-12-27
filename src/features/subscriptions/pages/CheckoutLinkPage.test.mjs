@@ -3,60 +3,37 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import ts from 'typescript';
+import { componentHarness, elements } from '../../../test-utils/component-harness.mjs';
 
-const output = ts.transpileModule(readFileSync(new URL('./CheckoutLinkPage.tsx', import.meta.url), 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React },
-}).outputText;
-function render(portal, search, initialize = async () => {}) {
-    const effects = [], state = [];
-    let calls = 0;
-    const React = { createElement: (type, props, ...children) => ({ type, props: { ...props, children } }) };
-    const dependencies = {
-        react: { useEffect: effect => effects.push(effect), useState: initial => [initial, value => state.push(value)] },
-        'react-router-dom': { Link: 'Link', Navigate: 'Navigate', useLocation: () => ({ search }) },
-        'react-i18next': { useTranslation: () => ({ t: key => key }) },
-        '../../auth/AuthLayout': { default: 'AuthLayout' },
-        '../../auth/AuthUI': { AuthMessage: 'AuthMessage' },
-        '../../../hooks/usePaddle': { initializePaddle: () => { calls++; return initialize(); } },
-        '../../../portal': { getPortal: () => portal },
-        '../checkout-link': { checkoutTransactionFromSearch: query => {
-            const values = new URLSearchParams(query).getAll('_ptxn');
-            return values.length === 1 && /^txn_[a-z0-9]{26}$/.test(values[0]) ? values[0] : null;
-        } },
-    };
-    const exports = {};
-    vm.runInNewContext(output, { exports, React, require: id => dependencies[id] });
-    const wrapper = exports.default();
-    const tree = typeof wrapper.type === 'function' ? wrapper.type() : wrapper;
-    return { tree, state, effects, calls: () => calls };
+const utility={};
+vm.runInNewContext(ts.transpileModule(readFileSync(new URL('../checkout-link.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:utility,URLSearchParams,URL});
+function render(portal,search){
+ const harness=componentHarness(new URL('./CheckoutLinkPage.tsx',import.meta.url),{
+  'react-router-dom':{Link:'a',Navigate:'Navigate',useLocation:()=>({search})},
+  'react-i18next':{useTranslation:()=>({t:key=>key})},
+  '../../../portal':{getPortal:()=>portal},'../checkout-link':utility,
+ });
+ let tree=harness.render();
+ if(typeof tree.type==='function') tree=tree.type();
+ return tree;
 }
-const query = '?_ptxn=txn_01m919tq5j00rgdpqzap8sg9qp';
-
-test('a business payment link initializes Paddle without an application login', async () => {
-    const result = render('business', query);
-    assert.equal(result.tree.type, 'AuthLayout');
-    const cleanup = result.effects[0]();
-    await Promise.resolve();
-    assert.equal(result.calls(), 1);
-    cleanup();
+const id='11111111-1111-4111-8111-111111111111';
+test('the business return preserves only a validated UUID for authenticated reconciliation',()=>{
+ const tree=render('business',`?checkoutId=${id}&respStatus=A&redirect=https://attacker.test`);
+ const link=elements(tree).find(el=>el.type==='a');
+ assert.equal(link.props.to,`/subscription?checkoutId=${id}`);
+ assert(elements(tree).some(el=>el.props?.role==='status'));
 });
-
-test('admin and unconfigured portals cannot mount the public business checkout', () => {
-    for (const portal of ['admin', 'legacy', 'unconfigured']) {
-        const result = render(portal, query);
-        assert.equal(result.tree.type, 'Navigate');
-        assert.equal(result.tree.props.to, '/login');
-        assert.equal(result.calls(), 0);
-        assert.equal(result.effects.length, 0);
-    }
+test('invalid and retired payment links offer subscription management without trusting a success flag',()=>{
+ for(const query of ['?respStatus=A','?_ptxn=txn_old','?checkoutId=bad']){
+  const tree=render('business',query);
+  assert.equal(elements(tree).find(el=>el.type==='a').props.to,'/subscription');
+  assert(!elements(tree).some(el=>el.props?.role==='status'));
+ }
 });
-
-test('invalid links avoid Paddle and SDK failures produce a visible error state', async () => {
-    const invalid = render('business', '?_ptxn=bad');
-    invalid.effects[0]();
-    assert.equal(invalid.calls(), 0);
-    const failed = render('business', query, async () => { throw new Error('unavailable'); });
-    failed.effects[0]();
-    await new Promise(resolve => setImmediate(resolve));
-    assert.deepEqual(failed.state, [true]);
+test('non-business portals cannot mount the business return page',()=>{
+ for(const portal of ['admin','legacy','unconfigured']){
+  const tree=render(portal,`?checkoutId=${id}`);
+  assert.equal(tree.type,'Navigate');assert.equal(tree.props.to,'/login');
+ }
 });

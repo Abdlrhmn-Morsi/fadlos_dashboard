@@ -31,11 +31,11 @@ test('plan updates send editable fields without entity metadata', async () => {
         patch: async (_url, body) => { payload = body; return body; },
     });
     await api.updateAdminPlan('plan-id', {
-        id: 'plan-id', name: 'pro', createdAt: '2026-01-01', priceMonthly: 20,
-        currency: 'USD', paddlePriceIdMonthly: 'pri_new', features: [], limits: {},
+        id: 'plan-id', name: 'pro', createdAt: '2026-01-01', priceMonthly: 270,
+        currency: 'EGP', paddlePriceIdMonthly: 'pri_new', features: [], limits: {},
     });
     assert.deepEqual(JSON.parse(JSON.stringify(payload)), {
-        priceMonthly: 20, currency: 'USD', paddlePriceIdMonthly: 'pri_new', features: [], limits: {},
+        priceMonthly: 270, currency: 'EGP', features: [], limits: {},
     });
 });
 
@@ -43,48 +43,13 @@ test('checkout stays blocked during provider cancellation and active code grants
     const { subscriptionAction } = loadApi('./subscription-policy.ts', {});
     const free = { plan: 'free', purchasedPlan: 'free', status: 'none', source: 'free', paddleSubscriptionId: null };
     assert.equal(subscriptionAction(free, 'pro'), 'checkout');
-    assert.equal(subscriptionAction({ ...free, purchasedPlan: 'pro', pendingPaddleCancellation: true }, 'pro'), 'pending');
-    const active = { ...free, plan: 'pro', purchasedPlan: 'pro', status: 'active', source: 'paddle', paddleSubscriptionId: 'sub_active' };
+    assert.equal(subscriptionAction({ ...free, purchasedPlan: 'pro', pendingPaddleCancellation: true }, 'pro'), 'legacy');
+    const active = { ...free, plan: 'pro', purchasedPlan: 'pro', status: 'active', source: 'paytabs', provider: 'paytabs', providerSubscriptionId: '11111111-1111-4111-8111-111111111111', paddleSubscriptionId: null };
     assert.equal(subscriptionAction(active, 'pro'), 'cancel');
     assert.equal(subscriptionAction(active, 'premium'), 'blocked');
     assert.equal(subscriptionAction({ ...active, cancelAtPeriodEnd: true }, 'pro'), 'scheduled');
     assert.equal(subscriptionAction({ ...active, status: 'cancelled', plan: 'free' }, 'premium'), 'checkout');
     assert.equal(subscriptionAction({ ...active, source: 'code', paddleSubscriptionId: null }, 'premium'), 'blocked');
-});
-
-test('Paddle initializes once across remounts and reconciles completed transactions', async () => {
-    const source = readFileSync(new URL('../../../hooks/usePaddle.ts', import.meta.url), 'utf8')
-        .replace('import.meta.env.VITE_PADDLE_CLIENT_TOKEN', JSON.stringify('test_fixture'));
-    const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
-    let initialized = 0;
-    let providerCallback;
-    const opened = [];
-    const completed = [];
-    const cleanups = [];
-    const exports = {};
-    vm.runInNewContext(outputText, {
-        exports, console,
-        require: () => ({
-            useRef: (value) => ({ current: value }),
-            useCallback: (fn) => fn,
-            useEffect: (fn) => { cleanups.push(fn()); },
-        }),
-        window: { Paddle: {
-            Environment: { set: () => {} },
-            Initialize: (options) => { initialized += 1; providerCallback = options.eventCallback; },
-            Checkout: { open: (options) => opened.push(options.transactionId) },
-        } },
-    });
-    const first = exports.usePaddle(async (id) => { completed.push(id); });
-    await first.openCheckout('txn_first');
-    cleanups[0]();
-    const second = exports.usePaddle(async (id) => { completed.push(id); });
-    await second.openCheckout('txn_retry');
-    providerCallback({ name: 'checkout.completed', data: { transaction_id: 'txn_retry' } });
-    await Promise.resolve();
-    assert.equal(initialized, 1);
-    assert.deepEqual(opened, ['txn_first', 'txn_retry']);
-    assert.deepEqual(completed, ['txn_retry']);
 });
 
 test('driver orders use the driver-scoped endpoint with separate status filters', async () => {
@@ -113,7 +78,7 @@ test('limit-only plan edits preserve catalog fields without requesting provider 
     const { getPlanUpdate } = loadApi('../../subscriptions-admin/api/plans.api.ts', {});
     const original = {
         id: 'plan-id', name: 'pro', priceMonthly: '20.00', priceYearly: '200.00',
-        currency: 'USD', paddlePriceIdMonthly: 'pri_month', paddlePriceIdYearly: 'pri_year',
+        currency: 'EGP', paddlePriceIdMonthly: 'pri_month', paddlePriceIdYearly: 'pri_year',
         features: ['order_management'], limits: { products: 10 },
     };
     const update = getPlanUpdate({ ...original, priceMonthly: 20, limits: { products: 30 } }, original);
@@ -124,12 +89,12 @@ test('checkout confirmation retries until provider entitlement becomes authorita
     let attempts = 0;
     const waits = [];
     const pending = { source: 'free', plan: 'free', paddleSubscriptionId: null };
-    const active = { source: 'paddle', plan: 'pro', paddleSubscriptionId: 'sub_paid' };
+    const active = { source: 'paytabs', provider: 'paytabs', providerSubscriptionId: '11111111-1111-4111-8111-111111111111', paymentEnvironment: 'test', plan: 'pro' };
     const api = loadApi('./subscriptions.api.ts', {
-        post: async () => ({ data: {} }),
+        post: async () => ({ data: {data:{provider:'paytabs',environment:'test',checkoutId:'11111111-1111-4111-8111-111111111111',confirmed:true}} }),
         get: async () => ({ data: { data: ++attempts < 3 ? pending : active } }),
     });
-    const result = await api.confirmCheckout('txn_paid', async (ms) => { waits.push(ms); });
+    const result = await api.confirmCheckout('11111111-1111-4111-8111-111111111111', async (ms) => { waits.push(ms); });
     assert.equal(result.confirmed, true);
     assert.equal(result.usage, active);
     assert.deepEqual(waits, [1000, 2000]);
@@ -146,31 +111,6 @@ test('checkout confirmation stops after its finite pending window', async () => 
     assert.equal(attempts, 5);
 });
 
-test('an already initialized SDK receives a fresh callback after hot reload', async () => {
-    const source = readFileSync(new URL('../../../hooks/usePaddle.ts', import.meta.url), 'utf8')
-        .replace('import.meta.env.VITE_PADDLE_CLIENT_TOKEN', JSON.stringify('test_fixture'));
-    const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } });
-    const exports = {};
-    const completed = [];
-    let callback;
-    vm.runInNewContext(outputText, {
-        exports, console,
-        require: () => ({ useRef: (value) => ({ current: value }), useCallback: (fn) => fn, useEffect: (fn) => fn() }),
-        window: { Paddle: {
-            Initialized: true,
-            Environment: { set: () => { throw new Error('Cannot reset environment after initialization'); } },
-            Initialize: () => { throw new Error('Cannot initialize twice'); },
-            Update: ({ eventCallback }) => { callback = eventCallback; },
-            Checkout: { open: () => {} },
-        } },
-    });
-    const hook = exports.usePaddle(async (id) => { completed.push(id); });
-    await hook.openCheckout('txn_reload');
-    callback({ name: 'checkout.closed', data: { transaction_id: 'txn_reload' } });
-    assert.deepEqual(completed, ['txn_reload']);
-});
-
-
 test('driver delivery confirmation and return use authenticated driver endpoints', async () => {
     const requests = [];
     const { ordersApi } = loadApi('../../orders/api/orders.api.ts', {
@@ -185,4 +125,35 @@ test('driver delivery confirmation and return use authenticated driver endpoints
     assert.equal(requests[1].url, '/delivery/orders/order-id/return');
     assert.equal(requests[2].url, '/delivery/orders/order-id/reject');
     assert.equal(requests[3].url, '/delivery/orders/order-id/start');
+});
+
+test('checkout confirmation requires the exact PayTabs checkout and a verified backend receipt', async () => {
+    const id='11111111-1111-4111-8111-111111111111';
+    for(const variant of ['other-checkout','unconfirmed','reconcile-failure','wrong-provider']) {
+        const requests=[];
+        const api=loadApi('./subscriptions.api.ts',{
+            post:async(url,body)=>{requests.push({url,body}); if(variant==='reconcile-failure')throw new Error('unavailable'); return {data:{data:{checkoutId:id,provider:'paytabs',environment:'test',confirmed:variant!=='unconfirmed'}}};},
+            get:async()=>({data:{data:{source:variant==='wrong-provider'?'paddle':'paytabs',provider:'paytabs',providerSubscriptionId:variant==='other-checkout'?'22222222-2222-4222-8222-222222222222':id,paymentEnvironment:'test',plan:'pro'}}}),
+        });
+        const result=await api.confirmCheckout(id,async()=>{});
+        assert.equal(result.confirmed,false,variant);
+        assert(requests.every(({url,body})=>url==='/subscriptions/checkout/reconcile' && body.checkoutId===id && !('transactionId' in body)));
+    }
+});
+test('the dashboard refuses unmigrated USD catalogs and non-EGP plan edits',async()=>{
+    const api=loadApi('./subscriptions.api.ts',{get:async()=>({data:{data:{plans:[{currency:'USD',pricing:{monthly:5,yearly:49.8}}]}}})});
+    await assert.rejects(api.getPlans(),/egpCatalogMigrationRequired/);
+    let writes=0;
+    const plans=loadApi('../../subscriptions-admin/api/plans.api.ts',{patch:async()=>{writes++;}});
+    await assert.rejects(plans.updateAdminPlan('id',{currency:'USD'}),/egpSubscriptionCatalogRequired/);
+    assert.equal(writes,0);
+});
+
+test('an unknown or other-store checkout stops reconciliation immediately',async()=>{
+    for(const status of [403,404]){
+        let attempts=0;
+        const api=loadApi('./subscriptions.api.ts',{post:async()=>{attempts++;throw {response:{status}};}});
+        await assert.rejects(api.confirmCheckout('11111111-1111-4111-8111-111111111111',async()=>{}),error=>error.response.status===status);
+        assert.equal(attempts,1);
+    }
 });

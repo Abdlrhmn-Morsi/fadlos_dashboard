@@ -91,44 +91,16 @@ export default function PlanEditor({
                             id={`${prefix}-currency`}
                             dir="ltr"
                             value={plan.currency}
-                            maxLength={3}
-                            onChange={(event) =>
-                                onChange({
-                                    currency: event.target.value.toUpperCase(),
-                                })
-                            }
+                            readOnly
+                            aria-describedby={`${prefix}-currency-help`}
                         />
                     </div>
-                    {plan.name !== 'free' && (
-                        <details className="plan-provider-fields">
-                            <summary>{t('admin.paymentConfiguration')}</summary>
-                            {(['Monthly', 'Yearly'] as const).map((cycle) => {
-                                const field = `paddlePriceId${cycle}` as const;
-                                return (
-                                    <div className="plan-field" key={field}>
-                                        <label htmlFor={`${prefix}-${field}`}>
-                                            {t(`admin.${field}`)}
-                                        </label>
-                                        <input
-                                            id={`${prefix}-${field}`}
-                                            dir="ltr"
-                                            value={plan[field] ?? ''}
-                                            placeholder="pri_..."
-                                            onChange={(event) =>
-                                                onChange({
-                                                    [field]:
-                                                        event.target.value.trim(),
-                                                })
-                                            }
-                                        />
-                                    </div>
-                                );
-                            })}
-                            <p className="plan-field-help">
-                                {t('admin.priceBindingHelp')}
-                            </p>
-                        </details>
-                    )}
+                    <p
+                        id={`${prefix}-currency-help`}
+                        className="plan-field-help"
+                    >
+                        {t('admin.priceBindingHelp')}
+                    </p>
                 </fieldset>
                 <fieldset className="plan-editor-features" disabled={saving}>
                     <legend>

@@ -98,9 +98,3 @@ export const redeemSubscriptionCode = async (
 ): Promise<{ subscription?: any; requiresConfirmation?: boolean; warning?: string }> => {
     return apiService.post('/subscriptions/redeem-code', { code });
 };
-
-export const confirmRedeemSubscriptionCode = async (
-    code: string
-): Promise<{ subscription?: any; requiresConfirmation?: boolean; warning?: string }> => {
-    return apiService.post('/subscriptions/redeem-code/confirm', { code });
-};

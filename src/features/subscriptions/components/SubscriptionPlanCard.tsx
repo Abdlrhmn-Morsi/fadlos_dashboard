@@ -91,7 +91,11 @@ export default function SubscriptionPlanCard({
                         <Check size={16} aria-hidden="true" />
                     ) : null}
                     {action === 'scheduled'
-                        ? t('cancellationScheduled')
+                        ? t(
+                              usage?.source === 'paytabs'
+                                  ? 'paidUntilPeriodEnd'
+                                  : 'cancellationScheduled',
+                          )
                         : action === 'cancel'
                           ? t('cancelSubscription')
                           : current && plan.id === 'free'
