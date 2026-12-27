@@ -47,6 +47,8 @@ The existing logo silhouette is preserved and recolored at render time through a
 
 ## Shared application shell
 
+The browser tab title is “فضلوس”, without diacritics or an English prefix, across both dashboard portals and authentication routes.
+
 The 256px sidebar contains the Fadlos wordmark, grouped navigation, permission/plan indicators, and a separated sign-out action. It can collapse to an 80px rail. Current navigation uses a yellow row with a navy label and an `aria-current` state. Page icons use Lucide outlines at stroke weight 1.7; navigation uses 20px icons at 1.8. Route-specific symbols distinguish products, receipts, people, branches, delivery, geography, approvals, and financial tools. Navigation labels remain mounted while opacity and translation animate. The sidebar width and main-content offset share a 240ms cubic-bezier(.22, 1, .36, 1) transition. In the collapsed rail, the 38px Fadlos mark stays visible while the wordmark fades and contracts. A named expand/collapse button stays at the rail boundary. Reduced-motion preferences remove these transitions; mobile navigation always opens at full width.
 
 Toolbar buttons center their content inside rounded hover/focus surfaces. Theme icons and compact account avatars use balanced inline padding; separators sit in the gap outside the hover background, mirrored in RTL.
