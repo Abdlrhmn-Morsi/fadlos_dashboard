@@ -856,7 +856,9 @@
   display: none;
 }
 .auth-social-sign-in {
+  max-width: 400px;
   margin-top: 28px;
+  margin-inline: auto;
 }
 .auth-divider {
   display: flex;

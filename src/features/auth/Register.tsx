@@ -115,12 +115,6 @@ export default function Register() {
         >
             {error && <AuthMessage>{error}</AuthMessage>}
             {google.error && <AuthMessage>{google.error}</AuthMessage>}
-            {getPortal() === 'business' && !googleDraft && (
-                <GoogleIdentityButton
-                    onCredential={google.signIn}
-                    disabled={loading || google.loading}
-                />
-            )}
             {googleDraft && (
                 <div className="space-y-3">
                     <p>{t('googleRegisterDetails')}</p>
@@ -265,6 +259,16 @@ export default function Register() {
                     {t('modern.createYourStore')}
                 </AuthSubmit>
             </form>
+            {getPortal() === 'business' && !googleDraft && (
+                <div className="auth-social-sign-in">
+                    <div className="auth-divider">{t('or')}</div>
+                    <GoogleIdentityButton
+                        onCredential={google.signIn}
+                        disabled={loading || google.loading}
+                        fullWidth
+                    />
+                </div>
+            )}
             <p className="auth-switch">
                 {t('alreadyHaveAccount')} <Link to="/login">{t('signIn')}</Link>
             </p>

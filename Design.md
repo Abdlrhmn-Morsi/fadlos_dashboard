@@ -145,7 +145,7 @@ A personal welcome, identifier field with `autocomplete="username"`, password wi
 
 ### Registration
 
-A single form contains two clear fieldsets: account details and store identity. It preserves name, username, phone, email, password, Arabic store name, and English store name. Registration requires at least eight password characters to match the backend DTO. Optional Arabic-to-English transliteration never overwrites a manually entered name or a newer Arabic value. Success follows the existing verification/login destination.
+A single form contains two clear fieldsets: account details and store identity. It preserves name, username, phone, email, password, Arabic store name, and English store name. Registration requires at least eight password characters to match the backend DTO. Optional Arabic-to-English transliteration never overwrites a manually entered name or a newer Arabic value. Success follows the existing verification/login destination. Business registration reuses the sign-in Google alternative below the form: a localized “Or” divider and the official responsive pill button, centered at a maximum width of 400px. The alternative is hidden while completing a Google registration draft.
 
 ### Email verification
 
