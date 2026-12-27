@@ -7,13 +7,14 @@ import {componentHarness,elements} from '../../../test-utils/component-harness.m
 const id='11111111-1111-4111-8111-111111111111';
 const plan={id:'pro',currency:'EGP',pricing:{monthly:270,yearly:2690},limits:{},features:[]};
 const free={plan:'free',purchasedPlan:'free',source:'free',provider:null,status:'none'};
-function fixture({search='',confirmed=false,pending=false,checkoutUrl='https://secure-egypt.paytabs.com/payment/wr/test'}={}){
+function fixture({search='',confirmed=false,pending=false,environment='test',checkoutUrl='https://secure-egypt.paytabs.com/payment/wr/test'}={}){
+ const usage={...free,billingEnvironment:environment};
  const memory=new Map(pending?[['fadlos:paytabs:checkout:store-a',id]]:[]), navigation=[],writes=[],messages=[],calls=[];
  const exports={};
  vm.runInNewContext(ts.transpileModule(readFileSync(new URL('../checkout-link.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports,URLSearchParams,URL,localStorage:{getItem:key=>memory.get(key),setItem:(key,value)=>memory.set(key,value),removeItem:key=>memory.delete(key)}});
  const policy={};
  vm.runInNewContext(ts.transpileModule(readFileSync(new URL('../api/subscription-policy.ts',import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:policy});
- const api={getPlans:async()=>[plan],getMySubscriptionUsage:async()=>free,createCheckoutSession:async(...args)=>{writes.push(args);return {provider:'paytabs',environment:'test',checkoutId:id,checkoutUrl,status:'ready',autoRenew:false};},confirmCheckout:async value=>{calls.push(value);return {confirmed,usage:confirmed?{...free,source:'paytabs',provider:'paytabs',providerSubscriptionId:id,plan:'pro',purchasedPlan:'pro',paymentEnvironment:'test'}:free};}};
+ const api={getPlans:async()=>[plan],getMySubscriptionUsage:async()=>usage,createCheckoutSession:async(...args)=>{writes.push(args);return {provider:'paytabs',environment,checkoutId:id,checkoutUrl,status:'ready',autoRenew:false};},confirmCheckout:async value=>{calls.push(value);return {confirmed,usage:confirmed?{...usage,source:'paytabs',provider:'paytabs',providerSubscriptionId:id,plan:'pro',purchasedPlan:'pro',paymentEnvironment:environment}:usage};}};
  const harness=componentHarness(new URL('./SubscriptionSettings.tsx',import.meta.url),{
   'react-router-dom':{useLocation:()=>({search}),useNavigate:()=>url=>navigation.push(url)},
   'react-i18next':{useTranslation:()=>({t:key=>key})},
@@ -31,6 +32,16 @@ test('checkout redirects to hosted PayTabs after saving a scoped UUID; no SDK is
  assert.deepEqual(f.writes,[['pro','monthly']]);
  assert.equal(f.memory.get('fadlos:paytabs:checkout:store-a'),id);
  assert.deepEqual(f.navigation,['https://secure-egypt.paytabs.com/payment/wr/test']);
+});
+test('test mode is announced before payment, and live mode uses the same hosted checkout without a test notice',async()=>{
+ for(const environment of ['test','live']){
+  const f=fixture({environment}); f.harness.render(); await f.harness.effects();
+  const tree=elements(f.harness.render());
+  const notice=tree.find(el=>el.type==='p' && el.props?.role==='status' && String(el.props.children).includes('subscriptions:testModeNotice'));
+  assert.equal(Boolean(notice),environment==='test');
+  await tree.find(el=>el.props?.plan?.id==='pro').props.onSubscribe('pro');
+  assert.deepEqual(f.navigation,['https://secure-egypt.paytabs.com/payment/wr/test']);
+ }
 });
 test('an unsafe hosted URL never receives navigation',async()=>{
  const f=fixture({checkoutUrl:'https://attacker.test/payment/wr/test'});f.harness.render();await f.harness.effects();

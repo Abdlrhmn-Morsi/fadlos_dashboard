@@ -17,7 +17,8 @@ belongs in VITE variables. PayTabs uses a hosted checkout URL returned by the
 backend; it needs no browser payment key or Paddle token. Never put PayTabs server
 keys, service-account credentials or APNs private keys in the browser. Rebuild
 after changing public variables. Follow [PayTabs checkout](paytabs-checkout.md)
-for EGP billing and the isolated test deployment; live payments remain disabled.
+for EGP billing and test payments on the production domains. Keep the backend in
+PayTabs test mode until the approved live profile is configured.
 
 Production portals require a recognized domain or an explicit VITE_PORTAL.
 Conflicting known domain/build settings fail closed. Development localhost may

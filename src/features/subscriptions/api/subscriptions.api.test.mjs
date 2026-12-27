@@ -89,7 +89,7 @@ test('checkout confirmation retries until provider entitlement becomes authorita
     let attempts = 0;
     const waits = [];
     const pending = { source: 'free', plan: 'free', paddleSubscriptionId: null };
-    const active = { source: 'paytabs', provider: 'paytabs', providerSubscriptionId: '11111111-1111-4111-8111-111111111111', paymentEnvironment: 'test', plan: 'pro' };
+    const active = { source: 'paytabs', provider: 'paytabs', providerSubscriptionId: '11111111-1111-4111-8111-111111111111', paymentEnvironment: 'test', billingEnvironment:'test', plan: 'pro' };
     const api = loadApi('./subscriptions.api.ts', {
         post: async () => ({ data: {data:{provider:'paytabs',environment:'test',checkoutId:'11111111-1111-4111-8111-111111111111',confirmed:true}} }),
         get: async () => ({ data: { data: ++attempts < 3 ? pending : active } }),
@@ -129,11 +129,11 @@ test('driver delivery confirmation and return use authenticated driver endpoints
 
 test('checkout confirmation requires the exact PayTabs checkout and a verified backend receipt', async () => {
     const id='11111111-1111-4111-8111-111111111111';
-    for(const variant of ['other-checkout','unconfirmed','reconcile-failure','wrong-provider']) {
+    for(const variant of ['other-checkout','unconfirmed','reconcile-failure','wrong-provider','wrong-environment','wrong-billing-mode']) {
         const requests=[];
         const api=loadApi('./subscriptions.api.ts',{
             post:async(url,body)=>{requests.push({url,body}); if(variant==='reconcile-failure')throw new Error('unavailable'); return {data:{data:{checkoutId:id,provider:'paytabs',environment:'test',confirmed:variant!=='unconfirmed'}}};},
-            get:async()=>({data:{data:{source:variant==='wrong-provider'?'paddle':'paytabs',provider:'paytabs',providerSubscriptionId:variant==='other-checkout'?'22222222-2222-4222-8222-222222222222':id,paymentEnvironment:'test',plan:'pro'}}}),
+            get:async()=>({data:{data:{source:variant==='wrong-provider'?'paddle':'paytabs',provider:'paytabs',providerSubscriptionId:variant==='other-checkout'?'22222222-2222-4222-8222-222222222222':id,paymentEnvironment:variant==='wrong-environment'?'live':'test',billingEnvironment:variant==='wrong-billing-mode'?'live':'test',plan:'pro'}}}),
         });
         const result=await api.confirmCheckout(id,async()=>{});
         assert.equal(result.confirmed,false,variant);
@@ -150,10 +150,18 @@ test('the dashboard refuses unmigrated USD catalogs and non-EGP plan edits',asyn
 });
 
 test('an unknown or other-store checkout stops reconciliation immediately',async()=>{
-    for(const status of [403,404]){
+    for(const status of [403,404,409]){
         let attempts=0;
         const api=loadApi('./subscriptions.api.ts',{post:async()=>{attempts++;throw {response:{status}};}});
         await assert.rejects(api.confirmCheckout('11111111-1111-4111-8111-111111111111',async()=>{}),error=>error.response.status===status);
         assert.equal(attempts,1);
     }
+});
+test('live checkout confirmation uses the same flow and requires a matching live receipt and entitlement',async()=>{
+    const id='11111111-1111-4111-8111-111111111111';
+    const api=loadApi('./subscriptions.api.ts',{
+      post:async()=>({data:{data:{checkoutId:id,provider:'paytabs',environment:'live',confirmed:true}}}),
+      get:async()=>({data:{data:{source:'paytabs',provider:'paytabs',providerSubscriptionId:id,paymentEnvironment:'live',billingEnvironment:'live',plan:'pro'}}}),
+    });
+    assert.equal((await api.confirmCheckout(id,async()=>{})).confirmed,true);
 });

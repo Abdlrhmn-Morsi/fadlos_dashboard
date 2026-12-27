@@ -87,7 +87,7 @@ const SubscriptionSettings = () => {
                 } catch (error) {
                     const status = (error as { response?: { status?: number } })
                         ?.response?.status;
-                    if (status === 403 || status === 404) {
+                    if (status === 403 || status === 404 || status === 409) {
                         if (storeId) clearPendingCheckout(storeId, id);
                         setCheckoutId(null);
                         setCheckoutUrl(null);
@@ -163,7 +163,7 @@ const SubscriptionSettings = () => {
 
             if (
                 session.provider !== 'paytabs' ||
-                session.environment !== 'test' ||
+                !['test', 'live'].includes(session.environment) ||
                 !storeId
             ) {
                 throw new Error('invalidPaytabsCheckout');
@@ -400,6 +400,11 @@ const SubscriptionSettings = () => {
                         {t('subscriptions:syncStatus')}
                     </button>
                 </div>
+            )}
+            {usage?.billingEnvironment === 'test' && (
+                <p role="status" className="plan-field-help">
+                    {t('subscriptions:testModeNotice')}
+                </p>
             )}
             {usage?.paymentEnvironment === 'test' && (
                 <p role="status" className="plan-field-help">

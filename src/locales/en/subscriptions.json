@@ -490,6 +490,7 @@
     },
     "periodEndsOn": "Current period ends {{date}}",
     "testPayment": "Test payment — no real money was charged.",
+    "testModeNotice": "PayTabs test mode is enabled. Use test cards only; no real money is charged. Test subscriptions do not carry over to live billing.",
     "continuePayment": "Continue to PayTabs",
     "legacySubscriptionNotice": "Your previous subscription needs support review before switching to PayTabs.",
     "prepaidPeriodNotice": "Your paid access continues until the period end. No automatic renewal is scheduled.",

@@ -26,7 +26,8 @@ export interface SubscriptionUsage {
     source: 'free' | 'code' | 'paytabs' | 'paddle';
     provider: 'paytabs' | null;
     providerSubscriptionId: string | null;
-    paymentEnvironment: 'test' | null;
+    paymentEnvironment: 'test' | 'live' | null;
+    billingEnvironment: 'test' | 'live' | null;
     pendingPaddleCancellation: boolean;
     status: string;
     daysUntilExpiry: number;
@@ -61,7 +62,7 @@ export const getMySubscriptionUsage = async (): Promise<SubscriptionUsage> => {
 
 export interface PaytabsCheckoutSession {
     provider: 'paytabs';
-    environment: 'test';
+    environment: 'test' | 'live';
     checkoutId: string;
     checkoutUrl: string | null;
     status: 'creating' | 'ready' | 'completed' | 'cancelled';
@@ -129,7 +130,7 @@ export const confirmCheckout = async (
         } catch (error) {
             const status = (error as { response?: { status?: number } })
                 ?.response?.status;
-            if (status === 403 || status === 404) throw error;
+            if (status === 403 || status === 404 || status === 409) throw error;
             latestError = error;
         }
         try {
@@ -138,11 +139,12 @@ export const confirmCheckout = async (
                 receipt?.confirmed === true &&
                 receipt.checkoutId === checkoutId &&
                 receipt.provider === 'paytabs' &&
-                receipt.environment === 'test' &&
+                (receipt.environment === 'test' || receipt.environment === 'live') &&
                 latestUsage.source === 'paytabs' &&
                 latestUsage.provider === 'paytabs' &&
                 latestUsage.providerSubscriptionId === checkoutId &&
-                latestUsage.paymentEnvironment === 'test' &&
+                latestUsage.paymentEnvironment === receipt.environment &&
+                latestUsage.billingEnvironment === receipt.environment &&
                 latestUsage.plan !== 'free'
             ) {
                 return {

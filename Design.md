@@ -882,3 +882,5 @@ navigation.
 ## PayTabs subscription checkout — 27 December 2026
 
 Subscriptions use PayTabs hosted checkout and EGP prices. The browser retains a store-scoped opaque checkout UUID to recover after reload. Return pages describe verification as pending; only authenticated backend reconciliation can show payment success. Test receipts are explicitly labelled, prepaid access is described as paid until period end, and automatic renewal remains off by default. English and Arabic retain the approved tier cards, monthly equivalents with explicit annual totals, billing-cycle radios and shared dialog behavior. Plan editing keeps EGP read-only and omits provider price IDs. Existing receipts retain their recorded currencies.
+
+While the hosted backend uses the test profile, subscription settings announce test mode before payment in a shared help-text status paragraph. It asks for test cards and explains that test access does not carry into live billing. The same checkout layout supports an approved live profile without showing the test-mode notice.
