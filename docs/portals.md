@@ -12,10 +12,12 @@ API, business and admin); it does not require a second server or database.
 | Backend | api.fadlos.com | See backend secret configuration |
 
 Both dashboard builds need VITE_API_BASE_URL=https://api.fadlos.com/api/v1.
-Only public Paddle client tokens and Firebase client/VAPID configuration belong
-in VITE variables. Never put service-account or APNs private keys in the browser.
-Rebuild after changing public variables. Keep Paddle in sandbox until the live
-billing configuration is explicitly approved.
+Only public client configuration, including Firebase client/VAPID settings,
+belongs in VITE variables. PayTabs uses a hosted checkout URL returned by the
+backend; it needs no browser payment key or Paddle token. Never put PayTabs server
+keys, service-account credentials or APNs private keys in the browser. Rebuild
+after changing public variables. Follow [PayTabs checkout](paytabs-checkout.md)
+for EGP billing and the isolated test deployment; live payments remain disabled.
 
 Production portals require a recognized domain or an explicit VITE_PORTAL.
 Conflicting known domain/build settings fail closed. Development localhost may
